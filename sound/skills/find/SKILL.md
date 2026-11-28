@@ -11,7 +11,7 @@ Input: one need. Optional: the project's current tool, the caller's memory pick.
 
 ## Skip
 
-The project already holds a tool for the need that passes rules 1 and 2, read from its manifests, scripts, instruction files and the tool's own help → say which and stop. Fetch nothing.
+The project already holds a tool for the need that passes rules 1 and 2, read from its manifests, scripts, instruction files and the tool's own help → say which and stop.
 
 ## Sources, in order
 
@@ -50,8 +50,7 @@ This check passes a hijacked trusted maintainer. Show the latest version's age s
 
 By manual work removed beyond the project's current tool and the memory pick.
 
-- Newness is no criterion: show age, never gate on it.
-- A tool already working in the project stays unless it fails 1 or 2.
+- Show age, never gate on it.
 - A tool that changes the project's language or runtime appears only as a labelled substrate change.
 - A step whose doing is a decision, or builds the user's understanding, is kept by the user and gets no tool.
 
