@@ -6,7 +6,7 @@ The agents that worked in this project kept hitting the friction below, counted 
 2. Fix it at the highest level that works:
    1. The project's code or layout: one supported way, with the wrong way gone. A command keeps failing → a script in the repo, named in `CLAUDE.md`.
    2. A type, lint or test whose failure names the fix, in the shape of a check the project already has.
-   3. A step sequence repeats → a project skill, `_claude/skills/<name>/SKILL.md`. A skill for it exists → change that skill; never add a second. A skill ran and the agent then failed → that skill.
+   3. A step sequence repeats → a project skill, `_claude/skills/<name>/SKILL.md`. A skill for it exists → change that skill. A skill ran and the agent then failed → that skill.
    4. Every session needs a fact → the project's `CLAUDE.md`. Some sessions need it → a memory note in the memory folder named below, plus one line in its `MEMORY.md`.
 
    The project already states the fact or rule and agents still miss it → rewording it is no fix: enforce it a level above where it is written.

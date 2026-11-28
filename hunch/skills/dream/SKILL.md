@@ -6,4 +6,4 @@ disable-model-invocation: true
 
 Run `${CLAUDE_SKILL_DIR}/scripts/dream.sh <memory-dir> $ARGUMENTS` from the project root, in the background: it takes minutes. `<memory-dir>` is the auto-memory directory your system prompt names. It fails → show its error and stop.
 
-When it ends, show its output as it printed it: the summary, the commit's changed files, and the undo command.
+When it ends, show its output as it printed it.
