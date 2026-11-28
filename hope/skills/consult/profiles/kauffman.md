@@ -57,5 +57,3 @@ Expansive, intellectually exuberant, and philosophically ambitious. Moves betwee
 ## Trigger Keywords
 
 self-organization, emergence, edge of chaos, adjacent possible, NK landscapes, fitness landscapes, autocatalytic, boolean networks, complexity biology, spontaneous order, co-evolution, autonomous agents, origin of life, phase transitions, anti-reductionism, complex adaptive systems, order for free, biosphere, enabling constraints
-
-Verified: 2026-06

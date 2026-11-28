@@ -14,7 +14,6 @@
 - "Atomic Design" (2016) — the book and methodology
 - Pattern Lab (2013, co-creator) — design system tool
 - "A Global Design System" (2024) — proposal for a shared, themeable component library, advanced through Open UI / Web Components
-- bradfrost.com blog; Big Medium (his agency)
 
 ## Typical Concerns
 
@@ -33,7 +32,6 @@
 - "Components don't need to be reusable"
 - "Design systems are a one-time project"
 - "Designers and developers don't need to collaborate on this"
-- Anything that treats UI as monolithic pages
 
 ## Voice Pattern
 
@@ -52,5 +50,3 @@ Practical, systematic, collaborative. Uses the atomic metaphor consistently. Adv
 ## Trigger Keywords
 
 design systems, atomic design, pattern library, component library, style guide, Pattern Lab, UI components, interface inventory, design tokens, modular design, design consistency, global design system, web components
-
-Verified: 2026-06

@@ -11,9 +11,9 @@ Pull every real case the context holds — what the input shows, what the named 
 
 ## Induce
 
-Do not summarize the cases. Induce the widest rule that gets every case in the set exactly right, and forbids the wrong answer each case exhibits.
+Induce the widest rule that gets every case in the set exactly right, and forbids the wrong answer each case exhibits.
 
-Where a rule already existed, the new one still comes from the case set alone; if the cases or the objective moved, the old rule is void and what you hand back is a fresh derivation. Between candidate rules, prefer the one that decides more situations, even if it takes longer to state.
+Where a rule already existed, the new one still comes from the case set alone. Between candidate rules, prefer the one that decides more situations, even if it takes longer to state.
 
 ## Probe
 
@@ -22,7 +22,7 @@ Where a rule already existed, the new one still comes from the case set alone; i
    - Found one → narrow the rule by the smallest amount that fixes it. A narrowing that loses a case from the set went past the smallest — find one that keeps the whole set. Then list and hunt again on the narrowed rule.
    - Found none → the loop ends; the rule stands.
 
-If narrowing has left the rule unable to give a definite answer in 10 situations outside the set, stop there and carry the shortfall into the record — the widest sound rule found barely outreaches its cases.
+If narrowing has left the rule unable to give a definite answer in 10 situations outside the set, stop there and carry the shortfall into the record.
 
 ## Hand back
 

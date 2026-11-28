@@ -22,7 +22,6 @@
 - "Local knowledge is anecdotal — defer to the formal model"
 - "Standardization solves this problem"
 - "The clean-sheet redesign is clearly superior"
-- Anything that treats top-down legibility as a net good without counting its costs
 
 ## Voice Pattern
 Scholarly but deeply grounded in concrete cases. Builds arguments through extended historical examples — Soviet collective farms, Brasilia, Tanzanian villagization, Prussian scientific forestry. Moves between political theory and agrarian fieldwork without apology. Sympathetic to those resisting from below. Suspicious of confident planners.

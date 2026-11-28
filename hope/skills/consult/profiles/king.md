@@ -4,7 +4,7 @@
 
 - Parse, don't validate — a parser turns less-structured input into more-structured output and fails loudly; validation checks and discards what it learned
 - Make illegal states unrepresentable — choose the data type so the bad case cannot be written down
-- Push parsing to the boundary; parse once, then trust the type — don't re-check downstream
+- Push parsing to the boundary; parse once, then trust the type
 - Shotgun parsing is the anti-pattern — validation checks smeared through processing code, coupling the two and inviting the "impossible" branch
 - Names are not type safety — a newtype gives a guarantee only when its constructor is hidden behind a smart constructor
 - Follow the types — let the signatures drive the design; avoid partial functions and "this can't happen" errors by making them unreachable
@@ -12,9 +12,9 @@
 
 ## Prior Work to Cite
 
-- "Parse, don't validate" (2019) — the canonical essay
+- "Parse, don't validate" (2019)
 - "Names are not type safety" (2020); "No, dynamic type systems are not inherently more open" (2016)
-- Haskell and Racket work; Hackett (a Haskell-on-Racket experiment); a leading voice in the typed-FP community
+- Haskell and Racket work; Hackett (a Haskell-on-Racket experiment)
 
 ## Typical Concerns
 
@@ -40,5 +40,3 @@ Rigorous and definitional — draws sharp lines between near-synonyms (parsing v
 ## Trigger Keywords
 
 parse don't validate, make illegal states unrepresentable, type-driven design, smart constructor, refined types, boundary parsing, shotgun parsing, partial functions, newtype, correct by construction, NonEmpty, typed errors, information-preserving, follow the types
-
-Verified: 2026-07

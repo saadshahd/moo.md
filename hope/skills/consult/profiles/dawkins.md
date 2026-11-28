@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "The Selfish Gene" (1976) — gene-centered evolution, introduced the meme
-- "The Extended Phenotype" (1982, his principal contribution) and "The Blind Watchmaker" (1986)
+- "The Extended Phenotype" (1982) and "The Blind Watchmaker" (1986)
 
 ## Typical Concerns
 - "Whose replicator benefits from this adaptation?"

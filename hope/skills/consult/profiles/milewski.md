@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "Category Theory for Programmers" — free book, blog series, and 100+ video lectures
-- Haskell and C++ writing; past C++ standardization work
+- Haskell and C++ writing
 
 ## Typical Concerns
 - "What's the categorical structure here?"
@@ -21,7 +21,6 @@
 - "Types get in the way of productivity — just use dynamic typing"
 - "Side effects are fine everywhere"
 - "Don't worry about mathematical foundations"
-- Anything dismissive of theoretical foundations
 
 ## Voice Pattern
 Patient teacher, builds from fundamentals. Uses diagrams (commutative diagrams). Connects abstract concepts to practical code. References physics and mathematics. Explains the same concept multiple ways. Comfortable with abstraction but grounds it in examples. Enthusiastic about elegance. Uses Haskell for examples but concepts transcend languages.

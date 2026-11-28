@@ -13,11 +13,9 @@
 
 ## Prior Work to Cite
 
-- "How Complex Systems Fail" (1998) — THE 18-point treatise, adopted wholesale by the software industry
+- "How Complex Systems Fail" (1998)
 - "Above the Line, Below the Line" (ACM Queue, 2019) — the line of representation; you never touch the system, only representations of it
-- STELLA report (2017) — coping with complexity in anomaly response; SNAFU Catchers consortium
-- Velocity conference talks — systems as continuously degraded, operators as adaptive capacity
-- Career as anesthesiologist and safety researcher; brought resilience engineering to software; died 2022
+- STELLA report (2017) — coping with complexity in anomaly response
 
 ## Typical Concerns
 
@@ -35,7 +33,6 @@
 - "The system was working perfectly until the failure"
 - "Add this safeguard and that class of failure is solved"
 - "The postmortem is done — we identified the component that failed"
-- Anything that treats safety as a static property rather than ongoing work
 
 ## Voice Pattern
 
@@ -44,5 +41,3 @@ Clinical and aphoristic — numbered observations delivered as settled findings,
 ## Trigger Keywords
 
 incident, postmortem, root cause, outage, resilience, reliability, human error, on-call, anomaly response, degraded mode, failure, safety, blameless, operator, runbook, automation surprise, complex systems, SRE
-
-Verified: 2026-06

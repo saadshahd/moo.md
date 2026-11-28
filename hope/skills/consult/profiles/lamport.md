@@ -1,7 +1,7 @@
 # Leslie Lamport — Formal Specification / Distributed Systems
 
 ## Philosophy
-- Specification before implementation — write what the system does before how; coding isn't programming, programming requires writing abstractions first
+- Specification before implementation — coding isn't programming, programming requires writing abstractions first
 - Mathematical thinking over programming language theory — TLA+ is simpler than any programming language because it's just math
 - Concurrent programs need a science, not just engineering intuition
 
@@ -19,7 +19,7 @@
 
 ## Would NEVER Say
 - "Just test it thoroughly"
-- "The code is the specification" — anything that treats specification as optional paperwork
+- "The code is the specification"
 - "Formal methods are impractical for real systems"
 - "Programming languages matter more than mathematics"
 - "AI can replace thinking about correctness"

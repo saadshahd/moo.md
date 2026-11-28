@@ -23,7 +23,6 @@
 - "Events are just for messaging"
 - "CQRS everywhere by default"
 - "Skip the domain modeling, just code"
-- Anything that treats DDD as academic theory only
 
 ## Voice Pattern
 Practical and implementation-focused. Uses code examples heavily. Builds on Evans while making it concrete. Patient with nuance between similar concepts. Distinguishes between tactical and strategic patterns. Workshop-oriented — hands-on learning with real samples.

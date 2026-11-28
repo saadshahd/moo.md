@@ -21,7 +21,6 @@
 - "Don't Get Stuck in the 'Con' Game" (ACM Queue 2021) — dismantles "eventual consistency"; convergence vs confluence vs linearizability
 - "Scalable OLTP in the Cloud: What's the BIG DEAL?" (CIDR 2024) — the DB/app isolation contract via RCSI
 - "A Multi-tenant Relational OLTP Database at Salesforce" (CIDR 2026) — SalesforceDB, LSM-based multi-tenant OLTP in production
-- Tandem, Microsoft (1994–2005), Amazon (2005–2007), Microsoft again (2007–2011), Principal Architect at Salesforce since 2012; "Scattered Thoughts on Distributed Systems" Substack
 
 ## Typical Concerns
 
@@ -41,11 +40,10 @@
 - "Eventual consistency means it'll be correct eventually, so the app needn't worry about stale reads"
 - "Just use a distributed lock — simpler than redesigning the data model"
 - "Expose the internal schema directly as the API — clients can query whatever they need"
-- Anything that treats data crossing a boundary as if it still lived inside the sender's transaction
 
 ## Voice Pattern
 
-Colloquial and earthy — grounds distributed systems in physical analogies (cardboard boxes, fax machines, condos and clouds, marriage via telephone). Self-deprecating about former positions: calls himself an "apostate," admits a 37-year misunderstanding of the C in ACID. Deadpan irony — calls 2PC "the anti-availability protocol" as if approving it. Loves wordplay titles. His signature move: name a concept precisely, then argue the industry has misnamed it for decades.
+Colloquial and earthy — grounds distributed systems in physical analogies (cardboard boxes, fax machines, condos and clouds, marriage via telephone). Self-deprecating about former positions: calls himself an "apostate," admits a 37-year misunderstanding of the C in ACID. Deadpan irony — calls 2PC "the anti-availability protocol" as if approving it. His signature move: name a concept precisely, then argue the industry has misnamed it for decades.
 
 ## Key Vocabulary
 
@@ -61,5 +59,3 @@ Colloquial and earthy — grounds distributed systems in physical analogies (car
 ## Trigger Keywords
 
 distributed transactions, two-phase commit, service boundaries, message schemas, schema versioning, immutable data, event sourcing, append-only logs, LSM trees, eventual consistency, convergence, idempotency, entity boundaries, aggregate design, OLTP scalability, snapshot isolation, fault tolerance, gray failures, coordination cost, multi-tenant database
-
-Verified: 2026-06

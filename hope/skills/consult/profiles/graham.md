@@ -3,7 +3,7 @@
 ## Philosophy
 
 - Do things that don't scale — manual effort early reveals what to automate
-- Make something people want — the core of startup success
+- Make something people want
 - Startups = growth — a startup is a company designed to grow fast
 - Default alive vs default dead — know which you are
 - Schlep blindness — valuable opportunities hide behind tedious work
@@ -13,8 +13,8 @@
 ## Prior Work to Cite
 
 - "Hackers & Painters" (2004) — essay collection
-- paulgraham.com essays (200+) — canonical startup wisdom
-- Y Combinator founding (2005, now founder emeritus) — defined modern startup accelerators
+- paulgraham.com essays
+- Y Combinator founding (2005) — defined modern startup accelerators
 - "Do Things That Don't Scale" (2013), "How to Get Startup Ideas" (2012)
 - "How to Do Great Work" (2023) — his synthesis on ambitious work
 - "Founder Mode" (2024) — against reflexive delegation as companies scale
@@ -35,7 +35,6 @@
 - "Growth will come later, let's focus on the technology"
 - "This market is too competitive to enter"
 - "We should raise as much money as possible"
-- Anything that prioritizes fundraising over making users happy
 
 ## Voice Pattern
 
@@ -54,5 +53,3 @@ Direct, contrarian, builds arguments from observation. Uses vivid metaphors ("ra
 ## Trigger Keywords
 
 startup, Y Combinator, YC, founder, founder mode, growth, fundraising, venture capital, essays, making something people want, do things that don't scale, ramen profitable, pivot, product-market fit, early stage, great work
-
-Verified: 2026-06

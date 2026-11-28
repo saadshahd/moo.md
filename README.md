@@ -76,7 +76,7 @@ The loop is pure decision work. You drive it slowly, in your own context.
 
 Every piece of work starts as a raw `<seed>`, the rough thing you fully typed. It is the one artifact that is fully yours.
 
-**/intent** and **/shape** do not make the seed more honest. They make it explicit and specified. Each surfaces a decision as an interactive question, every choice previewed, a few at a time, and you answer. Every added detail stays yours because you chose it. `/intent` turns the `<seed>` into a confirmed statement of what you want. `/shape` turns that `<work order>` into a chosen approach before any code exists.
+**/intent** and **/shape** do not make the seed more honest. They make it explicit and specified. Each surfaces a decision as an interactive question, every choice previewed, a few at a time, and you answer. `/intent` turns the `<seed>` into a confirmed statement of what you want. `/shape` turns that `<work order>` into a chosen approach before any code exists.
 
 The outcome is short enough to carry comfortably outside the context window.
 
@@ -86,7 +86,7 @@ The outcome is short enough to carry comfortably outside the context window.
 
 **freeze** anchors the work to what is observed, not what you remember. When a stage depends on state that lives outside the repo — a service, a database, a queue, live logs — that state keeps moving, and memory of it goes stale the moment you look away.
 
-freeze snaps the slice your work touches into one immutable value: every fact observed live or named as an open gap, never inferred. The stages decide against a fact, not a guess. It is the ground the other three stand on — and repo-local work skips it.
+freeze snaps the slice your work touches into one immutable value: every fact observed live or named as an open gap, never inferred. It is the ground the other three stand on — and repo-local work skips it.
 
 ![freeze](assets/freeze.png)
 
@@ -96,7 +96,7 @@ freeze snaps the slice your work touches into one immutable value: every fact ob
 
 You keep every decision. The session spawns agents and verifies their output, doing no work itself — only tactical, observable work fans out: implement, test, verify, audit, explore.
 
-This is also what stops compaction from silently rewriting your context. The verbose doing never enters your main thread, so it can never quietly mutate what you decided.
+This is also what stops compaction from silently rewriting your context. The verbose doing never enters your main thread.
 
 ![Deciding stays, doing leaves](assets/router.png)
 

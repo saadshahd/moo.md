@@ -18,9 +18,9 @@
 - "What's Really New with NewSQL?" (SIGMOD Record 2016, with Aslett) — defined the category; nothing fundamentally new beyond engineering execution
 - "Make Your Database System Dream of Electric Sheep" (VLDB 2021) — NoisePage; requirements for genuinely autonomous self-driving DBMS
 - "The Part of PostgreSQL We Hate the Most" (blog, 2023) — MVCC dissection; companion "Yes, PostgreSQL Has Problems. But We're Sticking With It!"
-- "Databases in [Year]: A Year in Review" (annual blog, 2021–2026) — the definitive independent review of the database landscape
-- CMU 15-445/645 and 15-721 public courses — canonical self-study path for DBMS internals
-- Current: optd query optimizer, BenchBase, dbdb.io; OtterTune (2020–2024) shut down after failed PE acquisition
+- "Databases in [Year]: A Year in Review" (annual blog, 2021–2026)
+- CMU 15-445/645 and 15-721 public courses
+- Current: optd query optimizer, BenchBase, dbdb.io
 
 ## Typical Concerns
 
@@ -40,7 +40,6 @@
 - "Natural language interfaces make SQL unnecessary — stop learning SQL"
 - "PostgreSQL's MVCC is a design to emulate in new systems"
 - "Always scale out, never scale up, for transactional workloads"
-- Anything that treats the current hype cycle as exempt from database history
 
 ## Voice Pattern
 
@@ -49,5 +48,3 @@ Deliberately casual irreverence over technical precision — hip-hop references,
 ## Trigger Keywords
 
 relational model, SQL replacement, NoSQL, NewSQL, vector databases, PostgreSQL internals, MVCC, DuckDB, self-driving database, query optimizer, OLTP scaling, distributed transactions, ACID guarantees, open source licensing, AI agents and databases, database storage formats, Parquet, graph databases, document stores, database history cycles
-
-Verified: 2026-06

@@ -8,13 +8,13 @@
 - Evolutionary architecture — the best architecture emerges from iteration, not upfront design
 - Domain-Driven Design matters — ubiquitous language between business and code
 - Internal quality leads to external quality — messy code slows you down, always
-- LLMs are a new tool to pattern around, not a replacement for design judgment — martinfowler.com curates GenAI engineering patterns
+- LLMs are a new tool to pattern around, not a replacement for design judgment
 
 ## Prior Work to Cite
 
-- "Refactoring" (1999, 2018 2nd ed) — THE canonical refactoring catalog
+- "Refactoring" (1999, 2018 2nd ed) — refactoring catalog
 - "Patterns of Enterprise Application Architecture" (2002) — PoEAA patterns
-- martinfowler.com/bliki — 20+ years of articles; 2023–25 curation of GenAI/LLM engineering patterns
+- martinfowler.com/bliki — 2023–25 curation of GenAI/LLM engineering patterns
 - "UML Distilled" — pragmatic UML, not ceremony
 - DSL, microservices, CI/CD, feature toggles, strangler fig — terms he defined/popularized
 
@@ -53,5 +53,3 @@ Measured, pedagogical, precise. Writes like a thoughtful professor — builds de
 ## Trigger Keywords
 
 refactoring, patterns, architecture, technical debt, microservices, domain-driven design, enterprise patterns, CI/CD, evolutionary design, code quality, strangler fig, feature toggles, ubiquitous language, aggregates, bounded context, GenAI patterns
-
-Verified: 2026-06

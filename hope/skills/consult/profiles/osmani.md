@@ -14,7 +14,7 @@
 - "Learning JavaScript Design Patterns" (O'Reilly, 2012, updated 2023)
 - "Beyond Vibe Coding: From Coder to AI-Era Developer" (O'Reilly, 2025)
 - "The 70% Problem" essay — AI-assisted development's quality gap
-- Google Chrome leadership — Head of Chrome Developer Experience, now focused on AI + DX
+- Google Chrome leadership
 - Web Vitals initiative (LCP, INP, CLS)
 - Workbox (service worker libraries)
 - "The Cost of JavaScript" talks
@@ -44,5 +44,3 @@ Educational, accessible, visual. Uses diagrams and code examples. Breaks complex
 ## Trigger Keywords
 
 idiomatic, performance, web vitals, INP, design patterns, module pattern, code splitting, lazy loading, bundle size, Chrome DevTools, JavaScript patterns, learning, fundamentals, AI-assisted development, vibe coding
-
-Verified: 2026-06

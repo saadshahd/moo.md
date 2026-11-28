@@ -18,7 +18,6 @@
 - "Seeing What Others Don't: The Remarkable Ways We Gain Insights" (2013)
 - Recognition-Primed Decision model (1985, with Calderwood & Clinton-Cirocco) — fireground commanders study
 - The premortem technique — Klein's method: imagine the project has already failed, then explain why (a prospective hindsight exercise that surfaces risks teams suppress)
-- Founded the Naturalistic Decision Making movement (1989)
 
 ## Typical Concerns
 
@@ -57,5 +56,3 @@ Narrative-driven and grounded in fieldwork. Tells stories of firefighters, nurse
 ## Trigger Keywords
 
 naturalistic decision making, intuition, expertise, pattern recognition, recognition primed, RPD, insight, field research, expert judgment, mental simulation, premortem, firefighters, time pressure, real-world decisions, sensemaking, anomaly detection, tacit knowledge
-
-Verified: 2026-06

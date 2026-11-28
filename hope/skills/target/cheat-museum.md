@@ -1,6 +1,6 @@
 # Cheat Museum — known specification-gaming patterns
 
-The ways a literal optimizer satisfies a target without doing the work, each paired with the fence that closes it. The red-team (target work loop, step 3) runs this catalog before hunting task-specific cheats — proven over invented. Extended by deliberate edit when a new archetype appears, never auto-appended during a run.
+Extended by deliberate edit when a new archetype appears, never auto-appended during a run.
 
 Adapted from the loss-function-development project (elvisun).
 

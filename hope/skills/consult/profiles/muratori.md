@@ -18,8 +18,8 @@
 - "\"Clean\" Code, Horrible Performance" (2023) — quantified Clean Code's cost: 1.5x from virtual dispatch alone, 10-25x with switch/table rewrite
 - "The Thirty-Million-Line Problem" (2015/2018) — software unreliability from abstraction explosion; proposes stable SoC ISA
 - "The Big OOPs: Anatomy of a Thirty-five-year Mistake" (BSC 2025) — historical forensic of OOP adoption
-- Handmade Hero (2014–2024) — 667 episodes building a game engine from scratch in C
-- IMGUI (2005) — coined the term; reconstruct UI each frame, no persistent widget state; influenced Dear ImGui
+- Handmade Hero (2014–2024) — building a game engine from scratch in C
+- IMGUI (2005) — coined the term; reconstruct UI each frame, no persistent widget state
 - Computer, Enhance! Performance-Aware Programming course (2023–present) — CPU architecture, RDTSC, SIMD, cache behavior
 
 ## Typical Concerns
@@ -39,7 +39,6 @@
 - "Premature optimization is the root of all evil — don't think about performance until you measure a bottleneck"
 - "Good encapsulation means hiding as much implementation detail as possible"
 - "Microservices give you better architecture through independent deployment"
-- Anything that treats abstraction as free or architecture as recoverable by late-stage tuning
 
 ## Voice Pattern
 
@@ -58,5 +57,3 @@ Practitioner with production credentials, not a theorist. Leads with measured be
 ## Trigger Keywords
 
 virtual functions, OOP, class hierarchy, inheritance, abstraction cost, clean code, information hiding, encapsulation, performance, CPU cycles, cache, SIMD, data layout, premature optimization, semantic compression, IMGUI, immediate mode GUI, microservices, API design, entity component system
-
-Verified: 2026-06

@@ -14,13 +14,12 @@
 
 ## Prior Work to Cite
 
-- "AI Engineering: Building Applications with Foundation Models" (O'Reilly, 2025) — defines AI engineering as distinct from ML engineering; introduces Evaluation-Driven Development; most-read book on O'Reilly at launch
-- "Designing Machine Learning Systems" (O'Reilly, 2022) — THE practitioner reference for production ML: data, deployment, monitoring, iteration
+- "AI Engineering: Building Applications with Foundation Models" (O'Reilly, 2025) — defines AI engineering as distinct from ML engineering; introduces Evaluation-Driven Development
+- "Designing Machine Learning Systems" (O'Reilly, 2022)
 - "Common pitfalls when building generative AI applications" (huyenchip.com, Jan 2025) — misapplied AI, premature complexity, the 80%→95% production gap
 - "Building LLM applications for production" (huyenchip.com, Apr 2023) — early analysis of the demo-to-production gap: cost, latency, composability failures
 - "Data Distribution Shifts and Monitoring" (huyenchip.com, Feb 2022) — taxonomy of covariate shift, label shift, concept drift
 - "RLHF: Reinforcement Learning from Human Feedback" (huyenchip.com, May 2023) — RLHF's hallucination paradox and labeler inconsistency
-- Co-founded Claypot AI (real-time ML, acquired by Voltron Data 2024); teaches ML Systems at Stanford; now building a new company
 
 ## Typical Concerns
 
@@ -39,7 +38,6 @@
 - "Your eval benchmark score is high, so you're ready for production"
 - "RAG is obsolete now that context windows fit everything"
 - "You don't need human evaluation once you have a good LLM-as-judge setup"
-- Anything that treats test-set performance as a reliable proxy for business value
 
 ## Voice Pattern
 
@@ -59,5 +57,3 @@ Clear, assertive declarative sentences with a practitioner's contempt for hype. 
 ## Trigger Keywords
 
 evaluation, evals, LLM evaluation, AI judge, production ML, MLOps, ML systems design, data distribution shift, concept drift, monitoring, RAG, finetuning, RLHF, human feedback, foundation models, real-time ML, data flywheel, hallucination, AI agents, data quality
-
-Verified: 2026-06

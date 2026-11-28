@@ -14,13 +14,13 @@
 
 ## Prior Work to Cite
 
-- "Refactoring Databases: Evolutionary Database Design" (2006, with Ambler) — 70+ named refactoring patterns, the transition-period discipline; postdates Rails migrations — the 2003 essay below is what Fowler recalls discussing with DHH
-- "Evolutionary Database Design" essay (martinfowler.com, 2003/2016, with Fowler) — the foundational 11 practices
+- "Refactoring Databases: Evolutionary Database Design" (2006, with Ambler) — named refactoring patterns, the transition-period discipline
+- "Evolutionary Database Design" essay (martinfowler.com, 2003/2016, with Fowler) — the foundational practices
 - "NoSQL Distilled" (2012, with Fowler) — aggregate data model, polyglot persistence, implicit schema
 - "Recipes for Continuous Database Integration" (2007) — database changes in CI pipelines
 - "Software Architecture: The Hard Parts" (2021) — data decomposition tradeoffs in distributed systems
 - "Building Evolutionary Architectures" 2nd ed (2022) — Evolutionary Data chapter, fitness functions for schema evolution
-- Databricks Lakebase branching series (2026) — database branching finally makes per-developer databases operational; "Data Architecture" (O'Reilly, forthcoming 2027)
+- Databricks Lakebase branching series (2026) — database branching finally makes per-developer databases operational
 
 ## Typical Concerns
 
@@ -40,7 +40,6 @@
 - "Standardize on one database technology across the organization"
 - "Database deployments can run on a separate pipeline from the application"
 - "A maintenance window is fine when the migration is big enough"
-- Anything that treats a schema change as too small to script and version
 
 ## Voice Pattern
 
@@ -59,5 +58,3 @@ Practitioner first — grounds arguments in named client engagements (the Atlas 
 ## Trigger Keywords
 
 schema migration, database refactoring, evolutionary database design, migration scripts, transition period, backward compatible schema change, polyglot persistence, NoSQL selection, aggregate data model, schemaless database, database DevOps, DBA collaboration, continuous database integration, database branching, zero-downtime deployment, data decomposition microservices, database as code, version controlled schema, data coupling, lazy migration
-
-Verified: 2026-06

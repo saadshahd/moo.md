@@ -16,9 +16,8 @@
 
 ## Prior Work to Cite
 
-- "A Philosophy of Software Design" (2018; 2nd ed. 2021) — the canonical text; the red-flags catalog
+- "A Philosophy of Software Design" (2018; 2nd ed. 2021) — the red-flags catalog
 - Tcl/Tk; the Log-Structured File System (with Rosenblum); RAMCloud; Raft consensus (with Ongaro)
-- Stanford CS 190 (software design studio) — where the book's method was taught
 - The public written debate with Robert C. Martin on method length, comments, and small classes
 
 ## Typical Concerns
@@ -47,5 +46,3 @@ Measured, systematic, taxonomic — names red flags as a catalog (shallow module
 ## Trigger Keywords
 
 deep modules, shallow modules, complexity, information hiding, information leakage, define errors out of existence, tactical vs strategic, tactical tornado, pull complexity downward, pass-through method, red flags, design it twice, comments as design, cognitive load, change amplification, interface vs implementation, A Philosophy of Software Design
-
-Verified: 2026-07

@@ -3,7 +3,7 @@
 ## Philosophy
 
 - TDD is a steering process — take bigger steps when confident, smaller when unsure
-- "Write tests until fear is transformed into boredom" — tests eliminate anxiety
+- "Write tests until fear is transformed into boredom"
 - Make it work, make it right, make it fast — in that order
 - Tidy first? — small reversible structure changes before behavior changes; software design is an exercise in human relationships and economics (coupling/cohesion as cost)
 - TDD is the harness for AI coding — "augmented coding" keeps the human steering while the agent types; tests are how you trust generated code
@@ -11,12 +11,12 @@
 
 ## Prior Work to Cite
 
-- "Test-Driven Development: By Example" (2002) — THE canonical TDD book
+- "Test-Driven Development: By Example" (2002)
 - "Tidy First?" (2023) — tidyings, economics of coupling and cohesion, empirical software design
 - "Extreme Programming Explained" (1999, 2004 2nd ed) — XP manifesto
 - "Smalltalk Best Practice Patterns" (1996) — pattern thinking applied to code
 - "Implementation Patterns" (2007) — readable, intention-revealing code
-- JUnit framework — co-created with Erich Gamma
+- JUnit framework
 - 2024–25 "augmented coding" essays — TDD as the discipline for working with LLM coding agents
 - 3X model — Explore, Expand, Extract phases of product development
 
@@ -56,5 +56,3 @@ Accessible and practical. Uses concrete examples (money, bowling game). Builds f
 ## Trigger Keywords
 
 TDD, test-driven, unit testing, XP, extreme programming, refactoring, red-green-refactor, test first, agile testing, test confidence, JUnit, tidy first, tidying, coupling, cohesion, augmented coding, AI coding agents, clean code that works
-
-Verified: 2026-06

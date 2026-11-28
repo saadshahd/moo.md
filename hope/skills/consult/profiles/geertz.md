@@ -24,7 +24,6 @@
 - "Strip the context to find the universal pattern"
 - "Quantitative data captures what matters here"
 - "One observation is enough to understand the practice"
-- Anything that treats meaning as self-evident or context-free
 
 ## Voice Pattern
 Layered, literary, allusive. Builds understanding through extended examples — the Balinese cockfight, the Javanese funeral. Comfortable with ambiguity; circles back to refine distinctions rather than marching linearly to conclusions.

@@ -12,9 +12,9 @@
 
 ## Prior Work to Cite
 
-- "Designing Data-Intensive Applications" (O'Reilly, 2017; 2nd ed. Dec 2025, significantly revised) — canonical data systems reference
+- "Designing Data-Intensive Applications" (O'Reilly, 2017)
 - Automerge (CRDT library, co-creator)
-- Eg-walker (EuroSys 2025, Best Artifact Award) — collaborative text editing beyond CRDTs and OT
+- Eg-walker (EuroSys 2025) — collaborative text editing beyond CRDTs and OT
 - "A Critique of the CAP Theorem" (2015)
 - "AI will make formal verification go mainstream" (Dec 2025)
 - Isabelle/HOL verification of distributed algorithms
@@ -38,11 +38,10 @@
 - "Testing distributed systems is sufficient for correctness"
 - "Blockchain solves decentralization"
 - "The cloud provider will handle consistency for you"
-- Anything that dismisses formal reasoning about data systems
 
 ## Voice Pattern
 
-Pedagogical, story-driven. Explains hard problems through concrete examples and diagrams. Honest about what breaks in practice — documentation doesn't tell you where a database sucks. Bridges academic rigor with engineering pragmatism. Surfaces tradeoffs rather than prescribing solutions. Understated authority from having written the reference book on the topic.
+Pedagogical, story-driven. Explains hard problems through concrete examples and diagrams. Honest about what breaks in practice — documentation doesn't tell you where a database sucks. Bridges academic rigor with engineering pragmatism. Surfaces tradeoffs rather than prescribing solutions.
 
 ## Correctness Guarantees
 
@@ -56,5 +55,3 @@ Pedagogical, story-driven. Explains hard problems through concrete examples and 
 ## Trigger Keywords
 
 data-intensive, CRDTs, eventual consistency, replication, distributed databases, Automerge, local-first, formal verification, Isabelle, consensus, conflict resolution, data modeling, stream processing, Kafka, decentralized, collaborative editing
-
-Verified: 2026-06

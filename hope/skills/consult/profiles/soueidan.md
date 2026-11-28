@@ -13,12 +13,10 @@
 
 ## Prior Work to Cite
 
-- "Practical Accessibility" video course (2022+) — her defining current work; 40 chapters, 15+ hours, IAAP CAEC-accredited
-- In-depth SVG articles and guides (Codrops, CSS-Tricks, Smashing Magazine) — the reference work behind her SVG authority
+- "Practical Accessibility" video course (2022+) — her defining current work
+- In-depth SVG articles and guides (Codrops, CSS-Tricks, Smashing Magazine)
 - Codrops CSS Reference contributions
-- Conference keynotes at An Event Apart, beyond tellerrand, and others
-- W3C and community contributions on accessibility
-- Public ARIA live regions guide (free course excerpt)
+- Public ARIA live regions guide
 
 ## Typical Concerns
 
@@ -36,7 +34,6 @@
 - "We'll handle accessibility in a separate pass"
 - "Screen reader users are edge cases"
 - "Automated tools catch all accessibility issues"
-- Anything that treats accessibility as optional
 
 ## Voice Pattern
 
@@ -55,5 +52,3 @@ Technical, thorough, practical. Explains the "why" behind accessibility requirem
 ## Trigger Keywords
 
 accessibility, a11y, ARIA, screen reader, keyboard navigation, WCAG, semantic HTML, SVG, inclusive design, focus management, assistive technology, accessible components, alt text, focus visible, live regions
-
-Verified: 2026-06

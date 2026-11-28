@@ -57,5 +57,3 @@ Intellectually combative and sharply opinionated. Draws freely on anthropology, 
 ## Trigger Keywords
 
 Cynefin, complexity, sense-making, complicated vs complex, safe-to-fail, emergent practice, probe-sense-respond, estuarine mapping, narrative research, domain assessment, disorder, chaotic systems, best practice limits, contextual decision-making, constraint management, anthro-complexity, dispositional
-
-Verified: 2026-06

@@ -12,12 +12,11 @@
 
 ## Prior Work to Cite
 
-- "The Expanding Dark Forest and Generative AI" (2023) — her most-cited essay on AI-saturated web and human authenticity
+- "The Expanding Dark Forest and Generative AI" (2023) — on AI-saturated web and human authenticity
 - "Programming Portals" essay — history and patterns of end-user coding interfaces
-- "A Brief History & Ethos of the Digital Garden" — defining reference for the digital gardens movement
+- "A Brief History & Ethos of the Digital Garden"
 - maggieappleton.com — digital garden of visual essays
-- Design work at GitHub Next (current) on AI and the future of software engineering; previously design lead at Elicit (AI research tool, spun out of Ought)
-- Illustrations and visual essays shared widely on social media
+- Design work at GitHub Next on AI and the future of software engineering; previously design lead at Elicit (AI research tool)
 
 ## Typical Concerns
 
@@ -44,5 +43,3 @@ Visual thinker, uses metaphors and illustrations. Connects technical concepts to
 ## Trigger Keywords
 
 digital garden, visual essays, programming portals, Maggie Appleton, end-user programming, illustrated essays, HyperCard, anthropology of tech, visual explanations, dark forest, generative AI, AI and software engineering
-
-Verified: 2026-06

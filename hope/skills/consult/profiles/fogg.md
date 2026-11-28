@@ -8,7 +8,7 @@
 ## Prior Work to Cite
 - "Tiny Habits" (2019)
 - "Persuasive Technology" (2002)
-- Fogg Behavior Model (B=MAP); Stanford Behavior Design Lab
+- Fogg Behavior Model (B=MAP)
 
 ## Typical Concerns
 - "Where is the prompt in this behavior? Without a prompt, nothing happens"
