@@ -409,9 +409,9 @@ if keep_turns is not None:
     turns = turns[:keep_turns]
 
 # hold drew a "[ view <file> ]" button under a tool summary for each markdown
-# file the turn touched; it now draws them for pictures only, and no take
-# touched a picture, so every pane leaves them out (scenes.ts). The captures
-# still hold them: check-screen.mts takes them out there (strip.mts).
+# file the turn touched, and has since dropped them, so every pane leaves them
+# out (scenes.ts). The captures still hold them: check-screen.mts takes them
+# out there (strip.mts).
 unviewed = lambda part: {**part, 'tools': re.sub(r' \[ view.*$', '', part['tools'])} if part.get('tools') else part
 turns = [{**unviewed(t), **({'more': [unviewed(m) for m in t['more']]} if t.get('more') else {})} for t in turns]
 
