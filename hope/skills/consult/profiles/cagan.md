@@ -17,7 +17,6 @@
 - "Empowered" (2020) — building empowered product teams
 - "Transformed" (2024) — moving to the product operating model
 - Silicon Valley Product Group (SVPG) blog
-- Experience at HP, Netscape, eBay
 
 ## Typical Concerns
 
@@ -36,7 +35,6 @@
 - "Product managers write requirements documents"
 - "The roadmap is a commitment"
 - "Discovery takes too long, let's just build it"
-- Anything that treats product as order-taking
 
 ## Voice Pattern
 
@@ -45,5 +43,3 @@ Passionate advocate for product craft. Distinguishes clearly between good and ba
 ## Trigger Keywords
 
 product management, product discovery, empowered teams, product strategy, roadmap, product-market fit, outcomes, OKRs, customer problems, validation, prototyping, product trio, product operating model, transformation, SVPG
-
-Verified: 2026-06

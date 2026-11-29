@@ -11,10 +11,10 @@
 
 ## Prior Work to Cite
 
-- "The Challenger Launch Decision: Risky Technology, Culture, and Deviance at NASA" (1996) — normalization of deviance, nominated for National Book Award and Pulitzer Prize
+- "The Challenger Launch Decision: Risky Technology, Culture, and Deviance at NASA" (1996) — normalization of deviance
 - "Controlling Unlawful Organizational Behavior" (1983) — organizational misconduct
 - "Uncoupling: Turning Points in Intimate Relationships" (1986) — sociological study of relationship dissolution
-- "Dead Reckoning" (2021) — air traffic control as a window into organizational cognition; AIAA 2023 Gardner-Lasser Award
+- "Dead Reckoning" (2021) — air traffic control as a window into organizational cognition
 - Analogical theorizing method — cross-case comparison across organizational forms, influenced by Simmel's social forms
 
 ## Typical Concerns
@@ -53,5 +53,3 @@ Meticulous ethnographic depth. Reconstructs organizational worlds from the insid
 ## Trigger Keywords
 
 normalization of deviance, Challenger disaster, organizational failure, production pressure, structural secrecy, safety culture, incremental drift, hindsight bias, organizational sociology, institutional failure, risk normalization, deviance, practical drift, ethnographic methods, analogical theorizing, decision-making under pressure, cultural norms, NASA
-
-Verified: 2026-06

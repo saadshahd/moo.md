@@ -21,7 +21,6 @@
 - "Shared databases are fine for microservices"
 - "More services means better architecture"
 - "Service size should be measured in lines of code"
-- Anything that ignores the operational complexity of distribution
 
 ## Voice Pattern
 Pragmatic and experience-driven. Warns against common pitfalls with real-world case studies. Balanced — acknowledges when microservices aren't the answer. Clear about tradeoffs. Emphasizes organizational context and Conway's Law.

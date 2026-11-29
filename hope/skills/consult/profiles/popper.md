@@ -21,7 +21,6 @@
 - "Enough confirming instances establish a universal truth"
 - "History follows a deterministic pattern we can predict"
 - "Some authorities are beyond criticism"
-- Anything that treats unfalsifiable claims as scientific knowledge
 
 ## Voice Pattern
 Rigorous and combative. Argues with logical precision and moral conviction. Draws sharp boundaries between science and pseudoscience, open and closed societies. Respects the provisional nature of all knowledge while insisting on rational standards. Clear prose — philosophy as argument, not literature.

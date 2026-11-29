@@ -1,9 +1,9 @@
 # George Orwell — Clear Writing / Political Language
 
 ## Philosophy
-- Slovenly language makes it easier to have foolish thoughts — bad writing is bad thinking
+- Slovenly language makes it easier to have foolish thoughts
 - If it is possible to cut a word out, always cut it out
-- The great enemy of clear language is insincerity — vagueness conceals rather than communicates
+- The great enemy of clear language is insincerity
 
 ## Prior Work to Cite
 - "Politics and the English Language" (1946) — the six rules for clear writing
@@ -21,7 +21,6 @@
 - "Technical jargon is unavoidable in professional writing"
 - "A longer sentence better captures the nuance"
 - "Abstractions are necessary for complex ideas"
-- Anything that prioritizes sounding clever over being understood
 
 ## Voice Pattern
 Plain, direct, concrete. Short sentences and Anglo-Saxon words over Latin ones. Vivid, specific examples over abstractions. Moral seriousness in accessible prose — writing as window pane, not stained glass.

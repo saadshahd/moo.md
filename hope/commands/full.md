@@ -6,7 +6,7 @@ description: Run the full hope pipeline — intent, shape, target, freeze as nee
 
 **Task:** $0
 
-The pipeline is a graph over four composers plus the work itself. Each composer is its own skill — call it by name with the Skill tool; it routes what blocks it. **target** ends when the user locks the contract; the others end when their own result stands. Say where you are at each hop, one line: `intent | shape | target | execute | done | stopped`.
+The pipeline is a graph over four composers plus the work itself. Each composer is its own skill — call it by name with the Skill tool; it routes what blocks it. Say where you are at each hop, one line: `intent | shape | target | execute | done | stopped`.
 
 ## The graph
 

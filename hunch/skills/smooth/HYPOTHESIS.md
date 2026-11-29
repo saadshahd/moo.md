@@ -6,7 +6,7 @@ Graduate when the person keeps 3 of the first 5 fixes, and each kept fix's count
 
 ### 2026-10-26 — founding
 
-- Asked for after a loop someone else runs at 3am: "audit my development work in the last 24h, identify bottlenecks that slowed down my velocity, and propose improvements". harvest was judged the wrong shape: one session, moo's standard, issues for moo's builders.
+- Asked for after a loop someone else runs at 3am: "audit my development work in the last 24h, identify bottlenecks that slowed down my velocity, and propose improvements". A skill that reads one session against moo's standard and files issues for moo's builders was judged the wrong shape.
 - The subject is the agent and the project, never the person's own habits or user-level files.
 - One fix, never a report: a list of ten is an artifact nobody owns. The fix waits on a branch, so the checked-out tree and any work in it stay untouched; keeping it is a merge, dropping it a branch delete.
 - A script counts, the model only fixes: the pick is deterministic and the trend is a recount, so the "smoother every day" claim does not rest on the model's word. The last fix's commit carries its signal, group and count; no other state is kept.

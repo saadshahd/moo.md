@@ -56,8 +56,7 @@
 //   verb, time and tokens (tools/gen.py chrome_of()).
 // - Removed: hold's "[ view ]" buttons under a tool summary, and the strip
 //   Claude Code drew down the right edge where they did not fit their row.
-//   hold now draws them for pictures only, and no take touched a picture
-//   (tools/gen.py).
+//   hold has since dropped them (tools/gen.py).
 // - Removed from each dialog: its key hints, as "Enter to select · ↑/↓ to
 //   navigate · Esc to cancel", the "Chat about this" row and the rule above
 //   it, and "Notes: press n to add notes"; notes typed still show. No take

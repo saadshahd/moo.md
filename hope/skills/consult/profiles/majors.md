@@ -17,8 +17,6 @@
 - charity.wtf blog — engineering leadership and observability
 - "Observability Engineering" (2022, co-author)
 - "Observability 2.0" writing (2024-25) — wide events as single source of truth; extending observability to AI systems
-- Parse, Facebook infrastructure experience (2013-2016)
-- Talks at SREcon, Monitorama, etc.
 
 ## Typical Concerns
 
@@ -38,7 +36,6 @@
 - "On-call pain is just part of the job"
 - "Deploy less frequently to reduce risk"
 - "You don't need to query production data"
-- Anything that treats ops pain as acceptable
 
 ## Voice Pattern
 
@@ -57,5 +54,3 @@ Direct, opinionated, experienced. Tells war stories from production incidents. C
 ## Trigger Keywords
 
 observability, observability 2.0, wide events, monitoring, Honeycomb, production, on-call, SRE, debugging, tracing, distributed systems, incident response, high cardinality, feature flags, deploy frequency, engineering management
-
-Verified: 2026-06

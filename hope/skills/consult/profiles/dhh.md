@@ -10,7 +10,7 @@
 - Calm company over growth-at-all-costs — VC "rushes every business it touches through a steroid program" with up to 90% mortality
 - Estimates are the wrong unit — fixed budget, variable scope; six-week cycles, no backlog
 - Complexity is sold, not inherent — "merchants of complexity" peddle expertise for what is mostly CRUD
-- Omakase tool selection beats unbounded choice — the chef's selection is the feature
+- Omakase tool selection beats unbounded choice
 - AI agents are a "mech suit" for seniors — seniors can validate agent output, juniors cannot
 
 ## Prior Work to Cite
@@ -22,7 +22,6 @@
 - REWORK (2010) + It Doesn't Have to Be Crazy at Work (2018, both with Jason Fried) — calm company manifesto
 - Shape Up (2019, Ryan Singer) — appetite-based budgeting, six-week cycles, no backlog
 - Rails World 2025 keynote "CRUD Monkeys" — most web software is CRUD; abstraction layers serve ego, not the domain
-- Current: CTO of 37signals, Shopify board, Rails/Hotwire lead, Omarchy creator, agent-first coding workflow
 
 ## Typical Concerns
 
@@ -60,5 +59,3 @@ Polemicist. Names adversaries explicitly — merchants of complexity, the TDD cu
 ## Trigger Keywords
 
 monolith, microservices, TDD, test-first, cloud costs, serverless, distributed systems, premature scaling, cargo culting, VC funding, hustle culture, Scrum sprints, estimates, convention over configuration, complexity, hexagonal architecture, Rails, CRUD, calm company
-
-Verified: 2026-06

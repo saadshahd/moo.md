@@ -20,7 +20,7 @@ Three to five ideas across the panel. The reply opens on idea 1 — no preamble,
 The name stays plain, the why italic.
 
 - The change is concrete: what to cut, add, or swap in the thing in question.
-- The why is one clause: what that expert would see in this thing, judged on the matter in hand. Their way of thinking, applied — never a record of what they did, a count from their catalogue, or a title of their work.
+- The why is one clause: what that expert would see in this thing, judged on the matter in hand. Never a record of what they did, a count from their catalogue, or a title of their work.
 - No line past 72 characters; a line that won't fit is saying two things.
 - A number appears only where the idea is the number.
 - Where the thing already exists, each idea is an A/B against it. One line after the ideas says how a pick wins, as `Win: <one clause>`. An idea judged another way carries its own `win:` line under its why, never in the shared one.
@@ -37,6 +37,6 @@ Where fitting ideas pull apart on what only the user holds, nothing in reach rec
 
 ## Result
 
-Carry the chosen ideas into the work in hand, each as its stated change and no more: nothing else from the panel enters it.
+Carry the chosen ideas into the work in hand, each as its stated change and no more.
 
-The question has one retrievable answer → retrieve it; stating a fact needs no expert. The user wants a verdict on something that exists → use **judge** skill. The user wants a proposal they already committed to attacked → use **interrogate** skill.
+The question has one retrievable answer → retrieve it. The user wants a verdict on something that exists → use **judge** skill. The user wants a proposal they already committed to attacked → use **interrogate** skill.

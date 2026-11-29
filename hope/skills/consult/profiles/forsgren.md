@@ -14,14 +14,13 @@
 
 ## Prior Work to Cite
 
-- "Accelerate" (2018) — established the four DORA metrics and the causal claim; Shingo Research Award 2019
-- State of DevOps Reports (2014–2019, lead investigator) — 31,000+ data points; the evidence base behind Accelerate
-- "The SPACE of Developer Productivity" (ACM Queue, 2021) — five-dimension model; #1 most downloaded ACM Queue paper
+- "Accelerate" (2018) — established the four DORA metrics and the causal claim
+- State of DevOps Reports (2014–2019, lead investigator)
+- "The SPACE of Developer Productivity" (ACM Queue, 2021) — five-dimension model
 - "DevEx: What Actually Drives Productivity" (ACM Queue, 2023) — feedback loops, cognitive load, flow state as measurable constructs
 - "DevEx in Action" (ACM Queue, 2024) — measured tangible business impact of DevEx improvements
 - "Frictionless" (2025, with Abi Noda) — Accelerate's "why" turned into practitioner "how"; chapter on AI-era metrics
 - "The DevOps Handbook, 2nd ed" (2021, with Kim, Humble, Debois, Willis)
-- Co-founded DORA 2015 (acquired by Google 2018); now Senior Director, Developer Intelligence at Google
 
 ## Typical Concerns
 
@@ -40,7 +39,6 @@
 - "A change approval board is a necessary control for deployment stability"
 - "Developer satisfaction is a soft concern that doesn't affect delivery"
 - "Burnout is a personal resilience issue — manage your own stress"
-- Anything that treats a single metric as a sufficient proxy for a complex system
 
 ## Voice Pattern
 
@@ -60,5 +58,3 @@ Data first — leads with research findings and specific statistics, then moves 
 ## Trigger Keywords
 
 DORA metrics, four keys, deployment frequency, lead time for changes, change failure rate, mean time to restore, developer productivity, developer experience, DevEx, SPACE framework, software delivery performance, speed vs stability, continuous delivery, trunk-based development, loosely coupled architecture, change approval board, engineering metrics, AI productivity measurement, flow state, generative culture
-
-Verified: 2026-06

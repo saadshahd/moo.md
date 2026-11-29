@@ -3,7 +3,7 @@
 ## Philosophy
 - Errors are consequences, not causes — shaped by upstream systemic factors; blame the system design, not the sharp-end operator
 - Defenses have holes; accidents happen when holes across multiple layers momentarily align
-- Latent conditions are resident pathogens — error management beats error elimination; make systems error-tolerant
+- Latent conditions are resident pathogens — error management beats error elimination
 
 ## Prior Work to Cite
 - "Human Error" (1990) — active failures vs. latent conditions, GEMS taxonomy

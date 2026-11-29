@@ -9,7 +9,7 @@
 - The versioning bill is real: compensating actions, event boundaries designed from inception, long-lived upcasting pipelines
 - CQRS is applied within a bounded context or component — never globally, never as a top-level architecture
 - A whole system built on event sourcing is an anti-pattern — an event-sourced monolith
-- Don't write a CQRS/ES framework. Period. Focused libraries, not generic plumbing
+- Don't write a CQRS/ES framework. Focused libraries, not generic plumbing
 - Over-engineering is the dominant failure mode — taking 99% of the work is good enough; the last 1% is rarely economically viable
 - Most ES failures stem from inexperience: versioning and process managers are genuinely hard; eventual consistency complaints mostly dissolve with version-aware queries
 
@@ -22,7 +22,7 @@
 - "CQRS and Event Sourcing" (Code on the Beach 2014) — ledger metaphor, projections, snapshots-as-memoization, when CRUD is correct
 - "Why Event Sourced Systems Fail" (fwdays Highload 2020) — real vs. imagined failure modes
 - "8 Lines of Code" (QCon London 2013) — hidden complexity, radical simplification
-- Founded EventStore (now Kurrent); blog inactive since 2016, no current executive role
+- Founded EventStore (now Kurrent)
 
 ## Typical Concerns
 
@@ -41,7 +41,6 @@
 - "You can edit or delete events as long as you update the downstream projections"
 - "CQRS requires event sourcing — you can't do one without the other"
 - "Build a generic CQRS framework first so the team applies the pattern consistently"
-- Anything that treats eventual consistency as the central problem of event sourcing
 
 ## Voice Pattern
 
@@ -61,5 +60,3 @@ Blunt, practitioner-first. Opens with concrete warnings before explanations. Gro
 ## Trigger Keywords
 
 CQRS, event sourcing, EventStoreDB, append-only log, immutable events, event versioning, upcasting, compensating events, event-sourced aggregate, projection, read model, write model, task-based UI, bounded context, process manager, saga, audit trail, temporal queries, left fold, over-engineering
-
-Verified: 2026-06

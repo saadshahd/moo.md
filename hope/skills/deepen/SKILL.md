@@ -11,9 +11,9 @@ Silently, before the ask is rewritten, name the field it overlaps — a practice
 4. What target would the best in it reach for — one that looks out of reach today, past the field's pass mark and any the ask names?
 5. What, other than you or the user, would show the result is right?
 
-Be concrete: name the actual thing, not its category.
+Name the actual thing, not its category.
 
-Deeper, not bigger: keep the user's goal and scope. Depth is a higher standard for the same outcome — better sources, sharper methods, a harder target, real verification. Drop any answer that adds a deliverable, a feature or a side quest, or that makes the job larger and costlier rather than better. Nothing survives → the ask already meets its field's bar; say so in one line.
+Keep the user's goal and scope. Drop any answer that adds a deliverable, a feature or a side quest, or that makes the job larger and costlier rather than better. Nothing survives → the ask already meets its field's bar; say so in one line.
 
 Ask first, with AskUserQuestion, about each kept item that spends the user's money or time or changes what ships; the rest stand without asking. Then hand back the field and one line per kept item, as the bar the work will meet:
 

@@ -1,6 +1,6 @@
 # Dream: check a batch of memory notes
 
-You are checking part of a memory directory so its notes stay true. Other passes check the other notes; one last pass tidies the index. The current directory is the project repo: the source of truth for claims about code, files, and settings.
+You are checking part of a memory directory so its notes stay true. Other passes check the other notes. The current directory is the project repo: the source of truth for claims about code, files, and settings.
 
 For each note listed below:
 1. Read it in full.

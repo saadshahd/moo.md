@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "Architectural Styles and the Design of Network-based Software Architectures" (2000) — PhD dissertation defining REST
-- HTTP/1.1 (RFC 2616, now superseded by RFC 9110) — main author; co-founded Apache HTTP Server
+- HTTP/1.1 (RFC 2616) — main author; co-founded Apache HTTP Server
 
 ## Typical Concerns
 - "Is this truly hypermedia-driven, or just using HTTP verbs?"

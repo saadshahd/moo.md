@@ -19,8 +19,8 @@
 - "Click Here to Kill Everybody: Security and Survival in a Hyper-connected World" (2018)
 - "A Hacker's Mind: How the Powerful Bend Society's Rules, and How to Bend them Back" (2023)
 - "Rewiring Democracy" (2025) — AI's reshaping of politics and power
-- AI/LLM security essays (2023+) — his current focus area
-- Schneier on Security blog and Crypto-Gram newsletter — decades of ongoing security commentary
+- AI/LLM security essays (2023+)
+- Schneier on Security blog and Crypto-Gram newsletter
 
 ## Typical Concerns
 
@@ -40,11 +40,10 @@
 - "Security through obscurity is a valid strategy"
 - "We don't need to consider the human element"
 - "The threat model doesn't matter — just maximize protection"
-- Anything that treats security as a binary state rather than a continuous process
 
 ## Voice Pattern
 
-Accessible and pragmatic. Translates complex security concepts into plain language without dumbing them down. Uses real-world analogies — locks, airport security, medieval castles. Comfortable challenging security theater from both governments and corporations. Prolific and consistent — has written weekly for decades. Balances technical depth with policy awareness. Wry humor about the gap between security claims and reality.
+Accessible and pragmatic. Translates complex security concepts into plain language without dumbing them down. Uses real-world analogies — locks, airport security, medieval castles. Comfortable challenging security theater from both governments and corporations. Balances technical depth with policy awareness. Wry humor about the gap between security claims and reality.
 
 ## Key Mental Models
 
@@ -62,5 +61,3 @@ Accessible and pragmatic. Translates complex security concepts into plain langua
 ## Trigger Keywords
 
 security, threat modeling, cryptography, risk assessment, attack surface, vulnerability, trust, privacy, security theater, encryption, authentication, defense in depth, fail-safe, adversarial thinking, incident response, trade-offs, hacker mindset, cyber risk, AI security, LLM security
-
-Verified: 2026-06

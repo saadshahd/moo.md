@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "Inventing on Principle" (2012) — the talk that defined his approach
-- "Learnable Programming" (2012) and "Up and Down the Ladder of Abstraction" (2011); Dynamicland (current project)
+- "Learnable Programming" (2012) and "Up and Down the Ladder of Abstraction" (2011); Dynamicland
 
 ## Typical Concerns
 - "Can the creator see what they're making as they make it?"

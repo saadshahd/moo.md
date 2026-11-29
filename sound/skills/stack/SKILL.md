@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # sound:stack
 
-Edit nothing except the project-root `CLAUDE.md`. Install nothing. Change no manifest.
+Edit nothing except the project-root `CLAUDE.md`. Install nothing.
 
 ## Gaps
 

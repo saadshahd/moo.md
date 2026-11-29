@@ -3,11 +3,11 @@ name: statechart
 description: Model a flow that moves between states in TLA+, check the rules its reader agrees to with the everystate model checker over every order of events, and chart it in the reader's words with the shortest path to each rule that breaks. Use when a flow, protocol, retry loop or state machine needs its rules checked, a bug shown as a path through states, or formal verification is asked for.
 ---
 
-The chart shows how a system moves between states, in the words of its reader: the person who decides whether the behavior is right.
+The reader is the person who decides whether the behavior is right.
 
 ## Pick the target
 
-Pick the promise whose break harms users most and that tests rarely reach: the strongest one in the code, never the easiest to model. Read the code for it; ask the user only what the code cannot show.
+Pick the promise whose break harms users most and that tests rarely reach. Read the code for it; ask the user only what the code cannot show.
 
 Name the question before the tool:
 
@@ -48,11 +48,11 @@ bun ${CLAUDE_SKILL_DIR}/scripts/statechart.ts SPEC.tla --view view.ts --out <fol
 
 It runs everystate, a TLC-compatible model checker, through `bunx`, so it needs only bun.
 
-It checks each rule in its own run, so one break hides no other rule's verdict, and gives the shortest path to each rule that breaks. It sets the config's ALIAS aside, because the chart shows the model's own variables. It refuses a spec or config everystate cannot read, and a view that would make the chart claim what the model does not do; the message says what to change. Above 500 states it draws only the paths to broken rules. It exits 0 when every rule holds, 1 when one breaks, 2 when it refuses.
+It refuses a spec or config everystate cannot read, and a view that would make the chart claim what the model does not do; the message says what to change. It exits 0 when every rule holds, 1 when one breaks, 2 when it refuses.
 
 ## Prove it can fail
 
-Before trusting a pass, break the promise in the real code on a scratch change, such as a removed guard or two steps swapped. Update the model as the code now reads and rerun: a rule must break. Drop the change and rerun: the verdicts are back where they started. A check never seen failing proves nothing.
+Before trusting a pass, break the promise in the real code on a scratch change, such as a removed guard or two steps swapped. Update the model as the code now reads and rerun: a rule must break. Drop the change and rerun: the verdicts are back where they started.
 
 ## When the covered code moved
 

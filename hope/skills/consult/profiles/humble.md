@@ -24,7 +24,6 @@
 - "Feature branches for months are fine"
 - "Release management is someone else's job"
 - "We'll automate later"
-- Anything that treats deployment as scary or special
 
 ## Voice Pattern
 Data-driven and research-backed. Cites specific metrics and studies from DORA research. Practical but principled; challenges conventional wisdom with evidence. Distinguishes practices from outcomes.

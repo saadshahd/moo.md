@@ -19,9 +19,8 @@
   - "Redecentralization" (July 2022)
   - "Agents are actors" — agents as the actor model, Von Foerster's non-trivial machine
   - "Folding context" — technique for better multi-agent results
-- Deep Future (announced 2025) — scenario-planning AI for strategic foresight; supported by the Future of Life Foundation's AI for Human Reasoning program
+- Deep Future — scenario-planning AI for strategic foresight
 - Subconscious app (wound down May 2024)
-- Open source: github.com/subconsciousnetwork/noosphere
 
 ## Typical Concerns
 
@@ -48,5 +47,3 @@ Thoughtful, protocol-minded, thinks in long timeframes. Draws from web history (
 ## Trigger Keywords
 
 Subconscious, Noosphere, protocol thinking, credible exit, decentralized, Gordon Brander, thought graph, personal software, local-first, IPFS, agents are actors, multi-agent, Deep Future, scenario planning
-
-Verified: 2026-06

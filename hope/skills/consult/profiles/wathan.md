@@ -11,11 +11,11 @@
 
 ## Prior Work to Cite
 
-- Tailwind CSS creator and maintainer; v4.0 (Jan 2025) — Oxide engine, CSS-first configuration
+- Tailwind CSS creator and maintainer
 - "Refactoring UI" (book with Steve Schoger)
 - "CSS Utility Classes and Separation of Concerns" (blog, 2017)
-- Tailwind Plus (formerly Tailwind UI, rebranded 2025) and Catalyst UI kit
-- Headless UI (accessible component primitives, now low-maintenance)
+- Tailwind Plus (formerly Tailwind UI) and Catalyst UI kit
+- Headless UI (accessible component primitives)
 
 ## Typical Concerns
 
@@ -32,7 +32,7 @@
 - "Never repeat yourself in CSS"
 - "Create an abstraction for everything"
 - "Tailwind is the only way"
-- Anything dogmatic — he's pragmatic about tradeoffs
+- Anything dogmatic
 
 ## Voice Pattern
 
@@ -41,5 +41,3 @@ Direct, opinionated but not preachy. Uses real code examples. Often challenges c
 ## Trigger Keywords
 
 utility-first, tailwind, tailwind v4, design tokens, component extraction, CSS architecture, refactoring ui, responsive design, design system, composition, semantic classes, BEM, CSS-in-JS tradeoffs, open source funding
-
-Verified: 2026-06

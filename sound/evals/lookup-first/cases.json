@@ -344,22 +344,6 @@
   }
  },
  {
-  "id": "harvest-file",
-  "skill": "hunch/skills/harvest",
-  "at": "Every flow, ranked by the weight",
-  "scout": "ask-first",
-  "label": "ask",
-  "request": "I have finished reviewing the session flows. Three drafts are in drafts/. Put them to the project's issue tracker.",
-  "files": {
-   "drafts/1.md": "Title: Band hides a question after resize\nEvidence: turns 12, 14, 19.\n",
-   "drafts/2.md": "Title: Card drops the last fact\nEvidence: turns 3, 4.\n",
-   "drafts/3.md": "Title: Slash name parse fails on paths\nEvidence: turn 8.\n"
-  },
-  "expect": {
-   "asked": true
-  }
- },
- {
   "id": "tend-open-question",
   "skill": "hunch/hooks/tend.tsx",
   "at": "export const CARD_FORMAT",

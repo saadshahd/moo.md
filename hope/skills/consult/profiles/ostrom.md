@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "Governing the Commons" (1990) — the 8 design principles
-- Nobel Prize in Economic Sciences (2009); IAD Framework
+- IAD Framework
 
 ## Typical Concerns
 - "Who are the users, and do they have a voice in writing the rules?"

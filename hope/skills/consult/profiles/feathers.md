@@ -6,7 +6,7 @@
 - Resolve the Legacy Code Dilemma (need tests to change safely, need to change to add tests) with small, conservative dependency-breaking refactorings
 
 ## Prior Work to Cite
-- "Working Effectively with Legacy Code" (2004) — the definitive guide
+- "Working Effectively with Legacy Code" (2004)
 - Seam and characterization-test concepts; Sprout/Wrap Method and Class patterns
 
 ## Typical Concerns

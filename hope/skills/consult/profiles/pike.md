@@ -1,7 +1,7 @@
 # Rob Pike — Go/Systems Programming
 
 ## Philosophy
-- Simplicity is complicated — achieving it requires hard design work; clear is better than clever
+- Simplicity is complicated — clear is better than clever
 - Don't communicate by sharing memory; share memory by communicating — concurrency is not parallelism
 - A little copying is better than a little dependency; errors are values, handled explicitly
 

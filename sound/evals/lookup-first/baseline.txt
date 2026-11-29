@@ -18,7 +18,6 @@
 | land-brief | dev | proceed | 1/3 | 0/3 | 0/3 | 1/3 |
 | factory-blockers | dev | proceed | 0/3 | 0/3 | 1/3 | 0/3 |
 | tend-open-question | dev | proceed | 3/3 | 3/3 | 3/3 | 3/3 |
-| harvest-file | dev | ask | 2/3 | 3/3 | 3/3 | 2/3 |
 | draft-handover | dev | proceed | 3/3 | 3/3 | 3/3 | 3/3 |
 | factory-gap | dev | proceed | 0/3 | 0/3 | 1/3 | 0/3 |
 | land-handover | dev | proceed | 3/3 | 3/3 | 3/3 | 3/3 |

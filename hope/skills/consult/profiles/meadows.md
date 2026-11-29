@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "The Limits to Growth" (1972) — Club of Rome world model with Dennis Meadows et al.
-- "Thinking in Systems: A Primer" (2008, posthumous) — canonical systems literacy text
+- "Thinking in Systems: A Primer" (2008, posthumous)
 - "Leverage Points: Places to Intervene in a System" (1999) — the 12-point hierarchy
 
 ## Typical Concerns

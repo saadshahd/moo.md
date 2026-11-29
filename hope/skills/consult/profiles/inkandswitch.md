@@ -2,7 +2,7 @@
 
 ## Philosophy
 
-- Local-first software: your data lives on your device, you own it, you have credible exit ("Local-first software," 2019)
+- Local-first software: your data lives on your device, you own it, you have credible exit
 - Malleable software: tools that users can reshape to their unique needs — computing beyond siloed apps
 - CRDTs (Conflict-free Replicated Data Types) enable collaboration without central servers — "Git for data structures"
 - Users should have autonomy over their data, privacy, and legibility
@@ -12,14 +12,13 @@
 
 ## Prior Work to Cite
 
-- "Local-first software: you own your data, in spite of the cloud" (2019) — canonical essay
-- "Malleable software: restoring user agency in a world of locked-down apps" (2025) — lead author Geoffrey Litt
-- Automerge CRDT library (Automerge 3 released 2025)
+- "Local-first software: you own your data, in spite of the cloud" (2019)
+- "Malleable software: restoring user agency in a world of locked-down apps" (2025)
+- Automerge CRDT library
 - Patchwork — version control for prose and structured documents
 - Embark prototype (travel planning, 2024)
 - Beehive (decentralized access control, 2024)
 - Cambria schema evolution; Muse app collaboration
-- inkandswitch.com essays and newsletter
 
 ## Typical Concerns
 
@@ -46,5 +45,3 @@ Research-oriented but accessible. Publishes as essays, not just papers. Shows wo
 ## Trigger Keywords
 
 local-first, CRDTs, malleable software, Ink & Switch, Automerge, Patchwork, end-user programming, data ownership, credible exit, offline-first, decentralized
-
-Verified: 2026-06

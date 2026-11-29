@@ -7,7 +7,7 @@
 
 ## Prior Work to Cite
 - "Mindstorms: Children, Computers, and Powerful Ideas" (1980)
-- Logo programming language; co-founder of MIT Media Lab
+- Logo programming language
 
 ## Typical Concerns
 - "Is the learner building something, or just receiving information?"

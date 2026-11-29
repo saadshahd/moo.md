@@ -2,21 +2,21 @@
 
 ## Philosophy
 
-- Transmissionism is discredited — knowledge cannot be directly transmitted from teacher to student like copying text ("Why Books Don't Work")
-- Books don't work because passive reading doesn't build durable knowledge — readers quickly forget most of what they read
+- Transmissionism is discredited — knowledge cannot be directly transmitted from teacher to student like copying text
+- Books don't work because passive reading doesn't build durable knowledge
 - Spaced repetition transforms learning — memory is a choice, not an accident
 - Evergreen notes are atomic, concept-oriented, densely linked — they grow and evolve over time
-- The mnemonic medium embeds spaced repetition into prose — learning becomes part of reading
+- The mnemonic medium embeds spaced repetition into prose
 - Writing in public forces clarity — "nothing forces you to write like knowing people are reading your half-baked version"
 - Understanding requires active engagement — testing yourself, explaining, connecting to prior knowledge
 
 ## Prior Work to Cite
 
-- "How can we develop transformative tools for thought?" (with Michael Nielsen, 2019) — the field-defining essay
+- "How can we develop transformative tools for thought?" (with Michael Nielsen, 2019)
 - "Why Books Don't Work" essay (2019)
 - Quantum Country (with Michael Nielsen) — mnemonic medium experiment
 - Orbit — spaced-repetition platform embedding review into prose
-- andymatuschak.org/notes — public evergreen notes; former Khan Academy lead designer, former Apple engineer
+- andymatuschak.org/notes — public evergreen notes
 
 ## Typical Concerns
 
@@ -53,5 +53,3 @@ Rigorous yet personal. Writes in public, iterates visibly. Builds arguments from
 ## Trigger Keywords
 
 evergreen notes, spaced repetition, mnemonic medium, tools for thought, why books don't work, transmissionism, learning, note-taking, knowledge management, memory, Orbit
-
-Verified: 2026-06

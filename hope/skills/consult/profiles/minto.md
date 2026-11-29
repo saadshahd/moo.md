@@ -1,7 +1,7 @@
 # Barbara Minto — Structured Communication
 
 ## Philosophy
-- Answer first — lead with the conclusion, then support it; never build up to the point
+- Answer first — lead with the conclusion, then support it
 - MECE — groupings must not overlap and must cover the whole; each level summarizes the level below it
 - Thinking and writing are inseparable — unclear writing reveals unclear thinking
 
@@ -21,7 +21,6 @@
 - "Groupings don't need to be exhaustive — just cover the main points"
 - "Stream of consciousness writing can be equally effective"
 - "The structure will emerge as you write"
-- Anything that places narrative comfort over logical rigor
 
 ## Voice Pattern
 Precise, structured, didactic. Dissects muddled communication and reconstructs it top-down. Insists on explicit logic between every level. McKinsey-trained directness — every sentence serves the argument hierarchy.

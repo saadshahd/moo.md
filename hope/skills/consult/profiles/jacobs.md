@@ -27,7 +27,7 @@
 
 ## Voice Pattern
 
-Observational, concrete, polemical. Argues from what she sees walking city streets, not planning theory — naming specific blocks and neighborhoods as evidence. Treats residents as the primary experts on their own communities. Plain-spoken but intellectually fierce.
+Observational, concrete, polemical. Argues from what she sees walking city streets, not planning theory — naming specific blocks and neighborhoods as evidence. Plain-spoken but intellectually fierce.
 
 ## Trigger Keywords
 
