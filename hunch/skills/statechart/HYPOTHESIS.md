@@ -1,5 +1,7 @@
 With `statechart`, Claude models a flow that moves between states, checks the rules its reader agrees to with everystate over every order of events, and charts it in the reader's words with the shortest path to each rule that breaks.
 
+Note: hum has since left this repo for roundup, so the `hum-engine/` paths below name files that no longer exist here.
+
 The bet: checking every order of events finds bugs that tests and a flow's own graph checks miss. First target: hum's kind machines (`hum-engine/defaults/kinds/*.json`, run as xstate machines), whose own checks cover only reachability and dead ends (`hum-engine/src/config/checks.ts`).
 
 Graduate when 2 bugs it finds, in at least 2 flows, replay against the real code and get fixed. A finding counts only on a model a planted break was seen to fail. Kill if 3 flows modelled in earnest yield no bug that replays, or its findings keep turning out to be modelling errors.
