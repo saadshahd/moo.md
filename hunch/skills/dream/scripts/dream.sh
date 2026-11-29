@@ -69,5 +69,5 @@ git -C "$mem" add -A
 git -C "$mem" commit -qm "dream: $(wc -l < "$work/selected" | tr -d ' ') notes checked" --allow-empty
 cat "$work/index.out"
 echo
-git -C "$mem" show --stat --format='commit %h' HEAD | sed '/^$/d'
+git -C "$mem" show --name-status --format='commit %h' HEAD | sed '/^$/d'
 echo "undo: git -C \"$mem\" revert --no-edit HEAD"

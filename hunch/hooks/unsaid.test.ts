@@ -119,6 +119,10 @@ describe("after a turn that states a work order", () => {
     const toasts: string[] = [];
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: surfaces }));
+    // A session that loads no auto-memory index: hunch's dream finds no notes to check.
+    on("session.usage", () => ({
+      value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] },
+    }));
     on("session.messages", () => ({
       value: [
         {

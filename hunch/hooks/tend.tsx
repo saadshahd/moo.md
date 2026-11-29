@@ -1,4 +1,4 @@
-import type { Register } from "claude-code";
+import type { Args, RenderInput } from "claude-code";
 import { MEASURE, type Band, type Item } from "./band.tsx";
 
 export type Question = { q: string; options: string[] };
@@ -50,7 +50,7 @@ const PANE = "tend";
 const PAD = 2;
 const CHIPS = ["questions", "suggestions"] as const;
 // Kept in the card, shown only when asked for.
-const ON_DEMAND = ["facts", "ideas"] as const;
+export const ON_DEMAND = ["facts", "ideas"] as const;
 
 // ---- pure ----
 
@@ -420,15 +420,17 @@ export function slashName(text: string): string | undefined {
   return text.match(/^\/([\w:-]+)(?:\s|$)/)?.[1];
 }
 
-/** The slash command a planned skill runs by, or undefined when none exists. */
+/** The slash command a name runs by: the one spelled so, else the one plugin's of that name;
+ * undefined when none exists or several plugins have it. */
 export function commandFor(names: string[], name: string): string | undefined {
-  return (
-    names.find((n) => n === name) ?? names.find((n) => n.endsWith(`:${name}`))
-  );
+  if (names.includes(name)) return name;
+  const plugins = names.filter((n) => n.endsWith(`:${name}`));
+  return plugins.length === 1 ? plugins[0] : undefined;
 }
 
 /** The command whose skill a row loads, from the folder its first line names:
- * `…/hope/13.11.0/skills/intent` gives `hope:intent` when that command exists. */
+ * `…/hope/13.11.0/skills/intent` gives `hope:intent` when that command exists, as a folder a
+ * plugin nests deeper under `skills` does. */
 export function loadedCommand(
   names: string[],
   row: string,
@@ -439,7 +441,7 @@ export function loadedCommand(
       ?.trim()
       .split("/") ?? [];
   const skill = dir.at(-1);
-  if (dir.at(-2) !== "skills") return undefined;
+  if (!dir.slice(0, -1).includes("skills")) return undefined;
   return (
     names.find((n) => dir.some((plugin) => n === `${plugin}:${skill}`)) ??
     names.find((n) => n === skill)
@@ -1015,262 +1017,280 @@ async function act($: any, id: string) {
   $.ui.invalidate("ui.render");
 }
 
-export const register: Register = (on) => {
-  // A new or resumed session: memory left from another one is dropped.
-  on("session.start", async ($, e, next) => {
-    const r = await next(e);
+// ---- hooks: hooks/index.tsx registers each on its event ----
+
+/** A new or resumed session: memory left from another one is dropped. */
+export async function tendSessionStart($: any) {
+  await sid($);
+}
+
+export async function tendSessionEnd(
+  $: any,
+  e: Args<"session.end">,
+  next: any,
+) {
+  if (e.reason === "clear") reset();
+  return next(e);
+}
+
+export async function tendLong($: any) {
+  showLong = !showLong;
+  $.ui.invalidate("ui.render");
+  $.ui.toast(showLong ? "replies at full length" : "long replies short again");
+  return {};
+}
+
+export async function tendCards($: any) {
+  if (lastPaneItem) await showPane($, lastPaneItem);
+  else $.ui.toast("nothing to show");
+  return {};
+}
+
+/** The command for one card kept to show on demand. */
+export async function tendOnDemand($: any, name: (typeof ON_DEMAND)[number]) {
+  if (card[name]?.length) await showPane($, `card:${name}`);
+  else $.ui.toast(`no ${name} yet`);
+  return {};
+}
+
+/* A skill the session itself loads is asked for its card in the row that loads it; an agent's
+ * skill is the agent's. Not `skill.prompt`: on Team, Enterprise and managed machines Claude
+ * Code's built-in guard skips every installed plugin there. Not `tool.call`: a mod hooking it
+ * keeps Code Mode off, and in Code Mode the row names no Skill call, only the skill's folder. */
+export async function tendSkillRow(
+  $: any,
+  e: Args<"session.append">,
+  next: any,
+) {
+  const { content } = e.message;
+  const at = content.findIndex((b) => b.type === "text");
+  if (e.agentId || e.origin.kind !== "tool" || at < 0) return next(e);
+  const block = content[at] as { type: "text"; text: string };
+  const [format] = cardAsk(loadedCommand(await commandNames($), block.text));
+  if (!format) return next(e);
+  const text = `${block.text}\n\n${format}`;
+  return next({
+    ...e,
+    message: {
+      ...e.message,
+      content: content.map((b, i) => (i === at ? { ...block, text } : b)),
+    },
+  });
+}
+
+// The user's own prompt keeps a card already shown current: the model is asked for the keys this turn changes.
+export async function tendPromptSubmit(
+  $: any,
+  e: Args<"prompt.submit">,
+  next: any,
+) {
+  // A prompt that starts with a skill's command runs it, however the prompt arrived.
+  const name = slashName(e.text);
+  const asked = name ? cardAsk(commandFor(await commandNames($), name)) : [];
+  const withContext = (more: string[]) =>
+    more.length
+      ? next({ ...e, context: [...(e.context ?? []), ...more] })
+      : next(e);
+  if (e.origin.kind !== "composer") return withContext(asked);
+  const answered = answeredContext(
+    e.text,
+    card.questions?.length ?? 0,
+    unheard,
+  );
+  const told = answered ? [answered] : [];
+  // Whatever it says, the prompt answers what was asked: a question the next reply leaves out stays closed.
+  await setOpen($, []);
+  await setUnheard($, []);
+  if (asked.length || !Object.keys(card).length)
+    return withContext([...asked, ...told]);
+  return withContext([
+    `Only if this turn settles or changes what the card holds (the block may follow the last line, whatever the reply format says):\n${CARD_FORMAT}`,
+    ...told,
+  ]);
+}
+
+/** After a turn of the session's own: its card and open questions, and a long reply redrawn short. */
+export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
+  if (e.agentId) return;
+  // Each turn moves the session to the front, so a long one outlives the sessions opened since.
+  if (!(await headless($)))
+    await save($, "tend:recent", await recent($, await sid($)));
+  await readSession($);
+  await setOpen($, turnQuestions(e.answer, card.questions ?? []));
+  const reply = stripCards(e.answer);
+  const asked =
+    ((await $.session.messages()) as Msg[]).findLast((m) => m.role === "user")
+      ?.text ?? "";
+  const by = expertsNamed(e.answer);
+  if (!(await headless($)) && wantsShort(reply, asked))
+    loud($, "tend", shorten($, reply, by));
+}
+
+// A compaction keeps what its summary chose; the card it ends on keeps the rest whole.
+// A reload re-raises session.start, a compaction never does, so the card rides the compaction itself.
+export async function tendCompact(
+  $: any,
+  e: Args<"session.compact">,
+  next: any,
+) {
+  const r = await next(e);
+  if (e.agentId || !r.messages) return r;
+  try {
     await sid($);
-    return r;
-  });
-
-  on("session.end", async ($, e, next) => {
-    if (e.reason === "clear") reset();
-    return next(e);
-  });
-
-  on("command.run", { command: "long" }, async ($) => {
-    showLong = !showLong;
-    $.ui.invalidate("ui.render");
+    const text = replayCard(withOpen(latestCard(e.messages as Msg[]), open));
+    return text
+      ? {
+          ...r,
+          messages: [
+            ...r.messages,
+            { role: "assistant" as const, text, toolUses: [] },
+          ],
+        }
+      : r;
+  } catch (err) {
     $.ui.toast(
-      showLong ? "replies at full length" : "long replies short again",
+      `tend: the card did not ride the compaction: ${err instanceof Error ? err.message : String(err)}`,
     );
-    return {};
-  });
-
-  on("command.run", { command: "cards" }, async ($) => {
-    if (lastPaneItem) await showPane($, lastPaneItem);
-    else $.ui.toast("nothing to show");
-    return {};
-  });
-
-  for (const name of ON_DEMAND)
-    on("command.run", { command: name }, async ($) => {
-      if (card[name]?.length) await showPane($, `card:${name}`);
-      else $.ui.toast(`no ${name} yet`);
-      return {};
-    });
-
-  /* A skill the session itself loads is asked for its card in the row that loads it; an agent's
-   * skill is the agent's. Not `skill.prompt`: on Team, Enterprise and managed machines Claude
-   * Code's built-in guard skips every installed plugin there. Not `tool.call`: a mod hooking it
-   * keeps Code Mode off, and in Code Mode the row names no Skill call, only the skill's folder. */
-  on("session.append", { door: "tool-message" }, async ($, e, next) => {
-    const { content } = e.message;
-    const at = content.findIndex((b) => b.type === "text");
-    if (e.agentId || e.origin.kind !== "tool" || at < 0) return next(e);
-    const block = content[at] as { type: "text"; text: string };
-    const [format] = cardAsk(loadedCommand(await commandNames($), block.text));
-    if (!format) return next(e);
-    const text = `${block.text}\n\n${format}`;
-    return next({
-      ...e,
-      message: {
-        ...e.message,
-        content: content.map((b, i) => (i === at ? { ...block, text } : b)),
-      },
-    });
-  });
-
-  // The user's own prompt keeps a card already shown current: the model is asked for the keys this turn changes.
-  on("prompt.submit", async ($, e, next) => {
-    // A prompt that starts with a skill's command runs it, however the prompt arrived.
-    const name = slashName(e.text);
-    const asked = name ? cardAsk(commandFor(await commandNames($), name)) : [];
-    const withContext = (more: string[]) =>
-      more.length
-        ? next({ ...e, context: [...(e.context ?? []), ...more] })
-        : next(e);
-    if (e.origin.kind !== "composer") return withContext(asked);
-    const answered = answeredContext(
-      e.text,
-      card.questions?.length ?? 0,
-      unheard,
-    );
-    const told = answered ? [answered] : [];
-    // Whatever it says, the prompt answers what was asked: a question the next reply leaves out stays closed.
-    await setOpen($, []);
-    await setUnheard($, []);
-    if (asked.length || !Object.keys(card).length)
-      return withContext([...asked, ...told]);
-    return withContext([
-      `Only if this turn settles or changes what the card holds (the block may follow the last line, whatever the reply format says):\n${CARD_FORMAT}`,
-      ...told,
-    ]);
-  });
-
-  on("turn.complete", async ($, e, next) => {
-    const r = await next(e);
-    if (e.agentId) return r;
-    // Each turn moves the session to the front, so a long one outlives the sessions opened since.
-    if (!(await headless($)))
-      await save($, "tend:recent", await recent($, await sid($)));
-    await readSession($);
-    await setOpen($, turnQuestions(e.answer, card.questions ?? []));
-    const reply = stripCards(e.answer);
-    const asked =
-      ((await $.session.messages()) as Msg[]).findLast((m) => m.role === "user")
-        ?.text ?? "";
-    const by = expertsNamed(e.answer);
-    if (!(await headless($)) && wantsShort(reply, asked))
-      loud($, "tend", shorten($, reply, by));
     return r;
-  });
+  }
+}
 
-  // A compaction keeps what its summary chose; the card it ends on keeps the rest whole.
-  // A reload re-raises session.start, a compaction never does, so the card rides the compaction itself.
-  on("session.compact", async ($, e, next) => {
-    const r = await next(e);
-    if (e.agentId || !r.messages) return r;
-    try {
-      await sid($);
-      const text = replayCard(withOpen(latestCard(e.messages as Msg[]), open));
-      return text
-        ? {
-            ...r,
-            messages: [
-              ...r.messages,
-              { role: "assistant" as const, text, toolUses: [] },
-            ],
-          }
-        : r;
-    } catch (err) {
-      $.ui.toast(
-        `tend: the card did not ride the compaction: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      return r;
-    }
-  });
-
-  on("ui.close", async ($, e, next) => {
-    const r = await next(e);
-    if (e.id === PANE) {
-      shown = null;
-      $.ui.invalidate("ui.render");
-    }
-    return r;
-  });
-  // The card block is for the band; the model keeps it, the transcript doesn't show it.
-  on("ui.render", { component: "AssistantMessage" }, async ($, e, next) => {
-    const stripped = stripCards(e.props.text);
-    const text = (!showLong && short.get(textKey(stripped))) || stripped;
-    if (text === e.props.text) return next(e);
-    if (!text.trim()) {
-      const { Box } = $.ui.resolve(e);
-      return <Box />;
-    }
-    const draw = (t: string) => next({ ...e, props: { ...e.props, text: t } });
-    const ideas =
-      e.surface === "terminal" &&
-      latestCard([{ role: "assistant", text: e.props.text }]).ideas?.length;
-    const [first, ...rest] = ideas ? ideaSegments(text) : [];
-    if (!rest.length) return draw(text);
-    // A reply that ends on ideas: Claude Code draws its first part, ⏺ and all; the rest
-    // follows under it in tone, so the change stands out and the rest recedes.
-    const { Box, Text, Markdown } = $.ui.resolve(e);
-    return (
-      <Box flexDirection="column">
-        {await draw(first.md)}
-        <Box flexDirection="column" paddingLeft={GUTTER}>
-          {rest.map((s, i) => (
-            <Box key={`s${i}`} paddingLeft={s.under ?? 0}>
-              {!s.md ? (
-                <Text> </Text>
-              ) : s.tone === "chosen" ? (
-                <Text color="success">{s.md.replace(/\*\*?|`/g, "")}</Text>
-              ) : (
-                <Markdown text={s.md} dimColor={s.tone === "dim"} />
-              )}
-            </Box>
-          ))}
-        </Box>
-      </Box>
-    );
-  });
-
-  on("ui.render", { component: "AbovePrompt" }, ($, e, next) => {
-    if (e.props.hasSurvey) return next(e);
-    if (!started) {
-      started = true;
-      loud(
-        $,
-        "tend",
-        (async () => {
-          await registerCommands($);
-          await readSession($);
-        })(),
-      );
-    }
-    const els = $.ui.resolve(e);
-    // Surfaces with no Client (mobile, the editor's panel) keep their own band.
-    if (!("Client" in els)) return next(e);
-    const { Box, Client } = els;
-    const band = bandModel(withUnheard(card, unheard), shown);
-    if (!band.chips.length && !band.body.length) return <Box />;
-    // A blank line parts the band from the reply above it, so the chips read as controls, not its last line.
-    return (
-      <Box marginTop={1}>
-        <Client
-          key={`band-${fills}`}
-          module="./band.tsx"
-          props={band}
-          width={e.props.bodyColumns}
-        />
-      </Box>
-    );
-  });
-  on("ui.message", async ($, e, next) => {
-    const data = e.data as
-      { act?: unknown; type?: unknown; release?: unknown } | undefined;
-    const before = fills;
-    // A failed act is shown; the message still passes on (hooks fail open).
-    if (typeof data?.act === "string")
-      await act($, data.act).catch((err) =>
-        $.ui.toast(`tend: ${err?.message ?? err}`),
-      );
-    if (typeof data?.type === "string") {
-      const done = typedFrom.get(e.element) ?? 0;
-      typedFrom.set(e.element, data.type.length);
-      if (data.type.length > done) await typeThrough($, data.type.slice(done));
-    }
-    if (data?.release === true) fills++;
-    // A pane keeps the keys past its Client's redraw; reopening it hands them to the prompt.
-    if (fills !== before && e.component === "Pane" && shown?.where === "pane") {
-      const item = shown.item;
-      await $.ui.close({ id: PANE });
-      await showPane($, item);
-    }
+export async function tendClose($: any, e: Args<"ui.close">, next: any) {
+  const r = await next(e);
+  if (e.id === PANE) {
+    shown = null;
     $.ui.invalidate("ui.render");
-    return next(e);
-  });
+  }
+  return r;
+}
 
-  on("ui.render", { component: "Pane" }, ($, e, next) => {
-    if (e.requestId !== PANE) return next(e);
-    const els = $.ui.resolve(e);
-    if (!("Client" in els)) return next(e);
-    const { Box, Client } = els;
-    const name = nameOf(shown?.item ?? "");
-    const width = Math.min(e.props.bodyColumns, MEASURE);
-    // The whole pane is one Client: clicks and keys reach it, typing goes on to the prompt.
-    const pane: Band = {
-      chips: [],
-      body: [
-        [
-          { id: "title", label: name, kind: "title" },
-          { id: "close", label: "close", kind: "line" },
-        ],
-        [],
-        ...cardRows(withUnheard(card, unheard), name),
-      ],
-    };
-    return (
-      <Box width={width} paddingX={PAD} paddingY={1}>
-        <Client
-          key={`pane-${fills}`}
-          module="./band.tsx"
-          width={width - 2 * PAD}
-          props={pane}
-        />
+// The card block is for the band; the model keeps it, the transcript doesn't show it.
+export async function tendReply(
+  $: any,
+  e: RenderInput<"AssistantMessage">,
+  next: any,
+) {
+  const stripped = stripCards(e.props.text);
+  const text = (!showLong && short.get(textKey(stripped))) || stripped;
+  if (text === e.props.text) return next(e);
+  if (!text.trim()) {
+    const { Box } = $.ui.resolve(e);
+    return <Box />;
+  }
+  const draw = (t: string) => next({ ...e, props: { ...e.props, text: t } });
+  const ideas =
+    e.surface === "terminal" &&
+    latestCard([{ role: "assistant", text: e.props.text }]).ideas?.length;
+  const [first, ...rest] = ideas ? ideaSegments(text) : [];
+  if (!rest.length) return draw(text);
+  // A reply that ends on ideas: Claude Code draws its first part, ⏺ and all; the rest
+  // follows under it in tone, so the change stands out and the rest recedes.
+  const { Box, Text, Markdown } = $.ui.resolve(e);
+  return (
+    <Box flexDirection="column">
+      {await draw(first.md)}
+      <Box flexDirection="column" paddingLeft={GUTTER}>
+        {rest.map((s, i) => (
+          <Box key={`s${i}`} paddingLeft={s.under ?? 0}>
+            {!s.md ? (
+              <Text> </Text>
+            ) : s.tone === "chosen" ? (
+              <Text color="success">{s.md.replace(/\*\*?|`/g, "")}</Text>
+            ) : (
+              <Markdown text={s.md} dimColor={s.tone === "dim"} />
+            )}
+          </Box>
+        ))}
       </Box>
+    </Box>
+  );
+}
+
+/** tend's row of the band: its chips, and under them a card the pane couldn't show. */
+export function tendBand($: any, e: RenderInput<"AbovePrompt">, next: any) {
+  if (e.props.hasSurvey) return next(e);
+  if (!started) {
+    started = true;
+    loud(
+      $,
+      "tend",
+      (async () => {
+        await registerCommands($);
+        await readSession($);
+      })(),
     );
-  });
-};
+  }
+  const els = $.ui.resolve(e);
+  // Surfaces with no Client (mobile, the editor's panel) keep their own band.
+  if (!("Client" in els)) return next(e);
+  const { Box, Client } = els;
+  const band = bandModel(withUnheard(card, unheard), shown);
+  if (!band.chips.length && !band.body.length) return <Box />;
+  // A blank line parts the band from the reply above it, so the chips read as controls, not its last line.
+  return (
+    <Box marginTop={1}>
+      <Client
+        key={`band-${fills}`}
+        module="./band.tsx"
+        props={band}
+        width={e.props.bodyColumns}
+      />
+    </Box>
+  );
+}
+
+export async function tendMessage($: any, e: Args<"ui.message">, next: any) {
+  const data = e.data as
+    { act?: unknown; type?: unknown; release?: unknown } | undefined;
+  const before = fills;
+  // A failed act is shown; the message still passes on (hooks fail open).
+  if (typeof data?.act === "string")
+    await act($, data.act).catch((err) =>
+      $.ui.toast(`tend: ${err?.message ?? err}`),
+    );
+  if (typeof data?.type === "string") {
+    const done = typedFrom.get(e.element) ?? 0;
+    typedFrom.set(e.element, data.type.length);
+    if (data.type.length > done) await typeThrough($, data.type.slice(done));
+  }
+  if (data?.release === true) fills++;
+  // A pane keeps the keys past its Client's redraw; reopening it hands them to the prompt.
+  if (fills !== before && e.component === "Pane" && shown?.where === "pane") {
+    const item = shown.item;
+    await $.ui.close({ id: PANE });
+    await showPane($, item);
+  }
+  $.ui.invalidate("ui.render");
+  return next(e);
+}
+
+export function tendPane($: any, e: RenderInput<"Pane">, next: any) {
+  if (e.requestId !== PANE) return next(e);
+  const els = $.ui.resolve(e);
+  if (!("Client" in els)) return next(e);
+  const { Box, Client } = els;
+  const name = nameOf(shown?.item ?? "");
+  const width = Math.min(e.props.bodyColumns, MEASURE);
+  // The whole pane is one Client: clicks and keys reach it, typing goes on to the prompt.
+  const pane: Band = {
+    chips: [],
+    body: [
+      [
+        { id: "title", label: name, kind: "title" },
+        { id: "close", label: "close", kind: "line" },
+      ],
+      [],
+      ...cardRows(withUnheard(card, unheard), name),
+    ],
+  };
+  return (
+    <Box width={width} paddingX={PAD} paddingY={1}>
+      <Client
+        key={`pane-${fills}`}
+        module="./band.tsx"
+        width={width - 2 * PAD}
+        props={pane}
+      />
+    </Box>
+  );
+}

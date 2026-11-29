@@ -1,6 +1,6 @@
-import type { Register, SessionMessage } from "claude-code";
+import type { Args, SessionMessage } from "claude-code";
 import { update } from "claude-code";
-import type { Unsaid } from "../unsaid.d.ts";
+import type { Unsaid } from "../hunch.d.ts";
 import { addQuestions, headless, loud, type Question } from "./tend.tsx";
 
 /* intent writes each line of its work order under a bold label: `**Ask:**`, `**Bar:**`, `**Not:**`,
@@ -146,18 +146,17 @@ async function check($: any, order: Order) {
   if (assumed.length) await addQuestions($, assumed.map(question));
 }
 
-export const register: Register = (on) => {
-  on("turn.complete", { reason: "answer" }, async ($, e, next) => {
-    const r = await next(e);
-    const order = e.agentId ? undefined : lastOrder(e.answer);
-    if (!order || (await headless($))) return r;
-    const { value } = await $.state.get(UNSAID);
-    const checked = (value as Unsaid | undefined)?.checked ?? [];
-    if (!shouldCheck(checked, order.text)) return r;
-    await update($, UNSAID, (s: Unsaid | undefined) => ({
-      checked: [...(s?.checked ?? []), order.text],
-    }));
-    loud($, "unsaid", check($, order));
-    return r;
-  });
-};
+/** After a turn that answered: a work order it states has each line the user never said asked of them,
+ * up to MAX_CHECKS orders a session. */
+export async function unsaidTurnEnd($: any, e: Args<"turn.complete">) {
+  if (e.reason !== "answer") return;
+  const order = e.agentId ? undefined : lastOrder(e.answer);
+  if (!order || (await headless($))) return;
+  const { value } = await $.state.get(UNSAID);
+  const checked = (value as Unsaid | undefined)?.checked ?? [];
+  if (!shouldCheck(checked, order.text)) return;
+  await update($, UNSAID, (s: Unsaid | undefined) => ({
+    checked: [...(s?.checked ?? []), order.text],
+  }));
+  loud($, "unsaid", check($, order));
+}

@@ -2,6 +2,8 @@ import { describe, expect, mock, test } from "claude-code/testing";
 import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
 import { CARD_FORMAT, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
+// A session that loads no auto-memory index: hunch's dream finds no notes to check.
+const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
 const block = (json: string) => `reply\n\`\`\`card\n${json}\n\`\`\`\n`;
 const said = (text: string) => ({ role: "assistant", text, toolUses: [] });
 
@@ -143,11 +145,12 @@ test("in the pane a row's last item runs on below itself, aligned", async () => 
   expect(lines.length).toBeGreaterThan(1);
   expect(lines.slice(1).every((l) => l.cells[0].x === lines[0].cells[1].x && l.cells[0].text.startsWith("  "))).toBe(true);
 });
-test("a skill name resolves to a real command, or none", async () => {
-  const names = ["hope:clarify", "hope:judge", "clear"];
+test("a skill name resolves to a real command, or none where it could mean several", async () => {
+  const names = ["hope:clarify", "hope:judge", "clear", "sound:review", "other:review"];
   expect(commandFor(names, "clarify")).toBe("hope:clarify");
   expect(commandFor(names, "hope:judge")).toBe("hope:judge");
   expect(commandFor(names, "nope")).toBeUndefined();
+  expect(commandFor(names, "review")).toBeUndefined();
 });
 
 test("a prompt runs a command only when it starts with one", async () => {
@@ -159,9 +162,10 @@ test("a prompt runs a command only when it starts with one", async () => {
 });
 
 test("a loaded skill's folder names its command, the plugin's own over a namesake", async () => {
-  const names = ["intent", "other:intent", "hope:intent", "hope:shape"];
+  const names = ["intent", "other:intent", "hope:intent", "hope:shape", "mattpocock-skills:research"];
   expect(loadedCommand(names, row("/Users/me/.claude/plugins/cache/moo-md/hope/13.11.0/skills/intent"))).toBe("hope:intent");
   expect(loadedCommand(names, row("/Users/me/repos/moo.md/hope/skills/shape"))).toBe("hope:shape");
+  expect(loadedCommand(names, row("/Users/me/.claude/plugins/cache/mattpocock/mattpocock-skills/1.2.0/skills/engineering/research"))).toBe("mattpocock-skills:research");
   expect(loadedCommand(names, row("/Users/me/.claude/skills/intent"))).toBe("intent");
   expect(loadedCommand(names, row("/Users/me/repos/moo.md/hope/agents/intent"))).toBeUndefined();
   expect(loadedCommand(names, "A note a tool handed over.")).toBeUndefined();
@@ -517,6 +521,7 @@ describe("a pane Claude Code won't place", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ questions: qs })))] }));
     on("turn.complete", (_: any, e: any) => ({ text: e.answer }));
     on("command.register", () => ({ value: undefined }));
@@ -603,6 +608,7 @@ describe("ideas", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas })))] }));
     on("ui.invalidate", () => ({ value: undefined }));
     on("turn.complete", (_, e) => ({ text: e.answer }));
@@ -854,6 +860,7 @@ describe("a redraw whose second pass drops a number", () => {
     const clock = mock.clock(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [{ role: "user", text: "status?", toolUses: [] }, said(LONG)] }));
     on("ui.invalidate", () => ({ value: undefined }));
     const toasts: string[] = [];
@@ -939,6 +946,7 @@ test("a short form that fills its token cap is dropped, and the reply stays long
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(WALL)] }));
   on("ui.invalidate", () => ({ value: undefined }));
   const toasts: unknown[] = [];
@@ -970,6 +978,7 @@ test("a short form that drops an idea is dropped, and the reply stays long", asy
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "/hope:consult A teammate wants to delete our unit tests", toolUses: [] }, said(CONSULT_TAKE)] }));
   on("ui.invalidate", () => ({ value: undefined }));
   const toasts: any[] = [];
@@ -996,6 +1005,7 @@ test("a short form no shorter than the reply is dropped, and the reply shows as 
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(WALL)] }));
   on("ui.invalidate", () => ({ value: undefined }));
   const toasts: unknown[] = [];
