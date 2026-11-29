@@ -56,19 +56,6 @@
         "staging",
         "hunch"
       ]
-    },
-    {
-      "name": "hum",
-      "source": "./hum",
-      "description": "Work items become Claude Code agent runs, on your Mac or in CI. The repo's own checks decide what they can, a path's risk level decides who reviews, and only what nothing settles becomes a question to you.",
-      "category": "automation",
-      "keywords": [
-        "hum",
-        "work items",
-        "agent runs",
-        "checks",
-        "background"
-      ]
     }
   ]
 }

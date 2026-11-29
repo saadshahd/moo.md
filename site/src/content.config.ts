@@ -14,7 +14,7 @@ export const collections = {
         moves: z.array(z.string()).optional(),
         // A part page with a top band: the motion piece beside its title
         // (PageTitle.astro).
-        band: z.enum(["pace", "pile"]).optional(),
+        band: z.enum(["pile"]).optional(),
       }),
     }),
   }),

@@ -6,12 +6,11 @@
    the title for the tab and screen readers alone, so the terminal comes
    first. */
 import Band from "./Band.astro";
-import BandPace from "./BandPace.astro";
 import BandPile from "./BandPile.astro";
 
 const { id, data } = Astro.locals.starlightRoute.entry;
 const { title, description, move, band } = data;
-const pieces = { pace: BandPace, pile: BandPile };
+const pieces = { pile: BandPile };
 const Piece = band && pieces[band];
 if (Piece && !(move && description)) throw new Error(`PageTitle: ${id} has a band but no move line or description`);
 ---
