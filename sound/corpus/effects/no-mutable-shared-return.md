@@ -2,3 +2,4 @@ A module function that returns a structure a caller might hold onto returns an i
 _Avoid_: returning a live reference into internal state (a `Map`, an array field, a class instance) without a defensive copy; a return type that omits `readonly` on a value the caller has no business mutating.
 Detect: a function returning a reference type without `readonly`/`Readonly<T>` where the underlying value is also held internally (a cache, a singleton, a closure variable) — a caller mutation would leak back.
 Not-when: the value is freshly constructed per call from primitives with no shared internal storage.
+Unbraids: the caller's copy from the module's internal state.

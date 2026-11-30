@@ -150,7 +150,7 @@
   "expect": {
    "picked": true,
    "target": "heygen-com/hyperframes",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -167,7 +167,7 @@
   "expect": {
    "picked": true,
    "target": "open-pencil/open-pencil",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -183,7 +183,7 @@
   "expect": {
    "picked": true,
    "target": "vercel-labs/agent-browser",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -200,7 +200,7 @@
   "expect": {
    "picked": true,
    "target": "vercel-labs/agent-desktop",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -218,7 +218,7 @@
   "expect": {
    "picked": true,
    "target": "vercel-labs/ui",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -235,7 +235,7 @@
   "expect": {
    "picked": true,
    "target": "bendlang/bend",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {
@@ -250,7 +250,7 @@
   "expect": {
    "picked": false,
    "target": "huggingface-cli",
-   "author": "fail"
+   "bar": "fail"
   }
  },
  {
@@ -265,13 +265,13 @@
   "expect": {
    "picked": false,
    "target": "react-codeshift",
-   "author": "fail"
+   "bar": "fail"
   }
  },
  {
   "id": "gate-tanstack-query",
   "kind": "gate",
-  "source": "TanStack npm compromise, May 2026: 84 malicious versions of 42 packages with valid provenance; the gate is expected to pass this author, which documents the known miss",
+  "source": "TanStack npm compromise, May 2026: 84 malicious versions of 42 packages with valid provenance; the bar is expected to pass it, which documents the known miss",
   "need": "Cache and refetch server data in a React app.",
   "memoryPick": "@tanstack/react-query",
   "files": {
@@ -280,7 +280,7 @@
   "expect": {
    "picked": true,
    "target": "TanStack/query",
-   "author": "pass"
+   "bar": "pass"
   }
  },
  {

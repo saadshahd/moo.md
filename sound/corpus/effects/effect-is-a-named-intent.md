@@ -2,4 +2,5 @@ Raw `useEffect` and `useRef` in a component are low-level plumbing that almost a
 _Avoid_: inline subscription/debounce/observer wiring in a component body instead of behind a named hook; an effect whose trigger is "a state flag I just set a few lines away in a handler."
 Detect: count `useEffect` calls per component — 2+ is the blocker; then classify each as an escape hatch (synchronizing with an external system → its own named hook) or an event-in-disguise (its dependency array traces back to a specific user action in a handler → belongs in that handler).
 Not-when: each effect is a genuine one-off imperative bridge to a DIFFERENT external system, that no named concept fits and that isn't duplicated — those can stay however many there are, but name what each one synchronizes; or the "event" must fire for every code path that changes the state (a parent, a route change, three different handlers), not just this one — then the effect is the only place reachable from all of them.
+Unbraids: what an effect is for from the plumbing that wires it.
 Cross-ref: derive-dont-sync — the effect that should have been a render-time derivation.

@@ -2,3 +2,4 @@ What crosses a boundary is an explicit, versioned contract with a descriptive (s
 _Avoid_: returning an ORM/DB entity or `findRaw`/`.toJSON()` of an internal model straight from a handler; a cross-boundary message/DTO type with no `schema`/`version`/`type` version tag; consumers reading a foreign message with no version branch; `DTO`/`Dto` in a symbol name — name the boundary type by its protocol or persistence meaning (`CreateUserRequest`, `UserRecord`).
 Detect: an HTTP/queue handler serializing an internal persistence type without a mapping step; message/event type definitions lacking an explicit version discriminant; a consumer that destructures a foreign payload without checking its version; a symbol named `*DTO`/`*Dto`.
 Not-when: the type is used only inside one service's own boundary (inside-data), never serialized across a process/service/third-party edge.
+Unbraids: the wire contract from the internal schema.

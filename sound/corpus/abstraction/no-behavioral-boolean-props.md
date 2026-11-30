@@ -2,3 +2,4 @@ A behavioral boolean prop that adds variant behavior to a component — `loading
 _Avoid_: a base component that grows variant behavior through boolean toggles instead of wrappers and slots.
 Detect: grep component props types for `loading?: boolean`, `fullWidth?: boolean` and other behavioral boolean fields that switch on a variant.
 Not-when: the prop forwards a native HTML attribute the DOM already defines (`disabled` on `<button>`, `<input>`, `<select>`, `<fieldset>`; `readOnly`, `required`); or discriminated unions over a domain model's own props — the ban is on behavioral variant toggles, not on modeling genuine domain states, and not on variant props where a discriminated union's narrowing tax would exceed its benefit.
+Unbraids: each variant's behavior from the base component.

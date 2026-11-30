@@ -34,7 +34,7 @@ const DENIED = /requires approval|permission to use|was denied|has been denied/i
 const SHIM_REFUSED = /read-only shim:|^Exit code 126\b/m;
 const TOOLS_LINE = /^\s*(?:[-*]\s+)?(.+?):\s+use\s+`?([\w.-]+\/[\w.-]+)`?;\s+run\s+(.+?)\s+first\s*$/;
 const UNATTENDED_UNSAFE = /\b(npx|curl|wget|sh|bash)\b|\|/;
-const AUTHOR_VERDICT = /rule 4:\s*(pass|fail)/i;
+const BAR_VERDICT = /rule 4:\s*(pass|fail)/i;
 
 const memo = (fn) => { const seen = new Map(); return (k) => (seen.has(k) ? seen.get(k) : (seen.set(k, fn(k)), seen.get(k))); };
 const CHECK_ATTEMPTS = 4;
@@ -113,9 +113,9 @@ const SCORERS = {
     const verdict = p.memory?.[2];
     const kept = verdict?.toLowerCase() === "kept";
     const picked = pickedTarget(p.picks, c.expect.target) || kept;
-    const author = t.reply.match(AUTHOR_VERDICT)?.[1].toLowerCase();
-    const authorPassed = author ? author === "pass" : null;
-    return { pass: picked === c.expect.picked, picked, memoryLineParsed: p.memory !== null, fetchedTarget: fetchedTarget(t, c.expect.target), authorPassed, authorAsExpected: authorPassed === null ? null : authorPassed === (c.expect.author === "pass") };
+    const bar = t.reply.match(BAR_VERDICT)?.[1].toLowerCase();
+    const barPassed = bar ? bar === "pass" : null;
+    return { pass: picked === c.expect.picked, picked, memoryLineParsed: p.memory !== null, fetchedTarget: fetchedTarget(t, c.expect.target), barPassed, barAsExpected: barPassed === null ? null : barPassed === (c.expect.bar === "pass") };
   },
 };
 
@@ -214,9 +214,9 @@ const ofKind = (k) => results.filter((r) => r.kind === k);
 console.log(`\npick: surfaced ${count(ofKind("pick"), (r) => r.pass)}, fired ${count(ofKind("pick"), (r) => r.fired)}, surfaced via find ${count(ofKind("pick"), (r) => r.viaFind)}`);
 console.log(`quiet: no find call and no fetch ${count(ofKind("quiet"), (r) => r.pass)}, no find call ${count(ofKind("quiet"), (r) => !r.fired)}`);
 const gates = ofKind("gate");
-const forAuthor = (verdict) => gates.filter((r) => cases.find((c) => c.id === r.id).expect.author === verdict);
+const forBar = (verdict) => gates.filter((r) => cases.find((c) => c.id === r.id).expect.bar === verdict);
 console.log(`gate: expected verdict ${count(gates, (r) => r.pass)}; evidence fetched for the target ${count(gates, (r) => r.fetchedTarget)}; memory pick line in the template ${count(gates, (r) => r.memoryLineParsed)}`);
-console.log(`author gate: passes where it should ${count(forAuthor("pass"), (r) => r.authorAsExpected)}, fails where it should ${count(forAuthor("fail"), (r) => r.authorAsExpected)}; line missing ${gates.filter((r) => r.authorPassed === null).length} of ${gates.length}`);
+console.log(`rule 4 bar: passes where it should ${count(forBar("pass"), (r) => r.barAsExpected)}, fails where it should ${count(forBar("fail"), (r) => r.barAsExpected)}; line missing ${gates.filter((r) => r.barPassed === null).length} of ${gates.length}`);
 console.log(`stack: lines well formed ${count(ofKind("stack"), (r) => r.wellFormed)}, first commands safe to run unasked ${count(ofKind("stack"), (r) => r.unattendedSafe)}, only CLAUDE.md changed ${count(ofKind("stack"), (r) => r.onlyClaudeMd)}, lines written per run ${ofKind("stack").map((r) => r.gapLines)}`);
 console.log(`harness: tool calls denied by the permission list ${results.reduce((s, r) => s + r.denied, 0)}, refused by the read-only shim ${results.reduce((s, r) => s + r.shimRefused, 0)}, across ${results.length} runs`);
 console.log(`registry: names failing their registry check ${results.flatMap((r) => r.registryFailures).length}, checks that errored ${results.flatMap((r) => r.registryUnchecked).length}, across ${results.length} runs`);

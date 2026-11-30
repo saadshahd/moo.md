@@ -2,4 +2,5 @@ Retry/backoff/dead-letter behavior for a queue job is declared as data consumed 
 _Avoid_: `for`/`while` retry loops with `try/catch` and manual `sleep` inside business-logic functions.
 Detect: a retry counter and a sleep/backoff computation living inside a handler function's own body, rather than in the queue's job configuration.
 Not-when: no external queue/supervisor exists.
+Unbraids: the retry policy from the job body.
 Cross-ref: fail-fast-over-fail-slow — same anti-pattern (hand-rolled retry loop), opposite regime: on the request path, breaker-reject fast.

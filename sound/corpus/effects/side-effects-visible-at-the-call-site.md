@@ -2,4 +2,5 @@ Side effects live at the edges and are visible at the call site — no decorator
 _Avoid_: a logger, `fetch`, queue publish, or mutation buried inside a function whose name promises pure computation; effects reached through a decorator or middleware the call site can't see; `console.log`, `console.error` or `console.warn` in shipped code.
 Detect: a `logger.`/`console.`/`fetch(`/network or storage call inside a function that returns a computed value and is named for that computation; any `console.` call outside tests, scripts, benchmarks, examples and evals.
 Not-when: the function IS the edge — an explicit IO/effect function whose name says so (`persist`, `emit`, `sendEmail`) — where the effect is its declared job; code that does not ship — tests, build, dev and bench scripts, examples, evals.
+Unbraids: a computation from the effects it triggers.
 Cross-ref: policy-vs-mechanism-split — the test is whether the function DECIDES that an effect happens; dependency-at-the-edges — who owns the impure capability itself.

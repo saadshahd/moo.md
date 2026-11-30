@@ -2,3 +2,4 @@ Build derived data as a single expression — a chained transformation (`filter`
 _Avoid_: a `let result = []` / `new Map()` / `new Set()` / `{}` declared empty then filled by a loop whose only effect is to `push`/`.set`/`.add`/index-assign derived values from a source already in hand.
 Detect: an empty collection literal immediately followed by a loop whose sole effect is to populate it.
 Not-when: the loop performs genuine side effects (IO, logging, an early `break` on an external condition) rather than building a return value; the entries come from more than one source merged conditionally; or the accumulation is a true fold whose per-step cost makes a `reduce` less readable than the loop.
+Unbraids: what the result holds from how a loop fills it.

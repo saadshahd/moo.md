@@ -2,3 +2,4 @@ When adding new behavior to an existing function that lacks tests or is already 
 _Avoid_: adding new conditionals/branches directly into an already-large, untested function body
 Detect: a diff that adds new logic as inline statements inside a pre-existing untested function, where that logic could instead be a standalone named unit called once
 Not-when: the existing function is already small and well-tested; also not-when the new behavior is inseparable from the surrounding state (justify explicitly)
+Unbraids: the new behavior from the old function's untested body.

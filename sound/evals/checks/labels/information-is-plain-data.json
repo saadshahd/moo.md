@@ -1,0 +1,12 @@
+{
+ "labels": [
+  {
+   "source": "sieve@f61e244",
+   "file": "packages/core/composition/interface-contract.ts",
+   "line": 283,
+   "anchor": "export class DefaultInterfaceValidator extends CompositionValidator {} ⏎  ⏎ /**",
+   "label": "true",
+   "reason": "A class extends CompositionValidator, which the same file defines; the subclass adds nothing and exists as an alias for an old name."
+  }
+ ]
+}

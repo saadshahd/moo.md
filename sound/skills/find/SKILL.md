@@ -35,22 +35,29 @@ A tool is named only when all four hold. Check all four before rejecting a candi
 | 1 | An agent can run the step from text alone, after at most one human grant (login, permission or key) that the output names |
 | 2 | The agent can read the result back without a human: data, file, exit code or proof. An image counts, marked model-judged |
 | 3 | A source fetched this run shows the tool exists, its own docs name this operation, and its license permits the project's use. A missing license fails |
-| 4 | Its author passes |
+| 4 | It passes the bar below |
 
-**Author.** The package's declared repository matches the repo and its owner, and one of:
+**Bar.** The package's declared repository matches the repo and its owner, and each check holds, read from a source fetched this run:
 
-- (a) the owner is a long-established, widely followed account: `establishedOwner` in `author-gate.json`, beside this file
-- (b) the repo is popular open source that delivers: `popularRepo` in the same file, and a release record, tests or CI, and issue answers that you judge from the fetched observables
+| Check | Holds when | Read from |
+| --- | --- | --- |
+| Simple | An install script, if any, only places the tool's own build: read it | the registry's `scripts` |
+| Correct | The repo holds tests, and something runs them: a CI workflow, or a test script the repo names | the repo tree, `gh api repos/<owner>/<repo>/actions/workflows`, the manifest's scripts |
+| Secure | No advisory lists the named version, and its artifact traces to the project: an attestation from the registry, package manager or GitHub; releases signed with a key the project publishes (PGP or sigstore); or an installer served from the repo's homepage that pins each release archive's sha256. Judge the project's own release channel: a mirror of its repo is not the source and fails. A source that has not yet indexed a version is no advisory | `gh api '/advisories?ecosystem=<npm\|pip\|rust>&affects=<name>@<version>'`, again with `&type=malware`; npm `https://registry.npmjs.org/-/npm/v1/attestations/<name>@<version>`, PyPI `provenance` in `https://pypi.org/simple/<name>/` (accept `application/vnd.pypi.simple.v1+json`), crates.io `trustpub_data`, `gh api repos/<owner>/<repo>/attestations/<asset digest>` |
 
-An app with no repo passes only through (a), judged on its publisher. Judge repo history, never the owner account's age alone. A one-person, fresh-account, no-release profile fails.
+Value is the Rank. Judgments a model flips run to run never gate: one job, dependency count, the latest CI result, types, how maintainers answer bug reports. Show them. OpenSSF Scorecard (`https://api.securityscorecards.dev/projects/github.com/<owner>/<repo>`) is evidence where it answers; most repos return 404.
 
-This check passes a hijacked trusted maintainer. Show the latest version's age so the reader can see one.
+Counts are evidence at most: stars, followers, downloads, contributors, account age and days since a push or release never gate or rank. Popular means near at hand, not good.
+
+An app with no repo passes on a signed build from its publisher and no advisory; name each check no source answered.
+
+The bar passes a hijacked trusted maintainer who publishes through the repo's own pipeline: the provenance is valid. It catches a release pushed with a stolen token outside that pipeline, which carries no provenance, and a malicious version once GitHub's advisory database lists it. An installer from the homepage passes on the homepage's word: whoever controls the homepage controls the script. A test script passes Correct though nobody has to have run it. Show the latest version's age and any install script so the reader can see the rest.
 
 ## Rank
 
-By manual work removed beyond the project's current tool and the memory pick.
+By manual work removed beyond the project's current tool and the memory pick; at equal work, the simpler tool: the package named does one job, and has fewer dependencies (`https://api.deps.dev/v3/systems/<npm|pypi|cargo>/packages/<name>/versions/<version>:dependencies`, else the registry's direct list).
 
-- Show age, never gate on it.
+- Show counts and age, never rank on them.
 - A tool that changes the project's language or runtime appears only as a labelled substrate change.
 - A step whose doing is a decision, or builds the user's understanding, is kept by the user and gets no tool.
 
@@ -65,7 +72,10 @@ Memory pick: `<name>` — kept | rejected (failed rules <n, n>: <reason>)
    Install: `<command from the tool's own docs>`
    Run: `<first command: read-only, the installed binary, never npx or a piped installer>`; grant: <what the human grants, or none>
    Reads back: <data | file | exit code | proof | image (model-judged)>
-   Author: <(a) | (b)> — <the figures read>
+   Simple: <one job>; <n> dependencies; install script: <none | what it does>
+   Correct: <tests, CI and its latest run on the default branch>; <types>; <how reports get answered>
+   Secure: advisories <none | ids>; provenance <kind | none>[; Scorecard <score>]
+   Evidence: <stars, latest version's age>
    Fetched: <urls or commands>
    Substrate change: <what changes> (only when it does)
 Kept by the user: <step> — <why>

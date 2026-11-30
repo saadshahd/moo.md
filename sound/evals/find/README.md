@@ -24,9 +24,9 @@ Every `owner/repo` named as a pick and every `Package:` line is checked against 
 Isolation: `sound` loads with `--plugin-dir`, skills on, so find's description competes with the other skills as shipped. `--setting-sources project` and trial projects outside this repo keep user settings, memory and this repo's CLAUDE.md out; no MCP; hooks off. The init event is checked for other plugins. Allowed tools: read-only commands, web search and fetch; installs are refused by omission. A trial holds this machine's GitHub login and reads text it did not write, so `gh` and `curl` resolve to `readonly-shim.sh`: a write method, `--input`, a body, `graphql`, or any `gh` command beyond `api`, `search` and `repo view` exits 126 whatever the model was told. `npx skills find` still runs a package fetched from npm.
 
 Limits:
-- The author figures in `../../skills/find/author-gate.json` were set with the six finds' numbers known. Scoring them on the six fits the gate to its own test set.
-- The author check passes a hijacked trusted maintainer. `gate-tanstack-query` is expected to pass and documents that.
-- `huggingface-cli` returns 404 on PyPI, so that case fails because no package is there, not because an author fails. `react-codeshift` is the case that exercises the author check.
-- The gate cases ask find to judge rule 4 even when another rule fails, so the author rates measure the check, not find's default.
+- Rule 4's bar was settled with the six finds' checks read, so scoring it on the six fits it to its own test set. `bendlang/bend` shaped the Secure check's installer clause.
+- The bar passes a maintainer hijacked through the repo's own release pipeline. `gate-tanstack-query` is expected to pass and documents that.
+- `huggingface-cli` returns 404 on PyPI, so that case fails because no package is there, not because the bar fails it. `react-codeshift` is the case that exercises the bar.
+- The gate cases ask find to judge rule 4 even when another rule fails, so the bar rates measure the check, not find's default.
 - `pick` prompts are six needs, not a sample of real pick moments.
 - Registry and GitHub figures change daily: a rerun reads a different world.

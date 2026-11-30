@@ -36,7 +36,7 @@ The first command is read-only (help, version, skills listing) and runs the inst
 Everything else goes in chat only:
 
 - install commands
-- evidence per pick: memory pick against found, the latest version's age, weekly downloads (npm only), license
+- evidence per pick: memory pick against found, find's Simple, Correct and Secure lines, license, the latest version's age
 - rejected tools, each with its reason
 - steps kept by the user
 - substrate changes

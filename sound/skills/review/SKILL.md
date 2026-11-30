@@ -21,7 +21,7 @@ The project's taste rules live under `.claude/sound/`. Read the ones that bear o
 
 A rule whose `Detect:` reads cognitive complexity reads it from `cccc --format json <file>`.
 
-Surface every rule the changes violate, and the enhancements that genuinely matter for this diff's kind. Ground every finding in the diff and the intent behind it. Stay silent where a rule's `Not-when:` applies.
+Surface every rule the changes violate, and the enhancements that genuinely matter for this diff's kind. Ground every finding in the diff and the intent behind it. Stay silent where a rule's `Not-when:` applies. A rule's `Unbraids: <A> from <B>` line names the braid its finding is about. A diff that claims to simplify is judged by the braids it removes (braid-count-not-line-count).
 
 When the diff fixes a fault, search the repo for every other site of the same fault — the same call, pattern or missing guard — and report each one the diff leaves as it was: `- <file>:<line>: same fault as <fixed file>:<line>`.
 
@@ -34,4 +34,4 @@ For a sweep, give each item one verdict from the rules that govern it. None of t
 
 A test that guards no behavior is deleted; one that guards a behavior through the wrong handle is rewritten. A comment item is one run of adjacent comment lines, or one trailing comment. A comment that is right but names no consequence is rewritten. A comment whose claim a type, check, test or lint rule can carry is encoded, then deleted, naming the type, check or test that carries it, existing or not; an excuse comment gets `fix the code`, naming the code and its fix.
 
-Report most-consequential first: `- <file>: <rule or enhancement> — <anchor>`; for a sweep, `- <file>: <test name or line>: <verdict> — <rule>`, then the count kept, and for comments the lines a deletion removes. If nothing stands, say `CLEAN`.
+Report most-consequential first: `- <file>: <rule or enhancement> — <anchor>`, adding `— adds|removes <A> with <B>` in the words of the rule's `Unbraids:` line, where it has one; for a sweep, `- <file>: <test name or line>: <verdict> — <rule>`, then the count kept, and for comments the lines a deletion removes. If nothing stands, say `CLEAN`.

@@ -2,4 +2,5 @@ The same group of primitives recurring together across 2+ signatures is a data c
 _Avoid_: the same 2+ primitive parameters appearing in the same relative order across unrelated function signatures.
 Detect: grep function signatures for repeated parameter-type sequences (e.g., `string, string, string` in the same positions) across more than one file — if the clump survives a rename of one call site's variable names, it's structural, not coincidental.
 Not-when: a single function with a positional run a caller must order by memory that doesn't recur elsewhere.
+Unbraids: each signature from the concept's field list.
 Cross-ref: object-parameter-over-positional-run — the single-signature grouping rule this extends across signatures.
