@@ -57,7 +57,6 @@ The bar passes a hijacked trusted maintainer who publishes through the repo's ow
 
 By manual work removed beyond the project's current tool and the memory pick; at equal work, the simpler tool: the package named does one job, and has fewer dependencies (`https://api.deps.dev/v3/systems/<npm|pypi|cargo>/packages/<name>/versions/<version>:dependencies`, else the registry's direct list).
 
-- Show counts and age, never rank on them.
 - A tool that changes the project's language or runtime appears only as a labelled substrate change.
 - A step whose doing is a decision, or builds the user's understanding, is kept by the user and gets no tool.
 
