@@ -3,7 +3,8 @@
 # JS/TS file whose path names a code-organization role. Run from the repo root.
 # Exit 1 blocks the commit.
 set -Eeuo pipefail
-trap 'echo "role-name gate crashed at line $LINENO; commit allowed" >&2; exit 0' ERR
+crash() { echo "role-name gate crashed at line $1; commit blocked" >&2; exit 1; }
+trap 'crash $LINENO' ERR
 
 roles="shared utils helpers common lib"
 sources=" js jsx ts tsx mjs cjs mts cts "
@@ -46,7 +47,8 @@ in_published_package_named() {
   local package manifest
   package=$(nearest_package "$1")
   [ -n "$package" ] || return 1
-  manifest=$(git cat-file blob ":$package/package.json")
+  # Called as a condition, where bash skips the ERR trap: fail here by hand.
+  manifest=$(git cat-file blob ":$package/package.json") || crash $LINENO
   grep -Eq '"private"[[:space:]]*:[[:space:]]*true' <<<"$manifest" && return 1
   case "/$package/" in *"/$2/"*) return 0 ;; esac
   return 1
