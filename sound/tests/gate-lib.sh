@@ -10,11 +10,14 @@ repo() {
   git commit -q --allow-empty -m root
 }
 
-expect() { # expect <block|pass> <name>
-  local got=pass
-  /bin/bash "$gate" 2>"$err" || got=block
-  if grep -q 'crashed at line' "$err"; then echo "FAIL $2 (the gate crashed and failed open)"; cat "$err"; fails=$((fails + 1))
-  elif [ "$got" = "$1" ]; then echo "ok   $2"; else echo "FAIL $2 (got $got)"; cat "$err"; fails=$((fails + 1)); fi
+expect() { # expect <block|pass|crash> <name>; a crash must block the commit
+  local code=0 got
+  /bin/bash "$gate" 2>"$err" || code=$?
+  if grep -q 'crashed at line' "$err"; then
+    got=crash; [ "$code" -eq 1 ] || got="crash that exited $code"
+  elif [ "$code" -eq 0 ]; then got=pass
+  else got=block; fi
+  if [ "$got" = "$1" ]; then echo "ok   $2"; else echo "FAIL $2 (got $got)"; cat "$err"; fails=$((fails + 1)); fi
 }
 
 finish() {

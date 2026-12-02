@@ -34,5 +34,6 @@ repo; add packages/utils/package.json '{"name":"@a/utils","private":true}'; add 
 repo; add packages/app/package.json '{"name":"@a/app"}'; add packages/app/src/utils/a.ts; expect block 'role folder inside a published package'
 repo; add package.json '{"name":"root"}'; add src/utils/a.ts; expect block 'root package does not exempt'
 repo; add 'src/utils/sp ace.ts'; expect block 'path with a space'
+repo; add src/utils/a.ts; git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),src/utils/package.json"; expect crash 'package.json that is not a file'
 
 finish
