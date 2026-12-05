@@ -324,6 +324,43 @@ test("a compaction ends on the whole card, word for word, open questions only", 
     expect(messages![1].text.includes(JSON.stringify(s))).toBe(true);
 });
 
+test("the card a compaction ends on draws as rows under its line; Claude still gets the block", async ($, on) => {
+  const card = {
+    facts: ["Rows show under the line. The band alone lost."],
+    suggestions: ["Measure it"],
+    questions: [{ q: "Ship it?", options: ["yes", "later"] }],
+    ideas: [{ by: "Ruby", idea: "End on the bridge", why: "it lands" }],
+  };
+  const text = replayCard(card)!;
+  const host: string[] = [];
+  on("ui.render", (_: any, e: any) => {
+    host.push(e.props.text);
+    return { type: "Box", props: {} } as any;
+  });
+  const reply = await $.ui.mount({
+    plugin: "hunch",
+    surface: "terminal",
+    component: "AssistantMessage",
+    props: { text } as any,
+  });
+  const drawn = JSON.stringify(await reply.drawn());
+  expect(host).toEqual([stripCards(text)]);
+  for (const s of [
+    "facts",
+    "Rows show under the line.",
+    "The band alone lost.",
+    "Measure it",
+    "Ship it?",
+    "yes",
+    "later",
+    "Ruby",
+    "End on the bridge",
+    "it lands",
+  ])
+    expect(drawn).toContain(s);
+  expect(latestCard([said(text)])).toEqual(card);
+});
+
 test("an empty card adds nothing to a compaction", async () => {
   expect(replayCard({})).toBeUndefined();
 });

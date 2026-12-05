@@ -1,5 +1,5 @@
 import type { Args, RenderInput } from "claude-code";
-import { MEASURE, type Band, type Item } from "./band.tsx";
+import { MEASURE, layout, type Band, type Item } from "./band.tsx";
 
 export type Question = { q: string; options: string[] };
 /** One expert's idea to try; `test` pits it against the version that exists; `chosen` is absent
@@ -409,10 +409,13 @@ export function answeredContext(
     : undefined;
 }
 
+const REPLAY_HEAD =
+  "The session card as it stood before this compaction, word for word:";
+
 /** The message a compaction ends on: the whole card, word for word. Undefined for an empty card. */
 export function replayCard(card: Card): string | undefined {
   if (!Object.keys(card).length) return undefined;
-  return `The session card as it stood before this compaction, word for word:\n\`\`\`card\n${JSON.stringify(card)}\n\`\`\`\n`;
+  return `${REPLAY_HEAD}\n\`\`\`card\n${JSON.stringify(card)}\n\`\`\`\n`;
 }
 
 /** The command a prompt starts with: `/hope:intent x` gives `hope:intent`; a path like `/a/b.md` gives none. */
@@ -598,6 +601,17 @@ export function cardRows(c: Card, name: string): Item[][] {
       ]),
     );
   return [];
+}
+
+/** The rows of the card a compaction message carries, each part under its name; none for any other text. */
+export function replayRows(text: string): Item[][] {
+  if (!text.startsWith(REPLAY_HEAD)) return [];
+  const c = latestCard([{ role: "assistant", text }]);
+  return spaced(
+    [...CHIPS, ...ON_DEMAND]
+      .filter((n) => c[n]?.length)
+      .map((n) => [[title(`replay:${n}`, n)], ...cardRows(c, n)]),
+  );
 }
 
 /** The card on show and where: the pane, or the band when Claude Code won't place the pane. */
@@ -1171,6 +1185,33 @@ export async function tendReply(
   next: any,
 ) {
   const stripped = stripCards(e.props.text);
+  const replay = replayRows(e.props.text);
+  // The card Claude carries past a compaction shows under its line, as the band draws it, without its clicks.
+  if (replay.length) {
+    const { Box, Text } = $.ui.resolve(e);
+    const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE) - GUTTER;
+    return (
+      <Box flexDirection="column">
+        {await next({ ...e, props: { ...e.props, text: stripped } })}
+        <Box flexDirection="column" paddingLeft={GUTTER}>
+          {layout({ chips: [], body: replay }, width).map((l) => (
+            <Box key={`l${l.y}`} height={1}>
+              {l.cells.map((c, k) => (
+                <Box
+                  key={`c${k}`}
+                  marginLeft={c.x - (k ? l.cells[k - 1].x + l.cells[k - 1].text.length : 0)}
+                >
+                  <Text bold={c.item.kind === "title" || !!c.item.strong} dimColor={c.item.kind === "note"}>
+                    {c.text}
+                  </Text>
+                </Box>
+              ))}
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    );
+  }
   const text = (!showLong && short.get(textKey(stripped))) || stripped;
   if (text === e.props.text) return next(e);
   if (!text.trim()) {
