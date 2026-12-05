@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
 import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
-import { CARD_FORMAT, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { CARD_FORMAT, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
 // A session that loads no auto-memory index: hunch's dream finds no notes to check.
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
@@ -87,6 +87,13 @@ test("malformed fields dropped, good ones kept", async () => {
     questions: [{ q: "b?", options: ["y"] }],
     suggestions: [],
   });
+});
+
+test("a draft is a string; \"\" clears an older one; a card without it parses as before", async () => {
+  expect(cleanCard({ draft: " /d/a.md " })).toEqual({ draft: "/d/a.md" });
+  expect(cleanCard({ draft: 3, facts: ["a"] })).toEqual({ facts: ["a"] });
+  expect(latestCard([said(block('{"draft":"/d/a.md"}')), said(block('{"draft":""}'))])).toEqual({ draft: "" });
+  expect(latestCard([said(block('{"draft":"/d/a.md"}')), said(block('{"facts":["b"]}'))])).toEqual({ draft: "/d/a.md", facts: ["b"] });
 });
 
 test("a chip previews its card with one number", async () => {
@@ -433,6 +440,60 @@ test("a store over its cap with no session list shrinks to the current session",
   expect(store.get("tend:recent")).toEqual(["s1"]);
 });
 
+test("the projects' cards outlive the pruning of sessions", async ($, on) => {
+  const kept = [{ cwd: "/p", at: 1, card: { facts: ["a"] } }];
+  const store = cappedStore(on, 8 * MiB, [savedOf("old0", 4), [PROJECTS_KEY, kept], ["tend:recent", ["old0"]]]);
+  const clock = mock.clock(on);
+  on("session.id", () => ({ value: "s1" }));
+  on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.start", (_, e) => e);
+  await $.session.start({ source: "startup", cwd: "/p" } as any);
+  await clock.settle();
+  expect([...store.keys()]).toEqual([PROJECTS_KEY, "tend:recent"]);
+  expect(store.get(PROJECTS_KEY)).toEqual(kept);
+});
+
+test("a project keeps one card, the newest first, 20 projects at most", async () => {
+  const card = { facts: ["a"] };
+  const kept = Array.from({ length: 20 }, (_, i) => ({ cwd: `/p${i}`, at: i, card }));
+  const next = keepCard(kept, { cwd: "/p5", at: 99, card });
+  expect(next.map((k) => k.cwd).slice(0, 2)).toEqual(["/p5", "/p0"]);
+  expect(next).toHaveLength(20);
+  expect(keepCard(kept, { cwd: "/new", at: 99, card }).map((k) => k.cwd)).not.toContain("/p19");
+});
+
+test("/facts in a session without facts opens the project's last card; another project's says none", async ($, on) => {
+  const store = cappedStore(on, 8 * MiB);
+  let id = "s-keep";
+  let messages = [said(block('{"facts":["Keep the card"]}'))];
+  let cwd = "/p";
+  on("session.id", () => ({ value: id }));
+  on("session.cwd", () => ({ value: cwd }));
+  on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
+  on("session.messages", () => ({ value: messages }));
+  on("ui.invalidate", () => ({ value: undefined }));
+  on("turn.complete", (_, e) => ({ text: e.answer }));
+  const opened: unknown[] = [];
+  on("ui.open", (_, e) => (opened.push(e), { value: { isPlaced: true } }) as any);
+  const toasts: unknown[] = [];
+  on("ui.toast", (_, e) => (toasts.push(e), { value: undefined }));
+  const clock = mock.clock(on);
+  await $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+  await clock.settle();
+  expect((store.get(PROJECTS_KEY) as any[]).map((k) => [k.cwd, k.card])).toEqual([["/p", { facts: ["Keep the card"] }]]);
+  id = "s-later";
+  messages = [];
+  await $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+  await $.command.run({ command: "facts", args: "" } as any);
+  expect(opened).toHaveLength(1);
+  expect(toasts).toEqual([]);
+  cwd = "/elsewhere";
+  await $.command.run({ command: "facts", args: "" } as any);
+  expect(opened).toHaveLength(1);
+  expect(toasts).toHaveLength(1);
+});
+
 // A skill's row as Claude Code adds it, with or without Code Mode: only the folder names the skill.
 const row = (dir: string) => `Base directory for this skill: ${dir}\n\nThe skill's body.`;
 const loaded = async ($: any, dir: string, agentId?: string) =>
@@ -644,6 +705,7 @@ describe("ideas", () => {
   test("ideas and facts are no chip; /ideas and /facts open them in the pane, or say there are none", async ($, on) => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
+    on("session.cwd", () => ({ value: "/p" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
     on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas })))] }));

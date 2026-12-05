@@ -17,6 +17,8 @@ export type Card = {
   suggestions?: string[];
   questions?: Question[];
   ideas?: Idea[];
+  /** The path or link of a draft the user approved in the session; "" clears it. */
+  draft?: string;
 };
 type Msg = { role: string; text: string };
 // What a card's facts are.
@@ -24,15 +26,15 @@ const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
-{"facts":["…"],"questions":[{"q":"…","options":["…"]}]}
-facts: ${FACTS}; one that settles a choice names what lost. questions: every question still open; the user's next prompt closes them all, so restate any still open.
+{"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…"}
+facts: ${FACTS}; one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on. questions: every question still open; the user's next prompt closes them all, so restate any still open. draft: the path or link of a draft the user approved this session; "" clears it.
 The user cites items by 1-based position: \`fact 2: …\`, \`q1: <option> — …\`.`;
 // Asked of consult, so `/ideas` lists its ideas to pick from.
 export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
 {"ideas":[{"by":"<expert>","idea":"…","why":"…","test":"…","chosen":true}],"questions":[{"q":"…","options":["…"]}]}
 test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: \`idea 2: …\`.`;
 // The card each skill is asked for.
-const CARD_SKILLS = new Map([
+export const CARD_SKILLS = new Map([
   ...[
     "hope:intent",
     "hope:shape",
@@ -275,6 +277,8 @@ export function textKey(text: string): string {
 const str = (v: unknown): v is string =>
   typeof v === "string" && v.trim() !== "";
 // An explicit [] stays: it clears an older block's list.
+// A draft may be "": it clears an older block's.
+const anyString = (v: unknown): v is string => typeof v === "string";
 const list = <T,>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
   Array.isArray(v) ? v.filter(keep) : undefined;
 
@@ -297,6 +301,7 @@ export function cleanCard(c: any): Card {
         (d.test === undefined || str(d.test)) &&
         (d.chosen === undefined || typeof d.chosen === "boolean"),
     ),
+    draft: anyString(c.draft) ? c.draft.trim() : undefined,
   };
   for (const k of Object.keys(card) as (keyof Card)[])
     if (card[k] === undefined) delete card[k];
@@ -615,7 +620,42 @@ export function replayRows(text: string): Item[][] {
 }
 
 /** The card on show and where: the pane, or the band when Claude Code won't place the pane. */
-export type Shown = { item: string; where: "pane" | "band" };
+export type Shown = {
+  item: string;
+  where: "pane" | "band";
+  /** The last card of an earlier session in this project, shown where the session has none. */
+  earlier?: KeptCard;
+};
+
+/** A project's last card with facts, kept past the session that wrote it. */
+export type KeptCard = { cwd: string; at: number; card: Card };
+
+const KEPT_PROJECTS = 20;
+// Not under "tend:", so the pruning of sessions skips it.
+export const PROJECTS_KEY = "tend-projects";
+
+/** One card per project, the newest first, at most KEPT_PROJECTS of them. */
+export function keepCard(kept: KeptCard[], entry: KeptCard): KeptCard[] {
+  return [entry, ...kept.filter((k) => k.cwd !== entry.cwd)].slice(
+    0,
+    KEPT_PROJECTS,
+  );
+}
+
+/** The rows of what `shown` names: an earlier session's card is marked with its date and takes no click. */
+function shownRows(card: Card, shown: Shown): Item[][] {
+  const name = nameOf(shown.item);
+  if (!shown.earlier) return cardRows(card, name);
+  const { at, card: earlier } = shown.earlier;
+  const day = new Date(at).toISOString().slice(0, 10);
+  return [
+    [note("earlier", `from an earlier session, ${day}`)],
+    [],
+    ...cardRows(earlier, name).map((row) =>
+      row.map((i) => (i.kind === "line" ? { ...i, kind: "note" as const } : i)),
+    ),
+  ];
+}
 
 const nameOf = (item: string) => item.replace(/^card:/, "");
 
@@ -631,7 +671,7 @@ export function bandModel(card: Card, shown: Shown | null): Band {
     })),
     // A blank line parts the card from the chips above it.
     body:
-      shown?.where === "band" ? [[], ...cardRows(card, nameOf(shown.item))] : [],
+      shown?.where === "band" ? [[], ...shownRows(card, shown)] : [],
   };
 }
 
@@ -645,7 +685,7 @@ let open: Question[] | undefined;
 // them as it closes Claude's, and carries to Claude only the ones it answers.
 let unheard: Question[] = [];
 let shown: Shown | null = null;
-let lastPaneItem: string | null = null;
+let lastPane: Pick<Shown, "item" | "earlier"> | null = null;
 let started = false;
 let sessionId = "";
 // Bumped to hand the keys back to the prompt: the Client redraws under a new key.
@@ -931,9 +971,9 @@ export async function addQuestions($: any, questions: Question[]) {
   ]);
 }
 
-async function showPane($: any, item: string) {
-  shown = { item, where: "pane" };
-  lastPaneItem = item;
+async function showPane($: any, item: string, earlier?: KeptCard) {
+  shown = { item, where: "pane", ...(earlier && { earlier }) };
+  lastPane = { item, earlier };
   // Never takes the keys: they stay with the prompt; a click inside hands them over.
   $.ui.invalidate("ui.render");
   const r = await $.ui.open({ id: PANE, title: "tend", closeOnEscape: true });
@@ -942,7 +982,7 @@ async function showPane($: any, item: string) {
   // wide terminal. The card unfolds under the chips instead; the pane, left open and undrawn,
   // would show it a second time once the terminal widens.
   await $.ui.close({ id: PANE });
-  shown = { item, where: "band" };
+  shown = { item, where: "band", ...(earlier && { earlier }) };
   $.ui.invalidate("ui.render");
 }
 
@@ -1007,7 +1047,7 @@ function reset() {
   open = undefined;
   unheard = [];
   shown = null;
-  lastPaneItem = null;
+  lastPane = null;
   typedFrom.clear();
   short.clear();
   flagged.clear();
@@ -1055,15 +1095,36 @@ export async function tendLong($: any) {
 }
 
 export async function tendCards($: any) {
-  if (lastPaneItem) await showPane($, lastPaneItem);
+  if (lastPane) await showPane($, lastPane.item, lastPane.earlier);
   else $.ui.toast("nothing to show");
   return {};
+}
+
+/** This project's kept card, for a session whose own has no facts; a store that fails to answer is shown once. */
+async function lastProjectCard($: any): Promise<KeptCard | undefined> {
+  try {
+    const cwd = await $.session.cwd();
+    const kept = ((await $.store.get(PROJECTS_KEY)) as KeptCard[] | undefined) ?? [];
+    return kept.find((k) => k.cwd === cwd && k.card.facts?.length);
+  } catch (err) {
+    $.ui.toast(`tend: couldn't read the last card: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+async function keepProjectCard($: any) {
+  const kept = ((await $.store.get(PROJECTS_KEY)) as KeptCard[] | undefined) ?? [];
+  const entry = { cwd: await $.session.cwd(), at: Date.now(), card };
+  await save($, PROJECTS_KEY, keepCard(kept, entry));
 }
 
 /** The command for one card kept to show on demand. */
 export async function tendOnDemand($: any, name: (typeof ON_DEMAND)[number]) {
   if (card[name]?.length) await showPane($, `card:${name}`);
-  else $.ui.toast(`no ${name} yet`);
+  else {
+    const earlier = name === "facts" ? await lastProjectCard($) : undefined;
+    if (earlier) await showPane($, "card:facts", earlier);
+    else $.ui.toast(`no ${name} yet`);
+  }
   return {};
 }
 
@@ -1130,6 +1191,8 @@ export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
   if (!(await headless($)))
     await save($, "tend:recent", await recent($, await sid($)));
   await readSession($);
+  if (card.facts?.length && !(await headless($)))
+    loud($, "tend", keepProjectCard($));
   await setOpen($, turnQuestions(e.answer, card.questions ?? []));
   const reply = stripCards(e.answer);
   const asked =
@@ -1297,9 +1360,9 @@ export async function tendMessage($: any, e: Args<"ui.message">, next: any) {
   if (data?.release === true) fills++;
   // A pane keeps the keys past its Client's redraw; reopening it hands them to the prompt.
   if (fills !== before && e.component === "Pane" && shown?.where === "pane") {
-    const item = shown.item;
+    const { item, earlier } = shown;
     await $.ui.close({ id: PANE });
-    await showPane($, item);
+    await showPane($, item, earlier);
   }
   $.ui.invalidate("ui.render");
   return next(e);
@@ -1321,7 +1384,7 @@ export function tendPane($: any, e: RenderInput<"Pane">, next: any) {
         { id: "close", label: "close", kind: "line" },
       ],
       [],
-      ...cardRows(withUnheard(card, unheard), name),
+      ...(shown ? shownRows(withUnheard(card, unheard), shown) : []),
     ],
   };
   return (

@@ -16,5 +16,5 @@ Draft: <link or path>
 ```
 
 - Source: the newest `facts` list in the conversation's card. One bullet per fact, only those the task depends on, copied word for word; a fact that names what lost or quotes the user keeps that wording.
-- Draft line: only when the user approved a draft in this conversation; the link or path they approved. No approved draft, no line.
+- Draft line: the newest card's `draft` value, when it has one that is not empty. No `draft`, no line.
 - Nothing else goes in the block: no question, idea, suggestion or summary, and no reworded fact.

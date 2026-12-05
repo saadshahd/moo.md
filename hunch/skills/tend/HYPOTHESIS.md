@@ -48,3 +48,20 @@ In control, 1–7, per round: first-timer 3 → 3 → 4, expert 3 → 4 → 5. R
 
 - Cut: the intent, shape, watch, agents, smooth and skills chips (the user almost never used them), and with them the agent cards, the agent-return ask, the file pane and the next-skill Tab hint. smooth still runs nightly; its fixes read as `smooth/<date>` branches.
 - Facts and ideas leave the band: Claude still writes them in the card, and `/facts` and `/ideas` open them in the pane.
+
+### 2026-12-05 — the card's `draft` key and facts that quote the user, replayed on real turns
+
+- Cases: 542 turns in 371 sessions had a fact-card skill asked for a card and answered with a card that held facts. `skills/tend/eval.ts` sampled each session's first case, 40 sessions in a fixed hash order, and replayed each case twice in a clean-room `claude -p` run on `claude-opus-5-5` (the machine's default, not the model that wrote the originals): once with the ask as it stood (492 characters), once with the new one (652, 160 more). The run got the session's user turns and the ask, no skills and never the original reply. I stopped it at 32 of the 40 cases with both runs, because the runs were slow and spent the user's quota.
+- A script counted:
+
+| | before | after |
+|---|---|---|
+| runs with facts | 27 of 32 | 27 of 32 |
+| facts | 77 (2.9 per card) | 71 (2.6 per card) |
+| median fact length | 113 characters | 117 characters |
+| facts holding a quoted span | 1 | 13 |
+| quoted spans not verbatim in the user turns | 0 of 1 | 0 of 15 |
+| cards with a `draft` key | 0 | 0 |
+
+- A quoted span is text in double quotes inside a fact; verbatim means found in the session's user turns after folding whitespace, case kept. Curly versus straight quote marks inside a span are not folded.
+- Not measured: any `draft` value, since no replay wrote one, so whether the model puts only an approved draft there is open; whether a fact quotes where it should (only whether a quote is real); the 8 sampled cases never replayed; live sessions. A replay has no skill text and no earlier replies, so it understates what a real turn knows.
