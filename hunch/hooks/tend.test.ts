@@ -393,8 +393,8 @@ function cappedStore(on: any, cap: number, entries: [string, unknown][] = [], li
 }
 
 const MiB = 2 ** 20;
-// A session's shortened replies, about `mib` MiB of them.
-const savedOf = (s: string, mib: number): [string, unknown] => [`tend:${s}:short`, "x".repeat(mib * MiB - 100)];
+/** A session's shortened replies, as tend saves them: one reply of about `mib` MiB. */
+const savedOf = (s: string, mib: number): [string, unknown] => [`tend:${s}:short`, { reply: "x".repeat(mib * MiB - 100) }];
 
 test("a new session keeps the newest sessions that fit in 3 MiB, however many", async ($, on) => {
   const old = Array.from({ length: 5 }, (_, i) => `old${i}`);
