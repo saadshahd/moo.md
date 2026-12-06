@@ -19,15 +19,19 @@ export type Card = {
   ideas?: Idea[];
   /** The path or link of a draft the user approved in the session; "" clears it. */
   draft?: string;
+  /** The skills the work still owes, in the order they run. */
+  steps?: Step[];
 };
+/** A skill the work still owes, and when it runs. */
+export type Step = { skill: string; when: string };
 type Msg = { role: string; text: string };
 // What a card's facts are.
 const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
-{"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…"}
-facts: ${FACTS}; one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on. questions: every question still open; the user's next prompt closes them all, so restate any still open. draft: the path or link of a draft the user approved this session; "" clears it.
+{"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…","steps":[{"skill":"…","when":"…"}]}
+facts: ${FACTS}; one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on. questions: every question still open; the user's next prompt closes them all, so restate any still open. draft: the path or link of a draft the user approved this session; "" clears it. steps: the skills still to run for this work, in order, each with when it runs: those a loaded skill or a plan calls for.
 The user cites items by 1-based position: \`fact 2: …\`, \`q1: <option> — …\`.`;
 // Asked of consult, so `/ideas` lists its ideas to pick from.
 export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
@@ -52,7 +56,7 @@ const PANE = "tend";
 const PAD = 2;
 const CHIPS = ["questions", "suggestions"] as const;
 // Kept in the card, shown only when asked for.
-export const ON_DEMAND = ["facts", "ideas"] as const;
+export const ON_DEMAND = ["facts", "ideas", "steps"] as const;
 
 // ---- pure ----
 
@@ -212,12 +216,12 @@ export type Pass = {
 };
 
 /** What a redraw does after a pass: cut again, show a pass, or keep the reply long, for the fault named. */
-type Step =
+type RedrawStep =
   | { kind: "cut" }
   | { kind: "show"; pass: Pass }
   | { kind: "long"; why: string };
 /** Where a redraw ends. */
-type End = Exclude<Step, { kind: "cut" }>;
+type End = Exclude<RedrawStep, { kind: "cut" }>;
 
 /** What keeps a pass from showing, the first that holds. A rewrite that saves nothing would only swap
  * the agent's words for Haiku's. */
@@ -244,7 +248,7 @@ export function nextStep(
   kept: Pass[],
   latest: Pass,
   labelGates: boolean,
-): Step {
+): RedrawStep {
   const previous = kept.at(-1);
   const fault = FAULTS.find((f) =>
     f.holds(latest, previous?.text ?? reply, labelGates),
@@ -302,6 +306,7 @@ export function cleanCard(c: any): Card {
         (d.chosen === undefined || typeof d.chosen === "boolean"),
     ),
     draft: anyString(c.draft) ? c.draft.trim() : undefined,
+    steps: list(c.steps, (s): s is Step => str(s?.skill) && str(s.when)),
   };
   for (const k of Object.keys(card) as (keyof Card)[])
     if (card[k] === undefined) delete card[k];
@@ -392,6 +397,17 @@ export function withOpen(card: Card, open: Question[] | undefined): Card {
   return open.length ? { ...rest, questions: open } : rest;
 }
 
+/** The card with the steps still owed in place of its blocks' own. */
+function withSteps(card: Card, steps: Step[]): Card {
+  const { steps: _, ...rest } = card;
+  return steps.length ? { ...rest, steps } : rest;
+}
+
+/** What Claude reads beside the user's prompt while the card owes steps. */
+export function owedLine(steps: Step[]): string {
+  return `The card still owes ${steps.map((s) => `/${s.skill} (${s.when})`).join(", then ")}; run each with the Skill tool when its condition holds, and drop from the card's steps any step that no longer applies.`;
+}
+
 /** The card as the band shows it: Claude's open questions, then the ones it never asked. */
 export function withUnheard(card: Card, unheard: Question[]): Card {
   return unheard.length
@@ -454,6 +470,46 @@ export function loadedCommand(
     names.find((n) => dir.some((plugin) => n === `${plugin}:${skill}`)) ??
     names.find((n) => n === skill)
   );
+}
+
+type Block = { type: string; text?: unknown };
+/** A message as the model reads it, from `$.session.messages({ as: "api" })`. */
+export type ApiMessage = { role: string; content: readonly Block[] };
+
+const texts = (m: ApiMessage): string[] =>
+  m.content.flatMap((b) =>
+    b.type === "text" && typeof b.text === "string" ? [b.text] : [],
+  );
+
+/** Claude Code opens the row of each skill it loads on the skill's folder. */
+const SKILL_ROW_RE = /^(?=Base directory for this skill: )/m;
+
+/** The commands whose skills a message loads: rows on the user's side, never a reply or a tool's
+ * output that quotes one. */
+export function loadedIn(names: string[], m: ApiMessage): string[] {
+  if (m.role !== "user") return [];
+  return texts(m).flatMap((t) =>
+    t.split(SKILL_ROW_RE).flatMap((row) => loadedCommand(names, row) ?? []),
+  );
+}
+
+/** The steps the newest card that lists any still owes, each as the command it runs: a step whose
+ * skill loads after that card has run, and one no command answers is none. */
+export function owedSteps(
+  messages: readonly ApiMessage[],
+  names: string[],
+): Step[] {
+  const ran = new Set<string>();
+  for (const m of [...messages].reverse()) {
+    for (const c of loadedIn(names, m)) ran.add(c);
+    const { steps } = latestCard([{ role: m.role, text: texts(m).join("\n") }]);
+    if (steps)
+      return steps.flatMap((s) => {
+        const skill = commandFor(names, s.skill.replace(/^\//, ""));
+        return skill && !ran.has(skill) ? [{ ...s, skill }] : [];
+      });
+  }
+  return [];
 }
 
 export function bareFact(f: string): string {
@@ -581,6 +637,10 @@ export function cardRows(c: Card, name: string): Item[][] {
         ...q.options.map((o, j) => [under(line(`answer:${i}:${j}`, `◦ ${o}`))]),
       ]),
     );
+  if (name === "steps")
+    return (c.steps ?? []).map((s, i) => [
+      line(`probe:step ${i + 1}`, `• /${s.skill} — ${s.when}`),
+    ]);
   if (name === "ideas")
     // The experts' names one column, so the ideas line up to compare; the why and the test sit under.
     // Only the idea is bold: the names and the reasons recede.
@@ -834,7 +894,11 @@ async function shorten($: any, reply: string, names: string[]) {
 
 async function readSession($: any) {
   await sid($);
-  card = withOpen(latestCard(await $.session.messages()), open);
+  const read = latestCard(await $.session.messages());
+  const owed = read.steps
+    ? owedSteps(await $.session.messages({ as: "api" }), await commandNames($))
+    : [];
+  card = withOpen(withSteps(read, owed), open);
   $.ui.invalidate("ui.render");
 }
 
@@ -1172,7 +1236,10 @@ export async function tendPromptSubmit(
     card.questions?.length ?? 0,
     unheard,
   );
-  const told = answered ? [answered] : [];
+  const told = [
+    ...(answered ? [answered] : []),
+    ...(card.steps?.length ? [owedLine(card.steps)] : []),
+  ];
   // Whatever it says, the prompt answers what was asked: a question the next reply leaves out stays closed.
   await setOpen($, []);
   await setUnheard($, []);
@@ -1214,7 +1281,9 @@ export async function tendCompact(
   if (e.agentId || !r.messages) return r;
   try {
     await sid($);
-    const text = replayCard(withOpen(latestCard(e.messages as Msg[]), open));
+    /* The skill rows that show which steps ran leave with the compaction, so it replays only the steps still owed. */
+    const kept = withSteps(latestCard(e.messages as Msg[]), card.steps ?? []);
+    const text = replayCard(withOpen(kept, open));
     return text
       ? {
           ...r,

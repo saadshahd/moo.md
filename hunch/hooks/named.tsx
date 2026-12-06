@@ -1,6 +1,6 @@
 import type { Args } from "claude-code";
 import type { Named } from "../hunch.d.ts";
-import { commandFor, loadedCommand, slashName } from "./tend.tsx";
+import { commandFor, loadedIn, slashName, type ApiMessage } from "./tend.tsx";
 
 /* Claude Code runs only the command a prompt starts with: a skill named later in it
  * (`/compose /intent … /consult`) is text the agent may pass over. So at the user's own Enter, each
@@ -13,8 +13,6 @@ const NAMED = { plugin: "hunch", key: "named" } as const;
 /* A skill is named as its command, `/hope:consult` or `/consult`, never as a bare word: in the
  * user's typed prompts, a bare skill name stands for the plain word ("draft", "review"). */
 const COMMAND_RE = /(?<![\w/.:~-])\/([\w-]+(?::[\w-]+)?)(?![\w:-]|[/.]\w)/g;
-// Claude Code opens the row of each skill it loads on the skill's folder.
-const SKILL_ROW_RE = /^(?=Base directory for this skill: )/m;
 
 /** The commands a prompt writes past the one it starts with, which Claude Code runs itself; a path
  * or a URL writes none. */
@@ -30,23 +28,12 @@ export function namedSkills(text: string, skills: string[]): string[] {
   return [...new Set(named)];
 }
 
-type Block = { type: string; text?: unknown };
-
 /** Which of `skills` the conversation the model reads holds the text of. */
 export function heldSkills(
-  messages: readonly { role: string; content: readonly Block[] }[],
+  messages: readonly ApiMessage[],
   skills: string[],
 ): string[] {
-  const rows = messages.flatMap((m) =>
-    m.role === "user"
-      ? m.content.flatMap((b) =>
-          b.type === "text" && typeof b.text === "string"
-            ? b.text.split(SKILL_ROW_RE)
-            : [],
-        )
-      : [],
-  );
-  return [...new Set(rows.flatMap((row) => loadedCommand(skills, row) ?? []))];
+  return [...new Set(messages.flatMap((m) => loadedIn(skills, m)))];
 }
 
 /** What Claude reads beside a prompt that names skills it does not hold yet. */

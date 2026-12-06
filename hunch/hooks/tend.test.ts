@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
 import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
-import { CARD_FORMAT, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
 // A session that loads no auto-memory index: hunch's dream finds no notes to check.
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
@@ -1134,4 +1134,58 @@ test("a prompt carries to Claude the band's questions it answers, numbered after
     "The user's prompt answers questions the band asked them, which you never asked:\nq3: Keep B?",
   );
   expect(answeredContext("go on", 1, unheard)).toBeUndefined();
+});
+
+// A card's steps as Claude writes them: a command, a bare name, and a step no skill answers.
+const STEP_NAMES = ["hope:intent", "hope:deepen", "hope:readback"];
+const deepen = { skill: "hope:deepen", when: "before the work order" };
+const readback = { skill: "hope:readback", when: "on the work order" };
+const STEPS = block(JSON.stringify({ steps: [{ ...deepen, skill: "/hope:deepen" }, { ...readback, skill: "readback" }, { skill: "work order", when: "after deepen" }] }));
+const user = (text: string) => ({ role: "user", content: [{ type: "text", text }] });
+const reply = (text: string) => ({ role: "assistant", content: [{ type: "text", text }] });
+const loads = (skill: string) => user(row(`/plugins/cache/moo-md/hope/14.0.1/skills/${skill}`));
+
+test("a step needs its skill and when it runs", () => {
+  expect(cleanCard({ steps: [deepen, { skill: "hope:readback" }, { when: "later" }, "hope:judge"] })).toEqual({ steps: [deepen] });
+});
+
+describe("the steps a card owes", () => {
+  test("are the newest card's that lists any, each as its command; one no command answers is none", () => {
+    expect(owedSteps([loads("intent"), reply(STEPS), reply(block('{"facts":["f"]}'))], STEP_NAMES)).toEqual([deepen, readback]);
+    expect(owedSteps([reply(STEPS), reply(block('{"steps":[]}'))], STEP_NAMES)).toEqual([]);
+    expect(owedSteps([reply("No card.")], STEP_NAMES)).toEqual([]);
+  });
+  test("lose each whose skill loads after the card, never one loaded before it or a row a reply quotes", () => {
+    expect(owedSteps([loads("deepen"), reply(STEPS), reply(row("/x/hope/skills/readback")), loads("deepen")], STEP_NAMES)).toEqual([readback]);
+  });
+});
+
+test("the user's own prompt carries the steps the card still owes until each one's skill loads; a compaction replays only those", async ($, on) => {
+  mock.store(on);
+  mock.clock(on);
+  on("session.id", () => ({ value: "s-steps" }));
+  on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
+  on("ui.invalidate", () => ({ value: undefined }));
+  on("command.list", () => ({ value: STEP_NAMES.map((name) => ({ name })) as any }));
+  let api = [reply(STEPS)];
+  const plain = () => api.map((m) => ({ role: m.role, text: m.content.map((b) => b.text).join("\n"), toolUses: [] }));
+  on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : plain() }) as any);
+  on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+  on("turn.complete", (_, e) => ({ text: e.answer }));
+  on("session.compact", () => ({ messages: [{ role: "user" as const, text: "Summary.", toolUses: [] }] }));
+  const turn = () => $.turn.complete({ answer: "Done.", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+  const enter = async (text: string, kind = "composer"): Promise<string[]> => ((await $.prompt.submit({ text, origin: { kind } } as any)) as any).context ?? [];
+
+  await turn();
+  expect(await enter("q1: Test first")).toContain(owedLine([deepen, readback]));
+  expect(await enter("go on", "peer")).toEqual([]);
+  api = [...api, loads("deepen")];
+  await turn();
+  expect(await enter("next")).toContain(owedLine([readback]));
+  const { messages } = await $.session.compact({ trigger: "manual", messages: plain() as any });
+  expect(latestCard(messages as any).steps).toEqual([readback]);
+  api = [...api, loads("readback")];
+  await turn();
+  expect((await enter("thanks")).filter((c) => c.startsWith("The card still owes"))).toEqual([]);
 });
