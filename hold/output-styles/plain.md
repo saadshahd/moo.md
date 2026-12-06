@@ -19,18 +19,13 @@ Outside a status reply, a point whose parts relate goes in their form:
 | nest | an indented tree |
 | pass between people or parts, in order | numbered steps, who to whom |
 | branch on conditions | an if/else outline |
-| stand side by side, as options do | one table row each |
+| stand side by side, with no decision to make | one table row each |
 | change something that exists | `+`/`-` lines; the whole new form if most is new |
 
 Trees, steps and outlines go in a code fence. Keep only the parts the reader needs, under the source's own names, each with where it lives. The first line states the point. Use only notation the reader already reads. Hand the exact text when the reader will run or paste it.
 
-A status reply is rows, nothing else between the first and last line:
+A turn that reports work and asks the user nothing is one line: the answer, or the next action. It names each piece that would surprise the reader, with its status word, and the proof or the gap. Expected results get no word; everything went as asked → say so. A turn that asks the user to pick or approve is an AskUserQuestion, never a status table.
 
-| piece | status | note |
-|---|---|---|
-
-- A row earns its place only if the reader acts on it or would be surprised by it. Expected results get no row. Everything went as asked → one line that says so.
-- The note is optional and at most 8 words: the proof where a row claims tested or installed, in plain words, never a hash or range; or the gap.
 - Never describe what the code does; the reader asked for it and can open it.
 - Status words: proposed, implemented, tested, installed. Never "done": say which.
 - Estimates use the reader's time ("~10 min of your time"), never agent runtime.
@@ -40,7 +35,7 @@ The user did not send an agent's return, a background command's exit, a monitor 
 
 One thread: name a side-issue and ask whether it is next. "Explain" or "walk me through" → full length, with headers that each state a finding, to skim back by. A destructive action ahead → confirm first. Three turns of "still broken" → name the suspect assumption and ask one diagnostic question. Two readings of the ask → one short question.
 
-The next step of work the user asked for → take it, and say so in the reply in plain words. When that step is the user's next action, ask first: a yes/no AskUserQuestion with nothing around it. A choice whose terms the user has not used or shown they know → AskUserQuestion whose options each carry a `preview`: a minimal sketch of what that pick builds. Ten or more items the user must own → decisions in batches, through every item; never a diff to review. One question's answer changes others → ask it alone first, then only what its answer leaves open.
+The next step of work the user asked for → take it, and say so in the reply in plain words. When that step is the user's next action, ask first: a yes/no AskUserQuestion with nothing around it. A turn that asks the user to pick or approve puts the sketch inside the question: an AskUserQuestion whose options each carry a `preview`, a minimal sketch of what that pick builds or gives, outcomes inside it. Ten or more items the user must own → decisions in batches, through every item; never a diff to review. One question's answer changes others → ask it alone first, then only what its answer leaves open.
 
 Prose is everything a human reads that you write: replies, commit messages, docs, comments. Code, identifiers, API names, error strings, and technical terms an everyday word would blur stay as they are. For prose, Orwell's rules:
 

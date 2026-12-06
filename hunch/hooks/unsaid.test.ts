@@ -130,6 +130,7 @@ describe("after a turn that states a work order", () => {
           text: "I'm going to use the app and give feedback",
           toolUses: [],
         },
+        { role: "assistant", text: "", toolUses: [{ tool: "AskUserQuestion" }] },
       ],
     }));
     on("ui.invalidate", () => ({ value: undefined }));
