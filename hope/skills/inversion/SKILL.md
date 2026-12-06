@@ -3,8 +3,6 @@ name: inversion
 description: Find the route to guaranteed failure, negate it. Use when a goal keeps not being reached head-on.
 ---
 
-This runs inside one turn — nothing waits on the user.
-
 1. Ask: what would make this goal certain to fail? List the fewest actions that guarantee it — things being done or skipped today count double. Prefer the certain small saboteur over the dramatic unlikely one.
 2. Negate each into one imperative line: a thing to do or a thing to stop.
 3. Cut any line that is a risk to watch rather than an action to take.

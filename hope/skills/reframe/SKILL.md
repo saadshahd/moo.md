@@ -3,8 +3,6 @@ name: reframe
 description: Restate a problem off the framing it arrived in. Use when a framing came by default, not by choice — every option inside it loses, or an ask names a step or an artifact and leaves the outcome it serves unnamed.
 ---
 
-This runs inside one turn — nothing waits on the user.
-
 1. Name what the current framing fixes: its subject, its level, its scope.
 2. Change exactly one and state the problem again with that one change — one plain sentence. Where more than one change would do, prefer the statement that makes the stuck options irrelevant over the one that picks between them.
    - The ask names a step → raise its level to the goal past it: what the user wants to happen next, not the step's own result.

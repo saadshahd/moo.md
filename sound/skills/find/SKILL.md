@@ -3,9 +3,7 @@ name: find
 description: Use when you or the user are about to pick a tool, library, framework, CLI or app for a need, before naming one from memory, or when asked to find one.
 ---
 
-# sound:find
-
-Surface the current best tool for one need. Your knowledge ends before today's date, so a name from memory is a guess: every tool named here comes from a source fetched this run.
+Your knowledge ends before today's date, so a name from memory is a guess: every tool named here comes from a source fetched this run.
 
 Input: one need. Optional: the project's current tool, the caller's memory pick. Write your own memory pick down first, one line, so the result is measured against it.
 

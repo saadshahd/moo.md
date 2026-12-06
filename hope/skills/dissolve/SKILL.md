@@ -3,8 +3,6 @@ name: dissolve
 description: Find a design that keeps both sides of a trade-off. Use when a trade-off is taken as forced — getting one thing is said to mean giving up another.
 ---
 
-This runs inside one turn — nothing waits on the user.
-
 1. State the trade-off in one line: what is gained, and what is given up for it.
 2. Check for a limit: if the trade-off follows from a math or physics limit that binds this case — not one that only sounds near — it is real; skip to the end.
 3. Name the one thing that has to be two ways at once, and what each side needs from it.

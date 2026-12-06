@@ -4,8 +4,6 @@ description: Find a tool for each step this project still does by hand, and writ
 disable-model-invocation: true
 ---
 
-# sound:stack
-
 Edit nothing except the project-root `CLAUDE.md`. Install nothing.
 
 ## Gaps

@@ -3,7 +3,7 @@ name: shift
 description: Restate the problem in a distant domain's terms. Use when a problem circles inside its own vocabulary.
 ---
 
-Shift only after the home vocabulary has failed more than once. This runs inside one turn — nothing waits on the user.
+Shift only after the home vocabulary has failed more than once.
 
 1. Pick a distant domain that lives with the same tension daily — distant enough that its words are not synonyms for yours. Prefer the domain that has been paying for this tension longest: its answers are old and tested.
 2. Restate the problem entirely in that domain's terms.

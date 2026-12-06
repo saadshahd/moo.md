@@ -3,8 +3,6 @@ name: setup
 description: Use when installing or refreshing sound taste rules in a project — an explicit "sound setup", starting work in a repo with no .claude/sound/, or a taste-not-defined nudge. Also use to re-run after a stack change (new framework, new package in a monorepo).
 ---
 
-# sound:setup
-
 Corpus: `../../corpus/` relative to this SKILL.md, laid out as `<topic>/<rule>.md`: the directory is the rule's topic, the file is the pure rule body — no frontmatter, no metadata. Sibling `../../corpus-optin/` (same layout) holds opt-in rules.
 
 ## Phase 1 — Probe
@@ -87,4 +85,3 @@ If `.claude/sound/` already exists, read `re-runs.md` before writing anything.
 - Corpus unreachable / rule file unparseable → stop before writing anything.
 - User declines all tags → Phase 2 still runs over the full corpus; rules whose surface lives behind a declined tag are skipped with that reason. Say that's what happened.
 - Repo has no JS/TS at all → the corpus doesn't apply; say so and install nothing.
-- A selected rule with no citable evidence is a selection BUG — drop it and say so.

@@ -16,9 +16,6 @@ Three to five ideas across the panel. The reply opens on idea 1 — no preamble,
    *<why, in their voice>*
    Chosen because <reason>
 ```
-
-The name stays plain, the why italic.
-
 - The change is concrete: what to cut, add, or swap in the thing in question.
 - The why is one clause: what that expert would see in this thing, judged on the matter in hand. Never a record of what they did, a count from their catalogue, or a title of their work.
 - No line past 72 characters; a line that won't fit is saying two things.

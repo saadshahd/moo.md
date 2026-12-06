@@ -5,8 +5,6 @@ description: Assemble cases from context, induce the widest sound rule. Use when
 
 ## Assemble
 
-This runs inside one turn — nothing waits on the user.
-
 Pull every real case the context holds — what the input shows, what the named files record, what memory and your own judgment place in the same class. State each case with the wrong answer it exhibits and the right answer it demands.
 
 ## Induce

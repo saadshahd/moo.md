@@ -3,7 +3,7 @@ name: reduce
 description: Re-derive something written into the shortest version that still covers everything. Use when something already written should get shorter and nothing it covers can be lost.
 ---
 
-Reduce only against a closed set: what the text must cover is in hand and nothing unseen is coming. This runs inside one turn — nothing waits on the user.
+Reduce only against a closed set: what the text must cover is in hand and nothing unseen is coming.
 
 Set the old wording aside. Take what the text must cover and derive the shortest statement that covers all of it — deleting sentences keeps whichever ones happened to be there, which is not the shortest way to cover the set. Try a tree or a table as a candidate where the covered cases nest, run in order or stand side by side; it wins only by being shorter.
 
