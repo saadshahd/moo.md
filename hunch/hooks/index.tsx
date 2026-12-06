@@ -1,6 +1,11 @@
 import type { Register } from "claude-code";
 import { dreamButton, dreamCheck } from "./dream.tsx";
-import { namedClear, namedEnter, namedTurnEnd } from "./named.tsx";
+import {
+  namedClear,
+  namedCompact,
+  namedEnter,
+  namedTurnEnd,
+} from "./named.tsx";
 import {
   ON_DEMAND,
   tendBand,
@@ -64,6 +69,10 @@ export const register: Register = (on, options) => {
     const context = [...(e.context ?? []), ...named];
     return tendPromptSubmit($, named.length ? { ...e, context } : e, next);
   });
+  on("session.compact", async ($, e, next) => {
+    await runPart($, "named skills", namedCompact($, e));
+    return tendCompact($, e, next);
+  });
   on("session.end", async ($, e, next) => {
     if (e.reason === "clear") await runPart($, "named skills", namedClear($));
     return tendSessionEnd($, e, next);
@@ -86,7 +95,6 @@ export const register: Register = (on, options) => {
   for (const name of ON_DEMAND)
     on("command.run", { command: name }, ($) => tendOnDemand($, name));
   on("session.append", { door: "tool-message" }, tendSkillRow);
-  on("session.compact", tendCompact);
   on("ui.close", tendClose);
   on("ui.render", { component: "AssistantMessage" }, tendReply);
   on("ui.message", tendMessage);

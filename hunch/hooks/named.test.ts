@@ -46,7 +46,7 @@ test("a skill is held once its row is in what the model reads, never where a rep
   expect(heldSkills(api, ["hope:explain", "hope:judge", "hope:widen", "hope:shape", "hope:deepen", "hope:consult"])).toEqual(["hope:explain", "hope:judge", "hope:deepen", "hope:consult"]);
 });
 
-test("a prompt has each skill it names that Claude does not hold named to Claude beside tend's ask; one still not run is named on the next prompt; a peer's prompt and a stopped turn add nothing", async ($, on) => {
+test("a prompt has each skill it names that Claude does not hold named to Claude beside tend's ask; one still not run is named on the next prompt; a peer's prompt, a stopped turn and a compaction add nothing", async ($, on) => {
   mock.store(on);
   mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
@@ -60,6 +60,11 @@ test("a prompt has each skill it names that Claude does not hold named to Claude
   on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : [] }) as any);
   on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
   on("turn.complete", (_, e) => ({ text: e.answer }));
+  const summary = { role: "user", content: [{ type: "text", text: "Summary." }] };
+  on("session.compact", () => {
+    api = [summary];
+    return { messages: [{ role: "user" as const, text: "Summary.", toolUses: [] }] };
+  });
   const enter = async (text: string, kind = "composer") => ((await $.prompt.submit({ text, origin: { kind } } as any)) as any).context ?? [];
   const turn = (reason = "answer") => $.turn.complete({ answer: "Done.", durationMs: 1, isAborted: reason === "aborted", turnId: "t", reason } as any);
 
@@ -78,4 +83,10 @@ test("a prompt has each skill it names that Claude does not hold named to Claude
   expect(await enter("and /widen")).toEqual([runLine(["hope:widen"])]);
   await turn("aborted");
   expect(await enter("never mind")).toEqual([]);
+
+  expect(await enter("then /widen")).toEqual([runLine(["hope:widen"])]);
+  api = [...api, loads("widen")];
+  await $.session.compact({ trigger: "auto", messages: [] } as any);
+  await turn();
+  expect(await enter("after the compaction")).toEqual([]);
 });

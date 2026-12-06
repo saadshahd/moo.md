@@ -101,6 +101,20 @@ export async function namedTurnEnd($: any, e: Args<"turn.complete">) {
   });
 }
 
+/** Before a compaction takes the skill rows out of what the model reads: a named skill whose row is
+ * there has run, so the turn's end does not name it again. */
+export async function namedCompact($: any, e: Args<"session.compact">) {
+  if (e.agentId) return;
+  const { value } = await $.state.get(NAMED);
+  const was = value as Named | undefined;
+  if (!was?.asked.length) return;
+  const holding = await held($, was.asked);
+  await $.state.set(NAMED, {
+    ...was,
+    asked: was.asked.filter((n) => !holding.includes(n)),
+  });
+}
+
 /** A `/clear` ends the conversation, and what its prompts named with it. */
 export async function namedClear($: any) {
   await $.state.set(NAMED, { asked: [], missed: [] });

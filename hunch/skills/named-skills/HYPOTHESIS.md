@@ -16,4 +16,10 @@ Graduate when, over the next 20 skills the user names past a prompt's first comm
 - A bare skill name never counts: 9 of the 85 prompts that name none hold one as a plain word ("draft", "shape", "review").
 - Any skill the agent may run counts, not only moo's: the same prompts also name `/research`, `/term-radar` and `/mattpocock-skills:domain-modeling`, from other plugins and the user's own skills. The check names those too; all 3 ran.
 - Live on 2026-11-29, Haiku in Code Mode: the run line rode the prompt, a skill that loaded through the REPL's Skill call cleared it, and one that did not was named on the next prompt. Haiku obeyed the prompt's own "reply with only ok" over the line, as the line's "where its description holds" allows.
-- Not measured yet: whether the lines raise the 15 of 22, and how a compaction's re-attached skills read.
+- Not measured yet: whether the lines raise the 15 of 22.
+
+### 2026-12-06 — a compaction in the middle of a turn
+
+- A turn ran through a compaction, and the user's next prompt ("release it") got the line that compose, widen, dig and deepen never ran. The session's transcript holds Skill calls for all four before the compaction: compose once, widen once, dig twice, deepen three times.
+- Cause: the turn's end reads which skill rows the conversation holds, and a compaction takes them out. A probe plugin on Haiku loaded one skill, then ran `/compact`. Its `session.compact` hook saw 1 skill row before calling `next` and after it, and 0 in the messages `next` returned. One turn later the conversation held 0: Claude Code put no skill back.
+- Fix: just before a compaction, a skill the prompt named whose row the conversation holds counts as run. A later prompt that names it again still gets the run line, since Claude no longer holds its text.
