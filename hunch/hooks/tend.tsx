@@ -1,4 +1,5 @@
 import type { Args, RenderInput } from "claude-code";
+import { isTextKind, TEXT_RULES, type TextKind } from "./textKinds.ts";
 import { MEASURE, layout, type Band, type Item } from "./band.tsx";
 import { within, type Wait } from "./redrawWait.ts";
 
@@ -101,7 +102,9 @@ export function putsQuestion(prompt: string): boolean {
 
 /** How tend cuts a finished reply: an instruction turn that asks the user nothing to one line; a turn that
  * asks, or answers a question the user put, to the short form. */
-export type Form = "line" | "short";
+export type ReplyForm = "line" | "short";
+
+export type Form = ReplyForm | TextKind;
 
 /** Whether a turn asks the user to pick or approve: it called AskUserQuestion, or its reply ends on a question. */
 export function asksUser(reply: string, tools: readonly string[]): boolean {
@@ -128,16 +131,22 @@ export function cutFor(
 }
 
 // What won the user's blind ranking of real replies: short, but never a fact cut they'd act on.
-const COVERAGE: Record<Form, string> = {
+const COVERAGE: Record<ReplyForm, string> = {
   short:
     "every decision it asks of the user, every result the user needs, every option it weighed with why that option won or lost, and its next action",
   line: "its answer, or the next action it gives the user",
 };
-const ONCE_SHORT: Record<Form, string> = { short: "short", line: "as one line" };
+const ONCE_SHORT: Record<ReplyForm, string> = { short: "short", line: "as one line" };
+const TEXT_ONCE = "with fewer words";
+const textCoverage = (kind: TextKind) =>
+  `every point that changes what the reader does or decides, in the mood the text has (${TEXT_RULES[kind]})`;
 
 /** The ask for what a reply must still say once it is short. */
 function coverAsk(reply: string, form: Form): string {
-  return `List what the reply below, which an agent sent to a user, must still say once it is rewritten ${ONCE_SHORT[form]}: ${COVERAGE[form]}. Leave out what the user would not act on, such as how the agent worked or context the user gave.
+  const [once, covers] = isTextKind(form)
+    ? [TEXT_ONCE, textCoverage(form)]
+    : [ONCE_SHORT[form], COVERAGE[form]];
+  return `List what the reply below, which an agent sent to a user, must still say once it is rewritten ${once}: ${covers}. Leave out what the user would not act on, such as how the agent worked or context the user gave.
 Give one item per line, in the reply's order, each in the fewest words that name it. Hand back the list alone.
 
 <reply>
@@ -157,6 +166,14 @@ export function coverItems(list: string): string[] {
 export const MUST_KEEP =
   "every step the user takes and when to take it, every detail of an option or proposal the user decides on, every figure, who does each action, the cause or reason behind each verdict, finding or fix, what the agent agreed to do from now on, and each offer or question waiting on the user";
 
+/** The ask for a text of one kind: cut wording only, so every point the reader acts on stays, in the text's mood. */
+function textAsk(kind: TextKind, keep: string) {
+  return `Rewrite the reply below, which is ${TEXT_RULES[kind]}, with fewer words, and change nothing else: cut wording only, never a point.
+Derive the rewrite from the items listed under it: say each item once, in the fewest words that carry it. Keep every point that changes what the reader does or decides, every condition and test that decides a rule, who has done what already, and the text's mood: a step still to do stays a step to do, a plan stays a plan, a claim stays as strong as the text makes it. Keep its first-line and last-line order, every row and column of its tables, its code and every item of its lists.${keep}
+Keep every id, hash, run number, name and cross-reference the reader would look up: they locate things, so they are never wording.
+The rewrite comes out shorter than the text, or, when nothing can go, is the text as it is. Hand back the rewrite alone.`;
+}
+
 /** The ask for one pass: the shortest rewrite of `text` that still covers `items` and keeps each of `asWritten`. */
 function shortAsk(
   text: string,
@@ -168,6 +185,9 @@ function shortAsk(
     ? `\nKeep each of these exactly as the reply writes it: ${asWritten.join(" · ")}`
     : "";
   const how: Record<Form, string> = {
+    ...Object.fromEntries(
+      Object.keys(TEXT_RULES).map((k) => [k, textAsk(k as TextKind, keep)]),
+    ),
     short: `Rewrite the reply below, which an agent sent to a user, as the shortest reply that still covers each item listed under it.
 Derive the rewrite from those items, not by deleting sentences: say each item once, in the fewest words that carry it, and drop every word that carries none. Keep its first-line and last-line order, every row and column of its tables, its code and every item of its lists.${keep}
 Keep, in the reply's own words, ${MUST_KEEP}.

@@ -13,7 +13,11 @@ export type Named = { asked: string[]; missed: string[] };
 
 /** This session's redraw settings, each unset until `/redraw` sets it: the plugin's option stands
  * until then. */
-export type Redraw = { off?: boolean; maxWaitSec?: number };
+export type Redraw = {
+  off?: boolean;
+  maxWaitSec?: number;
+  kinds?: Partial<Record<"pad" | "todo" | "doc" | "commit" | "issue", boolean>>;
+};
 
 /** What a redraw changed or left, for the agent's next prompt to tell, oldest first. */
 export type Redrawn = { redrew: string[]; left: string[] };

@@ -2,6 +2,7 @@ import type { Args } from "claude-code";
 import type { Redrawn } from "../hunch.d.ts";
 import { within, type Wait } from "./redrawWait.ts";
 import { headless, loud, PROSE_MAX, prose, redraw } from "./tend.tsx";
+import type { TextKind } from "./textKinds.ts";
 
 /* The redraw tend runs on a reply runs, once a turn ends, on each text the turn wrote for a person:
  * a Pad, a Todo, a doc, a commit message not yet pushed, a file sent as an Issue or PR body. The
@@ -79,12 +80,12 @@ export function targets(uses: Use[]): Target[] {
 /** What a text keeps for agents: the folded `For Agents` section a Pad ends on stays as written. */
 const AGENT_TAIL = /\n*<details>\s*<summary>For Agents<\/summary>[\s\S]*$/;
 
-/** The text redrawn short, or undefined where it holds too little prose to save anything or no pass shortened it. */
-export async function redrawText($: any, text: string) {
+/** The text redrawn with fewer words under its kind's rule, or undefined where it holds too little prose to save anything or no pass shortened it. */
+export async function redrawText($: any, text: string, kind: TextKind) {
   const tail = text.match(AGENT_TAIL)?.[0] ?? "";
   const head = text.slice(0, text.length - tail.length);
   if (prose(head).length <= PROSE_MAX) return undefined;
-  const { step } = await redraw($, head, [], "short");
+  const { step } = await redraw($, head, [], kind);
   return step.kind === "show" ? step.pass.text + tail : undefined;
 }
 
@@ -208,11 +209,14 @@ async function source($: any, t: Target): Promise<Source | undefined> {
   }
 }
 
+/** The kind of text a target holds: an Issue or PR body is a doc with a command that sends it. */
+const kindOf = (t: Target): TextKind => (t.kind === "doc" && t.send ? "issue" : t.kind);
+
 /** One text redrawn and written back, within the longest wait; its outcome, or undefined where the text stays as written. */
 async function redrawTarget($: any, t: Target, wait: Wait): Promise<Outcome | undefined> {
   return within($, wait.maxMs, async (live) => {
     const from = await source($, t);
-    const text = from && (await redrawText($, from.text));
+    const text = from && (await redrawText($, from.text, kindOf(t)));
     return from && text && live() ? from.put(text) : undefined;
   });
 }
@@ -232,7 +236,7 @@ async function turnUses($: any): Promise<Use[]> {
 
 async function redrawAll($: any, wait: Wait) {
   const done = (
-    await Promise.all((targets(await turnUses($))).map((t) => redrawTarget($, t, wait)))
+    await Promise.all((targets(await turnUses($))).filter((t) => wait.kinds[kindOf(t)]).map((t) => redrawTarget($, t, wait)))
   ).filter((o): o is Outcome => o !== undefined);
   if (!done.length) return;
   const { value } = await $.state.get(REDRAWN);

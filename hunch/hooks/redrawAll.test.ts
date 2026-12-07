@@ -63,8 +63,8 @@ test("the agent's next prompt names each text redrawn and each left as written",
   expect(noteLine({ redrew: ['Pad "A"', "Todo 7"], left: ["docs/x.md"] })).toBe('tend redrew Pad "A", Todo 7; read each before you edit it. tend left docs/x.md as written: changed after tend read it.');
 });
 
-test("/redraw sets off, on or a longest wait in seconds, and nothing else", () => {
-  expect(["off", "on", " 30 ", "0", "soon", ""].map(redrawChange)).toEqual([{ off: true }, { off: false }, { maxWaitSec: 30 }, undefined, undefined, undefined]);
+test("/redraw sets on or off for all or one kind, or a longest wait in seconds, and nothing else", () => {
+  expect(["off", "on", " 30 ", "off todo", "on pad", "off soon", "30 pad", "0", "soon", ""].map(redrawChange)).toEqual([{ off: true }, { off: false }, { maxWaitSec: 30 }, { kinds: { todo: false } }, { kinds: { pad: true } }, undefined, undefined, undefined, undefined, undefined]);
 });
 
 const PAD_TEXT = "A long Pad.\n\nIt says one thing at length, then says it again at length, so the prose of this Pad passes a hundred and sixty characters and a redraw has words to save, as `kept` says.\n\n<details><summary>For Agents</summary>\n\nagent-only detail.\n\n</details>";
@@ -124,6 +124,11 @@ describe("a Pad the turn wrote", () => {
   test("stays as written past the session's longest wait", async ($, on) => {
     const end = stage($, on, { wait: 5000 });
     await $.command.run({ command: "redraw", args: "1" } as any);
+    expect(await end()).toEqual([]);
+  });
+  test("stays as written while /redraw is off for its kind", async ($, on) => {
+    const end = stage($, on);
+    await $.command.run({ command: "redraw", args: "off pad" } as any);
     expect(await end()).toEqual([]);
   });
   test("stays as written while /redraw is off", async ($, on) => {

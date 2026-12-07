@@ -74,3 +74,12 @@ In control, 1–7, per round: first-timer 3 → 3 → 4, expert 3 → 4 → 5. R
 - Median seconds the agent waits, by kind: Todo 15.5, Pad 26.9 (3 redrawn), commit 13.6, Issue and PR 19.8, doc 15.5; the slowest of 100 took 69 s.
 - Not measured: a human or Opus read of the 34; replies, which keep today's path and its 8 of 100 from 2026-11-17; the write-back to a live roundup Pad.
 - The judge is a Sonnet reading with a filter I wrote, so 34 is a rate with unknown error. The 2026-11-17 number used two Opus readers and a settled split, which this budget did not allow.
+
+### 2026-12-07 — each kind of text redrawn under its own rule, turned on by its fresh rate (#172, round 2)
+
+- Rule: tend's reply rule is untouched; Pad, Todo, doc, commit and Issue or PR text each take a kind entry in `TEXT_RULES` (`textKinds.ts`) that feeds one shared ask: cut wording only, keep every point that changes what the reader does, keep the text's mood, keep every id, hash and cross-reference. One Haiku pass after the Sonnet cover list.
+- Calibration: 30 real reply and short-form pairs from this week, same batched Sonnet judge and filter: 8 of 30 dropped a point (26.7%). That rate is the bar per kind.
+- Tuning on 24 of the earlier 100 (the flagged ones): 7 of 21 dropped a point; two causes were real (ids and cross-references cut as noise), fixed in the rule; the 5 reruns dropped 0.
+- Fresh 50 not tuned on: Pad 0 of 3, commit 1 of 13 (7.7%), Issue and PR 0 of 14, doc 0 of 12, Todo 0 of 0 (all 6 stayed as written, no pass shortened them). 42 judged in all.
+- Ship: Pad, commit, Issue and PR, doc on by default; Todo off by default, since no fresh Todo was redrawn.
+- Weak: n is 3 to 14 per kind, so a rate of 0 does not show a rate under 26.7%; the judge is Sonnet with my filter, batched 5 pairs per call.

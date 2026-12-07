@@ -1,6 +1,6 @@
 {
   "name": "hunch",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "description": "A grab bag of hunches — experimental skills and plugin features tried here before they earn a place in hope or sound. Everything graduates or dies.",
   "keywords": [
     "experiments",
@@ -40,6 +40,12 @@
       "title": "Redraw off",
       "description": "Start each session with the redraw off. A session turns it on or off with /redraw on and /redraw off.",
       "default": false
+    },
+    "redrawOffKinds": {
+      "type": "string",
+      "title": "Redraw kinds off by default",
+      "description": "Kinds of text a session starts without redrawing, among pad, todo, doc, commit, issue. A session sets its own with /redraw on <kind> and /redraw off <kind>.",
+      "default": "todo"
     }
   }
 }
