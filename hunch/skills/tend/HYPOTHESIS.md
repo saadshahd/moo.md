@@ -65,3 +65,12 @@ In control, 1–7, per round: first-timer 3 → 3 → 4, expert 3 → 4 → 5. R
 
 - A quoted span is text in double quotes inside a fact; verbatim means found in the session's user turns after folding whitespace, case kept. Curly versus straight quote marks inside a span are not folded.
 - Not measured: any `draft` value, since no replay wrote one, so whether the model puts only an approved draft there is open; whether a fact quotes where it should (only whether a quote is real); the 8 sampled cases never replayed; live sessions. A replay has no skill text and no earlier replies, so it understates what a real turn knows.
+
+### 2026-12-07 — the redraw on every text an agent writes for a person (#172), measured on 100 real texts
+
+- Built: at turn end tend redraws each Pad, Todo, Markdown doc, commit message and Issue or PR body file the turn wrote, side by side, each capped by the session's longest wait (`/redraw <seconds>`, `/redraw off`; defaults `redrawMaxWaitSec` 60, `redrawOff` false). A Pad or Todo is written back by the hook when it did not change since the read; a doc is edited in place; an unpushed commit is amended; an Issue or PR body is left to the agent, who gets the `gh` command on its next prompt. No tool hook is added: the turn's tool calls are read from the session at `turn.complete`, inner Code Mode calls included.
+- Cases: 100 real texts from this Mac, each over 160 characters of prose: 4 Pads, 11 Todos, 28 commit messages, 28 Issue and PR bodies, 29 doc sections. 78 were redrawn and 22 stayed as written (the redraw saved nothing or lost a token).
+- Sonnet judged every redrawn text against its original, blind, and named what a reader acting on the short form alone would get wrong. First pass: 69 of 78 flagged, mostly "none" in the same line. After dropping drops whose own consequence reads "none", "minor" or "not a real drop": 34 of 100 texts dropped a point (commit 4 of 28, doc 10 of 29, Issue and PR 12 of 28, Pad 1 of 4, Todo 7 of 11). The bar was 8. It is not met.
+- Median seconds the agent waits, by kind: Todo 15.5, Pad 26.9 (3 redrawn), commit 13.6, Issue and PR 19.8, doc 15.5; the slowest of 100 took 69 s.
+- Not measured: a human or Opus read of the 34; replies, which keep today's path and its 8 of 100 from 2026-11-17; the write-back to a live roundup Pad.
+- The judge is a Sonnet reading with a filter I wrote, so 34 is a rate with unknown error. The 2026-11-17 number used two Opus readers and a settled split, which this budget did not allow.

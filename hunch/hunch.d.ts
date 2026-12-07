@@ -11,8 +11,21 @@ export type Dream = { due?: string };
  * those it found the conversation still lacks, for the next prompt to name. */
 export type Named = { asked: string[]; missed: string[] };
 
+/** This session's redraw settings, each unset until `/redraw` sets it: the plugin's option stands
+ * until then. */
+export type Redraw = { off?: boolean; maxWaitSec?: number };
+
+/** What a redraw changed or left, for the agent's next prompt to tell, oldest first. */
+export type Redrawn = { redrew: string[]; left: string[] };
+
 declare module "claude-code" {
   interface PluginState {
-    hunch: { unsaid: Unsaid; dream: Dream; named: Named };
+    hunch: {
+      unsaid: Unsaid;
+      dream: Dream;
+      named: Named;
+      redraw: Redraw;
+      redrawn: Redrawn;
+    };
   }
 }

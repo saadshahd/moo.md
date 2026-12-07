@@ -23,6 +23,8 @@ import {
   tendSkillRow,
   tendTurnEnd,
 } from "./tend.tsx";
+import { redrawEnter, redrawTurnEnd } from "./redrawAll.ts";
+import { redrawCommand, redrawSessionStart, redrawWait } from "./redrawWait.ts";
 import { unsaidTurnEnd } from "./unsaid.tsx";
 
 /* hunch's parts share this one module, where an event takes one hook per matcher: each event is
@@ -52,12 +54,15 @@ export const register: Register = (on, options) => {
   on("session.start", async ($, e, next) => {
     const r = await next(e);
     await runPart($, "tend", tendSessionStart($));
+    await runPart($, "redraw", redrawSessionStart($));
     runPart($, "dream", dreamCheck($, options));
     return r;
   });
   on("turn.complete", async ($, e, next) => {
     const r = await next(e);
-    await runPart($, "tend", tendTurnEnd($, e));
+    const wait = await redrawWait($, options);
+    await runPart($, "tend", tendTurnEnd($, e, wait));
+    await runPart($, "redraw", redrawTurnEnd($, e, wait));
     await runPart($, "unsaid", unsaidTurnEnd($, e));
     await runPart($, "named skills", namedTurnEnd($, e));
     // The check reads files alone, and runs past the turn's end rather than holding it.
@@ -66,8 +71,9 @@ export const register: Register = (on, options) => {
   });
   on("prompt.submit", async ($, e, next) => {
     const named = (await runPart($, "named skills", namedEnter($, e))) ?? [];
-    const context = [...(e.context ?? []), ...named];
-    return tendPromptSubmit($, named.length ? { ...e, context } : e, next);
+    const redrawn = (await runPart($, "redraw", redrawEnter($))) ?? [];
+    const context = [...(e.context ?? []), ...named, ...redrawn];
+    return tendPromptSubmit($, context.length ? { ...e, context } : e, next);
   });
   on("session.compact", async ($, e, next) => {
     await runPart($, "named skills", namedCompact($, e));
@@ -92,6 +98,7 @@ export const register: Register = (on, options) => {
 
   on("command.run", { command: "long" }, ($) => tendLong($));
   on("command.run", { command: "cards" }, ($) => tendCards($));
+  on("command.run", { command: "redraw" }, ($, e) => redrawCommand($, e, options));
   for (const name of ON_DEMAND)
     on("command.run", { command: name }, ($) => tendOnDemand($, name));
   on("session.append", { door: "tool-message" }, tendSkillRow);

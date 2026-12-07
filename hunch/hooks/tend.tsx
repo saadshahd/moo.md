@@ -1,5 +1,6 @@
 import type { Args, RenderInput } from "claude-code";
 import { MEASURE, layout, type Band, type Item } from "./band.tsx";
+import { within, type Wait } from "./redrawWait.ts";
 
 export type Question = { q: string; options: string[] };
 /** One expert's idea to try; `test` pits it against the version that exists; `chosen` is absent
@@ -69,7 +70,7 @@ export function stripCards(text: string): string {
 }
 
 // A reply with more prose than two 80-column lines is redrawn short; tables and code don't count.
-const PROSE_MAX = 160;
+export const PROSE_MAX = 160;
 
 /** The reply's prose: what is left once fenced code and table rows are out. */
 export function prose(text: string): string {
@@ -962,9 +963,10 @@ async function shorten(
   reply: string,
   names: string[],
   form: Form,
+  live: () => boolean,
 ) {
   const { items, step } = await redraw($, reply, names, form);
-  if (step.kind === "long") return;
+  if (step.kind === "long" || !live()) return;
   const key = textKey(reply);
   const id = await sid($);
   short.set(key, step.pass.text);
@@ -1335,7 +1337,11 @@ export async function tendPromptSubmit(
 }
 
 /** After a turn of the session's own: its card and open questions, and a long reply redrawn short. */
-export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
+export async function tendTurnEnd(
+  $: any,
+  e: Args<"turn.complete">,
+  wait: Wait,
+) {
   if (e.agentId) return;
   // Each turn moves the session to the front, so a long one outlives the sessions opened since.
   if (!(await headless($)))
@@ -1350,8 +1356,12 @@ export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
       ?.text ?? "";
   const by = expertsNamed(e.answer);
   const form = cutFor(reply, asked, asksUser(reply, await turnTools($)));
-  if (form && !(await headless($)))
-    loud($, "tend", shorten($, reply, by, form));
+  if (form && !wait.off && !(await headless($)))
+    loud(
+      $,
+      "tend",
+      within($, wait.maxMs, (live) => shorten($, reply, by, form, live)),
+    );
 }
 
 // A compaction keeps what its summary chose; the card it ends on keeps the rest whole.

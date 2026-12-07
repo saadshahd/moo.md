@@ -1,6 +1,6 @@
 {
   "name": "hunch",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "A grab bag of hunches — experimental skills and plugin features tried here before they earn a place in hope or sound. Everything graduates or dies.",
   "keywords": [
     "experiments",
@@ -27,6 +27,19 @@
       "default": 90,
       "min": 1,
       "max": 100
+    },
+    "redrawMaxWaitSec": {
+      "type": "number",
+      "title": "Redraw longest wait",
+      "description": "How many seconds a redraw of one text may take before the text stays as written. A session sets its own with /redraw <seconds>.",
+      "default": 60,
+      "min": 1
+    },
+    "redrawOff": {
+      "type": "boolean",
+      "title": "Redraw off",
+      "description": "Start each session with the redraw off. A session turns it on or off with /redraw on and /redraw off.",
+      "default": false
     }
   }
 }
