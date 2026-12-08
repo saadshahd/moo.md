@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
 import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
-import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, cutFor, asksUser, putsQuestion, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
 // A session that loads no auto-memory index: hunch's dream finds no notes to check.
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
@@ -793,7 +793,7 @@ describe("a reply that ends on ideas", () => {
     const clock = mock.clock(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
-    on("session.messages", () => ({ value: [{ role: "user", text: "/hope:consult", toolUses: [] }, { ...said(CONSULT), toolUses: [{ tool: "AskUserQuestion" }] }] }));
+    on("session.messages", () => ({ value: [{ role: "user", text: "/hope:consult", toolUses: [] }, said(CONSULT)] }));
     on("ui.invalidate", () => ({ value: undefined }));
     on("ui.toast", () => ({ value: undefined }));
     on("model.complete", () => ({ value: { isAnswered: true, text: shortForm, usage: {} } }) as any);
@@ -897,36 +897,14 @@ describe("short replies", () => {
   test("prose leaves out tables and fenced code", async () => {
     expect(prose("lead\n| a | b |\n|---|---|\n| 1 | 2 |\n```\ncode\n```\ntail")).toBe("lead\n\ntail");
   });
-  test("only prose past two 80-column lines is shortened, when the turn asks the user something", async () => {
-    expect(cutFor(long, "status?", true)).toBe("short");
-    expect(cutFor("short line", "status?", true)).toBeUndefined();
-    expect(cutFor(`| row |\n${"| x |\n".repeat(60)}`, "status?", true)).toBeUndefined();
-  });
-  test("a turn that asks nothing is cut to one line, unless the reply is one line", async () => {
-    expect(cutFor(long, "run the tests", false)).toBe("line");
-    expect(cutFor("| a |\n| b |", "run the tests", false)).toBe("line");
-    expect(cutFor("one line only", "run the tests", false)).toBeUndefined();
-    expect(cutFor(long, "what does X mean?", false)).toBe("short");
-    expect(cutFor("| a |\n| b |", "what does X mean?", false)).toBeUndefined();
-  });
-  test("a prompt puts a question with a \"?\" or a sentence that opens on a question form", async () => {
-    for (const q of ["why is 8780 blocked", "is that agent stuck", "Fix it. What does X mean", "run it\nhow do I land it", "can it ship", "what does X mean?"])
-      expect(putsQuestion(q)).toBe(true);
-    for (const c of ["do it", "Fix the slop findings", "q1: yes", "tell me why it failed", "whatever you pick"])
-      expect(putsQuestion(c)).toBe(false);
-  });
-  test("a turn asks when it called AskUserQuestion or its reply ends on a question", async () => {
-    expect(asksUser("Pick one.", ["Read", "AskUserQuestion"])).toBe(true);
-    expect(asksUser("Two ways.\n\nShip the first?", [])).toBe(true);
-    expect(asksUser("Why? Because.", [])).toBe(false);
-    expect(asksUser("Done.\n\n- is it ok?\n| a |", [])).toBe(false);
+  test("only prose past two 80-column lines is shortened", async () => {
+    expect(wantsShort(long, "status?")).toBe(true);
+    expect(wantsShort("short line", "status?")).toBe(false);
+    expect(wantsShort(`| row |\n${"| x |\n".repeat(60)}`, "status?")).toBe(false);
   });
   test("a reply the user asked to be long stays long", async () => {
-    for (const asks of [true, false]) {
-      expect(cutFor(long, "explain how it works", asks)).toBeUndefined();
-      expect(cutFor(long, "walk me through it", asks)).toBeUndefined();
-      expect(cutFor(long, "I can't read the pad /show-me it", asks)).toBeUndefined();
-    }
+    expect(wantsShort(long, "explain how it works")).toBe(false);
+    expect(wantsShort(long, "walk me through it")).toBe(false);
   });
   test("the key tells replies apart and repeats for the same one", async () => {
     expect(textKey(long)).toBe(textKey(long));
@@ -960,15 +938,6 @@ describe("the redraw's passes", () => {
     const first = pass(200);
     for (const failed of [pass(100, { lost: ["80"] }), pass(100, { capped: true }), pass(200)])
       expect(nextStep(REPLY, [first], failed, false)).toEqual({ kind: "show", pass: first });
-  });
-  test("a one-line cut shows after its first pass; a pass of several lines, or past 80 characters, keeps the reply long", () => {
-    expect(nextStep(REPLY, [], pass(60), false, "line")).toEqual({ kind: "show", pass: pass(60) });
-    expect(nextStep(REPLY, [], pass(60, { text: "a\nb" }), false, "line")).toEqual({ kind: "long", why: "not one line of 80 characters" });
-    expect(nextStep(REPLY, [], pass(81), false, "line")).toEqual({ kind: "long", why: "not one line of 80 characters" });
-  });
-  test("a one-line cut that drops a token still shows, since /long shows the whole reply; an empty one keeps the reply long", () => {
-    expect(nextStep(REPLY, [], pass(60, { lost: ["80"] }), false, "line")).toEqual({ kind: "show", pass: pass(60, { lost: ["80"] }) });
-    expect(nextStep(REPLY, [], pass(60, { text: " " }), false, "line")).toEqual({ kind: "long", why: "empty" });
   });
   test("a first pass that fails keeps the reply long, naming its fault", () => {
     expect(nextStep(REPLY, [], pass(100, { lost: ["Fowler", "80"] }), false)).toEqual({ kind: "long", why: "lost a token" });
@@ -1033,37 +1002,6 @@ describe("a redraw whose second pass drops a number", () => {
     const { toasts, store } = await setup($, on).redrawn();
     expect(store.get("tend:s1:flagged")).toEqual({ [textKey(LONG)]: ["80 tests pass", "ship now or wait for review"] });
     expect(toasts).toEqual([]);
-  });
-});
-
-describe("a turn that asks the user nothing", () => {
-  const STATUS = "The suite ran on the branch, and 80 tests pass.\n\n| piece | status |\n|---|---|\n| build | clean |\n\nNothing is left for you to do.";
-  const LINE = "80 tests pass; nothing is left for you to do.";
-  test("is cut to one line with a cover list and one rewrite, and no label call", async ($, on) => {
-    mock.store(on);
-    const clock = mock.clock(on);
-    on("session.id", () => ({ value: "s1" }));
-    on("session.surfaces", () => ({ value: ["terminal"] }));
-    on("session.usage", () => NO_MEMORY);
-    on("session.messages", () => ({ value: [{ role: "user", text: "run the suite", toolUses: [] }, said(STATUS)] }));
-    on("ui.invalidate", () => ({ value: undefined }));
-    on("ui.toast", () => ({ value: undefined }));
-    const asked: string[] = [];
-    on("model.complete", (_: any, e: any) => {
-      asked.push(e.prompt.startsWith("List") ? "cover" : "rewrite");
-      return { value: { isAnswered: true, text: e.prompt.startsWith("List") ? "80 tests pass\nnothing left for the user" : LINE, usage: {} } } as any;
-    });
-    let classified = 0;
-    on("model.classify", () => ((classified += 1), { value: "covered" }));
-    let shown = "";
-    on("ui.render", (_: any, e: any) => ((shown = e.props.text), { type: "Box", props: {} } as any));
-    on("turn.complete", (_: any, e: any) => ({ text: e.answer }));
-    await $.turn.complete({ answer: STATUS, durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
-    await clock.settle();
-    await (await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AssistantMessage", props: { text: STATUS } as any })).drawn();
-    expect(asked).toEqual(["cover", "rewrite"]);
-    expect(classified).toBe(0);
-    expect(shown).toBe(LINE);
   });
 });
 
