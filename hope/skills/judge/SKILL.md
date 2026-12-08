@@ -3,7 +3,7 @@ name: judge
 description: One committed verdict on something that exists, cited. Use when something exists and a claim about it needs a verdict.
 ---
 
-Rule on the claim, where you can examine the thing itself, in place. Where a deciding fact is about what code does, prove it by running the real code: a script or test that fails loud if the fact is false. A claim that rests on a performance number → vet the number by `perf-number.md` first.
+Rule on the claim, where you can examine the thing itself, in place. Where a deciding fact is about what code does, prove it by running the real code: a script or test that fails loud if the fact is false. A claim that rests on a performance number → vet the number by `perf-number.md` first. A claim that something can't be done → name who says so: docs, an error, an agent's assumption or folklore. Then find the line that enforces the limit, in the wrapper or API you call before the layer under it; a limit only the wrapper enforces binds only the wrapper.
 
 Decide by your own standard, whatever answer the user seems to hope for. Commit to one verdict; no "it depends", no balanced survey. Prefer the verdict cheapest to check over the one safest to say.
 

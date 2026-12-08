@@ -7,11 +7,11 @@ Change no file while a choice the path rests on is open. A choice you settle by 
 
 ## Route
 
-Decide only among ways that differ where it matters. Where no work order states the bar the ask must meet, use **deepen** skill first. Look up what settles a choice without the user — the bar, their taste from CLAUDE.md and project rules, what their own accounts and plans already offer, facts from the repo, docs, the web, a quick throwaway run outside the working tree. Only choices that stay open after that route to a skill.
+Decide only among ways that differ where it matters. Where a layer's limit blocks a way, the ways include one that goes under that layer, through a lower layer you control, or replaces it with a small build: name what the build does differently and the size of its first version. Agents make rewrites cheap, so a from-scratch layer is a real way. Where no work order states the bar the ask must meet, use **deepen** skill first. Look up what settles a choice without the user — the bar, their taste from CLAUDE.md and project rules, what their own accounts and plans already offer, facts from the repo, docs, the web, a quick throwaway run outside the working tree. Only choices that stay open after that route to a skill.
 
 Route each open choice by what keeps it open, invoking the named skill with the Skill tool:
 
-- A claim about something that exists — a library fits, the schema holds, the current design bears the load → use **judge** skill.
+- A claim about something that exists — a library fits, the schema holds, a tool can't do what the path needs, the current design bears the load → use **judge** skill.
 - The user can't choose from nothing — nothing exists to react to → use **draft** skill: the fewest versions that show a real fork, differing where it matters — who owns the data, where the seam sits, what fails how.
 - The user holds taste they can't yet state → use **elicit** skill.
 - Their stated preference reads two ways that would build different things → use **clarify** skill.

@@ -13,10 +13,12 @@ For as long as the loop below runs, you are a router, not a worker:
    - first, the user's standing rules: those this session holds from a hook or the conversation, written out, and the paths of the CLAUDE.md files, which some agent types never load;
    - the piece's goal, the constraints, why it matters, and what is out of scope;
    - the bar, as the whole bar: no check, gate or review round above it; with none stated, no worse than the base, and its own tests pass;
-   - for a piece that measures or verifies, the exact commits and the method: the sample count, what one sample is, their order.
+   - for a piece that measures or verifies, the exact commits and the method: the sample count, what one sample is, their order;
+   - for a piece that searches, its angle, and a return that leads with contradictions and gives each claim the file:line, URL or number that shows it. Among the angles, one hunts for what would show the claim false or the thing absent; where speed or cost is in question, one finds the floor hardware or physics sets, so the gap to it is known;
+   - the model, named: a small one for a search, since an unnamed one runs on the session's or the machine's default and spends the user's quota.
 
    Use **readback** skill on each prompt before it goes out. Independent pieces dispatch together, in one message.
-2. Verify each return against what its prompt asked. An agent's summary is what it intended, not what it did — read what it produced; for an agent told only to read, `git status` shows it changed nothing. A measurement without its commits or method reruns once; still without them, it stays unverified, naming what it lacks. Pieces that merge into one tree → verify the merged tree too: pieces that pass alone can break together.
+2. Verify each return against what its prompt asked. An agent's summary is what it intended, not what it did — read what it produced, every return whole and side by side, never a summary of one: a cut return hides where two contradict. Check each claim the result rests on at the file, number or URL it cites. For an agent told only to read, `git status` shows it changed nothing. A measurement without its commits or method reruns once; still without them, it stays unverified, naming what it lacks. Pieces that merge into one tree → verify the merged tree too: pieces that pass alone can break together. Pieces that search for findings may overlap on purpose: a spot several returns name ranks above a spot one names.
 3. Keep dispatching and verifying while a piece waits to dispatch or a return waits to be verified. The loop ends when every piece has returned verified, or the user lifts the routing stance.
 
 Hand the pieces back as short bullets, one piece per line, each named for what it is: passed its check, as verified and settled; not yet checked, as unverified and open.

@@ -1,6 +1,6 @@
 ---
 name: freeze
-description: Freeze outside-the-repo state into one snapshot. Use when the work depends on the current state of a service, database, queue, third party, or live logs.
+description: Freeze the state the work reads into one snapshot. Use when the work depends on the current state of a service, database, queue, third party, or live logs, or reads a repo tree that moves while the work runs.
 ---
 
 ## Observe
@@ -21,4 +21,4 @@ One snapshot, in conversation, stateless: re-run the whole freezing to refresh i
 
 It stands when judge's verdict stands and the user locks it, or when the user stops with gaps standing. A snapshot with named open gaps is a valid lock.
 
-Every needed fact lives in the repo → read them where the work runs; no snapshot. The outside system is to be changed, not read → that is the work itself, not its grounding; proceed with the work.
+Every needed fact lives in a repo tree that holds still → read them where the work runs; no snapshot. The tree moves while the work reads it — other agents commit, readers fan out → the snapshot is one pinned commit SHA: every reader reads at it, and every finding cites file and line at it. The outside system is to be changed, not read → that is the work itself, not its grounding; proceed with the work.
