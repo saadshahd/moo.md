@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
 import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
-import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepCard, PROJECTS_KEY, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepProject, PROJECTS_KEY, ASKS_KEY, ASKS_RULE, carriedLine, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
 // A session that loads no auto-memory index: hunch's dream finds no notes to check.
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
@@ -291,8 +291,9 @@ describe("open questions", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.cwd", () => ({ value: "/p" }));
     const msgs = [said(block('{"facts":["i"],"questions":[{"q":"Which one?","options":["a"]}]}'))];
-    on("session.messages", () => ({ value: msgs }));
+    on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? [] : msgs }) as any);
     on("ui.invalidate", () => ({ value: undefined }));
     on("turn.complete", (_, e) => ({ text: e.answer }));
     on("prompt.submit", (_, e) => ({ text: e.text }));
@@ -456,10 +457,10 @@ test("the projects' cards outlive the pruning of sessions", async ($, on) => {
 test("a project keeps one card, the newest first, 20 projects at most", async () => {
   const card = { facts: ["a"] };
   const kept = Array.from({ length: 20 }, (_, i) => ({ cwd: `/p${i}`, at: i, card }));
-  const next = keepCard(kept, { cwd: "/p5", at: 99, card });
+  const next = keepProject(kept, { cwd: "/p5", at: 99, card });
   expect(next.map((k) => k.cwd).slice(0, 2)).toEqual(["/p5", "/p0"]);
   expect(next).toHaveLength(20);
-  expect(keepCard(kept, { cwd: "/new", at: 99, card }).map((k) => k.cwd)).not.toContain("/p19");
+  expect(keepProject(kept, { cwd: "/new", at: 99, card }).map((k) => k.cwd)).not.toContain("/p19");
 });
 
 test("/facts in a session without facts opens the project's last card; another project's says none", async ($, on) => {
@@ -513,7 +514,8 @@ test("a full store leaves the band its card and a card skill its ask; the refusa
   mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
-  on("session.messages", () => ({ value: [said(block('{"suggestions":["s"],"questions":[{"q":"q?","options":[]}]}'))] }));
+  on("session.cwd", () => ({ value: "/p" }));
+  on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? [] : [said(block('{"suggestions":["s"],"questions":[{"q":"q?","options":[]}]}'))] }) as any);
   on("command.list", () => ({ value: [{ name: "hope:intent" }] as any }));
   on("command.register", () => ({ value: undefined }));
   const toasts: unknown[] = [];
@@ -1164,6 +1166,7 @@ test("the user's own prompt carries the steps the card still owes until each one
   mock.store(on);
   mock.clock(on);
   on("session.id", () => ({ value: "s-steps" }));
+  on("session.cwd", () => ({ value: "/p" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
   on("session.usage", () => NO_MEMORY);
   on("ui.invalidate", () => ({ value: undefined }));
@@ -1188,4 +1191,84 @@ test("the user's own prompt carries the steps the card still owes until each one
   api = [...api, loads("readback")];
   await turn();
   expect((await enter("thanks")).filter((c) => c.startsWith("The card still owes"))).toEqual([]);
+});
+
+// Asks the user sent on 2026-12-05, as they typed them.
+describe("asks", () => {
+  const PHONE = "is the phone test ready?";
+  const LAND = "did you land?";
+  const TRY = "is try 3 ready yet?";
+  const LONG = "continue, fix it and file the issue\nI'm just confused about the roundup rail listings I though they will be under the pre defined hum mode extension";
+  const asksBlock = (asks: unknown[]) => said(block(JSON.stringify({ asks })));
+
+  test("an ask needs the user's words, kept on one line and cut at 120 characters; where and proof are words, null none", () => {
+    expect(cleanCard({ asks: [{ said: LONG, where: "working on it" }, { said: PHONE, where: " " }, { said: LAND, where: null, proof: null }, { where: "with #12" }, { said: TRY, proof: 12 }, { said: "" }] }).asks).toEqual([
+      { said: "continue, fix it and file the issue I'm just confused about the roundup rail listings I though they will be under the p…", where: "working on it" },
+      { said: PHONE },
+      { said: LAND },
+    ]);
+  });
+
+  test("the newest block with asks gives the list whole, done ones too; [] clears it", () => {
+    const list = [{ said: PHONE, where: "working on it" }, { said: LAND, proof: "#170" }];
+    expect(latestCard([asksBlock([{ said: TRY }]), asksBlock(list)]).asks).toEqual(list);
+    expect(latestCard([asksBlock(list), asksBlock([])]).asks).toEqual([]);
+  });
+
+  test("a session of no card skill carries the asks rule on its first prompt, and again after a compaction drops it; never on a peer's prompt or in a session nobody sees", async ($, on) => {
+    mock.store(on);
+    let surfaces = ["terminal"];
+    let api: unknown[] = [];
+    on("session.id", () => ({ value: "s1" }));
+    on("session.cwd", () => ({ value: "/p" }));
+    on("session.surfaces", () => ({ value: surfaces }));
+    on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : [] }) as any);
+    on("ui.invalidate", () => ({ value: undefined }));
+    on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+    const enter = async (text: string, kind = "composer") => ((await $.prompt.submit({ text, origin: { kind } } as any)) as any).context ?? [];
+    expect(await enter(PHONE)).toEqual([ASKS_RULE]);
+    expect(await enter(PHONE, "peer")).toEqual([]);
+    api = [{ role: "user", content: [{ type: "text", text: `${PHONE}\n\n${ASKS_RULE}` }] }];
+    expect(await enter(LAND)).toEqual([]);
+    api = [{ role: "user", content: [{ type: "text", text: "Summary." }] }];
+    expect(await enter(LAND)).toEqual([ASKS_RULE]);
+    api = [];
+    surfaces = [];
+    expect(await enter(LAND)).toEqual([]);
+  });
+
+  test("an ask open when a session ends is named to Claude in the project's next session until its card gives the proof", async ($, on) => {
+    const store = cappedStore(on, 8 * MiB);
+    let id = "s1";
+    let messages = [asksBlock([{ said: TRY, where: "with #12" }, { said: LAND, proof: "#170" }])];
+    let api: unknown[] = [];
+    on("session.id", () => ({ value: id }));
+    on("session.cwd", () => ({ value: "/p" }));
+    on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.usage", () => NO_MEMORY);
+    on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : messages }) as any);
+    on("ui.invalidate", () => ({ value: undefined }));
+    on("command.register", () => ({ value: undefined }));
+    on("turn.complete", (_, e) => ({ text: e.answer }));
+    on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+    const clock = mock.clock(on);
+    const turn = async () => {
+      await $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+      await clock.settle();
+    };
+    const enter = async (text: string) => ((await $.prompt.submit({ text, origin: { kind: "composer" } } as any)) as any).context ?? [];
+    await turn();
+    expect(store.get(ASKS_KEY)).toEqual([{ cwd: "/p", asks: [{ said: TRY, where: "with #12" }] }]);
+    id = "s2";
+    messages = [];
+    const named = carriedLine([{ said: TRY, where: "with #12" }]);
+    expect(await enter("go on")).toEqual([ASKS_RULE, named]);
+    api = [{ role: "user", content: [{ type: "text", text: `go on\n\n${ASKS_RULE}\n${named}` }] }];
+    expect(await enter("next")).toEqual([]);
+    messages = [asksBlock([{ said: TRY, proof: "#12" }])];
+    await turn();
+    expect(store.get(ASKS_KEY)).toEqual([]);
+    api = [];
+    expect(await enter("thanks")).toEqual([ASKS_RULE]);
+  });
 });

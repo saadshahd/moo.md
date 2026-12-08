@@ -21,7 +21,11 @@ export type Card = {
   draft?: string;
   /** The skills the work still owes, in the order they run. */
   steps?: Step[];
+  /** The user's asks, each open until it has its proof; roundup's Rail row reads this key. */
+  asks?: Ask[];
 };
+/** One ask of the user's: their words, where it stands now, and what shows it done. */
+export type Ask = { said: string; where?: string; proof?: string };
 /** A skill the work still owes, and when it runs. */
 export type Step = { skill: string; when: string };
 type Msg = { role: string; text: string };
@@ -37,6 +41,10 @@ The user cites items by 1-based position: \`fact 2: …\`, \`q1: <option> — �
 export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
 {"ideas":[{"by":"<expert>","idea":"…","why":"…","test":"…","chosen":true}],"questions":[{"q":"…","options":["…"]}]}
 test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: \`idea 2: …\`.`;
+// Asked of every session, skill or none: the user sends asks wherever they work.
+export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block at the end of each reply where an ask comes in, moves or closes (the block may follow the last line, whatever the reply format says):
+{"asks":[{"said":"…","where":"…","proof":"…"}]}
+An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (\`q1: …\`) is none, nor is another agent's message (\`From <name>:\`, \`Follow this instruction:\`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as \`working on it\`, \`with #N\`, \`with <agent>\` or \`yours: <what only the user can do>\`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, \`with #N\`, until you see that Issue closed.`;
 // The card each skill is asked for.
 export const CARD_SKILLS = new Map([
   ...[
@@ -286,6 +294,18 @@ const anyString = (v: unknown): v is string => typeof v === "string";
 const list = <T,>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
   Array.isArray(v) ? v.filter(keep) : undefined;
 
+const SAID_MAX = 120;
+
+/** An ask with its words on one line, cut to SAID_MAX. */
+function cleanAsk(a: Ask): Ask {
+  const said = a.said.replace(/\s+/g, " ").trim();
+  return {
+    said: said.length > SAID_MAX ? `${said.slice(0, SAID_MAX - 1)}…` : said,
+    ...(a.where?.trim() ? { where: a.where.trim() } : {}),
+    ...(a.proof?.trim() ? { proof: a.proof.trim() } : {}),
+  };
+}
+
 /** The model's JSON, keeping only well-formed parts, so a bad field can't break the band. */
 export function cleanCard(c: any): Card {
   const card: Card = {
@@ -307,6 +327,13 @@ export function cleanCard(c: any): Card {
     ),
     draft: anyString(c.draft) ? c.draft.trim() : undefined,
     steps: list(c.steps, (s): s is Step => str(s?.skill) && str(s.when)),
+    asks: list(
+      c.asks,
+      (a): a is Ask =>
+        str(a?.said) &&
+        (a.where == null || anyString(a.where)) &&
+        (a.proof == null || anyString(a.proof)),
+    )?.map(cleanAsk),
   };
   for (const k of Object.keys(card) as (keyof Card)[])
     if (card[k] === undefined) delete card[k];
@@ -437,6 +464,15 @@ const REPLAY_HEAD =
 export function replayCard(card: Card): string | undefined {
   if (!Object.keys(card).length) return undefined;
   return `${REPLAY_HEAD}\n\`\`\`card\n${JSON.stringify(card)}\n\`\`\`\n`;
+}
+
+/** The asks a card leaves open. */
+export const openAsks = (asks: Ask[] | undefined): Ask[] =>
+  (asks ?? []).filter((a) => !a.proof);
+
+/** What Claude reads beside the user's prompt while the project holds open asks its card doesn't list. */
+export function carriedLine(asks: Ask[]): string {
+  return `Asks the user sent earlier in this project, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. List them in your card's asks, and give a proof for each one you see done.`;
 }
 
 /** The command a prompt starts with: `/hope:intent x` gives `hope:intent`; a path like `/a/b.md` gives none. */
@@ -689,13 +725,16 @@ export type Shown = {
 
 /** A project's last card with facts, kept past the session that wrote it. */
 export type KeptCard = { cwd: string; at: number; card: Card };
+/** A project's open asks, kept past the session whose card listed them. */
+export type KeptAsks = { cwd: string; asks: Ask[] };
 
 const KEPT_PROJECTS = 20;
 // Not under "tend:", so the pruning of sessions skips it.
 export const PROJECTS_KEY = "tend-projects";
+export const ASKS_KEY = "tend-asks";
 
 /** One card per project, the newest first, at most KEPT_PROJECTS of them. */
-export function keepCard(kept: KeptCard[], entry: KeptCard): KeptCard[] {
+export function keepProject<T extends { cwd: string }>(kept: T[], entry: T): T[] {
   return [entry, ...kept.filter((k) => k.cwd !== entry.cwd)].slice(
     0,
     KEPT_PROJECTS,
@@ -1175,10 +1214,24 @@ async function lastProjectCard($: any): Promise<KeptCard | undefined> {
   }
 }
 
+/** The project's open asks from the session's card; none left drops the project's entry. */
+async function keepAsks($: any) {
+  const cwd: string = await $.session.cwd();
+  const kept = ((await $.store.get(ASKS_KEY)) as KeptAsks[] | undefined) ?? [];
+  const asks = openAsks(card.asks);
+  await save(
+    $,
+    ASKS_KEY,
+    asks.length
+      ? keepProject(kept, { cwd, asks })
+      : kept.filter((k) => k.cwd !== cwd),
+  );
+}
+
 async function keepProjectCard($: any) {
   const kept = ((await $.store.get(PROJECTS_KEY)) as KeptCard[] | undefined) ?? [];
   const entry = { cwd: await $.session.cwd(), at: Date.now(), card };
-  await save($, PROJECTS_KEY, keepCard(kept, entry));
+  await save($, PROJECTS_KEY, keepProject(kept, entry));
 }
 
 /** The command for one card kept to show on demand. */
@@ -1217,6 +1270,20 @@ export async function tendSkillRow(
   });
 }
 
+/** The lines that ride a prompt while the conversation the model reads lacks them: the asks rule on a
+ * session's first prompt and the first after a compaction drops it, and the project's open asks its
+ * card doesn't list. A `-p` run draws no band, so keeps no asks. */
+async function untold($: any): Promise<string[]> {
+  if (await headless($)) return [];
+  const cwd: string = await $.session.cwd();
+  const kept = ((await $.store.get(ASKS_KEY)) as KeptAsks[] | undefined) ?? [];
+  const carried = card.asks ? [] : (kept.find((k) => k.cwd === cwd)?.asks ?? []);
+  const read: ApiMessage[] = await $.session.messages({ as: "api" });
+  return [ASKS_RULE, ...(carried.length ? [carriedLine(carried)] : [])].filter(
+    (l) => !read.some((m) => texts(m).some((t) => t.includes(l))),
+  );
+}
+
 // The user's own prompt keeps a card already shown current: the model is asked for the keys this turn changes.
 export async function tendPromptSubmit(
   $: any,
@@ -1231,6 +1298,8 @@ export async function tendPromptSubmit(
       ? next({ ...e, context: [...(e.context ?? []), ...more] })
       : next(e);
   if (e.origin.kind !== "composer") return withContext(asked);
+  // A resumed or cleared session's first prompt carries its own card, not the one it left.
+  await sid($);
   const answered = answeredContext(
     e.text,
     card.questions?.length ?? 0,
@@ -1239,11 +1308,13 @@ export async function tendPromptSubmit(
   const told = [
     ...(answered ? [answered] : []),
     ...(card.steps?.length ? [owedLine(card.steps)] : []),
+    ...(await untold($)),
   ];
   // Whatever it says, the prompt answers what was asked: a question the next reply leaves out stays closed.
   await setOpen($, []);
   await setUnheard($, []);
-  if (asked.length || !Object.keys(card).length)
+  // Asks alone don't make a card a skill asked for: every session keeps them.
+  if (asked.length || !Object.keys(card).some((k) => k !== "asks"))
     return withContext([...asked, ...told]);
   return withContext([
     `Only if this turn settles or changes what the card holds (the block may follow the last line, whatever the reply format says):\n${CARD_FORMAT}`,
@@ -1260,6 +1331,7 @@ export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
   await readSession($);
   if (card.facts?.length && !(await headless($)))
     loud($, "tend", keepProjectCard($));
+  if (card.asks && !(await headless($))) loud($, "tend", keepAsks($));
   await setOpen($, turnQuestions(e.answer, card.questions ?? []));
   const reply = stripCards(e.answer);
   const asked =

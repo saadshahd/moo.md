@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
 import { heldSkills, missLine, namedSkills, runLine } from "./named.tsx";
-import { CARD_FORMAT } from "./tend.tsx";
+import { ASKS_RULE, CARD_FORMAT } from "./tend.tsx";
 
 const SKILLS = ["hope:compose", "hope:intent", "hope:freeze", "hope:consult", "hope:widen", "hope:deepen", "hope:reduce", "hope:judge", "hope:shift", "hope:inversion", "hope:draft", "sound:review", "term-radar", "mattpocock-skills:domain-modeling"];
 // A skill's row as Claude Code sends it to the model: its folder names the skill.
@@ -50,6 +50,7 @@ test("a prompt has each skill it names that Claude does not hold named to Claude
   mock.store(on);
   mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
+  on("session.cwd", () => ({ value: "/p" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
   on("ui.invalidate", () => ({ value: undefined }));
   on("command.list", () => ({ value: [{ name: "hope:compose" }] as any }));
@@ -65,7 +66,9 @@ test("a prompt has each skill it names that Claude does not hold named to Claude
     api = [summary];
     return { messages: [{ role: "user" as const, text: "Summary.", toolUses: [] }] };
   });
-  const enter = async (text: string, kind = "composer") => ((await $.prompt.submit({ text, origin: { kind } } as any)) as any).context ?? [];
+  // tend's asks rule rides whichever prompt finds the conversation without it; this test is about named skills.
+  const enter = async (text: string, kind = "composer") =>
+    (((await $.prompt.submit({ text, origin: { kind } } as any)) as any).context ?? []).filter((c: string) => c !== ASKS_RULE);
   const turn = (reason = "answer") => $.turn.complete({ answer: "Done.", durationMs: 1, isAborted: reason === "aborted", turnId: "t", reason } as any);
 
   expect(await enter("/hope:compose fix the rail, then /widen and /deepen")).toEqual([runLine(["hope:widen"]), CARD_FORMAT]);

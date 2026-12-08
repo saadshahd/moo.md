@@ -119,18 +119,22 @@ describe("after a turn that states a work order", () => {
     const toasts: string[] = [];
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: surfaces }));
+    on("session.cwd", () => ({ value: "/p" }));
     // A session that loads no auto-memory index: hunch's dream finds no notes to check.
     on("session.usage", () => ({
       value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] },
     }));
-    on("session.messages", () => ({
-      value: [
-        {
-          role: "user",
-          text: "I'm going to use the app and give feedback",
-          toolUses: [],
-        },
-      ],
+    on("session.messages", (_: any, e: any) => ({
+      value:
+        e?.as === "api"
+          ? []
+          : [
+              {
+                role: "user",
+                text: "I'm going to use the app and give feedback",
+                toolUses: [],
+              },
+            ],
     }));
     on("ui.invalidate", () => ({ value: undefined }));
     on(
