@@ -19,7 +19,7 @@ The project's taste rules live under `.claude/sound/`. Read the ones that bear o
 
 A rule whose `Detect:` reads cognitive complexity reads it from `cccc --format json <file>`.
 
-Surface every rule the changes violate, and the enhancements that genuinely matter for this diff's kind. Ground every finding in the diff and the intent behind it. Stay silent where a rule's `Not-when:` applies. A rule's `Unbraids: <A> from <B>` line names the braid its finding is about. A diff that claims to simplify is judged by the braids it removes (braid-count-not-line-count).
+Surface every rule the changes violate, and the enhancements that genuinely matter for this diff's kind. Ground every finding in the diff and the intent behind it. Stay silent where a rule's `Not-when:` applies. Try to disprove each finding in the code before reporting it: a guard, a test or a comment that makes it intended drops it. A rule's `Unbraids: <A> from <B>` line names the braid its finding is about. A diff that claims to simplify is judged by the braids it removes (braid-count-not-line-count).
 
 When the diff fixes a fault, search the repo for every other site of the same fault — the same call, pattern or missing guard — and report each one the diff leaves as it was: `- <file>:<line>: same fault as <fixed file>:<line>`.
 

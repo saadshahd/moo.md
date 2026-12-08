@@ -31,7 +31,7 @@ Version lives in `plugin.json` only. Claude Code spec does not allow `version` i
 
 ## Skill Design
 
-Phrase design decisions as "X over Y: reason".
+Phrase design decisions as "X over Y: reason". A Y that bans a habit quotes the exact words the habit produces, such as `Proposed:` form fields.
 
 **Unit choice** — behavior inlines at build, data references at runtime; a skill's firing is probabilistic, so behavior that must run every time is a hook:
 
@@ -77,7 +77,8 @@ A cap counted in lines is a compression budget on a handed-back artifact — rep
 Every hook is a function hook: it reaches the human with no model turn. The API is early access; `plugin-authoring` and `/plugin-types` are the reference for every event and call.
 
 - A hook never starts a turn the human didn't ask for: no wake, no `$.prompt.submit` of its own.
-- What a hook finds waits where the human looks next, the band above the prompt, and appears there only while it holds something. Detail unfolds on a press and folds back.- A hook hands to Claude only on the human's Enter: `$.prompt.fill` a sentence start they finish, with any bulk added as `prompt.submit` context. The one exception is a rule every turn must hold: it rides whichever prompt enters while the conversation lacks it, as `reach.ts` does.
+- What a hook finds waits where the human looks next, the band above the prompt, and appears there only while it holds something. Detail unfolds on a press and folds back.
+- A hook hands to Claude only on the human's Enter: `$.prompt.fill` a sentence start they finish, with any bulk added as `prompt.submit` context. The one exception is a rule every turn must hold: it rides whichever prompt enters while the conversation lacks it, as `reach.ts` does.
 - Two event sets are closed to a hook. On Team, Enterprise and managed machines, Claude Code's built-in guard, `cc-plugin-sec-default`, skips every installed plugin on the events that write the prompt, among them `prompt.compose`, `prompt.context`, `skill.prompt` and `session.compact`. An installed mod on an event that sees tool calls, among them `tool.call`, `tool.check` and `agent.spawn`, keeps Code Mode off. A skill's loaded text is open to both as its `session.append` row (door `tool-message`), as hunch's tend reads it.
 - Work longer than one dispatch runs unawaited, so the turn's end is never held.
 - State lives in `$.state` (this session) or `$.store` (across sessions), never in temp files. Module variables hold only what a hot reload may drop: it drops them.- A failure shows once, as a toast, and the event passes on.- A pane or band is verified on events copied from real session transcripts, one per shape it renders; a synthetic event alone never verifies it.
