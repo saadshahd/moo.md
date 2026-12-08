@@ -24,7 +24,7 @@ export type Card = {
 };
 /** A skill the work still owes, and when it runs. */
 export type Step = { skill: string; when: string };
-type Msg = { role: string; text: string; toolUses?: { tool: string }[] };
+type Msg = { role: string; text: string };
 // What a card's facts are.
 const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
@@ -81,62 +81,21 @@ export function prose(text: string): string {
     .trim();
 }
 
-/** A reply to a prompt that asks to explain, walk through or show-me is long because the user asked for long. */
-const WANTS_LONG = /\bexplain\b|\bwalk\b|\bshow[- ]me\b/i;
-
-const WH = "why|what|how|when|where|which|who|whose";
-const PRONOUN = "i|you|we|they|this|that|these|those|there";
-/** A sentence opens with a question form: a wh-word, or an auxiliary and a pronoun. "do it" is a command, so
- * "it" follows every auxiliary but "do". */
-const QUESTION_FORM = new RegExp(
-  `(?:^|[.!]\\s|\\n)\\s*(?:(?:${WH})|(?:is|are|was|were|does|did|can|could|should|would|will|have|has)\\s+(?:${PRONOUN}|it)|do\\s+(?:${PRONOUN}))\\b`,
-  "i",
-);
-
-/** Whether the user's prompt puts a question: it holds a "?", or a sentence in it opens with a question form. */
-export function putsQuestion(prompt: string): boolean {
-  return prompt.includes("?") || QUESTION_FORM.test(prompt);
-}
-
-/** How tend cuts a finished reply: an instruction turn that asks the user nothing to one line; a turn that
- * asks, or answers a question the user put, to the short form. */
-export type Form = "line" | "short";
-
-/** Whether a turn asks the user to pick or approve: it called AskUserQuestion, or its reply ends on a question. */
-export function asksUser(reply: string, tools: readonly string[]): boolean {
-  const last = reply.trim().split("\n").at(-1) ?? "";
-  return tools.includes("AskUserQuestion") || last.trimEnd().endsWith("?");
-}
-
-/** The width of a one-line cut, in characters: Plain's own line width. */
-export const LINE_MAX = 80;
-
-/** The form a finished reply is cut to, or undefined to leave it as written. */
-export function cutFor(
-  reply: string,
-  prompt: string,
-  asks: boolean,
-): Form | undefined {
-  if (WANTS_LONG.test(prompt)) return undefined;
-  if (asks || putsQuestion(prompt))
-    return prose(reply).length > PROSE_MAX ? "short" : undefined;
-  const lines = reply.trim().split("\n");
-  return lines.length > 1 || reply.trim().length > PROSE_MAX
-    ? "line"
-    : undefined;
+/** A reply to "explain" or "walk me through" is long because the user asked for long. */
+export function wantsShort(reply: string, prompt: string): boolean {
+  return (
+    prose(reply).length > PROSE_MAX &&
+    !/\bexplain\b|walk me through/i.test(prompt)
+  );
 }
 
 // What won the user's blind ranking of real replies: short, but never a fact cut they'd act on.
-const COVERAGE: Record<Form, string> = {
-  short:
-    "every decision it asks of the user, every result the user needs, every option it weighed with why that option won or lost, and its next action",
-  line: "its answer, or the next action it gives the user",
-};
-const ONCE_SHORT: Record<Form, string> = { short: "short", line: "as one line" };
+const COVERAGE =
+  "every decision it asks of the user, every result the user needs, every option it weighed with why that option won or lost, and its next action";
 
 /** The ask for what a reply must still say once it is short. */
-function coverAsk(reply: string, form: Form): string {
-  return `List what the reply below, which an agent sent to a user, must still say once it is rewritten ${ONCE_SHORT[form]}: ${COVERAGE[form]}. Leave out what the user would not act on, such as how the agent worked or context the user gave.
+function coverAsk(reply: string): string {
+  return `List what the reply below, which an agent sent to a user, must still say once it is rewritten short: ${COVERAGE}. Leave out what the user would not act on, such as how the agent worked or context the user gave.
 Give one item per line, in the reply's order, each in the fewest words that name it. Hand back the list alone.
 
 <reply>
@@ -157,28 +116,16 @@ export const MUST_KEEP =
   "every step the user takes and when to take it, every detail of an option or proposal the user decides on, every figure, who does each action, the cause or reason behind each verdict, finding or fix, what the agent agreed to do from now on, and each offer or question waiting on the user";
 
 /** The ask for one pass: the shortest rewrite of `text` that still covers `items` and keeps each of `asWritten`. */
-function shortAsk(
-  text: string,
-  items: string[],
-  asWritten: string[],
-  form: Form,
-): string {
+function shortAsk(text: string, items: string[], asWritten: string[]): string {
   const keep = asWritten.length
     ? `\nKeep each of these exactly as the reply writes it: ${asWritten.join(" · ")}`
     : "";
-  const how: Record<Form, string> = {
-    short: `Rewrite the reply below, which an agent sent to a user, as the shortest reply that still covers each item listed under it.
+  return `Rewrite the reply below, which an agent sent to a user, as the shortest reply that still covers each item listed under it.
 Derive the rewrite from those items, not by deleting sentences: say each item once, in the fewest words that carry it, and drop every word that carries none. Keep its first-line and last-line order, every row and column of its tables, its code and every item of its lists.${keep}
 Keep, in the reply's own words, ${MUST_KEEP}.
 Cut commit hashes, ids and dates unless the user must act on one.
 Never pack several facts into one line: give each fact the user would act on its own sentence or row, and keep it rather than cut it.
-The rewrite comes out shorter than the reply, or, when nothing can go, is the reply as it is. Hand back the rewrite alone.`,
-    line: `Rewrite the reply below, which an agent sent to a user who has nothing to pick or approve, as one line of at most ${LINE_MAX} characters that covers each item listed under it: the answer, or the next action.
-Derive the line from those items, not by deleting sentences: say each item once, in the fewest words that carry it. When the items do not fit ${LINE_MAX} characters, keep the answer or the next action and drop the rest. Use no table, list or code fence.${keep}
-Cut commit hashes, ids and dates unless the user must act on one.
-Hand back the line alone.`,
-  };
-  return `${how[form]}
+The rewrite comes out shorter than the reply, or, when nothing can go, is the reply as it is. Hand back the rewrite alone.
 
 <reply>
 ${text}
@@ -280,26 +227,17 @@ type End = Exclude<RedrawStep, { kind: "cut" }>;
  * the agent's words for Haiku's. */
 const FAULTS: {
   why: string;
-  holds: (p: Pass, before: string, labelGates: boolean, form: Form) => boolean;
+  holds: (p: Pass, before: string, labelGates: boolean) => boolean;
 }[] = [
   { why: "cut off", holds: (p) => p.capped },
-  {
-    why: `not one line of ${LINE_MAX} characters`,
-    holds: (p, _, __, form) =>
-      form === "line" && (p.text.includes("\n") || p.text.length > LINE_MAX),
-  },
-  { why: "empty", holds: (p, _, __, form) => form === "line" && !p.text.trim() },
-  { why: "lost a token", holds: (p, _, __, form) => form !== "line" && p.lost.length > 0 },
+  { why: "lost a token", holds: (p) => p.lost.length > 0 },
   {
     why: "left an item out",
     holds: (p, _, labelGates) => labelGates && p.missing.length > 0,
   },
   {
     why: "saved nothing",
-    holds: (p, before, _, form) =>
-      form === "line"
-        ? p.text.length >= before.length
-        : prose(p.text).length >= prose(before).length,
+    holds: (p, before) => prose(p.text).length >= prose(before).length,
   },
 ];
 
@@ -310,14 +248,13 @@ export function nextStep(
   kept: Pass[],
   latest: Pass,
   labelGates: boolean,
-  form: Form = "short",
 ): RedrawStep {
   const previous = kept.at(-1);
   const fault = FAULTS.find((f) =>
-    f.holds(latest, previous?.text ?? reply, labelGates, form),
+    f.holds(latest, previous?.text ?? reply, labelGates),
   );
   if (!fault)
-    return form === "short" && kept.length + 1 < MAX_PASSES
+    return kept.length + 1 < MAX_PASSES
       ? { kind: "cut" }
       : { kind: "show", pass: latest };
   return previous
@@ -890,13 +827,9 @@ export async function missingItems(
 }
 
 /** What a reply must still say once short, as a list of items. */
-export async function cover(
-  $: any,
-  reply: string,
-  form: Form = "short",
-): Promise<string[]> {
+export async function cover($: any, reply: string): Promise<string[]> {
   const items = coverItems(
-    (await complete($, COVER_MODEL, coverAsk(reply, form))).text,
+    (await complete($, COVER_MODEL, coverAsk(reply))).text,
   );
   if (!items.length)
     throw new Error(
@@ -911,25 +844,23 @@ export async function redraw(
   $: any,
   reply: string,
   names: string[],
-  form: Form = "short",
 ): Promise<{ items: string[]; passes: Pass[]; step: End }> {
-  const items = await cover($, reply, form);
-  const source = form === "line" ? items.join("\n") : reply;
-  const asWritten = [...names, ...wordForWord(source)];
+  const items = await cover($, reply);
+  const asWritten = [...names, ...wordForWord(reply)];
   const kept: Pass[] = [];
   for (;;) {
     const r = await complete(
       $,
       REWRITE_MODEL,
-      shortAsk(kept.at(-1)?.text ?? reply, items, asWritten, form),
+      shortAsk(kept.at(-1)?.text ?? reply, items, asWritten),
     );
     const latest: Pass = {
       text: r.text.trim(),
       capped: r.usage.output_tokens >= SHORT_CAP,
-      lost: lostTokens(source, r.text, names),
+      lost: lostTokens(reply, r.text, names),
       missing: LABEL_GATES ? await missingItems($, items, r.text) : [],
     };
-    const step = nextStep(reply, kept, latest, LABEL_GATES, form);
+    const step = nextStep(reply, kept, latest, LABEL_GATES);
     if (step.kind !== "cut") return { items, passes: [...kept, latest], step };
     kept.push(latest);
   }
@@ -946,31 +877,17 @@ export async function labelShown(
   return LABEL_GATES ? step.pass.missing : missingItems($, items, step.pass.text);
 }
 
-/** The names of the tools the session's latest turn called. */
-async function turnTools($: any): Promise<string[]> {
-  const rows = (await $.session.messages()) as Msg[];
-  return rows
-    .slice(rows.findLastIndex((m) => m.role === "user") + 1)
-    .flatMap((m) => m.toolUses?.map((u) => u.tool) ?? []);
-}
-
-/** Redraws a finished reply once the turn ends: its long form already showed while it streamed.
+/** Redraws a long reply short once the turn ends: its long form already showed while it streamed.
  * A reply no pass could shorten whole just stays long. What the label calls missing is kept, unshown,
  * beside the short form, for a later measure. */
-async function shorten(
-  $: any,
-  reply: string,
-  names: string[],
-  form: Form,
-) {
-  const { items, step } = await redraw($, reply, names, form);
+async function shorten($: any, reply: string, names: string[]) {
+  const { items, step } = await redraw($, reply, names);
   if (step.kind === "long") return;
   const key = textKey(reply);
   const id = await sid($);
   short.set(key, step.pass.text);
   await save($, `tend:${id}:short`, newest(short));
   $.ui.invalidate("ui.render");
-  if (form === "line") return;
   flagged.set(key, await labelShown($, items, step));
   await save($, `tend:${id}:flagged`, newest(flagged));
 }
@@ -1349,9 +1266,8 @@ export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
     ((await $.session.messages()) as Msg[]).findLast((m) => m.role === "user")
       ?.text ?? "";
   const by = expertsNamed(e.answer);
-  const form = cutFor(reply, asked, asksUser(reply, await turnTools($)));
-  if (form && !(await headless($)))
-    loud($, "tend", shorten($, reply, by, form));
+  if (!(await headless($)) && wantsShort(reply, asked))
+    loud($, "tend", shorten($, reply, by));
 }
 
 // A compaction keeps what its summary chose; the card it ends on keeps the rest whole.
