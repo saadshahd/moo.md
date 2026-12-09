@@ -36,7 +36,7 @@ Three domain-agnostic plugins, plus optional code taste (`sound`) and craft move
 | **hold** | Own it at your pace (`learn`, `grasp`, `toy`, `land`) + `hold:Plain` short replies |
 | **hunch** | Experimental moves & guards (`brief`, `pin`, `statechart`, `tend`, …). Graduates or dies. |
 | **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
-| **craft** | *(optional, film, 3D, music)* Composable craft moves, no packed style (`name-moves`, `split-reference`, `find-causes`, `ban-fakes`) |
+| **craft** | *(optional, film, 3D, music)* Composable craft moves, no packed style (`name-moves`, `split-reference`, `find-causes`, `ban-fakes`, `lock-anchor`, `one-clock`, `cause-each-cut`, `beat-budget`, `own-band`, `build-from-causes`, `detail-where-seen`, `code-owns-exact`, `preview-ladder`, `inspect-off-default`, `measure-delivered`, `critique-rounds`) |
 
 Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/moo.md/) · [Bring your own skills](https://saadshahd.github.io/moo.md/chains/bring-your-own-skills/)
 
