@@ -11,6 +11,8 @@ description: Turn a vague reaction to made work into ranked candidate causes and
 
 Hand the owner the term with the cause, so the next note can name it.
 
+The owner has not reacted; you are checking the work → use **inspect-off-default** skill.
+
 ## Check
 
 The fix cites a cause the inspection found, not one only listed. Shown the fixed work, the owner's reaction moves; when it does not, the next ranked cause is tried, and an unread candidate is read first.

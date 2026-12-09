@@ -9,6 +9,8 @@ description: Refine in rounds that each fix the worst few problems, and stop whe
 4. Each round, reach the whole piece before polishing any part.
 5. The owner calls it done. Stop when a full round finds nothing that blocks shipping, and hand it to the owner.
 
+One check, with no rounds to run → use **inspect-off-default** skill.
+
 ## Check
 
 Each round lists its three problems and their fixes. The last round lists none that block shipping.

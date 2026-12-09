@@ -15,6 +15,8 @@ A move is a change, never a look: a color, a preset or a plugin setting is a par
 
 Then build: each shot, cut or section names the move it uses. A step that needs no named move is either a new move, added to the set with its change and when, or cut.
 
+The question is when events fall, not what each changes → use **beat-budget** skill.
+
 ## Check
 
 Every shot, cut or section names a move from the set, and every move in the set states its change and its when. Read the sequence by move names alone: the owner can say what each step does to them.

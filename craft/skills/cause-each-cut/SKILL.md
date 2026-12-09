@@ -9,6 +9,8 @@ description: Give each join between two parts a stated reason and carry motion a
 4. A join that must exist but has no reason to be seen: put it where attention is elsewhere — a masked moment, a loop point that matches, a hit that covers it.
 5. Return every part that changed for the join to its rest state.
 
+The run of events is not laid out yet → use **beat-budget** skill.
+
 ## Check
 
 Step through each join. Each one has its stated reason. None stops dead, repeats the same scale with the same move, or pops a seam. A loop's last frame equals its first.

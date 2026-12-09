@@ -8,6 +8,8 @@ description: Climb from cheap previews to the full render, getting approval at e
 3. Get the owner's approval on it. Climb only after approval.
 4. When a newer note lands, cancel any render the note makes stale.
 
+The file is exported for delivery → use **measure-delivered** skill.
+
 ## Check
 
 Every full render in the log follows an approved preview of the same look. No render running predates the newest note.

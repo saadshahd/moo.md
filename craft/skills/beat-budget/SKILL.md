@@ -12,6 +12,8 @@ description: Plan a piece's run of events against its length before making it, w
 
 How long each hold or gap runs is a parameter of the piece, never part of this move.
 
+The question is one join, not the whole run → use **cause-each-cut** skill. The question is what each step changes, not when it falls → use **name-moves** skill.
+
 ## Check
 
 Count from the beat list: events per stretch, repeats of each event, hold lengths. Each meets its floor or cap. The first beat alone tells what the piece is.

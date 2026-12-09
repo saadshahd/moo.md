@@ -10,6 +10,8 @@ description: Check a made thing where defects hide — in motion, mid-change, at
 5. Turn off what forgives: blur, reverb, fallbacks, back faces hidden.
 6. When a chain of stages makes it, view each stage's output side by side, to find the stage where the defect enters.
 
+The work needs several passes of fixes, not one check → use **critique-rounds** skill. The owner named a feeling, not a defect → use **find-causes** skill.
+
 ## Check
 
 Write the defect list. Each entry names the view that showed it. Each view in steps 1–5 ran once at least.

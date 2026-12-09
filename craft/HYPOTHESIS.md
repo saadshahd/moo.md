@@ -1,6 +1,8 @@
-With craft on, an agent making film, 3D or music works from small moves that each fire on their own trigger and end on a check: naming, reading references, finding causes, timing, layering, previewing, inspecting, measuring and critiquing. No style, preset or number ships in the part; each move takes those as inputs from the work.
+With craft on, an agent making film, 3D, music or motion works from small moves that each fire on their own trigger and end on a check: naming, reading references, finding causes, timing, layering, previewing, inspecting, measuring and critiquing. `make` fires when such work starts, plans the moves the piece needs and runs each at its stage. Of two moves easy to confuse, the wrong one routes to the right one. No style, preset or number ships in the part; each move takes those as inputs from the work.
 
 Graduate a move into a lasting part when, over the first 2 weeks of the user's media sessions, it fires on its own 3 times and its check holds each time. Kill a move if the user rewrites its output into a look it did not ask for, or if it fires fewer than 3 times; under that count, check the description before judging the move.
+
+Log each fire by kind: on its own, through a route, or through `make`.
 
 ## Field notes
 
@@ -16,3 +18,9 @@ Graduate a move into a lasting part when, over the first 2 weeks of the user's m
 - Source: the same Pad, rows 5–16. Both models found each of them.
 - Kept apart where two moves look alike, because each fires on its own trigger: `cause-each-cut` on one join, `beat-budget` on planning a whole run of events; `preview-ladder` before a costly render, `measure-delivered` on the exported file; `inspect-off-default` for one look, `critique-rounds` for the loop of rounds.
 - Base rate unmeasured, as for moves 1–4.
+
+### 2026-12-09 — make and route lines
+
+- Source: the user's ask for an entry skill that fires on its own ("I want to block disable model invocation") and for route lines like hope's `deepen` and `dig`.
+- Routes added only between moves whose triggers overlap: the three pairs above, plus `ban-fakes` with `build-from-causes` and `detail-where-seen`, `name-moves` with `beat-budget`, `find-causes` and `measure-delivered` with `inspect-off-default`, and `split-reference` with `lock-anchor`.
+- `make` fired on 1 of 4 media prompts (music; not film, 3D or site motion) and 0 of 4 others: Sonnet, clean room, one run each. A planted one-line prompt proves the mechanism, never the value.

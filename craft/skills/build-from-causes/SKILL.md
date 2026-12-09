@@ -9,6 +9,8 @@ description: Build a look or feel from the sources that cause it in the world, n
 4. Apply each transform once, in the order the world applies it.
 5. Add an effect only when no cause can make the cue, and name it as an effect.
 
+Several qualities, each with a cheap imitation → use **ban-fakes** skill.
+
 ## Check
 
 Turn off one cause at a time. Only the cues that cause makes change; the rest hold.

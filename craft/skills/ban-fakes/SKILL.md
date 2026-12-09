@@ -14,6 +14,8 @@ For each quality the brief asks for, name the stand-in that imitates it without 
 
 Write the list for this work, each stand-in beside the fix that replaced it. Effects stay off unless the owner asks for one.
 
+One condition to build from its sources → use **build-from-causes** skill. The part is below what the viewer or listener can resolve → use **detail-where-seen** skill.
+
 ## Check
 
 At full size and full volume, each area of the work clears the list: no stand-in remains, and each fix sits beside the stand-in it replaced.

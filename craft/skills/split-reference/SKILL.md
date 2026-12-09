@@ -17,6 +17,8 @@ Assign each role this piece takes to one reference, and drop the noise. Keep the
 
 Derive the spec from this brief, the assigned roles as its inputs. Give a number only where a default would be wrong; a number read off a reference is an input, never the spec. Drop the first ideas that arrive before the brief is read; they are the defaults.
 
+The reference is an output of this piece that the others must match → use **lock-anchor** skill.
+
 ## Check
 
 Ask of the spec: would it fit any similar brief? The answer is no. Nothing in the piece traces to a reference role it was not assigned, and a piece built from the assigned parts alone still carries each role.

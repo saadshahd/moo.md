@@ -10,6 +10,8 @@ description: Measure the file that ships against the plan's numbers, never trust
 
 An exit code of 0 proves the tool ran, never that the file is right.
 
+The file is a preview whose look is not yet approved → use **preview-ladder** skill. The fault has no planned number to measure → use **inspect-off-default** skill.
+
 ## Check
 
 Each planned number has a measured value beside it. Each pair matches, or the gap is listed.
