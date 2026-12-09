@@ -16,7 +16,7 @@ const XIAOHEI_BODY =
     class="hero-svg"
     viewBox="0 0 760 410"
     role="img"
-    aria-label="Interactive diagram: a raw seed grows through composable moo.md moves on top and your lean domain skills below"
+    aria-label="Interactive diagram: a raw seed grows through composable moo.md skills on top and your lean domain skills below"
   >
     <defs>
       <filter id="sketch" x="-3%" y="-3%" width="106%" height="106%">
@@ -38,7 +38,7 @@ const XIAOHEI_BODY =
       <path d="M 225 62 Q 380 76 535 62" fill="none" stroke="var(--hc-ink)" stroke-width="2" stroke-linecap="round" filter="url(#sketch)" />
       <path d="M 225 56 L 225 68 M 535 56 L 535 68" stroke="var(--hc-ink)" stroke-width="1.8" stroke-linecap="round" />
 
-      <g class="move-tag" data-move="intent" tabindex="0" role="button" aria-label="Compose intent move" aria-pressed="false">
+      <g class="move-tag" data-move="intent" tabindex="0" role="button" aria-label="Compose intent skill" aria-pressed="false">
         <line x1="262" y1="67" x2="262" y2="92" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
           <rect x="234" y="92" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
@@ -47,7 +47,7 @@ const XIAOHEI_BODY =
         </g>
       </g>
 
-      <g class="move-tag is-active" data-move="shape" tabindex="0" role="button" aria-label="Compose shape move" aria-pressed="true">
+      <g class="move-tag is-active" data-move="shape" tabindex="0" role="button" aria-label="Compose shape skill" aria-pressed="true">
         <line x1="340" y1="71" x2="340" y2="96" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
           <rect x="312" y="96" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
@@ -56,7 +56,7 @@ const XIAOHEI_BODY =
         </g>
       </g>
 
-      <g class="move-tag" data-move="consult" tabindex="0" role="button" aria-label="Compose consult move" aria-pressed="false">
+      <g class="move-tag" data-move="consult" tabindex="0" role="button" aria-label="Compose consult skill" aria-pressed="false">
         <line x1="422" y1="71" x2="422" y2="96" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
           <rect x="390" y="96" width="64" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
@@ -65,7 +65,7 @@ const XIAOHEI_BODY =
         </g>
       </g>
 
-      <g class="move-tag" data-move="grasp" tabindex="0" role="button" aria-label="Compose grasp move" aria-pressed="false">
+      <g class="move-tag" data-move="grasp" tabindex="0" role="button" aria-label="Compose grasp skill" aria-pressed="false">
         <line x1="500" y1="67" x2="500" y2="92" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
           <rect x="472" y="92" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
@@ -200,12 +200,12 @@ const XIAOHEI_BODY =
         <text x="498" y="351" text-anchor="middle" class="domain-lbl">music</text>
       </g>
 
-      <text x="374" y="388" text-anchor="middle" class="lbl-sub">your lean domain skills · click any move or domain</text>
+      <text x="374" y="388" text-anchor="middle" class="lbl-sub">your lean domain skills · click any skill or domain</text>
     </g>
   </svg>
 
   <figcaption class="hero-caption">
-    <code class="cap-cmd" data-cap-cmd>/hope:shape + code</code>
+    <code class="cap-cmd" data-cap-cmd>/shape + code</code>
     <span class="cap-text" data-cap-text>Choose between queue retry and webhook dedup with each tradeoff previewed.</span>
   </figcaption>
 </figure>
@@ -213,28 +213,28 @@ const XIAOHEI_BODY =
 <script>
   const STORIES: Record<string, Record<string, { cmd: string; text: string }>> = {
     code: {
-      intent: { cmd: "/hope:intent + /tdd", text: "Nail down idempotency and edge cases before a single test is written." },
-      shape: { cmd: "/hope:shape + /superpowers", text: "Choose between queue retry and webhook dedup with each tradeoff previewed." },
-      consult: { cmd: "/hope:consult + /code-review", text: "Weigh Fowler and Beck on the seam before refactoring the boundary." },
-      grasp: { cmd: "/hold:grasp + repo", text: "Walk through the diff and pass a short quiz until you own the change." },
+      intent: { cmd: "/intent + /tdd", text: "Nail down idempotency and edge cases before a single test is written." },
+      shape: { cmd: "/shape + /superpowers", text: "Choose between queue retry and webhook dedup with each tradeoff previewed." },
+      consult: { cmd: "/consult + /code-review", text: "Weigh Fowler and Beck on the seam before refactoring the boundary." },
+      grasp: { cmd: "/grasp + repo", text: "Walk through the diff and pass a short quiz until you own the change." },
     },
     writing: {
-      intent: { cmd: "/hope:intent + /essay-voice", text: "Lock the single claim and reader before drafting a single paragraph." },
-      shape: { cmd: "/hope:shape + /outline", text: "Compare a narrative arc against a teardown before writing section one." },
-      consult: { cmd: "/hope:consult + draft", text: "Stress-test the argument through Orwell and Graham before publishing." },
-      grasp: { cmd: "/hold:land + deck", text: "Turn dense notes into stepped slides that leave the audience holding one point." },
+      intent: { cmd: "/intent + /essay-voice", text: "Lock the single claim and reader before drafting a single paragraph." },
+      shape: { cmd: "/shape + /outline", text: "Compare a narrative arc against a teardown before writing section one." },
+      consult: { cmd: "/consult + draft", text: "Stress-test the argument through Orwell and Graham before publishing." },
+      grasp: { cmd: "/land + deck", text: "Turn dense notes into stepped slides that leave the audience holding one point." },
     },
     thinking: {
-      intent: { cmd: "/hope:intent + rough note", text: "Turn a foggy hunch into one crisp work order and what it must not do." },
-      shape: { cmd: "/hope:shape + decision", text: "Surface the hidden fork so you compare real paths instead of guessing." },
-      consult: { cmd: "/hope:consult + strategy", text: "Bring Munger and Meadows onto your decision before committing." },
-      grasp: { cmd: "/hold:toy + system", text: "Build a small interactive world you drive until the dynamics feel obvious." },
+      intent: { cmd: "/intent + rough note", text: "Turn a foggy hunch into one crisp work order and what it must not do." },
+      shape: { cmd: "/shape + decision", text: "Surface the hidden fork so you compare real paths instead of guessing." },
+      consult: { cmd: "/consult + strategy", text: "Bring Munger and Meadows onto your decision before committing." },
+      grasp: { cmd: "/toy + system", text: "Build a small interactive world you drive until the dynamics feel obvious." },
     },
     music: {
-      intent: { cmd: "/hope:intent + /daw-skill", text: "Set mood, groove, and what the track must avoid before opening the synth." },
-      shape: { cmd: "/hope:shape + /arrangement", text: "Choose tension-and-release structure while your DAW skill stays about sound." },
-      consult: { cmd: "/hope:consult + mix", text: "Weigh Eno and Rubin lenses on subtraction before adding another layer." },
-      grasp: { cmd: "/hold:grasp + harmony", text: "Step through the chord voicings until you hear why the turnaround lands." },
+      intent: { cmd: "/intent + /daw-skill", text: "Set mood, groove, and what the track must avoid before opening the synth." },
+      shape: { cmd: "/shape + /arrangement", text: "Choose tension-and-release structure while your DAW skill stays about sound." },
+      consult: { cmd: "/consult + mix", text: "Weigh Eno and Rubin lenses on subtraction before adding another layer." },
+      grasp: { cmd: "/grasp + harmony", text: "Step through the chord voicings until you hear why the turnaround lands." },
     },
   };
 

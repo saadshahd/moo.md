@@ -12,8 +12,8 @@ const SOCKETS = [
     id: "decide",
     title: "decide",
     moves: "clarify · elicit",
-    shortCmd: "/hope:clarify",
-    cmd: "/hope:clarify · /hope:elicit",
+    shortCmd: "/clarify",
+    cmd: "/clarify · /elicit",
     text: "Plug in when your words read two ways or an unspoken constraint needs drawing out.",
     url: href("moves/clarify"),
     x: 228,
@@ -28,8 +28,8 @@ const SOCKETS = [
     id: "sharpen",
     title: "sharpen",
     moves: "deepen · readback",
-    shortCmd: "/hope:deepen",
-    cmd: "/hope:deepen · /hope:readback",
+    shortCmd: "/deepen",
+    cmd: "/deepen · /readback",
     text: "Plug in to raise the bar with a sharper method, then check that a fresh reader gets it.",
     url: href("moves/deepen"),
     x: 310,
@@ -44,8 +44,8 @@ const SOCKETS = [
     id: "ground",
     title: "ground",
     moves: "freeze",
-    shortCmd: "/hope:freeze",
-    cmd: "/hope:freeze",
+    shortCmd: "/freeze",
+    cmd: "/freeze",
     text: "Plug in when work depends on live logs, queues, or tables so you work from one snapshot.",
     url: href("moves/freeze"),
     x: 392,
@@ -60,8 +60,8 @@ const SOCKETS = [
     id: "handoff",
     title: "hand off",
     moves: "router · target",
-    shortCmd: "/hope:router",
-    cmd: "/hope:router · /hope:target",
+    shortCmd: "/router",
+    cmd: "/router · /target",
     text: "Plug in to delegate pieces to subagents with a clear rubric before unsupervised work runs.",
     url: href("moves/router"),
     x: 474,
@@ -76,8 +76,8 @@ const SOCKETS = [
     id: "own",
     title: "own",
     moves: "grasp",
-    shortCmd: "/hold:grasp",
-    cmd: "/hold:grasp",
+    shortCmd: "/grasp",
+    cmd: "/grasp",
     text: "Plug in once something exists and you want a walkthrough and quiz until you own it yourself.",
     url: href("hold/grasp"),
     x: 556,
@@ -96,35 +96,35 @@ const ENTRIES = [
   {
     id: "compose",
     label: "compose",
-    cmd: "/hope:compose",
-    text: "Start here when an ask spans several concerns and each move should fire as its condition arrives.",
+    cmd: "/compose",
+    text: "Start here when an ask spans several concerns and each skill should fire as its condition arrives.",
     url: href("start/compose"),
   },
   {
     id: "intent",
     label: "intent",
-    cmd: "/hope:intent",
+    cmd: "/intent",
     text: "Start here before planning whenever your ask is rough, leaves the goal unspoken, or reads two ways.",
     url: href("start/intent"),
   },
   {
     id: "shape",
     label: "shape",
-    cmd: "/hope:shape",
+    cmd: "/shape",
     text: "Start here once the goal is settled and you want to compare real technical paths before building.",
     url: href("start/shape"),
   },
   {
     id: "consult",
     label: "consult",
-    cmd: "/hope:consult",
+    cmd: "/consult",
     text: "Start here when you want distinct expert angles on a tradeoff or stuck problem instead of one verdict.",
     url: href("start/consult"),
   },
   {
     id: "learn",
     label: "learn",
-    cmd: "/hold:learn",
+    cmd: "/learn",
     text: "Start here when something already exists and you want the right path to understand and own it.",
     url: href("hold/learn"),
   },
@@ -524,7 +524,7 @@ const XIAOHEI_BODY =
   </svg>
 
   <figcaption class="moves-caption">
-    <code class="cap-cmd" data-cap-cmd>/hope:deepen + /hope:freeze</code>
+    <code class="cap-cmd" data-cap-cmd>/deepen + /freeze</code>
     <span class="cap-text" data-cap-text>Compose sharpen + ground: raise the bar, then lock one live snapshot before acting.</span>
     <a class="cap-link" data-cap-link href={composeUrl}>Open compose →</a>
   </figcaption>
@@ -646,7 +646,7 @@ const XIAOHEI_BODY =
         if (capText) {
           capText.textContent =
             PAIR_STORIES[key] ??
-            `Compose ${leftEl.dataset.title} + ${rightEl.dataset.title}: plug both moves onto the same branch.`;
+            `Compose ${leftEl.dataset.title} + ${rightEl.dataset.title}: plug both skills onto the same branch.`;
         }
         if (capLink) {
           capLink.href = composeHref || leftEl.dataset.href || "#";
@@ -668,7 +668,7 @@ const XIAOHEI_BODY =
         if (capText) capText.textContent = target.dataset.text ?? "";
         if (capLink && target.dataset.href) {
           capLink.href = target.dataset.href;
-          capLink.textContent = "Open move →";
+          capLink.textContent = "Open skill →";
         }
       }
 
@@ -729,7 +729,7 @@ const XIAOHEI_BODY =
       if (capText) capText.textContent = target.dataset.text ?? "";
       if (capLink && target.dataset.href) {
         capLink.href = target.dataset.href;
-        capLink.textContent = "Open move →";
+        capLink.textContent = "Open skill →";
       }
     };
 
