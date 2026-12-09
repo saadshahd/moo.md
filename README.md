@@ -4,6 +4,8 @@
 
 So you don't sit mooing and stamping the agent's mediocre average choice.
 
+https://github.com/user-attachments/assets/30c1ab90-5620-4e0f-ba9e-ccdfc6dc7665
+
 > **Why friction?** Because **YOU** are the world model. The agent is just your hands.
 > One idea across every plugin: **agents at the pace you think.**
 
