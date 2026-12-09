@@ -4,7 +4,9 @@
 # Claude Code found: installs the plugins from the marketplace, turns on its
 # auto-update and sets the output style. Another agent found: copies the same
 # plugins' skill files to the shared .agents folder, which Claude Code does not
-# read, so no skill lands twice. Run it again to update both.
+# read, so no skill lands twice. Antigravity found: installs the same plugins
+# natively. It reads the shared .agents folder too, so its skills.json hides the
+# file copies from it alone. Run it again to update all three.
 #
 # Everything runs inside main, called on the last line, so a download cut short
 # runs nothing. Each command reads /dev/null: under `curl | sh` stdin is this
@@ -18,6 +20,7 @@ OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini .config/opencode"
 SKILLS_CLI="skills@latest"
 SKILLS_AGENT="universal"
+AGY_CONFIG="$HOME/.gemini/config"
 
 say() {
   printf '%s\n' "$*"
@@ -40,6 +43,10 @@ has_claude_code() {
   has_command claude
 }
 
+has_agy() {
+  has_command agy
+}
+
 has_other_agent() {
   for agent_home in $OTHER_AGENT_HOMES; do
     if [ -e "$HOME/$agent_home" ]; then
@@ -57,6 +64,33 @@ install_plugins() {
   for plugin in $PLUGINS; do
     run claude plugin update "$plugin@$MARKETPLACE_NAME"
   done
+}
+
+install_agy_plugins() {
+  for plugin in $PLUGINS; do
+    run agy plugin install "https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin"
+  done
+}
+
+# Antigravity reads the shared .agents folder, so each file copy would list
+# beside its plugin's own skill. A top-level exclude in its personal skills.json
+# hides a folder name from every location, and a plugin's skill keeps its
+# prefixed name. The names come from the plugins as agy installed them.
+hide_skill_files_from_agy() {
+  names=$(for plugin in $PLUGINS; do
+    for skill in "$AGY_CONFIG/plugins/$plugin"/skills/*/; do
+      basename "$skill"
+    done
+  done)
+  node -e '
+    const fs = require("fs");
+    const path = require("path");
+    const [file, ...names] = process.argv.slice(1);
+    const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    const exclude = [...new Set([...(manifest.exclude ?? []), ...names])];
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ ...manifest, exclude }, null, 2) + "\n");
+  ' "$AGY_CONFIG/skills.json" $names || die "could not hide the skill files from agy in $AGY_CONFIG/skills.json"
 }
 
 # Claude Code leaves auto-update off for every marketplace Anthropic does not
@@ -105,17 +139,25 @@ install_skill_files() {
 }
 
 main() {
-  if ! has_claude_code && ! has_other_agent; then
-    die "found no Claude Code and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
+  if ! has_claude_code && ! has_agy && ! has_other_agent; then
+    die "found no Claude Code, no agy and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
   fi
   if has_claude_code; then
     install_plugins
     set_style_and_auto_update
     say "Claude Code: $PLUGINS installed, auto-update on, output style $OUTPUT_STYLE. In an open session, run /reload-plugins."
   fi
+  if has_agy; then
+    install_agy_plugins
+    say "Antigravity: $PLUGINS installed."
+  fi
   if has_other_agent; then
     install_skill_files
     say "Other agents: skill files copied. They drop the plugin prefix: hope:intent is intent."
+    if has_agy; then
+      hide_skill_files_from_agy
+      say "Antigravity: skill files hidden, so each skill lists once."
+    fi
   fi
 }
 

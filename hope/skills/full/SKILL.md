@@ -1,10 +1,10 @@
 ---
+name: full
 description: Run the full hope pipeline — intent, shape, target, freeze as needed — then execute
+disable-model-invocation: true
 ---
 
 # /hope:full
-
-**Task:** $0
 
 The pipeline is a graph over four composers plus the work itself. Each composer is its own skill — call it by name with the Skill tool; it routes what blocks it. Say where you are at each hop, one line: `intent | shape | target | execute | done | stopped`.
 

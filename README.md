@@ -17,6 +17,7 @@ curl -fsSL https://saadshahd.github.io/moo.md/install.sh | sh
 One line works out what your machine has. Run it again to update.
 
 - **Claude Code** gets the `hope`, `hold` and `hunch` [plugins](https://code.claude.com/docs/en/plugins), managed bundles that update when I ship, and the `hold:Plain` output style. A session already open needs `/reload-plugins`.
+- **Antigravity** gets the same plugins through `agy plugin install`, with their agent, `/hope:full` skill and the `hold:Plain` rule. Its skill list shows each skill once, with the plugin prefix.
 - **Codex, Cursor, Copilot, Gemini CLI and opencode** get the same skills as files in `~/.agents/skills`, copied by [skills.sh](https://skills.sh/saadshahd/moo.md) and yours to edit.
 - **Both on one machine** get both. Claude Code does not read `~/.agents`, so no skill lands twice.
 
@@ -36,6 +37,19 @@ claude plugin update hunch@moo.md
 Then it edits `~/.claude/settings.json` and keeps every other key. It sets `"outputStyle": "hold:Plain"`, and `"autoUpdate": true` in the `moo.md` entry of `extraKnownMarketplaces`, since Claude Code leaves auto-update off for marketplaces Anthropic does not run.
 
 `hope` is the decision loop, and the reason to be here. `hold` is comprehension at your own pace, and its `hold:Plain` output style keeps replies short. `hunch` is experiments that graduate or die. One more layer ships from the same marketplace: `sound@moo.md`, code taste as installable rules, and the current best tool for a need.
+
+</details>
+
+<details>
+<summary><strong>Antigravity: what this runs</strong></summary>
+
+```bash
+agy plugin install https://github.com/saadshahd/moo.md/tree/main/hope
+agy plugin install https://github.com/saadshahd/moo.md/tree/main/hold
+agy plugin install https://github.com/saadshahd/moo.md/tree/main/hunch
+```
+
+Antigravity also reads `~/.agents/skills`, where the file copies below land. When they do, the line lists their names under `exclude` in `~/.gemini/config/skills.json` and keeps every other key, so `intent` does not show beside `hope:intent`. Antigravity skips the hidden names for every skill you own with the same folder name.
 
 </details>
 

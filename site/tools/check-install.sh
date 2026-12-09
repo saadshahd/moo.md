@@ -7,7 +7,8 @@
 # that holds Claude Code and one other agent, and passes only when the plugins
 # are enabled, auto-update is on for the marketplace, the output style is set,
 # every plugin skill has its file copy for other agents, and Claude's own
-# skills folder stays absent. The second run is the "run it again to update"
+# skills folder stays absent. When agy is installed, it also passes only when
+# agy has each plugin and its skills.json hides each plugin skill's file copy. The second run is the "run it again to update"
 # the page promises. It starts without the marketplace's settings entry, which
 # plugin install does not write back, so the entry rebuilt from
 # known_marketplaces.json is checked.
@@ -107,5 +108,16 @@ jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name] | .autoUpda
   fail "auto-update is not on for $MARKETPLACE_NAME, or its settings entry has no source"
 
 [ ! -e "$room/.claude/skills" ] || fail "skill files landed in Claude's folder: $room/.claude/skills"
+
+if command -v agy >/dev/null 2>&1; then
+  agy_plugins=$(in_room agy plugin list)
+  for plugin in $PLUGINS; do
+    printf '%s\n' "$agy_plugins" | grep -q "^- $plugin (enabled" || fail "agy has no enabled $plugin"
+    for skill in "$room/.gemini/config/plugins/$plugin"/skills/*/; do
+      jq -e --arg name "$(basename "$skill")" '.exclude | index($name) != null' "$room/.gemini/config/skills.json" >/dev/null ||
+        fail "agy's skills.json does not hide the file copy of $plugin skill $(basename "$skill")"
+    done
+  done
+fi
 
 printf 'install check passed: %s enabled, auto-update on, style %s, skill files in .agents only\n' "$PLUGINS" "$OUTPUT_STYLE"

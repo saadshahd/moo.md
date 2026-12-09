@@ -1,0 +1,20 @@
+# Fails a change that leaves a plugin's Antigravity manifest out of step with
+# its Claude Code manifest.
+name: manifests
+
+on:
+  pull_request:
+    paths: ["*/.claude-plugin/plugin.json", "*/.antigravity-plugin/plugin.json", ".claude-plugin/marketplace.json", "site/tools/check-manifests.sh", "hope/claude/agents/**", "hope/agents/**", "site/tools/sync-agy-agents.sh"]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash site/tools/check-manifests.sh
+      - run: bash site/tools/sync-agy-agents.sh --check
