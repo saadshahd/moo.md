@@ -1,6 +1,15 @@
 import type { Register } from "claude-code";
 import { update } from "claude-code";
 import type { Chosen, Finding, Hidden, Mark, Slop } from "../slop.d.ts";
+import {
+  EMPTY,
+  addFindings,
+  findingKey,
+  isRepoBound,
+  located,
+  verdict,
+} from "./core/slop.ts";
+import type { Verdict } from "./core/slop.ts";
 
 /** After a main-thread turn that edited repo-bound files, judge.sh judges them off the turn.
  * A finding that repeats one the person rejected in that file, in any session, stays hidden.
@@ -12,20 +21,6 @@ import type { Chosen, Finding, Hidden, Mark, Slop } from "../slop.d.ts";
 const SLOP = { plugin: "hope", key: "slop" } as const;
 const PANE = "slop";
 const HIDDEN_PANE = "slop-hidden";
-
-const EMPTY: Slop = {
-  findings: [],
-  cursor: 0,
-  marks: [],
-  reviewing: false,
-  editing: false,
-  chosen: [],
-  applied: [],
-  seen: [],
-  offset: 0,
-  unjudged: [],
-  hidden: [],
-};
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
@@ -69,93 +64,6 @@ export function touchedFiles(messages: Message[], offset: number): string[] {
       : [],
   );
   return [...new Set(paths)];
-}
-
-const HEADER = /^(.+?):(\d+) \| (.+?) \| (.+)$/;
-
-export type Verdict =
-  { kind: "ran"; found: Finding[] } | { kind: "not run"; why: string };
-
-/** What judge.sh's run says. A judge that exited nonzero or printed nothing did not run: its
- * silence never reads as CLEAN. */
-export function verdict(r: {
-  exitCode: number;
-  stdout: string;
-  stderr: string;
-}): Verdict {
-  if (r.exitCode !== 0)
-    return {
-      kind: "not run",
-      why: `judge.sh exited ${r.exitCode}: ${r.stderr.trim().split("\n")[0].slice(0, 200)}`,
-    };
-  if (r.stdout.trim() === "")
-    return { kind: "not run", why: "judge.sh printed nothing" };
-  return { kind: "ran", found: parseFindings(r.stdout) };
-}
-
-/** judge.sh's output as findings: none when CLEAN is its first line. A header
- * "<file>:<line> | <rule> | <claim>" starts a finding and the "- " / "+ " lines after it are its
- * change, a bare "-" or "+" being a blank line of it. Every other line after a header, a code fence
- * say, belongs to that finding and is dropped; before any header, a line is a finding of its text alone. */
-export function parseFindings(stdout: string): Finding[] {
-  const lines = stdout.split("\n").filter((l) => l.trim() !== "");
-  if (lines[0]?.trim() === "CLEAN") return [];
-  const found: Finding[] = [];
-  for (const l of lines) {
-    const last = found.at(-1);
-    const m = HEADER.exec(l.trim());
-    const d = /^\s*([-+])( |$)/.exec(l);
-    if (m)
-      found.push({
-        file: m[1],
-        line: Number(m[2]),
-        rule: m[3],
-        claim: m[4],
-        before: [],
-        after: [],
-      });
-    else if (!last?.file)
-      found.push({ rule: "", claim: l.trim(), before: [], after: [] });
-    else if (d)
-      (d[1] === "-" ? last.before : last.after).push(l.slice(d[0].length));
-  }
-  return found;
-}
-
-/** One key per rule on a file, so the judge rewording a rule between turns keys it the same:
- * lowercased, parentheticals and a leading "no " dropped. A finding with no file has no key. */
-export function findingKey(f: Finding): string | undefined {
-  if (!f.file) return undefined;
-  return `${f.file}|${f.rule}`
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, "")
-    .replace(/\|no /, "|")
-    .replace(/[^a-z0-9|/._-]/g, "");
-}
-
-/** The state with a judge run's findings added. One still waiting for a decision takes the run's
- * newer change in its place; one shown before and decided stays out; a keyless one always shows. */
-export function addFindings(s: Slop, found: Finding[]): Slop {
-  const known = new Set(s.seen);
-  const waiting = new Map(
-    s.findings.flatMap((f, i) => {
-      const k = findingKey(f);
-      return k !== undefined && i >= s.cursor ? [[k, i] as const] : [];
-    }),
-  );
-  const findings = [...s.findings];
-  for (const f of found) {
-    const k = findingKey(f);
-    const i = k === undefined ? undefined : waiting.get(k);
-    if (i !== undefined) {
-      findings[i] = f;
-      waiting.delete(k!);
-    } else if (k === undefined || !known.has(k)) {
-      if (k !== undefined) known.add(k);
-      findings.push(f);
-    }
-  }
-  return { ...s, findings, seen: [...known] };
 }
 
 /** Where a session's findings live: the repo every worktree of it shares, and its top folder. */
@@ -235,11 +143,6 @@ export function newestByKey<T>(
   return items.filter((t, i) => last.get(key(t)) === i).slice(-cap);
 }
 
-/** A git status line keeps a file when it is tracked: not untracked (??), not ignored (!!). */
-export function isRepoBound(status: string): boolean {
-  return !status.startsWith("??") && !status.startsWith("!!");
-}
-
 /** A finding carries a change when it names a file and lines to take out or put in. */
 export function hasChange(f: Finding): boolean {
   return !!f.file && f.before.length + f.after.length > 0;
@@ -307,17 +210,6 @@ export function addressed(text: string): string {
   const t = text.trimEnd();
   if (t.endsWith(ADDRESSED)) return t;
   return t ? `${t}\n${ADDRESSED}` : ADDRESSED;
-}
-
-/** A finding as Claude reads it: located, with the change the judge suggested. */
-function located(f: Finding): string[] {
-  return f.file
-    ? [
-        `${f.file}:${f.line} — ${f.claim} (${f.rule})`,
-        ...f.before.map((l) => `- ${l}`),
-        ...f.after.map((l) => `+ ${l}`),
-      ]
-    : [f.claim];
 }
 
 /** How the chosen findings read to Claude: each located, with the person's words over the

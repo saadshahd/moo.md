@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { test } from "node:test";
+import { RULE } from "../core/reach.ts";
+import { JUDGING } from "./io.ts";
+
+const RUN = new URL("./run.sh", import.meta.url).pathname;
+
+function hook(input: object, env: Record<string, string> = {}) {
+  return new Promise<string>((done) => {
+    const child = spawn("/bin/sh", [RUN], { env: { ...process.env, ...env } });
+    let out = "";
+    child.stdout.on("data", (c) => (out += c));
+    child.on("close", () => done(out));
+    child.stdin.end(JSON.stringify(input));
+  });
+}
+
+async function turn(transcript: string[] = []) {
+  const dir = await mkdtemp(join(tmpdir(), "hope-"));
+  const recorded = JSON.parse(
+    await readFile(
+      new URL("./fixtures/pre-invocation.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const transcriptPath = join(dir, "t.jsonl");
+  await writeFile(
+    transcriptPath,
+    transcript.map((content) => JSON.stringify({ content })).join("\n"),
+  );
+  return {
+    input: { ...recorded, cwd: dir, workspacePaths: [dir], transcriptPath },
+    env: { PLUGIN_DATA: join(dir, "data") },
+  };
+}
+
+const texts = (out: string): string[] =>
+  (JSON.parse(out).injectSteps ?? []).map(
+    (s: any) => s.systemMessage.systemMessage,
+  );
+
+test("reach's rule is injected on a conversation that lacks it", async () => {
+  const { input, env } = await turn();
+  assert.deepEqual(texts(await hook(input, env)), [RULE]);
+});
+
+test("reach's rule is not injected again once the transcript holds it", async () => {
+  const { input, env } = await turn([
+    `<SYSTEM_MESSAGE>\n${RULE}\n</SYSTEM_MESSAGE>`,
+  ]);
+  assert.equal(await hook(input, env), "{}");
+});
+
+test("a judge's own session is inert", async () => {
+  const { input, env } = await turn();
+  assert.equal(await hook(input, { ...env, [JUDGING]: "1" }), "{}");
+});
+
+test("without node the hook says so once and fails open", async () => {
+  const { input, env } = await turn();
+  const bin = await mkdtemp(join(tmpdir(), "hope-bin-"));
+  for (const tool of [
+    "/bin/cat",
+    "/usr/bin/sed",
+    "/usr/bin/grep",
+    "/usr/bin/dirname",
+  ])
+    await symlink(tool, join(bin, basename(tool)));
+  const said = texts(await hook(input, { ...env, PATH: bin }));
+  assert.deepEqual(said, ["hope hooks are off: node is not on PATH"]);
+  await writeFile(input.transcriptPath, JSON.stringify({ content: said[0] }));
+  assert.equal(await hook(input, { ...env, PATH: bin }), "{}");
+});
