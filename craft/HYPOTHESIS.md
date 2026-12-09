@@ -1,4 +1,4 @@
-With craft on, an agent making film, 3D or music works from moves the owner can name, references split by role, causes behind a vague reaction and a ban list of cheap fakes. No style, preset or number ships in the part; each move takes those as inputs from the work.
+With craft on, an agent making film, 3D or music works from moves the user can name, references split by role, causes behind a vague reaction and a ban list of cheap fakes. No style, preset or number ships in the part; each move takes those as inputs from the work.
 
 Graduate a move into a lasting part when, over the first 2 weeks of the user's media sessions, it fires on its own 3 times and its check holds each time. Kill a move if the user rewrites its output into a look it did not ask for, or if it fires fewer than 3 times; under that count, check the description before judging the move.
 
