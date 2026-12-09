@@ -6,6 +6,6 @@ disable-model-invocation: true
 
 Reads Claude Code's auto-memory and transcripts only; on agy, stop and report that.
 
-Run `<skill-dir>/scripts/dream.sh <memory-dir> [all]` from the project root, in the background: it takes minutes. `<skill-dir>` is the directory containing this `SKILL.md`, `<memory-dir>` is the auto-memory directory your system prompt names, and `[all]` is `all` if the ask passed it. It fails → show its error and stop.
+Run `<skill-dir>/scripts/dream.sh <memory-dir> $ARGUMENTS` from the project root, in the background: it takes minutes. `<skill-dir>` is the directory containing this `SKILL.md`, and `<memory-dir>` is the auto-memory directory your system prompt names. It fails → show its error and stop.
 
 When it ends, show its output as it printed it.
