@@ -310,7 +310,7 @@ ul.front, .front ul { list-style: none; }
   align-items: center;
   gap: 0.5rem;
 }
-.part-dot {
+.market-section .part-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;

@@ -86,7 +86,7 @@ const id = `${at}-group`;
           <a class:list={["part-row", `p-${i.name ?? "part"}`]} href={i.href} aria-current={active ? "page" : undefined}>
             <span class="row-top">
               <span class="part-id">
-                <i class:list={["part-dot", `p-${i.name ?? "part"}`]} aria-hidden="true"></i>
+                <i class:list={["menu-part-dot", `p-${i.name ?? "part"}`]} aria-hidden="true"></i>
                 <span class="part-label">{i.label}</span>
               </span>
               {i.badge && <span class="part-role">{i.badge}</span>}
@@ -208,7 +208,7 @@ const id = `${at}-group`;
     align-items: center;
     gap: 0.45rem;
   }
-  .part-dot {
+  .menu-part-dot {
     display: block;
     width: 0.46rem;
     height: 0.46rem;
@@ -216,8 +216,9 @@ const id = `${at}-group`;
     background: var(--moo-ink);
     flex: none;
   }
-  .part-dot.p-hunch { background: var(--moo-off); }
-  .part-dot.p-sound { background: var(--moo-sound); }
+  .menu-part-dot.p-hold { background: var(--moo-ink); }
+  .menu-part-dot.p-hunch { background: var(--moo-off); }
+  .menu-part-dot.p-sound { background: var(--moo-sound); }
   .part-label {
     font: 600 0.9125rem / 1.2 var(--__sl-font-mono);
     color: var(--moo-ink);
