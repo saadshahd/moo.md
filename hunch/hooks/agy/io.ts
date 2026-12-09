@@ -28,31 +28,27 @@ export const reply = (texts: string[]): string =>
       : {},
   );
 
-export async function transcriptTexts(path: string): Promise<string[]> {
+type Entry = { type?: string; content: string };
+
+async function transcriptEntries(path: string): Promise<Entry[]> {
   const raw = await readFile(path, "utf8").catch(() => "");
   return raw.split("\n").flatMap((line) => {
     try {
-      const { content } = JSON.parse(line);
-      return typeof content === "string" ? [content] : [];
+      const entry = JSON.parse(line);
+      return typeof entry.content === "string" ? [entry] : [];
     } catch {
       return [];
     }
   });
 }
 
-export async function replyTexts(path: string): Promise<string[]> {
-  const raw = await readFile(path, "utf8").catch(() => "");
-  return raw.split("\n").flatMap((line) => {
-    try {
-      const { type, content } = JSON.parse(line);
-      return type === "PLANNER_RESPONSE" && typeof content === "string"
-        ? [content]
-        : [];
-    } catch {
-      return [];
-    }
-  });
-}
+export const transcriptTexts = async (path: string) =>
+  (await transcriptEntries(path)).map((e) => e.content);
+
+export const replyTexts = async (path: string) =>
+  (await transcriptEntries(path))
+    .filter((e) => e.type === "PLANNER_RESPONSE")
+    .map((e) => e.content);
 
 export async function unheld(input: Input, texts: string[]): Promise<string[]> {
   const held = await transcriptTexts(input.transcriptPath);
