@@ -26,11 +26,14 @@ export const RELOAD_PLUGINS = "/reload-plugins";
 /** The plugins the one line installs. */
 export const PLUGINS = value("PLUGINS").split(" ");
 
+export const MARKETPLACE_ADD = `claude plugin marketplace add ${MARKETPLACE_SOURCE}`;
+export const MARKETPLACE_UPDATE = `claude plugin marketplace update ${MARKETPLACE_NAME}`;
 export const pluginInstall = (plugin: string) =>
   `claude plugin install ${plugin} --marketplace ${MARKETPLACE_SOURCE} --scope user`;
+export const pluginInstallFromMarketplace = (plugin: string) =>
+  `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
 export const agyPluginInstall = (plugin: string) =>
   `agy plugin install https://github.com/${MARKETPLACE_SOURCE}/tree/main/${plugin}`;
-export const MARKETPLACE_UPDATE = `claude plugin marketplace update ${MARKETPLACE_NAME}`;
 export const pluginUpdate = (plugin: string) =>
   `claude plugin update ${plugin}@${MARKETPLACE_NAME}`;
 

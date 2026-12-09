@@ -2,12 +2,13 @@ import { Code } from "@astrojs/starlight/components";
 import {
   AUTO_UPDATE_SETTING,
   INSTALL_SCRIPT_URL,
+  MARKETPLACE_ADD,
   MARKETPLACE_UPDATE,
   OUTPUT_STYLE_SETTING,
   PLUGINS,
   SKILL_PICKER,
   agyPluginInstall,
-  pluginInstall,
+  pluginInstallFromMarketplace,
   pluginUpdate,
   skillFiles,
 } from "../install";
@@ -19,7 +20,7 @@ import {
 
 When the `claude` command is on your machine:
 
-<Code lang="sh" code={[...PLUGINS.map(pluginInstall), MARKETPLACE_UPDATE, ...PLUGINS.map(pluginUpdate)].join("\n")} />
+<Code lang="sh" code={[MARKETPLACE_ADD, MARKETPLACE_UPDATE, ...PLUGINS.map(pluginInstallFromMarketplace), ...PLUGINS.map(pluginUpdate)].join("\n")} />
 
 Then it sets two keys in `~/.claude/settings.json` and keeps the rest. The second turns on auto-update, which Claude Code leaves off for marketplaces Anthropic does not run, inside the entry that holds the marketplace's source:
 
