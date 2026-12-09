@@ -17,6 +17,7 @@ import Copy from "../../components/Copy.astro";
 import DemoDialog from "../../components/DemoDialog.astro";
 import HeroCanvas from "../../components/HeroCanvas.astro";
 import MovesCanvas from "../../components/MovesCanvas.astro";
+import ReplyDiff from "../../components/ReplyDiff.astro";
 import WhatThisRuns from "../../components/WhatThisRuns.mdx";
 import { chainScene } from "../../demo/scenes";
 import { FIRST_COMMAND, INSTALL_LINE } from "../../install";
@@ -114,6 +115,12 @@ import "../../styles/front.css";
     </p>
   </div>
   <MovesCanvas />
+</section>
+
+<section id="replies" class="front press-section not-content">
+  <p class="kicker">shorter replies</p>
+  <h2>Replies cut by 88%, automatically.</h2>
+  <ReplyDiff />
 </section>
 
 <section class="front market-section not-content">
