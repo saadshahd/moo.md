@@ -6,6 +6,7 @@ import {
   OUTPUT_STYLE_SETTING,
   PLUGINS,
   SKILL_PICKER,
+  agyPluginInstall,
   pluginInstall,
   pluginUpdate,
   skillFiles,
@@ -23,6 +24,12 @@ When the `claude` command is on your machine:
 Then it sets two keys in `~/.claude/settings.json` and keeps the rest. The second turns on auto-update, which Claude Code leaves off for marketplaces Anthropic does not run, inside the entry that holds the marketplace's source:
 
 <Code lang="json" code={[OUTPUT_STYLE_SETTING, AUTO_UPDATE_SETTING].join("\n")} />
+
+When the `agy` command is on your machine:
+
+<Code lang="sh" code={PLUGINS.map(agyPluginInstall).join("\n")} />
+
+Antigravity reads `~/.agents/skills` too. When that folder gets the files below, the line also lists their names under `exclude` in `~/.gemini/config/skills.json`, so each skill shows once, with its plugin prefix.
 
 When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
 
