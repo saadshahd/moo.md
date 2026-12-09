@@ -31,7 +31,9 @@ export const siteMenus = async () => {
       })),
     })),
   );
-  return menus.filter((m) => m.items.length).map((m) => (m.id === "moves" ? grouped(m) : m));
+  return menus
+    .filter((m) => m.items.length)
+    .map((m) => (m.id === "moves" ? grouped(m) : m.id === "start" ? ordered(m, START_GROUP, "start") : m));
 };
 
 /** hope's moves, group by group: the Start pages, then the Moves menu's
@@ -60,6 +62,11 @@ function placed(items: Item[], groups: MoveGroup[], dir: string) {
 function grouped<M extends { items: Item[] }>(m: M) {
   const groups = placed(m.items, MOVE_GROUPS, "moves");
   return { ...m, items: groups.flatMap((g) => g.items), groups };
+}
+/** A single-group folder (Start) in its group's order. */
+function ordered<M extends { items: Item[] }>(m: M, group: MoveGroup, dir: string) {
+  const [g] = placed(m.items, [group], dir);
+  return { ...m, items: g.items };
 }
 const fail = (why: string): never => {
   throw new Error(why);

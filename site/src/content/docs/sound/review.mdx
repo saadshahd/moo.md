@@ -1,0 +1,58 @@
+---
+title: /review
+move: reviews diffs, tests, or comments against rules
+description: "Audits a staged diff, commit range, or test/comment sweep against .claude/sound/ rules."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="sound/review">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You want to audit staged changes, a commit range, or a test/comment sweep against <code>.claude/sound/</code>.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The repo has no <code>.claude/sound/</code> yet (run <code>sound:setup</code>), or you have not started editing (<code>sound:prime</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Select the scope.** Audit staged diffs by default, a commit range, or a test/comment path sweep.
+2. **Run mechanical checks.** Execute installed linter hits and complexity checks first before manual rule inspection.
+3. **Apply rules verbatim.** Check `Detect:` and `Not-when:` literally, dropping findings disproved by existing guards or tests.
+4. **Hunt sibling faults.** When a diff fixes a bug, search the repo for unfixed sibling sites.
+5. **Issue sharp verdicts.** Rank findings by consequence (or `CLEAN`), and give every swept item one verdict.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/sound:review main..HEAD</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Runs mechanical hits first, checks touched files against prose rules, hunts sibling null-guard bugs, and ranks findings.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`- src/api/checkout.ts:44: parse-dont-validate-at-every-untyped-boundary: req.body cast with \`as\`
+- src/api/refund.ts:29: same fault as src/api/checkout.ts:61 (missing currency guard)
+- src/billing/calc.ts:18: external-call-timeout: fetch() call without AbortSignal.timeout`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

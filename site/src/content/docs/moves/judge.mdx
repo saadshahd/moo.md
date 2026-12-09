@@ -3,11 +3,60 @@ title: /judge
 move: decides when you can't
 description: "You get one committed verdict, each fact with the line it came from."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { judgeScene } from "../../../demo/scenes";
 
-<Demo
-  scene={judgeScene}
-  summary="Claude Code. With moo off, you ask whether you need the Y-cable in notes/parts.md. Claude answers probably not, from the nine boot logs: good boots had the speaker plugged in at boot and no errors, while every stuck boot had it plugged in later, then an over-current and a disconnect. It blames a retry loop in player.py that never reopens the device, suggests fixing the player first and buying the cable only if over-currents continue, and warns that the box runs a different player.py from the repo's. With moo on, you type /hope:judge and the same words. The reply gives one verdict: no, the speaker runs fine on the Pi's own port, and player.py causes the stuck loop because it never reopens the speaker. A table gives each fact with the log or code line it came from. It ends: drop the Y-cable from notes/parts.md, then make play() reopen the speaker."
-/>
+<MoveRef id="moves/judge">
+  <DemoDialog
+    slot="demo"
+    scene={judgeScene}
+    summary="Claude Code. With moo off, you ask whether you need the Y-cable in notes/parts.md. Claude answers probably not, from the nine boot logs: good boots had the speaker plugged in at boot and no errors, while every stuck boot had it plugged in later, then an over-current and a disconnect. It blames a retry loop in player.py that never reopens the device, suggests fixing the player first and buying the cable only if over-currents continue, and warns that the box runs a different player.py from the repo's. With moo on, you type /hope:judge and the same words. The reply gives one verdict: no, the speaker runs fine on the Pi's own port, and player.py causes the stuck loop because it never reopens the speaker. A table gives each fact with the log or code line it came from. It ends: drop the Y-cable from notes/parts.md, then make play() reopen the speaker."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An artifact exists and a concrete claim about it needs one committed ruling.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Nothing exists yet (<code>draft</code>), you want understanding (<code>explain</code>), or defence (<code>interrogate</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Inspect in place.** Runs real code, vets numbers, and traces who enforces every claimed limit.
+2. **Commit to one verdict.** Decides without fence-sitting, preferring the verdict cheapest to verify.
+3. **Cite deciding facts.** Returns one verdict sentence plus exact file lines, quotes, or command outputs.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:judge Do we actually need the powered USB Y-cable listed in notes/parts.md for the Raspberry Pi speaker?</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Checks nine boot logs and <code>player.py</code>, separates hot-plug over-current from steady draw, and commits with exact citations.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No: the Pi port powers the speaker fine when connected at boot, and the stuck audio comes from <code>player.py</code> never reopening a disconnected handle.</p>
+      <p><code>logs/boot-01..05.log</code>: zero under-voltage or disconnects across 5 cold boots with speaker attached.<br /><code>player.py:84</code>: retry loop writes to stale stream fd after hot-plug reset.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

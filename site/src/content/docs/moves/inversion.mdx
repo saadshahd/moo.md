@@ -3,11 +3,63 @@ title: /inversion
 move: plans to fail, then flips it
 description: "You get the steps that block the surest way to fail."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { inversionScene } from "../../../demo/scenes";
 
-<Demo
-  scene={inversionScene}
-  summary="Claude Code. With moo off, you ask what size USB stick to buy for the notes device. Claude reads the repo and recommends a 64 GB nub-style stick from a known brand. A table shows how many years 32 and 64 GB last at light and heavy use, and it adds that shape, reliability and filesystem matter more than size. With moo on, you type /hope:inversion and the same words. The reply says to buy a 64 GB low-profile stick such as a SanDisk Ultra Fit, then lists short rules: 64 GB or more; shorter than the 40 mm the case leaves past the USB ports; bought from the maker's store or a large retailer, since fake-capacity sticks lose data; tested with f3write and f3read before sealing; formatted ext4. It ends: order the stick, then mark it arrived in hardware/parts.md."
-/>
+<MoveRef id="moves/inversion">
+  <DemoDialog
+    slot="demo"
+    scene={inversionScene}
+    summary="Claude Code. With moo off, you ask what size USB stick to buy for the notes device. Claude reads the repo and recommends a 64 GB nub-style stick from a known brand. A table shows how many years 32 and 64 GB last at light and heavy use, and it adds that shape, reliability and filesystem matter more than size. With moo on, you type /hope:inversion and the same words. The reply says to buy a 64 GB low-profile stick such as a SanDisk Ultra Fit, then lists short rules: 64 GB or more; shorter than the 40 mm the case leaves past the USB ports; bought from the maker's store or a large retailer, since fake-capacity sticks lose data; tested with f3write and f3read before sealing; formatted ext4. It ends: order the stick, then mark it arrived in hardware/parts.md."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A goal keeps failing head-on, or a chosen path needs concrete guardrails without <code>target</code>.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You only need a risk list, or the issue is simple execution error.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Find guaranteed failure.** Identifies the fewest boring actions certain to make this goal fail.
+2. **Negate into imperatives.** Flips each guaranteed failure route into one crisp action to take or stop.
+3. **Cut passive risks.** Deletes every vague warning and keeps only directly executable imperatives.
+4. **Stop clean.** Hands back the short bulleted list of imperatives and stops there.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:inversion My live acoustic solo sets keep derailing in the first two songs. Give me a pre-gig routine that stops it.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Lists four surefire ways to wreck songs 1–2 (unstretched strings, untested capo, skipped monitor check, hard opener), negates each, and cuts vague advice.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`- Change and stretch strings at least 24 hours before the gig.
+- Open with a song in standard tuning with no capo change.
+- Run one full chorus at stage volume during soundcheck, not solo strums.
+- Tape the first two chord charts in large print at floor monitor height.`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

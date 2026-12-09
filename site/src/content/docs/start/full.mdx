@@ -1,0 +1,56 @@
+---
+title: /full
+move: runs the full hope pipeline
+description: "Walks a seed through intent, shape, target, and freeze as needed before execution."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="start/full">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You want the full four-stage pipeline from raw seed to verified execution.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You need a custom mix of skills or third-party moves; use <code>compose</code> instead.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Enter first open hop.** Starts at `intent`, `shape`, or straight at `execute` if settled.
+2. **Progress through stages.** Routes `intent` to `shape`, then `execute` when watched or `target` when unwatched.
+3. **Side-hop to freeze.** Pins moving external state at any stage, then resumes right where it stopped.
+4. **Loop on breaks.** Returns to `intent` if scope opens, or `shape` if a check fails.
+5. **Stop cleanly.** Reports a one-line hop status at each turn until `done` or `stopped`.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:full Migrate our legacy CSV importer to streaming overnight without dropping any malformed row.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Walks <code>intent</code>, <code>freeze</code>, <code>shape</code>, and <code>target</code> to lock streaming replay checks before entering <code>execute</code>.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>One-line hop tracker across each stage, ending in a verified migration and <code>done</code>, or a clean bounce to <code>shape</code>.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

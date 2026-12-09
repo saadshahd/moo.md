@@ -1,0 +1,58 @@
+---
+title: /stack
+move: finds tools for manual repo steps
+description: "Finds verified tools for every manual step in a repo and writes them into CLAUDE.md."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="sound/stack">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You want to audit manual repo steps and record verified tools under <code>## Tools</code> in <code>CLAUDE.md</code>.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You only need one tool for one task right now (use <code>sound:find</code> instead).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Find manual gaps.** Scan manifests, scripts, CI, and docs for manual steps; leave judgment human.
+2. **Search in parallel.** Log a memory pick per gap, then dispatch one `sound:find` agent per gap.
+3. **Write lean lines.** Merge one binary-first line per covered gap into `CLAUDE.md` without installing anything automatically.
+4. **Keep evidence in chat.** Print install commands, provenance checks, and rejected candidates in chat for review.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/sound:stack</code> (run in a static docs repo whose README lists manual link checks, image crushing, and changelog drafting)</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Keeps release-note approval human, runs <code>sound:find</code> in parallel for link checks and image crushing, and updates <code>CLAUDE.md</code>.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`## Tools
+check built links: use lycheeverse/lychee; run lychee --version first
+optimize site assets: use oxipng/oxipng; run oxipng --version first`}</pre>
+      <p>Full install commands, provenance checks, and rejected tools printed in chat for review.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

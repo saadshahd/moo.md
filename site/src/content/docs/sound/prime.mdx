@@ -1,0 +1,55 @@
+---
+title: /prime
+move: loads relevant code rules before editing
+description: "Browses .claude/sound/ before editing code and loads every rule for the surfaces touched."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="sound/prime">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You start editing in a repo with <code>.claude/sound/</code>, or edits spill onto a new surface.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The repo has no <code>.claude/sound/</code> yet (run <code>sound:setup</code>), or you are auditing a diff (<code>sound:review</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Browse topics lazily.** Scan `.claude/sound/` topics first so unrelated rules stay out of context.
+2. **Load matching rules.** Open every rule for the surfaces you will touch before drafting code.
+3. **Re-browse on scope shift.** Check `.claude/sound/` again whenever edits cross into an unplanned boundary.
+4. **Resolve rule conflicts.** Check `Not-when` and `Cross-ref` first; correctness and debuggability outrank style.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/sound:prime About to add an incoming Stripe dispute webhook handler in src/webhooks/stripe.ts.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Browses <code>.claude/sound/</code>, skips UI topics, and loads boundary, parsing, and timeout rules before writing code.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Handler parses the raw webhook payload into a typed domain object at entry, records the dispute as an immutable fact, and sets explicit timeouts on follow-up API calls, avoiding a fixup review round.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

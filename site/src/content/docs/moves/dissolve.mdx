@@ -1,0 +1,58 @@
+---
+title: /dissolve
+move: keeps both sides of a trade-off
+description: "Separates conflicting needs in time, place, or scope so neither side is given up."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="moves/dissolve">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A trade-off is treated as forced, where getting one need means losing another.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You already picked a side, want options (<code>consult</code>), or the framing broke (<code>reframe</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **State the conflict.** Names what is gained, what is sacrificed, and any true physical limit.
+2. **Isolate one element.** Pinpoints the single part forced to behave two ways at once.
+3. **Separate the needs.** Splits them across time, place, condition, or scale without adding bloat.
+4. **Reject all compromises.** Discards partings that weaken either side, declaring the trade-off real if needed.
+5. **Price the design.** Returns the trade-off, the new design, and every new cost it introduces.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:dissolve Either our documentation page opens with an interactive terminal demo and hides the reference spec, or we drop the demos and lose live proof.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Isolates the initial viewport as the conflict and separates needs in <em>time</em>: scannable reference on load, interactive demo on click.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Trade-off:</strong> Instant scannable reference vs. live recorded proof.</p>
+      <p><strong>Design:</strong> Lead every page with Ramda-style reference docs and place the full dual-terminal demo inside an on-demand modal triggered from the header.</p>
+      <p><strong>New cost:</strong> Lazy modal mount/pause lifecycle and one extra click for readers who want playback.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

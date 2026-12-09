@@ -3,11 +3,60 @@ title: /draft
 move: builds a thing to react to
 description: "You get a small, real version to react to before you must choose."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { draftScene } from "../../../demo/scenes";
 
-<Demo
-  scene={draftScene}
-  summary="Claude Code. With moo off, you ask Claude to change what a deploy tool prints when a failed check blocks a deploy; today it only says 'deploy blocked'. Claude makes it list each failed check with its error and a link, and says it left out skipped checks. With moo on, you type /hope:draft and the same words. A dialog asks three questions, and beside the options a box shows what the tool prints for the option under the cursor. You pick: leave skipped checks out, keep each check's error line, and link the failed job. The reply says your picks match the draft, so the code stays as it is. It shows a table of what the tool prints on the current CI run and the diff, says nothing is committed, and asks you to mark up the wording or tell it to commit."
-/>
+<MoveRef id="moves/draft">
+  <DemoDialog
+    slot="demo"
+    scene={draftScene}
+    summary="Claude Code. With moo off, you ask Claude to change what a deploy tool prints when a failed check blocks a deploy; today it only says 'deploy blocked'. Claude makes it list each failed check with its error and a link, and says it left out skipped checks. With moo on, you type /hope:draft and the same words. A dialog asks three questions, and beside the options a box shows what the tool prints for the option under the cursor. You pick: leave skipped checks out, keep each check's error line, and link the failed job. The reply says your picks match the draft, so the code stays as it is. It shows a table of what the tool prints on the current CI run and the diff, says nothing is committed, and asks you to mark up the wording or tell it to commit."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You cannot specify from blank and need a small real artifact to mark up.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>One question settles it, words read two ways (<code>clarify</code>), or it exists (<code>judge</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Build smallest version.** Ships a concrete README or specimen first, forking only on real splits.
+2. **Surface invented choices.** Lists every unconfirmed decision alongside what would flip it elsewhere.
+3. **Preview least certain.** Asks the riskiest choice first using live previews before showing the draft.
+4. **Keep choices open.** Waits for your edits and treats nothing as settled until confirmed.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:draft Rewrite what our deploy CLI prints when a CI check blocks a release; right now it only prints "deploy blocked".</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Builds one concrete sample from a failing CI run and surfaces three choices (skipped checks, error excerpt, job URL) with previews.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Compact output specimen + diff kept uncommitted so you can edit two lines of copy directly instead of answering abstract formatting questions.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

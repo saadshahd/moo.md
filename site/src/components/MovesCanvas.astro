@@ -1,0 +1,1014 @@
+---
+// Interactive animated SVG replacing the static moves-and-entries illustration
+// in the "Seed -> grow. Plug only what fits." section.
+// Click any entry key on the hanging keyring or any cork socket along the
+// growing orange pipe: entry keys click into the keyhole, Xiaohei glides and
+// pops the selected cork into place, the bloom responds, and the caption bar
+// updates with the command, when to plug it in, and a direct link to the page.
+import { href } from "../link";
+
+const SOCKETS = [
+  {
+    id: "decide",
+    title: "decide",
+    moves: "clarify · elicit",
+    shortCmd: "/hope:clarify",
+    cmd: "/hope:clarify · /hope:elicit",
+    text: "Plug in when your words read two ways or an unspoken constraint needs drawing out.",
+    url: href("moves/clarify"),
+    x: 228,
+    y: 201,
+    pillW: 124,
+    labelPos: "top" as const,
+    xiaoheiX: 258,
+    xiaoheiY: 206,
+    flip: false,
+  },
+  {
+    id: "sharpen",
+    title: "sharpen",
+    moves: "deepen · readback",
+    shortCmd: "/hope:deepen",
+    cmd: "/hope:deepen · /hope:readback",
+    text: "Plug in to raise the bar with a sharper method, then check that a fresh reader gets it.",
+    url: href("moves/deepen"),
+    x: 310,
+    y: 215,
+    pillW: 130,
+    labelPos: "bottom" as const,
+    xiaoheiX: 340,
+    xiaoheiY: 216,
+    flip: false,
+  },
+  {
+    id: "ground",
+    title: "ground",
+    moves: "freeze",
+    shortCmd: "/hope:freeze",
+    cmd: "/hope:freeze",
+    text: "Plug in when work depends on live logs, queues, or tables so you work from one snapshot.",
+    url: href("moves/freeze"),
+    x: 392,
+    y: 209,
+    pillW: 84,
+    labelPos: "top" as const,
+    xiaoheiX: 422,
+    xiaoheiY: 212,
+    flip: false,
+  },
+  {
+    id: "handoff",
+    title: "hand off",
+    moves: "router · target",
+    shortCmd: "/hope:router",
+    cmd: "/hope:router · /hope:target",
+    text: "Plug in to delegate pieces to subagents with a clear rubric before unsupervised work runs.",
+    url: href("moves/router"),
+    x: 474,
+    y: 217,
+    pillW: 118,
+    labelPos: "bottom" as const,
+    xiaoheiX: 504,
+    xiaoheiY: 216,
+    flip: false,
+  },
+  {
+    id: "own",
+    title: "own",
+    moves: "grasp",
+    shortCmd: "/hold:grasp",
+    cmd: "/hold:grasp",
+    text: "Plug in once something exists and you want a walkthrough and quiz until you own it yourself.",
+    url: href("hold/grasp"),
+    x: 556,
+    y: 203,
+    pillW: 80,
+    labelPos: "top" as const,
+    xiaoheiX: 526,
+    xiaoheiY: 210,
+    flip: true,
+  },
+];
+
+const composeUrl = href("start/compose");
+
+const ENTRIES = [
+  {
+    id: "compose",
+    label: "compose",
+    cmd: "/hope:compose",
+    text: "Start here when an ask spans several concerns and each move should fire as its condition arrives.",
+    url: href("start/compose"),
+  },
+  {
+    id: "intent",
+    label: "intent",
+    cmd: "/hope:intent",
+    text: "Start here before planning whenever your ask is rough, leaves the goal unspoken, or reads two ways.",
+    url: href("start/intent"),
+  },
+  {
+    id: "shape",
+    label: "shape",
+    cmd: "/hope:shape",
+    text: "Start here once the goal is settled and you want to compare real technical paths before building.",
+    url: href("start/shape"),
+  },
+  {
+    id: "consult",
+    label: "consult",
+    cmd: "/hope:consult",
+    text: "Start here when you want distinct expert angles on a tradeoff or stuck problem instead of one verdict.",
+    url: href("start/consult"),
+  },
+  {
+    id: "learn",
+    label: "learn",
+    cmd: "/hold:learn",
+    text: "Start here when something already exists and you want the right path to understand and own it.",
+    url: href("hold/learn"),
+  },
+];
+
+const defaultPair = [SOCKETS[1], SOCKETS[2]];
+const defaultX = Math.round((defaultPair[0].x + defaultPair[1].x) / 2);
+const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
+---
+
+<figure class="moves-stage not-content" data-moves-stage data-compose-href={composeUrl}>
+  <svg
+    class="moves-svg"
+    viewBox="0 0 760 410"
+    role="img"
+    aria-label="Interactive diagram: entry keys unlock a tangled seed into a growing pipe with clickable cork sockets for each thinking job"
+  >
+    <defs>
+      <filter id="moves-sketch" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+
+    <!-- Left tangled seed ball -->
+    <g class="seed-ball" filter="url(#moves-sketch)">
+      <text x="72" y="136" text-anchor="middle" class="lbl-ink">seed</text>
+      <circle cx="72" cy="184" r="34" fill="none" stroke="#1a1917" stroke-width="1.9" />
+      <path
+        d="M46 174 C62 151 97 157 100 181 C103 206 64 219 48 197 C33 179 69 145 92 166 C112 184 77 220 55 204 C40 192 50 162 76 158 C99 155 107 191 84 209 C61 224 36 196 51 171 C66 148 100 174 88 200 C77 218 49 202 59 178 C67 161 92 171 82 192 C74 206 58 194 68 181"
+        fill="none"
+        stroke="#1a1917"
+        stroke-width="1.55"
+        stroke-linecap="round"
+      />
+      <path
+        d="M53 163 C76 174 89 158 95 186 C80 179 62 202 49 186 C69 188 85 204 97 174"
+        fill="none"
+        stroke="#1a1917"
+        stroke-width="1.35"
+        stroke-linecap="round"
+      />
+      <!-- Strands feeding from the seed ball into the keyhole entrance -->
+      <path
+        d="M104 188 C118 194, 126 206, 138 208 M102 198 C116 208, 126 216, 138 214 M100 206 C114 216, 125 224, 139 220"
+        fill="none"
+        stroke="#1a1917"
+        stroke-width="1.45"
+        stroke-linecap="round"
+      />
+    </g>
+
+    <!-- Warm orange growing pipe -->
+    <g class="pipe-group" filter="url(#moves-sketch)">
+      <path
+        d="M 164 207 C 194 199, 210 200, 228 201 C 264 203, 282 215, 310 215 C 344 215, 362 209, 392 209 C 424 209, 444 217, 474 217 C 508 217, 526 205, 556 203 C 574 202, 588 200, 602 199 L 602 221 C 588 222, 574 224, 556 225 C 526 227, 508 239, 474 239 C 444 239, 424 231, 392 231 C 362 231, 344 237, 310 237 C 282 237, 264 225, 228 223 C 210 222, 194 221, 164 229 Z"
+        fill="#fdf7f0"
+      />
+      <path
+        d="M 168 218 C 204 210, 240 210, 272 219 C 304 228, 338 227, 374 221 C 410 216, 444 228, 476 228 C 510 228, 534 215, 598 210"
+        fill="none"
+        stroke="#c86b28"
+        stroke-width="7"
+        stroke-linecap="round"
+        opacity="0.16"
+      />
+      <path
+        d="M 172 215 C 210 207, 246 208, 284 218 M 332 225 C 364 221, 396 218, 430 222 M 498 226 C 526 221, 554 212, 588 209"
+        fill="none"
+        stroke="#c86b28"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        opacity="0.38"
+      />
+      <path
+        d="M 164 207 C 194 199, 210 200, 228 201 C 264 203, 282 215, 310 215 C 344 215, 362 209, 392 209 C 424 209, 444 217, 474 217 C 508 217, 526 205, 556 203 C 574 202, 588 200, 602 199"
+        fill="none"
+        stroke="#c86b28"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 164 229 C 194 221, 210 222, 228 223 C 264 225, 282 237, 310 237 C 344 237, 362 231, 392 231 C 424 231, 444 239, 474 239 C 508 239, 526 227, 556 225 C 574 224, 588 222, 602 221"
+        fill="none"
+        stroke="#c86b28"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <!-- Open hollow pipe exit -->
+      <ellipse cx="602" cy="210" rx="5.5" ry="11" fill="#fbf6f0" stroke="#c86b28" stroke-width="2" />
+      <ellipse cx="602" cy="210" rx="2.6" ry="6.5" fill="#e8cfb6" stroke="#c86b28" stroke-width="1.2" />
+      <text x="196" y="250" text-anchor="middle" class="lbl-orange" transform="rotate(-8 196 250)">grow</text>
+    </g>
+
+    <!-- Keyhole entrance plate at the pipe mouth -->
+    <g class="keyhole-plate" data-keyhole>
+      <ellipse class="keyhole-ring" data-keyhole-ring cx="152" cy="215" rx="20" ry="30" fill="none" stroke="#17663a" stroke-width="1.8" />
+      <g filter="url(#moves-sketch)">
+        <ellipse cx="156" cy="215" rx="15" ry="25" fill="#f7efe6" stroke="#1a1917" stroke-width="1.8" />
+        <ellipse cx="152" cy="215" rx="15" ry="25" fill="#ffffff" stroke="#1a1917" stroke-width="2" />
+      </g>
+      <circle cx="151" cy="209" r="4.2" fill="#1a1917" />
+      <path d="M 149 212 L 147.6 225 L 154.4 225 L 153 212 Z" fill="#1a1917" />
+      <!-- Active entry key clicking into the keyhole -->
+      <g class="keyhole-key" data-keyhole-key>
+        <g transform="translate(151 215)">
+          <line x1="-2" y1="1" x2="-22" y2="11" stroke="#17663a" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="-11" y1="6" x2="-9" y2="10" stroke="#17663a" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="-27" cy="14" r="6" fill="#eef6f0" stroke="#17663a" stroke-width="1.9" />
+          <circle cx="-27" cy="14" r="2" fill="#ffffff" stroke="#17663a" stroke-width="1.2" />
+        </g>
+      </g>
+    </g>
+
+    <!-- Hanging chain and clickable keyring below/left -->
+    <g class="keyring-group">
+      <text x="56" y="252" text-anchor="middle" class="lbl-blue">entries</text>
+      <!-- Little chain connecting keyhole bottom to keyring -->
+      <g filter="url(#moves-sketch)" fill="none" stroke="#1a1917" stroke-width="1.6" stroke-linecap="round">
+        <path d="M 148 240 C 146 250, 141 256, 138 263" />
+        <ellipse cx="141" cy="256" rx="3" ry="5" transform="rotate(24 141 256)" />
+        <ellipse cx="135" cy="268" rx="3" ry="5" transform="rotate(20 135 268)" />
+        <!-- Split metal ring -->
+        <circle cx="126" cy="294" r="16" stroke-width="1.9" />
+        <circle cx="126" cy="294" r="13" stroke-width="1.2" opacity="0.65" />
+      </g>
+
+      <!-- Entry key: compose -->
+      <g
+        class="entry-key is-active"
+        data-entry="compose"
+        data-cmd={ENTRIES[0].cmd}
+        data-text={ENTRIES[0].text}
+        data-href={ENTRIES[0].url}
+        tabindex="0"
+        role="button"
+        aria-label="Entry key compose"
+        aria-pressed="true"
+      >
+        <rect x="8" y="271" width="104" height="28" rx="6" class="hit-area" />
+        <g class="key-visual">
+          <circle cx="109" cy="291" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <line x1="104" y1="290" x2="74" y2="285" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M 84 287 L 83 292 M 79 286 L 78 292" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </g>
+        <text x="66" y="289" text-anchor="end" class="lbl-key">compose</text>
+      </g>
+
+      <!-- Entry key: intent -->
+      <g
+        class="entry-key"
+        data-entry="intent"
+        data-cmd={ENTRIES[1].cmd}
+        data-text={ENTRIES[1].text}
+        data-href={ENTRIES[1].url}
+        tabindex="0"
+        role="button"
+        aria-label="Entry key intent"
+        aria-pressed="false"
+      >
+        <rect x="24" y="303" width="72" height="28" rx="6" class="hit-area" />
+        <g class="key-visual">
+          <circle cx="112" cy="302" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <line x1="108" y1="304" x2="81" y2="319" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M 91 314 L 93 319 M 86 316 L 88 321" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </g>
+        <text x="72" y="322" text-anchor="end" class="lbl-key">intent</text>
+      </g>
+
+      <!-- Entry key: shape -->
+      <g
+        class="entry-key"
+        data-entry="shape"
+        data-cmd={ENTRIES[2].cmd}
+        data-text={ENTRIES[2].text}
+        data-href={ENTRIES[2].url}
+        tabindex="0"
+        role="button"
+        aria-label="Entry key shape"
+        aria-pressed="false"
+      >
+        <rect x="86" y="310" width="44" height="58" rx="6" class="hit-area" />
+        <g class="key-visual">
+          <circle cx="121" cy="310" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <line x1="120" y1="315" x2="111" y2="344" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M 114 334 L 119 336 M 112 339 L 117 341" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </g>
+        <text x="108" y="361" text-anchor="middle" class="lbl-key">shape</text>
+      </g>
+
+      <!-- Entry key: consult -->
+      <g
+        class="entry-key"
+        data-entry="consult"
+        data-cmd={ENTRIES[3].cmd}
+        data-text={ENTRIES[3].text}
+        data-href={ENTRIES[3].url}
+        tabindex="0"
+        role="button"
+        aria-label="Entry key consult"
+        aria-pressed="false"
+      >
+        <rect x="132" y="324" width="80" height="40" rx="6" class="hit-area" />
+        <g class="key-visual">
+          <circle cx="133" cy="308" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <line x1="135" y1="312" x2="151" y2="339" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M 145 329 L 141 332 M 148 334 L 144 337" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </g>
+        <text x="157" y="352" text-anchor="start" class="lbl-key">consult</text>
+      </g>
+
+      <!-- Entry key: learn -->
+      <g
+        class="entry-key"
+        data-entry="learn"
+        data-cmd={ENTRIES[4].cmd}
+        data-text={ENTRIES[4].text}
+        data-href={ENTRIES[4].url}
+        tabindex="0"
+        role="button"
+        aria-label="Entry key learn"
+        aria-pressed="false"
+      >
+        <rect x="142" y="293" width="82" height="29" rx="6" class="hit-area" />
+        <g class="key-visual">
+          <circle cx="141" cy="299" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <line x1="145" y1="300" x2="175" y2="309" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M 164 306 L 163 311 M 170 308 L 168 313" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </g>
+        <text x="183" y="314" text-anchor="start" class="lbl-key">learn</text>
+      </g>
+    </g>
+
+    <!-- Clickable cork sockets along the top edge of the orange pipe -->
+    <g class="sockets-layer">
+      {SOCKETS.map((s) => {
+        const isDefault = s.id === defaultPair[0].id || s.id === defaultPair[1].id;
+        const isTop = s.labelPos === "top";
+        const labelTitleY = isTop ? 68 : 280;
+        const labelMovesY = isTop ? 86 : 298;
+        const pillX = s.x - s.pillW / 2;
+        const pillY = labelTitleY - 17;
+        return (
+          <g
+            class={`cork-socket${isDefault ? " is-active" : ""}`}
+            data-socket={s.id}
+            data-title={s.title}
+            data-short-cmd={s.shortCmd}
+            data-cmd={s.cmd}
+            data-text={s.text}
+            data-href={s.url}
+            data-sx={s.x}
+            data-sy={s.y}
+            data-xiaohei-x={s.xiaoheiX}
+            data-xiaohei-y={s.xiaoheiY}
+            data-flip={s.flip ? "1" : "0"}
+            tabindex="0"
+            role="button"
+            aria-label={`${s.title} thinking job: ${s.moves}`}
+            aria-pressed={isDefault ? "true" : "false"}
+          >
+            <!-- Non-overlapping hit targets for cork and label -->
+            <rect x={s.x - 32} y={s.y - 42} width="64" height="58" rx="8" class="cork-hit" />
+            <rect x={pillX} y={pillY} width={s.pillW} height="42" rx="7" class="label-pill" />
+            <rect x={pillX} y={pillY} width={s.pillW} height="42" rx="7" class="hit-area" />
+
+            <text x={s.x} y={labelTitleY} text-anchor="middle" class="lbl-job">{s.title}</text>
+            <text x={s.x} y={labelMovesY} text-anchor="middle" class="lbl-moves">{s.moves}</text>
+
+            <!-- Subtle guide tick connecting below-pipe labels to their top-edge socket -->
+            {!isTop && (
+              <line
+                x1={s.x}
+                y1={s.y + 26}
+                x2={s.x}
+                y2={labelTitleY - 21}
+                class="socket-guide"
+              />
+            )}
+
+            <!-- Socket collar resting on the top edge of the pipe -->
+            <g class="socket-collar" transform={`translate(${s.x} ${s.y})`}>
+              <path
+                d="M -13 -5 L -13 3 C -13 7, 13 7, 13 3 L 13 -5"
+                fill="#fbf6f0"
+                stroke="#c86b28"
+                stroke-width="1.7"
+              />
+              <ellipse cx="0" cy="-5" rx="13" ry="4.8" fill="#fbf6f0" stroke="currentColor" stroke-width="1.8" class="collar-rim" />
+              <ellipse cx="0" cy="-5" rx="9" ry="3" fill="#e6cbb0" />
+            </g>
+
+            <!-- Tapered cork plug that slides down into the socket -->
+            <g class="cork-plug-anchor" transform={`translate(${s.x} ${s.y - 5})`}>
+              <g class="cork-plug" data-cork>
+                <path
+                  d="M -9.2 -17 L -7.4 0 C -7.4 2.4, 7.4 2.4, 7.4 0 L 9.2 -17 Z"
+                  fill="#e5c8a8"
+                  stroke="#1a1917"
+                  stroke-width="1.65"
+                  stroke-linejoin="round"
+                />
+                <ellipse cx="0" cy="-17" rx="9.2" ry="3.2" fill="#f3e1cc" stroke="#1a1917" stroke-width="1.55" />
+                <circle cx="-3" cy="-8" r="0.9" fill="#8a5a32" opacity="0.6" />
+                <circle cx="3.2" cy="-5" r="0.8" fill="#8a5a32" opacity="0.55" />
+                <circle cx="1.2" cy="-11" r="0.7" fill="#8a5a32" opacity="0.5" />
+              </g>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+
+    <!-- Cute deadpan Xiaohei gliding along the pipe and holding up to two corks (one in each hand) -->
+    <g
+      class="xiaohei-glide"
+      data-xiaohei-glide
+      style={`transform: translate(${defaultX}px, ${defaultY}px);`}
+    >
+      <g class="xiaohei-flip" data-xiaohei-flip>
+        <g class="xiaohei-body" data-xiaohei>
+          <!-- Legs standing on top of the pipe -->
+          <path d="M -7 -12 L -8 0 L -13 1" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 7 -12 L 8 -1 L 13 0" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Stretchy cartoon arms reaching onto one or two corks -->
+          <g class="xiaohei-arms">
+            <path data-arm-left d="M -15 -36 Q -30 -34 -41 -14" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" />
+            <circle data-hand-left cx="-41" cy="-14" r="2.7" fill="#141413" />
+            <path data-arm-right d="M 15 -36 Q 30 -34 41 -20" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" />
+            <circle data-hand-right cx="41" cy="-20" r="2.7" fill="#141413" />
+          </g>
+          <!-- Plump ink body -->
+          <path
+            d="M -18 -38 C -18 -60, -8 -68, 2 -68 C 15 -68, 21 -56, 21 -36 C 21 -18, 13 -8, 0 -8 C -12 -8, -18 -18, -18 -38 Z"
+            fill="#141413"
+          />
+          <!-- Deadpan face -->
+          <g class="xiaohei-face">
+            <ellipse class="eye" cx="-6" cy="-48" rx="2.2" ry="2.2" fill="#ffffff" />
+            <ellipse class="eye" cx="5" cy="-47" rx="2.2" ry="2.2" fill="#ffffff" />
+            <line x1="-4" y1="-39" x2="3" y2="-39" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Right-hand structured geometric bloom ("plug only what fits") -->
+    <g class="bloom-wrap" transform="translate(668 206)">
+      <g class="bloom-spin" data-bloom>
+        <g stroke="#8a4b1f" stroke-width="1.45" fill="#fbf6f0">
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(45)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(90)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(135)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(180)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(225)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(270)" />
+          <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(315)" />
+        </g>
+        <g stroke="#17663a" stroke-width="1.35" fill="#eef6f0" transform="rotate(22.5)">
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(45)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(90)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(135)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(180)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(225)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(270)" />
+          <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(315)" />
+        </g>
+        <circle cx="0" cy="0" r="8.5" fill="#ffffff" stroke="#8a4b1f" stroke-width="1.5" />
+      </g>
+    </g>
+
+    <text x="668" y="276" text-anchor="middle" class="lbl-red">plug only</text>
+    <text x="668" y="295" text-anchor="middle" class="lbl-red">what fits</text>
+
+    <text x="380" y="394" text-anchor="middle" class="lbl-sub">click any two corks to compose · or pick an entry key</text>
+  </svg>
+
+  <figcaption class="moves-caption">
+    <code class="cap-cmd" data-cap-cmd>/hope:deepen + /hope:freeze</code>
+    <span class="cap-text" data-cap-text>Compose sharpen + ground: raise the bar, then lock one live snapshot before acting.</span>
+    <a class="cap-link" data-cap-link href={composeUrl}>Open compose →</a>
+  </figcaption>
+</figure>
+
+<script>
+  const PAIR_STORIES: Record<string, string> = {
+    "decide+sharpen": "Compose decide + sharpen: settle what you mean, then hold it to a higher bar.",
+    "decide+ground": "Compose decide + ground: lock live facts first, then resolve the remaining fork.",
+    "decide+handoff": "Compose decide + hand off: confirm the ask once, then route pieces with a clear rubric.",
+    "decide+own": "Compose decide + own: settle the scope, then walk through the output until you own it.",
+    "sharpen+ground": "Compose sharpen + ground: raise the bar, then lock one live snapshot before acting.",
+    "sharpen+handoff": "Compose sharpen + hand off: tighten the bar and rubric before subagents execute.",
+    "sharpen+own": "Compose sharpen + own: check a fresh reader gets it, then quiz yourself until it sticks.",
+    "ground+handoff": "Compose ground + hand off: freeze live state once so every subagent reads the same snapshot.",
+    "ground+own": "Compose ground + own: pin observed facts, then step through how the system behaves.",
+    "handoff+own": "Compose hand off + own: delegate the build, then walk through the diff until it is yours.",
+  };
+
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-moves-stage]")) {
+    const socketEls = [...stage.querySelectorAll<SVGGElement>("[data-socket]")];
+    const entryEls = [...stage.querySelectorAll<SVGGElement>("[data-entry]")];
+    const xiaoheiGlide = stage.querySelector<SVGGElement>("[data-xiaohei-glide]");
+    const xiaoheiFlip = stage.querySelector<SVGGElement>("[data-xiaohei-flip]");
+    const xiaohei = stage.querySelector<SVGGElement>("[data-xiaohei]");
+    const armLeft = stage.querySelector<SVGPathElement>("[data-arm-left]");
+    const handLeft = stage.querySelector<SVGCircleElement>("[data-hand-left]");
+    const armRight = stage.querySelector<SVGPathElement>("[data-arm-right]");
+    const handRight = stage.querySelector<SVGCircleElement>("[data-hand-right]");
+    const keyholeKey = stage.querySelector<SVGGElement>("[data-keyhole-key]");
+    const keyholeRing = stage.querySelector<SVGEllipseElement>("[data-keyhole-ring]");
+    const bloom = stage.querySelector<SVGGElement>("[data-bloom]");
+    const capCmd = stage.querySelector<HTMLElement>("[data-cap-cmd]");
+    const capText = stage.querySelector<HTMLElement>("[data-cap-text]");
+    const capLink = stage.querySelector<HTMLAnchorElement>("[data-cap-link]");
+    const composeHref = stage.dataset.composeHref ?? "";
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const orderIndex = (id: string) => socketEls.findIndex((el) => el.dataset.socket === id);
+
+    // Up to 2 sockets held simultaneously (one per hand) in FIFO order
+    let heldSockets: string[] = ["sharpen", "ground"];
+    let activeEntryId = "compose";
+    let bloomAngle = 0;
+    let userTouched = false;
+    let timer: number | undefined;
+    let bloomTimer: number | undefined;
+
+    const pulseBloom = () => {
+      if (reduced || !bloom) return;
+      bloomAngle += 15;
+      bloom.style.transform = `rotate(${bloomAngle}deg) scale(1.04)`;
+      if (bloomTimer) window.clearTimeout(bloomTimer);
+      bloomTimer = window.setTimeout(() => {
+        bloom.style.transform = `rotate(${bloomAngle}deg) scale(1)`;
+      }, 220);
+    };
+
+    const setArm = (
+      pathEl: SVGPathElement | null,
+      dotEl: SVGCircleElement | null,
+      sx: number,
+      sy: number,
+      ex: number,
+      ey: number,
+    ) => {
+      if (!pathEl || !dotEl) return;
+      const dist = Math.abs(ex - sx);
+      const lift = dist > 55 ? Math.min(34, dist * 0.22) : 12;
+      const cx = Math.round((sx + ex) / 2);
+      const cy = Math.round(Math.min(sy, ey) - lift);
+      pathEl.setAttribute("d", `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`);
+      dotEl.setAttribute("cx", String(ex));
+      dotEl.setAttribute("cy", String(ey));
+    };
+
+    const renderSockets = (animate = true, newlyPlugged: string[] = []) => {
+      const activeSet = new Set(heldSockets);
+      for (const el of socketEls) {
+        const id = el.dataset.socket ?? "";
+        const on = activeSet.has(id);
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-pressed", String(on));
+        const cork = el.querySelector<SVGGElement>("[data-cork]");
+        if (cork) {
+          cork.classList.remove("is-settling");
+          if (on && animate && !reduced && (newlyPlugged.length === 0 || newlyPlugged.includes(id))) {
+            void stage.offsetWidth;
+            cork.classList.add("is-settling");
+          }
+        }
+      }
+
+      const activeEls = heldSockets
+        .map((id) => socketEls.find((el) => el.dataset.socket === id))
+        .filter((el): el is SVGGElement => Boolean(el))
+        .sort((a, b) => Number(a.dataset.sx) - Number(b.dataset.sx));
+
+      if (activeEls.length === 2) {
+        const [leftEl, rightEl] = activeEls;
+        const lx = Number(leftEl.dataset.sx);
+        const ly = Number(leftEl.dataset.sy);
+        const rx = Number(rightEl.dataset.sx);
+        const ry = Number(rightEl.dataset.sy);
+
+        const tx = Math.round((lx + rx) / 2);
+        const ty = Math.round((ly + ry) / 2) + 1;
+
+        if (xiaoheiGlide) xiaoheiGlide.style.transform = `translate(${tx}px, ${ty}px)`;
+        if (xiaoheiFlip) xiaoheiFlip.style.transform = "scaleX(1)";
+
+        setArm(armLeft, handLeft, -15, -36, lx - tx, ly - 16 - ty);
+        setArm(armRight, handRight, 15, -36, rx - tx, ry - 16 - ty);
+
+        const key = [leftEl.dataset.socket, rightEl.dataset.socket]
+          .sort((a, b) => orderIndex(a ?? "") - orderIndex(b ?? ""))
+          .join("+");
+        if (capCmd) capCmd.textContent = `${leftEl.dataset.shortCmd} + ${rightEl.dataset.shortCmd}`;
+        if (capText) {
+          capText.textContent =
+            PAIR_STORIES[key] ??
+            `Compose ${leftEl.dataset.title} + ${rightEl.dataset.title}: plug both moves onto the same branch.`;
+        }
+        if (capLink) {
+          capLink.href = composeHref || leftEl.dataset.href || "#";
+          capLink.textContent = "Open compose →";
+        }
+      } else if (activeEls.length === 1) {
+        const target = activeEls[0];
+        const tx = Number(target.dataset.xiaoheiX ?? "422");
+        const ty = Number(target.dataset.xiaoheiY ?? "212");
+        const flip = target.dataset.flip === "1";
+
+        if (xiaoheiGlide) xiaoheiGlide.style.transform = `translate(${tx}px, ${ty}px)`;
+        if (xiaoheiFlip) xiaoheiFlip.style.transform = flip ? "scaleX(-1)" : "scaleX(1)";
+
+        setArm(armLeft, handLeft, -15, -40, -30, -21);
+        setArm(armRight, handRight, -16, -29, -30, -17);
+
+        if (capCmd) capCmd.textContent = target.dataset.cmd ?? "";
+        if (capText) capText.textContent = target.dataset.text ?? "";
+        if (capLink && target.dataset.href) {
+          capLink.href = target.dataset.href;
+          capLink.textContent = "Open move →";
+        }
+      }
+
+      if (animate && !reduced) {
+        xiaohei?.classList.remove("is-popping");
+        void stage.offsetWidth;
+        xiaohei?.classList.add("is-popping");
+        pulseBloom();
+      }
+    };
+
+    const stopIdle = () => {
+      userTouched = true;
+      if (timer) window.clearInterval(timer);
+    };
+
+    const toggleSocket = (id: string, fromUser = true) => {
+      if (fromUser) stopIdle();
+      if (heldSockets.includes(id)) {
+        if (heldSockets.length > 1) {
+          heldSockets = heldSockets.filter((x) => x !== id);
+          renderSockets(true, []);
+        } else {
+          renderSockets(true, [id]);
+        }
+        return;
+      }
+      if (heldSockets.length >= 2) {
+        heldSockets = [heldSockets[1], id];
+      } else {
+        heldSockets = [...heldSockets, id];
+      }
+      renderSockets(true, [id]);
+    };
+
+    const selectEntry = (id: string, fromUser = true) => {
+      if (fromUser) stopIdle();
+      const target = entryEls.find((el) => el.dataset.entry === id);
+      if (!target) return;
+      activeEntryId = id;
+
+      for (const el of entryEls) {
+        const on = el === target;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-pressed", String(on));
+      }
+
+      if (!reduced) {
+        keyholeKey?.classList.remove("is-turning");
+        keyholeRing?.classList.remove("is-pulsing");
+        void stage.offsetWidth;
+        keyholeKey?.classList.add("is-turning");
+        keyholeRing?.classList.add("is-pulsing");
+        pulseBloom();
+      }
+
+      if (capCmd) capCmd.textContent = target.dataset.cmd ?? "";
+      if (capText) capText.textContent = target.dataset.text ?? "";
+      if (capLink && target.dataset.href) {
+        capLink.href = target.dataset.href;
+        capLink.textContent = "Open move →";
+      }
+    };
+
+    for (const el of socketEls) {
+      const id = el.dataset.socket ?? "";
+      el.addEventListener("click", () => toggleSocket(id, true));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSocket(id, true);
+        }
+      });
+    }
+
+    for (const el of entryEls) {
+      const id = el.dataset.entry ?? "";
+      el.addEventListener("click", () => selectEntry(id, true));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectEntry(id, true);
+        }
+      });
+    }
+
+    // Initialize default two-handed composition without entrance pulse
+    renderSockets(false);
+    for (const el of entryEls) {
+      const on = el.dataset.entry === activeEntryId;
+      el.classList.toggle("is-active", on);
+      el.setAttribute("aria-pressed", String(on));
+    }
+
+    // Idle showcase cycles through real composed pairs until first user interaction
+    if (!reduced) {
+      const pairs: [string, string][] = [
+        ["sharpen", "ground"],
+        ["decide", "sharpen"],
+        ["ground", "handoff"],
+        ["handoff", "own"],
+        ["decide", "ground"],
+      ];
+      let step = 1;
+      window.setTimeout(() => {
+        if (userTouched) return;
+        timer = window.setInterval(() => {
+          if (userTouched) return;
+          heldSockets = [...pairs[step % pairs.length]];
+          step++;
+          renderSockets(true, heldSockets);
+        }, 4500);
+      }, 2800);
+    }
+  }
+</script>
+
+<style>
+  .moves-stage {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    margin: 0;
+    background: transparent;
+  }
+
+  .moves-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
+  .lbl-ink { font: 600 15.5px / 1 var(--__sl-font); fill: #1a1917; }
+  .lbl-orange { font: 600 14.5px / 1 var(--__sl-font); fill: #c86b28; }
+  .lbl-red { font: 600 14.5px / 1.2 var(--__sl-font); fill: #b43e2d; }
+  .lbl-job { font: 600 14.5px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
+  .lbl-moves { font: 500 11.5px / 1 var(--__sl-font-mono); fill: #55524c; }
+  .lbl-key { font: 500 12.5px / 1 var(--__sl-font-mono); fill: currentColor; }
+  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: #6e6a62; }
+
+  .hit-area,
+  .cork-hit {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.7;
+  }
+
+  /* Entry keys on hanging keyring */
+  .entry-key {
+    cursor: pointer;
+    outline: none;
+    color: #2b2926;
+  }
+  .entry-key .key-visual {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .entry-key:hover { color: #17663a; }
+    .entry-key:hover .key-visual { transform: translate(2px, -2px) rotate(6deg); }
+  }
+  .entry-key:focus-visible .hit-area {
+    stroke: #17663a;
+    fill: rgb(23 102 58 / 0.05);
+  }
+  .entry-key.is-active { color: #17663a; }
+  .entry-key.is-active .lbl-key { font-weight: 600; }
+  .entry-key.is-active .key-visual { transform: translate(3px, -3px) rotate(9deg); }
+
+  /* Keyhole active key and pulse ring */
+  .keyhole-key {
+    transform-box: fill-box;
+    transform-origin: right top;
+    opacity: 0.92;
+  }
+  .keyhole-key.is-turning {
+    animation: key-click 240ms var(--ease-out);
+  }
+  .keyhole-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+  .keyhole-ring.is-pulsing {
+    animation: ring-pulse 280ms var(--ease-out);
+  }
+
+  /* Cork sockets along the top edge of the pipe */
+  .cork-socket {
+    cursor: pointer;
+    outline: none;
+    color: #c86b28;
+  }
+  .label-pill {
+    fill: #eef6f0;
+    stroke: #b9d9c3;
+    stroke-width: 1.3;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .socket-guide {
+    stroke: #c86b28;
+    stroke-width: 1.25;
+    stroke-dasharray: 2.5 3.5;
+    opacity: 0.42;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .cork-plug {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transform: translateY(-14px);
+    transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cork-socket:hover .cork-plug { transform: translateY(-9px); }
+    .cork-socket:hover .lbl-job { fill: #17663a; }
+    .cork-socket:hover .label-pill { opacity: 0.55; }
+  }
+  .cork-socket:focus-visible .hit-area {
+    stroke: #17663a;
+    fill: rgb(23 102 58 / 0.05);
+  }
+  .cork-socket.is-active { color: #17663a; }
+  .cork-socket.is-active .label-pill { opacity: 1; }
+  .cork-socket.is-active .lbl-job { fill: #17663a; }
+  .cork-socket.is-active .lbl-moves { fill: #1a1917; }
+  .cork-socket.is-active .socket-guide { stroke: #17663a; opacity: 0.75; }
+  .cork-socket.is-active .cork-plug { transform: translateY(0px); }
+  .cork-socket.is-active .cork-plug.is-settling {
+    animation: cork-settle 240ms var(--ease-out);
+  }
+
+  /* Xiaohei gliding, flipping, breathing, and popping */
+  .xiaohei-glide {
+    pointer-events: none;
+    transition: transform 260ms var(--ease-out);
+  }
+  .xiaohei-flip {
+    transform-origin: 0 0;
+    transition: transform 180ms var(--ease-out);
+  }
+  .xiaohei-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: xiaohei-breathe 3.8s ease-in-out infinite;
+  }
+  .xiaohei-body.is-popping {
+    animation: xiaohei-pop 260ms var(--ease-out), xiaohei-breathe 3.8s ease-in-out 280ms infinite;
+  }
+  .eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: xiaohei-blink 4.6s ease-in-out infinite;
+  }
+
+  /* Right-hand bloom */
+  .bloom-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 260ms var(--ease-out);
+  }
+
+  /* Caption bar matching HeroCanvas.astro (fixed 2-row grid: 0px layout shift) */
+  .moves-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: baseline;
+    gap: 0.38rem 0.75rem;
+    padding: 0.75rem 0.25rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+    background: transparent;
+    font-size: 0.84375rem;
+    line-height: 1.4;
+  }
+  .cap-cmd {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    font: 600 0.78rem / 1.2 var(--__sl-font-mono);
+    color: var(--moo-accent);
+    background: var(--sl-color-accent-low);
+    padding: 0.16rem 0.48rem;
+    border-radius: 0.3rem;
+  }
+  .cap-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--sl-color-gray-2);
+    min-width: 0;
+    min-height: 2.8em;
+  }
+  @media (min-width: 82rem) {
+    .cap-text { min-height: 1.45em; }
+  }
+  .cap-link {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font: 600 0.8125rem / 1.2 var(--__sl-font);
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cap-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cap-link:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+    border-radius: 0.2rem;
+  }
+
+  @keyframes xiaohei-breathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes xiaohei-pop {
+    0% { transform: translateY(0) scale(1); }
+    42% { transform: translateY(-8px) scale(1.03, 0.97); }
+    78% { transform: translateY(1.5px) scale(0.98, 1.02); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes xiaohei-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+  }
+  @keyframes cork-settle {
+    0% { transform: translateY(-14px) scale(0.98, 1.03); }
+    68% { transform: translateY(2px) scale(1.04, 0.95); }
+    100% { transform: translateY(0px) scale(1); }
+  }
+  @keyframes key-click {
+    0% { transform: translate(-12px, 10px) rotate(-24deg) scale(0.88); opacity: 0.35; }
+    65% { transform: translate(1px, -1px) rotate(6deg) scale(1.03); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.92; }
+  }
+  @keyframes ring-pulse {
+    0% { transform: scale(0.92); opacity: 0.7; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xiaohei-body,
+    .xiaohei-body.is-popping,
+    .eye,
+    .cork-socket.is-active .cork-plug.is-settling,
+    .keyhole-key.is-turning,
+    .keyhole-ring.is-pulsing {
+      animation: none;
+    }
+    .xiaohei-glide,
+    .xiaohei-flip,
+    .bloom-spin,
+    .cork-plug,
+    .entry-key .key-visual {
+      transition: opacity 150ms ease;
+    }
+  }
+</style>

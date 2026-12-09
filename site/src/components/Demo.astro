@@ -21,8 +21,8 @@ import "@fontsource/fira-code/latin-400.css";
 import "@fontsource/fira-code/latin-700.css";
 import "@fontsource/fira-code/symbols2-400.css";
 
-type Props = { scene: Pair; summary: string };
-const { scene: pair, summary } = Astro.props;
+type Props = { scene: Pair; summary: string; modal?: boolean };
+const { scene: pair, summary, modal = false } = Astro.props;
 const { entry } = Astro.locals.starlightRoute;
 const names = demoMoves(entry);
 const fail = (why: string): never => {
@@ -63,7 +63,12 @@ const sides = [
 ] as const;
 ---
 
-<div class="demo not-content" style={`--rows: ${PANE.rows}`} data-demo={JSON.stringify(pair)}>
+<div
+  class:list={["demo", "not-content", { "demo-in-modal": modal }]}
+  style={`--rows: ${PANE.rows}`}
+  data-demo={JSON.stringify(pair)}
+  data-demo-lazy={modal ? "true" : undefined}
+>
   <div class="col">
     <figure class="term-wrap">
       <figcaption class="vh">{summary}</figcaption>
@@ -107,7 +112,7 @@ const sides = [
 
 <script>
   import { mount } from "../demo/player";
-  for (const root of document.querySelectorAll<HTMLElement>("[data-demo]")) mount(root);
+  for (const root of document.querySelectorAll<HTMLElement>("[data-demo]:not([data-demo-lazy])")) mount(root);
 </script>
 
 <style>
@@ -115,8 +120,13 @@ const sides = [
   .demo { --muted: var(--sl-color-gray-3); --accent: var(--sl-color-accent); container: demo / inline-size; }
   /* The pair takes the page's whole width, its gutters the content's: past
      the content column, which stops at 1400px. The content panel is the
-     container 100cqi measures (the global styles below). */
+     container 100cqi measures (the global styles below). Inside a modal
+     dialog, the dialog's stage is already the container. */
   .demo { width: 100cqi; margin-inline: calc((100% - 100cqi) / 2); }
+  .demo.demo-in-modal { width: 100%; margin-inline: 0; }
+  .demo.demo-in-modal .col,
+  .demo.demo-in-modal .pair { width: 100%; }
+  .demo.demo-in-modal .side { flex: 1 1 0; min-width: 0; width: auto; }
   .col { position: relative; width: fit-content; max-width: 100%; }
   /* A pane: its cells, the padding at its left, the room at its right for
      the scroll's padding and a thin scrollbar, its border: at the 7px
@@ -401,18 +411,18 @@ const sides = [
     flex: none; white-space: nowrap;
   }
 
-  /* Between demo pages, the terminals and the controls stay put while what
-     they show changes (the view transition in the global styles). */
-  [data-side="off"] .term { view-transition-name: demo-off; }
-  [data-side="on"] .term { view-transition-name: demo-on; }
-  .controls { view-transition-name: demo-controls; }
+  /* Between standalone demo pages, the terminals and controls stay put.
+     Modal demos do not participate in cross-page view transitions. */
+  .demo:not(.demo-in-modal) [data-side="off"] .term { view-transition-name: demo-off; }
+  .demo:not(.demo-in-modal) [data-side="on"] .term { view-transition-name: demo-on; }
+  .demo:not(.demo-in-modal) .controls { view-transition-name: demo-controls; }
 </style>
 
 <style is:global>
-  :root:has(.demo) main { padding-bottom: 0; }
+  :root:has(.demo:not(.demo-in-modal)) main { padding-bottom: 0; }
   /* What the pair measures its width against: the content panel, the
      page's width less its gutters. */
-  :root:has(.demo) .content-panel { container-type: inline-size; }
+  :root:has(.demo:not(.demo-in-modal)) .content-panel { container-type: inline-size; }
   /* Going from one demo page to another, the browser swaps the pages in one
      transition, so the terminal never jumps. */
   @view-transition { navigation: auto; }

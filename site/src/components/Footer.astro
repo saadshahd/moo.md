@@ -1,5 +1,45 @@
 ---
-// Starlight's footer, left empty: the site sets no edit link, last-updated
-// date or credits, and turns pagination off, so its footer held only space
-// that pushed a demo page past the screen.
+// Minimal single-row editorial footer for non-demo pages.
+import { href } from "../link";
+
+const reference = href("reference");
+const install = href("install");
+const github = "https://github.com/saadshahd/moo.md";
 ---
+
+<footer class="moo-footer not-content">
+  <div class="moo-footer-inner">
+    <span class="moo-footer-brand"><strong>moo.md</strong> · mind on outcome</span>
+    <nav class="moo-footer-links" aria-label="Footer">
+      <a href={reference}>Reference</a>
+      <a href={install}>Install</a>
+      <a href={github}>GitHub</a>
+      <span class="moo-footer-lic">MIT</span>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .moo-footer {
+    margin-top: 3rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+    padding: 1.5rem 0 2.25rem;
+  }
+  :root:has(.demo:not(.demo-in-modal)) .moo-footer { display: none; }
+  :root:has(.ref-shell) .moo-footer { margin-top: 0; }
+
+  .moo-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    font: 400 0.84375rem / 1.4 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+  }
+  .moo-footer-brand strong { font-weight: 600; color: var(--moo-ink); }
+  .moo-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+  .moo-footer-links a { color: var(--sl-color-gray-2); text-decoration: none; }
+  .moo-footer-links a:hover { color: var(--moo-ink); text-decoration: underline; text-underline-offset: 0.2em; }
+  .moo-footer-lic { font: 500 0.75rem / 1 var(--__sl-font-mono); color: var(--sl-color-gray-4); }
+</style>

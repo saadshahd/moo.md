@@ -1,0 +1,56 @@
+---
+title: /readback
+move: tests written text on fresh eyes
+description: "Has a fresh reader restate what the agent wrote and fixes every misread or guess."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="moves/readback">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An agent wrote text that someone who never saw this chat must act on.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The reader already saw this conversation, or the text is merely personal scratch notes.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Spawn blind reader.** Launches a fresh `hope:fresh-reader` subagent with the text alone and zero chat context.
+2. **Catch every drift.** Rewrites misread wording and makes implicit assumptions explicit without padding.
+3. **Fail loud on errors.** Reports that the check skipped if the reader errors or returns empty.
+4. **Return fixed text.** Hands back the cleaned text plus one line per fix, or confirms a match.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:readback Check this handoff note for the copyeditor: "Trim the middle section and keep the tone closer to our usual posts without dropping the data."</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Sends the note alone to <code>hope:fresh-reader</code>, catching guesses about "middle section" and "usual posts".</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Fixed note:</strong> "Cut the 'Why Teams Drift' section (H2, lines 42–98) to under 250 words while keeping all four survey percentages; match the short active sentences in <code>posts/2026-09-cache.md</code>."</p>
+      <p><strong>Fixes (2):</strong> named the exact section; replaced "usual posts" with a concrete file path.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

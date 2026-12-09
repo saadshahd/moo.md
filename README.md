@@ -1,28 +1,58 @@
 [![skills.sh](https://skills.sh/b/saadshahd/moo.md)](https://skills.sh/saadshahd/moo.md)
 
-Why introduce friction? Because **YOU** the human end up being the world model. The agent is just your hands.
+# moo.md (*mind on outcome*)
 
-**moo/hope** doesn't build, and doesn't author your code, rules, or taste. It works alongside build tooling like [superpowers](https://github.com/obra/superpowers).
+So you don't sit mooing and stamping the agent's mediocre average choice.
 
-One idea runs through every layer: **agents at the pace you think.**
+> **Why friction?** Because **YOU** are the world model. The agent is just your hands.
+> One idea across every plugin: **agents at the pace you think.**
 
-## Installation (30-second setup)
+![moo.md meta layer: a raw seed grows through composed moves and your lean domain skills](assets/marketplace.png)
 
-### 1. Get the skills
+## One meta layer. Stop bloating your skills.
+
+Don't copy intent and shaping blocks into every skill until maintaining them costs more than the work. Keep domain skills thin; **moo** sits above them, pulls them up on demand, and layers composable moves over them.
+
+| Work | How moo fits |
+| --- | --- |
+| **Coding** | Pair `/hope:compose` with [superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), or your own custom skills |
+| **Writing** | Grow an essay from a rough seed, reframe a stuck angle, or run a fresh readback |
+| **Thinking** | Interrogate a committed plan, invert a goal, or consult named experts |
+| **Music** | Keep DAW, synth, and arrangement skills strictly about sound while moo steers choices |
+
+## Seed → grow
+
+Start with a raw `<seed>`. Divide thinking into small moves, plug only what fits, compose on demand. Every choice comes back previewed; every branch is yours.
+
+![Entries and moves: plug only what fits](assets/moves-and-entries.png)
+
+## The marketplace
+
+Three domain-agnostic plugins, plus optional code taste (`sound`).
+
+| Plugin | Does |
+| --- | --- |
+| **hope** | Decide & compose (`compose`, `intent`, `shape`, `consult`, `freeze`, `router`, …) |
+| **hold** | Own it at your pace (`learn`, `grasp`, `toy`, `land`) + `hold:Plain` short replies |
+| **hunch** | Experimental moves & guards (`brief`, `pin`, `statechart`, `tend`, …). Graduates or dies. |
+| **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
+
+Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/moo.md/) · [Bring your own skills](https://saadshahd.github.io/moo.md/chains/bring-your-own-skills/)
+
+## Install (30 seconds)
 
 ```bash
 curl -fsSL https://saadshahd.github.io/moo.md/install.sh | sh
 ```
 
-One line works out what your machine has. Run it again to update.
-
-- **Claude Code** gets the `hope`, `hold` and `hunch` [plugins](https://code.claude.com/docs/en/plugins), managed bundles that update when I ship, and the `hold:Plain` output style. A session already open needs `/reload-plugins`.
-- **Antigravity** gets the same plugins through `agy plugin install`, with their agent, `/hope:full` skill and the `hold:Plain` rule. Its skill list shows each skill once, with the plugin prefix.
-- **Codex, Cursor, Copilot, Gemini CLI and opencode** get the same skills as files in `~/.agents/skills`, copied by [skills.sh](https://skills.sh/saadshahd/moo.md) and yours to edit.
-- **Both on one machine** get both. Claude Code does not read `~/.agents`, so no skill lands twice.
+Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs `hope`, `hold`, and `hunch`. Re-run to update.
 
 <details>
-<summary><strong>Claude Code: what this runs</strong></summary>
+<summary><strong>What this runs (per agent)</strong></summary>
+
+#### Claude Code
+
+Installs `hope`, `hold`, and `hunch` [plugins](https://code.claude.com/docs/en/plugins) + `hold:Plain`. Open sessions need `/reload-plugins`.
 
 ```bash
 claude plugin install hope --marketplace saadshahd/moo.md --scope user
@@ -34,14 +64,11 @@ claude plugin update hold@moo.md
 claude plugin update hunch@moo.md
 ```
 
-Then it edits `~/.claude/settings.json` and keeps every other key. It sets `"outputStyle": "hold:Plain"`, and `"autoUpdate": true` in the `moo.md` entry of `extraKnownMarketplaces`, since Claude Code leaves auto-update off for marketplaces Anthropic does not run.
+Edits `~/.claude/settings.json` (keeping every other key) to set `"outputStyle": "hold:Plain"` and `"autoUpdate": true` for `moo.md`.
 
-`hope` is the decision loop, and the reason to be here. `hold` is comprehension at your own pace, and its `hold:Plain` output style keeps replies short. `hunch` is experiments that graduate or die. One more layer ships from the same marketplace: `sound@moo.md`, code taste as installable rules, and the current best tool for a need.
+#### Antigravity
 
-</details>
-
-<details>
-<summary><strong>Antigravity: what this runs</strong></summary>
+Installs the same plugins via `agy plugin install`, with `fresh-reader`, `/hope:full`, and the `hold:Plain` rule.
 
 ```bash
 agy plugin install https://github.com/saadshahd/moo.md/tree/main/hope
@@ -49,14 +76,11 @@ agy plugin install https://github.com/saadshahd/moo.md/tree/main/hold
 agy plugin install https://github.com/saadshahd/moo.md/tree/main/hunch
 ```
 
-Antigravity also reads `~/.agents/skills`, where the file copies below land. When they do, the line lists their names under `exclude` in `~/.gemini/config/skills.json` and keeps every other key, so `intent` does not show beside `hope:intent`. Antigravity skips the hidden names for every skill you own with the same folder name.
+If `~/.agents/skills` copies also land on the same machine, adds their names to `exclude` in `~/.gemini/config/skills.json` so each skill lists once (keeping other keys). Watch for collisions if you own a skill with the same folder name.
 
-</details>
+#### Codex, Cursor, Copilot, Gemini CLI, opencode
 
-<details>
-<summary><strong>Codex, Cursor, Copilot, and other agents: what this runs</strong></summary>
-
-When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
+When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini`, or `.config/opencode`, copies skills into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md):
 
 ```bash
 npx --yes skills@latest add saadshahd/moo.md/hope --global --agent universal --skill '*' --yes
@@ -64,11 +88,9 @@ npx --yes skills@latest add saadshahd/moo.md/hold --global --agent universal --s
 npx --yes skills@latest add saadshahd/moo.md/hunch --global --agent universal --skill '*' --yes
 ```
 
-`hope` and `hold` arrive whole: their skills call each other by name, and a missing one stops the skill that called it.
+`hope` and `hold` arrive whole (their skills call each other by name) as editable, unprefixed files (`intent`, `grasp`). Re-running replaces local edits.
 
-They land as ordinary files you own — flat, and without the plugin prefix, so `hope:intent` arrives as `intent` and `hold:grasp` as `grasp`. Watch for collisions with skills you already have. Running the line again replaces them, your edits included.
-
-For an agent that reads its own folder, such as Windsurf or Goose, or to add `sound`, pick the skills and the agents yourself:
+#### Other agents (Windsurf, Goose) or `sound`
 
 ```bash
 npx skills@latest add saadshahd/moo.md
@@ -76,53 +98,17 @@ npx skills@latest add saadshahd/moo.md
 
 </details>
 
-### 2. Run the loop
+### Grow a seed
 
 ```
 /hope:compose <your seed>
+/hope:compose <your seed> /your-domain-skill
 ```
 
-Or run the stages directly — `/hope:intent <your seed>`, then `/hope:shape <your intent>`.
-
-## A loop
-
-The loop is pure decision work. You drive it slowly, in your own context.
-
-Every piece of work starts as a raw `<seed>`, the rough thing you fully typed. It is the one artifact that is fully yours.
-
-**/intent** and **/shape** do not make the seed more honest. They make it explicit and specified. Each surfaces a decision as an interactive question, every choice previewed, a few at a time, and you answer. `/intent` turns the `<seed>` into a confirmed statement of what you want. `/shape` turns that `<work order>` into a chosen approach before any code exists.
-
-The outcome is short enough to carry comfortably outside the context window.
-
-![The loop](assets/loop.png)
-
-## An anchor
-
-**freeze** anchors the work to what is observed, not what you remember. When a stage depends on state that lives outside the repo — a service, a database, a queue, live logs — that state keeps moving, and memory of it goes stale the moment you look away.
-
-freeze snaps the slice your work touches into one immutable value: every fact observed live or named as an open gap, never inferred. It is the ground the other three stand on — and repo-local work skips it.
-
-![freeze](assets/freeze.png)
-
-## A mode
-
-**router** is the line between deciding and doing.
-
-You keep every decision. The session spawns agents and verifies their output, doing no work itself — only tactical, observable work fans out: implement, test, verify, audit, explore.
-
-This is also what stops compaction from silently rewriting your context. The verbose doing never enters your main thread.
-
-![Deciding stays, doing leaves](assets/router.png)
-
-## Overview
-
-| The trap                                 | Layer                          | Guard                                        |
-| ---------------------------------------- | ------------------------------ | -------------------------------------------- |
-| AI fills in your decisions               | `/hope:intent` & `/hope:shape` | interactive questions, each choice previewed |
-| compaction mutates & drifts your context | `/hope:router`                 | doing stays out, deciding stays in           |
-| stale or remembered external state       | `/hope:freeze`                 | snapshot facts, never infer                  |
+Or run a move straight: `/hope:intent <seed>`, `/hope:shape <intent>` (drop `hope:` on file-copy agents).
 
 ## Reading
 
-- [The Engineer's Anxiety at the Penalty Kick](https://saadshahd.github.io/blog/the-engineers-anxiety-at-the-penalty-kick/) — "Ownership without comprehension is just a signature."
-- [One Flew Over the Context Window](https://saadshahd.github.io/blog/one-flew-over-the-context-window/) — what the agent never carries between sessions.
+- [What the hell is taste?!](https://saadshahd.github.io/blog/what-the-hell-is-taste/): everyone says taste is what's left for us since agents do the work; fine, then what is it?
+- [The Engineer's Anxiety at the Penalty Kick](https://saadshahd.github.io/blog/the-engineers-anxiety-at-the-penalty-kick/): "Ownership without comprehension is just a signature."
+- [One Flew Over the Context Window](https://saadshahd.github.io/blog/one-flew-over-the-context-window/): what the agent never carries between sessions.

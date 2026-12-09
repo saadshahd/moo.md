@@ -1,0 +1,55 @@
+---
+title: /brief
+move: ten-second brief on finished work
+description: "Summarizes finished work directly from commits and artifacts for a decider."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hunch/brief">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A decider needs a ten-second summary of finished work they did not watch being made.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The reader needs deep understanding (<code>hold:grasp</code>) or a formal soundness verdict (<code>hope:judge</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Read the work directly.** Inspect commits and diff stats from merge base instead of trusting agent summaries.
+2. **Block on stray changes.** Stop on line one if unrelated commits, riding-along edits, or stale results appear.
+3. **Deliver fixed parts.** Report what changes, core vs. test size, areas, map, timing, confidence, and risk.
+4. **Keep proof honest.** Lead with plain words; cite real previews, videos, or numbers rather than "tests pass".
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hunch:brief Brief branch feat/invoice-retry for merge review.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Reads <code>git log main..HEAD</code> and <code>git diff --stat</code>, verifies no stray commits, and separates app code from tests.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>What changes:</strong> Failed invoice webhooks now retry 3 times with idempotency keys instead of dropping silently. <strong>Size:</strong> 94 lines app code + 162 lines tests. <strong>Confidence:</strong> Medium: unit suite and staging replay ran; live Stripe timeout path unverified. <strong>Risk:</strong> Billing worker only.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

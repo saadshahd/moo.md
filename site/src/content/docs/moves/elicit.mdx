@@ -3,11 +3,60 @@ title: /elicit
 move: draws out what you can't express
 description: "You say what you know but couldn't put into words, by reacting to examples."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { elicitScene } from "../../../demo/scenes";
 
-<Demo
-  scene={elicitScene}
-  summary="Claude Code. With moo off, you ask whether the app needs a proper animation library, because its motion is below your bar. Claude says no: it lists what is wrong with the motion today and a five-step plan built from CSS, built-in browser animation and one drag library, then asks what engine runs the app. With moo on, you type /hope:elicit and the same words. Claude asks which row of a table of today's motion makes you wince first. You type that the drawer feels flat and should follow your drag and settle, with nothing bouncing. It asks which of three ways of letting go you expect; you type all three. A dialog asks how far that feel should reach; you pick everything moving. Now Claude says yes, you need a library, and maps your words to what they mean. You type yes; it recommends Motion over GSAP and proposes building the drawer drag."
-/>
+<MoveRef id="moves/elicit">
+  <DemoDialog
+    slot="demo"
+    scene={elicitScene}
+    summary="Claude Code. With moo off, you ask whether the app needs a proper animation library, because its motion is below your bar. Claude says no: it lists what is wrong with the motion today and a five-step plan built from CSS, built-in browser animation and one drag library, then asks what engine runs the app. With moo on, you type /hope:elicit and the same words. Claude asks which row of a table of today's motion makes you wince first. You type that the drawer feels flat and should follow your drag and settle, with nothing bouncing. It asks which of three ways of letting go you expect; you type all three. A dialog asks how far that feel should reach; you pick everything moving. Now Claude says yes, you need a library, and maps your words to what they mean. You type yes; it recommends Motion over GSAP and proposes building the drawer drag."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You recognize good immediately, but cannot yet state the rule in words.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>One direct question works, words read two ways (<code>clarify</code>), or facts lack (<code>explain</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Offer lived contrasts.** Presents one concrete sensory comparison per turn and waits for reaction.
+2. **Record your words.** Captures every approval or rejection as confirmed lines in your phrasing.
+3. **Switch when clear.** Asks directly the moment your reaction shows you can state it plainly.
+4. **Stop at convergence.** Closes remaining points from sources and returns your confirmed record.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:elicit The lead vocal in this acoustic mix feels "thin", but I can't tell what I want changed.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Offers one contrast per turn (dry warmth vs. compressed chest presence; vocal on top vs. inside the room) and logs your words.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Confirmed mix brief (in your words):</strong> Keep intimate room air; add low-mid body around the voice without bright sibilance; tuck the chorus guitar slightly behind the vocal rather than pushing vocal compression harder.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

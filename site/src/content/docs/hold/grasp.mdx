@@ -1,0 +1,56 @@
+---
+title: /grasp
+move: walkthrough and quiz until held
+description: "Builds a literate HTML walkthrough in conceptual order with an interactive quiz."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hold/grasp">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You need deep understanding of a PR, system, or paper, verified by real questions.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You need interactive behavior (<code>hold:toy</code>), an audience deck (<code>hold:land</code>), or a quick chat view (<code>hope:explain</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Read sources first.** Inspect code and history directly; flag unrecorded rationale instead of guessing.
+2. **Build one HTML walkthrough.** Structure it as Background, Intuition with SVG diagrams, conceptual Walkthrough, and Quiz.
+3. **Write conceptual order.** Follow cause and effect rather than file order, cutting everything no quiz question needs.
+4. **Check understanding without scores.** Hide explanations until you commit; misses link back to the exact section.
+5. **Rewrite what misled you.** Open the page, then rewrite any sentence that caused a miss.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hold:grasp Walk me through PR #418 on graceful shutdown and job retries before I sign off on it.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Orders the PR conceptually (drain flag → lease → retry → test), draws a 3-job SVG trace, and builds 6 quiz questions.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Opens <code>/tmp/2026-12-09-shutdown-retries.html</code>. One quiz question asks what happens when a retry arrives mid-drain; missing it points back to Walkthrough §2 without grading you.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

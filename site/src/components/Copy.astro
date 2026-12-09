@@ -39,9 +39,11 @@ const { command } = Astro.props;
     background: var(--moo-surface); border-radius: var(--moo-radius);
   }
   code {
-    flex: 1; font-family: var(--__sl-font-mono); font-size: 0.8125rem; line-height: 1.5;
-    color: var(--sl-color-white); background: none; padding: 0; overflow-wrap: anywhere;
+    flex: 1; min-width: 0; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+    font-family: var(--__sl-font-mono); font-size: clamp(0.74rem, 0.65rem + 0.12vw, 0.8125rem); line-height: 1.5;
+    color: var(--sl-color-white); background: none; padding: 0;
   }
+  code::-webkit-scrollbar { display: none; }
   button {
     flex: none; border: 0; background: var(--moo-band); color: var(--sl-color-white);
     border-radius: var(--moo-pill); height: 2.25rem; padding: 0 1rem; font: 600 var(--sl-text-sm) / 1 var(--__sl-font); cursor: pointer;

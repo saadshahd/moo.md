@@ -1,10 +1,9 @@
 ---
 title: moo.md
-# The tab reads the site's name alone, not "moo.md | moo.md".
 head:
   - tag: title
     content: moo.md
-description: "Claude Code skills that work at your pace: each asks what it can't check before it builds on it."
+description: "mind on outcome. A marketplace of composable thinking moves that sits above coding, writing, thinking, and music."
 tableOfContents: false
 moves:
   - compose
@@ -14,11 +13,10 @@ moves:
   - anchor
 ---
 import Band from "../../components/Band.astro";
-import BandFork from "../../components/BandFork.astro";
 import Copy from "../../components/Copy.astro";
-import Demo from "../../components/Demo.astro";
-import HopeMoves from "../../components/HopeMoves.astro";
-import PartCard from "../../components/PartCard.astro";
+import DemoDialog from "../../components/DemoDialog.astro";
+import HeroCanvas from "../../components/HeroCanvas.astro";
+import MovesCanvas from "../../components/MovesCanvas.astro";
 import WhatThisRuns from "../../components/WhatThisRuns.mdx";
 import { chainScene } from "../../demo/scenes";
 import { FIRST_COMMAND, INSTALL_LINE } from "../../install";
@@ -26,93 +24,208 @@ import { href } from "../../link";
 import "../../styles/front.css";
 
 <Band>
-  <h2>Your agent ships faster than you can own.</h2>
-  <p class="lead">Every session ends with code you signed for and could not explain.</p>
-  <p>moo.md is a set of Claude Code plugins. Every choice your agent would make for you comes back as a question, with a preview of each answer.</p>
-  <p class="quiet">Skill files for any other agent.</p>
-  <p class="actions"><a class="moo-action" href={href("install")}>Install</a><a class="moo-action second" href="#session">See a session</a></p>
-  <p class="quiet">Free, MIT. <a href="#install">See what it runs</a>.</p>
-  <BandFork slot="piece" />
+  <p class="eyebrow">mind on outcome</p>
+  <h2>Agents at the pace you think.</h2>
+  <p class="lead">So you don't sit mooing and stamping the agent's mediocre average choice.</p>
+  <p class="actions">
+    <a class="moo-action" href={href("reference")}>Move reference</a>
+    <a class="moo-action second" href={href("install")}>Install</a>
+  </p>
+  <HeroCanvas slot="piece" />
 </Band>
 
-<section class="front not-content">
-  <h2>Claude Code alone picks for you and tells you after.</h2>
-  <p class="lead">moo.md stops at each of those picks and asks you first.</p>
+<section class="front meta-section not-content">
+  <div class="meta-head">
+    <h2>One meta layer. Stop bloating your skills.</h2>
+    <p class="lead">Keep domain skills thin. moo pulls them up on demand and layers sharp thinking moves over them.</p>
+  </div>
+
+  <div class="meta-stack">
+    <div class="meta-rail">
+      <div class="meta-rail-id">
+        <span class="meta-rail-name">moo.md</span>
+        <span class="meta-rail-sub">shared thinking layer · pulled in on demand</span>
+      </div>
+      <div class="meta-rail-moves" aria-label="Shared thinking moves">
+        <a href={href("start/compose")}>compose</a>
+        <a href={href("start/intent")}>intent</a>
+        <a href={href("start/shape")}>shape</a>
+        <a href={href("start/consult")}>consult</a>
+        <a href={href("moves/reframe")}>reframe</a>
+        <a href={href("moves/readback")}>readback</a>
+        <a href={href("hold/grasp")}>grasp</a>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <article class="domain-card">
+        <div class="domain-card-head">
+          <span class="domain-glyph" aria-hidden="true">{"{ }"}</span>
+          <h3>Coding</h3>
+        </div>
+        <div class="domain-recipe"><code>/hope:compose</code> <span>+ your dev skills</span></div>
+        <p>Pair with <a href="https://github.com/obra/superpowers">superpowers</a>, <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>, or your own custom skills.</p>
+      </article>
+
+      <article class="domain-card">
+        <div class="domain-card-head">
+          <span class="domain-glyph" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="14" height="16" rx="2" /><line x1="6.5" y1="7" x2="13.5" y2="7" /><line x1="6.5" y1="10.5" x2="13.5" y2="10.5" /><line x1="6.5" y1="14" x2="10.5" y2="14" /></svg>
+          </span>
+          <h3>Writing</h3>
+        </div>
+        <div class="domain-recipe"><code>/hope:reframe</code> <span>+ voice &amp; draft</span></div>
+        <p>Grow an essay from a rough seed, <a href={href("moves/reframe")}>reframe</a> a stuck angle, or run <a href={href("moves/readback")}>readback</a>.</p>
+      </article>
+
+      <article class="domain-card">
+        <div class="domain-card-head">
+          <span class="domain-glyph" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a5.5 5.5 0 0 0-3.3 9.9c.6.5.8 1 .8 1.6h5c0-.6.2-1.1.8-1.6A5.5 5.5 0 0 0 10 2.5Z" /><line x1="7.8" y1="16.8" x2="12.2" y2="16.8" /></svg>
+          </span>
+          <h3>Thinking</h3>
+        </div>
+        <div class="domain-recipe"><code>/hope:consult</code> <span>+ rough note</span></div>
+        <p><a href={href("moves/interrogate")}>Interrogate</a> a plan, <a href={href("moves/inversion")}>invert</a> a goal, or <a href={href("start/consult")}>consult</a> named experts first.</p>
+      </article>
+
+      <article class="domain-card">
+        <div class="domain-card-head">
+          <span class="domain-glyph" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15V5l9-1.8V13" /><circle cx="5.5" cy="15.2" r="2" /><circle cx="14.5" cy="13.2" r="2" /></svg>
+          </span>
+          <h3>Music</h3>
+        </div>
+        <div class="domain-recipe"><code>/hope:shape</code> <span>+ DAW &amp; synth</span></div>
+        <p>Keep DAW, synth, and arrangement skills strictly about sound while moo steers choices.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
-<table class="front guards not-content">
-  <thead>
-    <tr><th scope="col">The trap</th><th scope="col">The guard</th><th scope="col">Where</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">AI fills in your decisions</th>
-      <td>Interactive questions, each choice previewed</td>
-      <td><a href={href("start/intent")}><code>/hope:intent</code></a>, <a href={href("start/shape")}><code>/hope:shape</code></a></td>
-    </tr>
-    <tr>
-      <th scope="row">Compaction drifts your context</th>
-      <td>Agents do the work; your chat holds the decisions</td>
-      <td><a href={href("moves/router")}><code>/hope:router</code></a></td>
-    </tr>
-    <tr>
-      <th scope="row">Stale or remembered state</th>
-      <td>Snapshot facts, never infer</td>
-      <td><a href={href("moves/freeze")}><code>/hope:freeze</code></a></td>
-    </tr>
-  </tbody>
-</table>
-
-<div class="front parts not-content">
-  <article class="part hope">
-    <h2>hope: the decision loop.</h2>
-    <p>You don't have to remember the moves. Type <a href={href("start/compose")}><code>/hope:compose</code></a> and your words; each move takes over as its turn comes.</p>
-    <HopeMoves />
-  </article>
-  <PartCard part="hold">
-    <p>Grasp a change, drive a behavior, land one thing in an audience, until you can say how it works with the agent out of the room. Its <code>hold:Plain</code> output style keeps replies short.</p>
-    <p class="skills">learn · grasp · toy · land</p>
-  </PartCard>
-  <PartCard part="sound">
-    <p>It reads your repo's stack and picks only the rules your code shows a surface for, each with its evidence. The rules land as files you own. It also finds a tool for each step you still do by hand.</p>
-    <p class="skills">setup · prime · review · find · stack</p>
-  </PartCard>
-  <PartCard part="hunch">
-    <p>Skills and features tried here before they earn a place in hope or sound.</p>
-  </PartCard>
-</div>
-
-<ul class="front keep not-content">
-  <li><strong>Less decision regret.</strong> Tradeoffs surface before you commit.</li>
-  <li><strong>More clarity.</strong> Fog becomes a spec you can say in one sentence.</li>
-  <li><strong>Fewer, stronger artifacts.</strong> Every output earns its place.</li>
-  <li><strong>You still own it.</strong> Velocity that outpaces understanding creates debt, not progress.</li>
-</ul>
-
-<section id="session" class="front session not-content">
-  <h2>A fix that you can trust.</h2>
-  <p class="lead">It asks the one fact it can't check before it builds on it.</p>
+<section class="front split-visual not-content">
+  <div class="split-copy">
+    <p class="kicker">divide &amp; compose</p>
+    <h2>Seed → grow. Plug only what fits.</h2>
+    <p class="lead">Start with a raw <code>&lt;seed&gt;</code>. Pull in only the thinking moves this branch calls for, and steer every fork yourself.</p>
+    <p class="split-links">
+      <a class="split-link" href={href("reference")}>Browse moves <span aria-hidden="true">→</span></a>
+      <a class="split-link" href={href("chains/bring-your-own-skills")}>Bring your own skills <span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+  <MovesCanvas />
 </section>
 
-<Demo
-  scene={chainScene}
-  summary="Claude Code. With moo off, you ask: some customers were charged twice this week; find the cause and make sure it can't come back. Claude finds the cause and the charges to refund, and adds a fix it couldn't check against the provider. With moo on, you type /hope:compose and the same words. Each move takes over as it comes up: /freeze, /deepen, a dialog asking the one fact it can't check, whether the payment provider honors an idempotency key, then /widen and /anchor. The reply gives the cause, the charges to refund, and tests that fail on the old code."
-/>
+<section class="front market-section not-content">
+  <p class="kicker">plugins</p>
+  <h2>The marketplace</h2>
 
-<section id="install" class="front install not-content">
-  <Copy command={INSTALL_LINE} />
-  <ul>
-    <li>Claude Code: installs the hope, hold and hunch plugins and sets the <code>hold:Plain</code> output style.</li>
-    <li>Other agents: copies the skill files for them.</li>
-    <li>Run it again to update.</li>
-  </ul>
+  <div class="parts">
+    <a class="part p-hope" href={`${href("reference")}?plugin=hope`}>
+      <div class="part-top">
+        <span class="part-glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V9" /><path d="M12 11C12 7.5 9.2 5.5 6 5" /><path d="M12 10C12.3 7 14.8 5.2 18 4.8" /><circle cx="6" cy="5" r="1.4" fill="currentColor" stroke="none" /><circle cx="18" cy="4.8" r="1.4" fill="currentColor" stroke="none" /></svg>
+        </span>
+        <span class="part-name">hope</span>
+        <span class="part-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Steer every choice.</h3>
+      <div class="part-chips">
+        <span>compose</span><span>intent</span><span>shape</span>
+      </div>
+    </a>
+
+    <a class="part p-hold" href={`${href("reference")}?plugin=hold`}>
+      <div class="part-top">
+        <span class="part-glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" /></svg>
+        </span>
+        <span class="part-name">hold</span>
+        <span class="part-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Own what ships.</h3>
+      <div class="part-chips">
+        <span>learn</span><span>grasp</span><span>toy</span>
+      </div>
+    </a>
+
+    <a class="part p-hunch" href={`${href("reference")}?plugin=hunch`}>
+      <div class="part-top">
+        <span class="part-glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L14.2 9.8L20 12L14.2 14.2L12 20L9.8 14.2L4 12L9.8 9.8Z" /></svg>
+        </span>
+        <span class="part-name">hunch</span>
+        <span class="part-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Graduate or die.</h3>
+      <div class="part-chips">
+        <span>brief</span><span>pin</span><span>statechart</span>
+      </div>
+    </a>
+
+    <a class="part p-sound" href={`${href("reference")}?plugin=sound`}>
+      <div class="part-top">
+        <span class="part-glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2.5l2-5 3.5 10 3-7 2 2H20" /></svg>
+        </span>
+        <span class="part-name">sound</span>
+        <span class="part-opt">optional</span>
+        <span class="part-arrow" aria-hidden="true">→</span>
+      </div>
+      <h3>Any-stack code taste.</h3>
+      <div class="part-chips">
+        <span>setup</span><span>review</span><span>find</span>
+      </div>
+    </a>
+  </div>
 </section>
 
-<div class="front runs">
-  <WhatThisRuns />
-</div>
+<section id="install" class="front close-grid not-content">
+  <div class="close-head-left">
+    <p class="kicker">get started</p>
+    <h2>Install in 30 seconds</h2>
+  </div>
+  <div class="close-head-right">
+    <p class="kicker">recorded session</p>
+    <h2>See the difference</h2>
+  </div>
 
-<div class="front then not-content">
-  <p>Then:</p>
-  <Copy command={FIRST_COMMAND} />
-</div>
+  <div class="install-card">
+    <div class="install-step">
+      <p class="step-label"><span>01</span> Install</p>
+      <Copy command={INSTALL_LINE} />
+    </div>
+    <div class="install-step">
+      <p class="step-label"><span>02</span> Grow your first seed</p>
+      <Copy command={FIRST_COMMAND} />
+    </div>
+  </div>
+
+  <aside id="session" class="session-card" aria-label="Recorded session preview">
+    <div class="session-bar">
+      <span class="session-pill off">moo off</span>
+      <span class="session-vs">vs</span>
+      <span class="session-pill on">moo on</span>
+      <span class="session-tag">real incident</span>
+    </div>
+    <div class="session-term" aria-hidden="true">
+      <p class="t-cmd"><span>$</span><span>/hope:compose fix double-charge</span></p>
+      <p class="t-off"><em>off</em><span>guesses a fix it cannot verify</span></p>
+      <p class="t-on"><em>on</em><span>asks the one provider fact → failing test → verified fix</span></p>
+    </div>
+    <div class="session-foot">
+      <DemoDialog
+        variant="inline"
+        scene={chainScene}
+        label="Watch session"
+        heading="Double-charge · recorded session"
+        note="Side-by-side Claude Code recording: moo off vs /hope:compose on."
+        summary="Claude Code. With moo off, you ask: some customers were charged twice this week; find the cause and make sure it can't come back. Claude finds the cause and the charges to refund, and adds a fix it couldn't check against the provider. With moo on, you type /hope:compose and the same words. Each move takes over as it comes up: /freeze, /deepen, a dialog asking the one fact it can't check, whether the payment provider honors an idempotency key, then /widen and /anchor. The reply gives the cause, the charges to refund, and tests that fail on the old code."
+      />
+    </div>
+  </aside>
+
+  <div class="close-runs">
+    <WhatThisRuns />
+  </div>
+</section>

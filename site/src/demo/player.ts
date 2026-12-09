@@ -116,7 +116,8 @@ export function mount(root: HTMLElement) {
   // The rows a pane's height holds, PANE.rows at least: Demo.astro sizes
   // both to the screen. The pane a tab hides has no height.
   const fitted = () => {
-    const term = [...root.querySelectorAll<HTMLElement>("[data-term]")].find((x) => x.offsetHeight)!;
+    const term = [...root.querySelectorAll<HTMLElement>("[data-term]")].find((x) => x.offsetHeight);
+    if (!term) return PANE.rows;
     const cs = getComputedStyle(term);
     const inner = term.getBoundingClientRect().height - [cs.paddingTop, cs.paddingBottom, cs.borderTopWidth, cs.borderBottomWidth].reduce((n, x) => n + parseFloat(x), 0);
     return Math.max(PANE.rows, Math.floor(inner / parseFloat(cs.lineHeight) + 1e-6));
@@ -159,6 +160,7 @@ export function mount(root: HTMLElement) {
   let speed = currentSpeed();
   let still = 0; // the still on screen under reduced motion: a wait's index
   let inView = false;
+  let hidden = false;
   let userPaused = false;
   let pick: number | undefined; // the option the reader put the cursor on
   let tend: string | undefined; // the chip whose pane the reader opened
@@ -419,7 +421,7 @@ export function mount(root: HTMLElement) {
   }
 
   const ended = () => t >= length;
-  const running = () => inView && !userPaused && playing().following() && !motion.matches && !ended();
+  const running = () => inView && !hidden && !userPaused && playing().following() && !motion.matches && !ended();
 
   // A frame that fails to draw says so in the pane playing, and the demo stops.
   function draw() {
@@ -603,11 +605,24 @@ export function mount(root: HTMLElement) {
   // A layout change can pick another column count or row count; it redraws
   // the same moment, and moves the cursor with no glide.
   new ResizeObserver(() => {
+    if (hidden || !root.offsetWidth) return;
     cols = picked();
     rows = fitted();
     jumped = true;
     draw();
   }).observe(root);
+
+  root.addEventListener("moo:close", () => {
+    hidden = true;
+    sync();
+  });
+  root.addEventListener("moo:open", () => {
+    hidden = false;
+    cols = picked();
+    rows = fitted();
+    jumped = true;
+    sync();
+  });
 
   // It plays only in view; out of view, it holds where it is, and an ended
   // demo stays on its last frame.

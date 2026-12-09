@@ -1,0 +1,58 @@
+---
+title: /pin
+move: pins settled facts into agent prompts
+description: "Copies relevant settled card facts and draft link verbatim into a subagent prompt."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hunch/pin">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You are writing a subagent prompt and need it to inherit already-settled session facts verbatim.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The subagent only reads or searches, or the session card holds no settled facts yet.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Read the newest card.** Pull from the latest `facts` list and `draft` link in the conversation card.
+2. **Filter to the task.** Keep only the settled facts this specific subagent's work depends on.
+3. **Copy word for word.** End the prompt with `## Pinned`, verbatim fact bullets, and any `Draft:` link.
+4. **Leave out extras.** Never add questions, summaries, suggestions, or paraphrased facts to the pinned block.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>Parent session is about to spawn a builder subagent to implement the webhook retry worker after settling two facts in the session card.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Picks the two retry-relevant card facts, skips unrelated UI facts, and appends them verbatim to the prompt.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`## Pinned
+- Retry worker runs in a single process; per-key DB rows lost to in-process coalescing, based on "one process only".
+- Vendor does not resend after 500; failed batches must persist to dead_letter_webhooks.
+Draft: docs/drafts/webhook-retry-spec.md`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

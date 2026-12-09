@@ -1,0 +1,55 @@
+---
+title: /smooth
+move: turns recurring friction into a branch fix
+description: "Counts what slowed agents down over a window and leaves one fix on a branch."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hunch/smooth">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You want to turn top recurring session friction (<code>day</code>, <code>week</code>, <code>month</code>) into one branch fix.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You are on Antigravity (Claude Code only), or want to fix drifted memory notes (<code>hunch:dream</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Run in foreground.** Execute `${CLAUDE_SKILL_DIR}/scripts/smooth.sh <window>` from project root so scheduled runs wait cleanly.
+2. **Count recurring friction.** Scan agent transcripts, reverted commits, and review comments across the chosen window.
+3. **Target one branch fix.** Fix only the top recurring issue on `smooth/<date>`, skipping one-offs.
+4. **Hand off the branch.** Print output verbatim so you can merge or delete `smooth/<date>`.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hunch:smooth week</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Scans 7 days of transcripts and reverts; finds agents hit the missing <code>DATABASE_URL</code> error 11 times.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Creates branch <code>smooth/2026-12-09</code> adding a two-line <code>## Testing</code> note to <code>CLAUDE.md</code> with the exact test command; leaves <code>main</code> untouched for you to keep or drop.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

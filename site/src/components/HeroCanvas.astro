@@ -1,0 +1,477 @@
+---
+// Live interactive animated SVG of the moo.md meta-layer illustration.
+// Click or hover any move tag on the overhead wire (intent, shape, consult,
+// grasp) or any domain root below (code, writing, thinking, music): Xiaohei
+// plucks that move onto the growing stem, the bloom responds, and a concrete
+// 1-line example updates below. Compositor-only transform/opacity motion with
+// Emil Kowalski's strong ease-out curve and full prefers-reduced-motion support.
+---
+
+<figure class="hero-stage not-content" data-hero-stage>
+  <svg
+    class="hero-svg"
+    viewBox="0 0 760 410"
+    role="img"
+    aria-label="Interactive diagram: a raw seed grows through composable moo.md moves on top and your lean domain skills below"
+  >
+    <defs>
+      <filter id="sketch" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+
+    <!-- Overhead meta-layer wire -->
+    <g class="meta-wire">
+      <text x="380" y="42" text-anchor="middle" class="lbl-blue">moo.md · meta layer</text>
+      <path d="M 225 62 Q 380 76 535 62" fill="none" stroke="#1a1917" stroke-width="2" stroke-linecap="round" filter="url(#sketch)" />
+      <path d="M 225 56 L 225 68 M 535 56 L 535 68" stroke="#1a1917" stroke-width="1.8" stroke-linecap="round" />
+
+      <g class="move-tag" data-move="intent" tabindex="0" role="button" aria-label="Compose intent move" aria-pressed="false">
+        <line x1="262" y1="67" x2="262" y2="92" stroke="#1a1917" stroke-width="1.4" />
+        <g class="tag-card">
+          <rect x="234" y="92" width="56" height="30" rx="4" fill="#ffffff" stroke="#1a1917" stroke-width="1.7" />
+          <circle cx="262" cy="97" r="1.8" fill="#1a1917" />
+          <text x="262" y="114" text-anchor="middle" class="lbl-tag">intent</text>
+        </g>
+      </g>
+
+      <g class="move-tag is-active" data-move="shape" tabindex="0" role="button" aria-label="Compose shape move" aria-pressed="true">
+        <line x1="340" y1="71" x2="340" y2="96" stroke="#1a1917" stroke-width="1.4" />
+        <g class="tag-card">
+          <rect x="312" y="96" width="56" height="30" rx="4" fill="#ffffff" stroke="#1a1917" stroke-width="1.7" />
+          <circle cx="340" cy="101" r="1.8" fill="#1a1917" />
+          <text x="340" y="118" text-anchor="middle" class="lbl-tag">shape</text>
+        </g>
+      </g>
+
+      <g class="move-tag" data-move="consult" tabindex="0" role="button" aria-label="Compose consult move" aria-pressed="false">
+        <line x1="422" y1="71" x2="422" y2="96" stroke="#1a1917" stroke-width="1.4" />
+        <g class="tag-card">
+          <rect x="390" y="96" width="64" height="30" rx="4" fill="#ffffff" stroke="#1a1917" stroke-width="1.7" />
+          <circle cx="422" cy="101" r="1.8" fill="#1a1917" />
+          <text x="422" y="118" text-anchor="middle" class="lbl-tag">consult</text>
+        </g>
+      </g>
+
+      <g class="move-tag" data-move="grasp" tabindex="0" role="button" aria-label="Compose grasp move" aria-pressed="false">
+        <line x1="500" y1="67" x2="500" y2="92" stroke="#1a1917" stroke-width="1.4" />
+        <g class="tag-card">
+          <rect x="472" y="92" width="56" height="30" rx="4" fill="#ffffff" stroke="#1a1917" stroke-width="1.7" />
+          <circle cx="500" cy="97" r="1.8" fill="#1a1917" />
+          <text x="500" y="114" text-anchor="middle" class="lbl-tag">grasp</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Left tangled seed ball -->
+    <g class="seed-ball" filter="url(#sketch)">
+      <text x="48" y="230" text-anchor="middle" class="lbl-ink">seed</text>
+      <circle cx="122" cy="224" r="42" fill="none" stroke="#1a1917" stroke-width="2" />
+      <path d="M90 212 C110 184 152 192 156 220 C160 250 112 266 92 240 C74 218 118 176 146 202 C170 224 128 268 100 248 C82 234 94 196 126 192 C154 188 164 232 136 254 C108 272 78 238 96 208 C114 180 156 212 142 244 C128 266 94 246 106 216 C116 196 146 208 134 234 C124 250 104 236 116 220" fill="none" stroke="#1a1917" stroke-width="1.65" stroke-linecap="round" />
+      <path d="M98 198 C126 212 142 192 150 226 C132 218 110 246 94 226 C118 228 138 248 152 212" fill="none" stroke="#1a1917" stroke-width="1.4" stroke-linecap="round" />
+    </g>
+
+    <!-- Main growing orange stem & branches -->
+    <g class="stem-group" filter="url(#sketch)">
+      <text x="228" y="196" text-anchor="middle" class="lbl-orange">grow</text>
+      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="#c86b28" stroke-width="4.5" stroke-linecap="round" opacity="0.22" />
+      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="#c86b28" stroke-width="2.3" stroke-linecap="round" />
+      <path d="M 274 214 C 296 200, 316 194, 336 184" fill="none" stroke="#c86b28" stroke-width="2" stroke-linecap="round" />
+      <path d="M 514 202 C 516 188, 528 184, 534 192 C 528 198, 520 202, 514 202 Z" fill="#f7efe6" stroke="#c86b28" stroke-width="1.5" />
+      <path d="M 526 202 C 538 206, 548 214, 546 222 C 538 220, 530 212, 526 202 Z" fill="#f7efe6" stroke="#c86b28" stroke-width="1.5" />
+    </g>
+
+    <!-- Domain roots connecting lean skills into stem -->
+    <g class="roots">
+      <path class="root-line is-active" data-root="code" d="M 250 302 C 254 274, 286 262, 294 220" fill="none" stroke-width="2" stroke-linecap="round" />
+      <path class="root-line" data-root="writing" d="M 332 302 C 330 272, 314 260, 304 222" fill="none" stroke-width="2" stroke-linecap="round" />
+      <path class="root-line" data-root="thinking" d="M 416 302 C 414 274, 404 256, 396 238" fill="none" stroke-width="2" stroke-linecap="round" />
+      <path class="root-line" data-root="music" d="M 498 302 C 490 274, 466 254, 444 232" fill="none" stroke-width="2" stroke-linecap="round" />
+    </g>
+
+    <!-- Right-hand structured geometric bloom ("every choice yours") -->
+    <g class="bloom-wrap" transform="translate(604 198)">
+      <g class="bloom-spin" data-bloom>
+        <g stroke="#8a4b1f" stroke-width="1.5" fill="#fbf6f0">
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(45)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(90)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(135)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(180)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(225)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(270)" />
+          <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(315)" />
+        </g>
+        <g stroke="#17663a" stroke-width="1.4" fill="#eef6f0" transform="rotate(22.5)">
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(45)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(90)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(135)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(180)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(225)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(270)" />
+          <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(315)" />
+        </g>
+        <circle cx="0" cy="0" r="9" fill="#ffffff" stroke="#8a4b1f" stroke-width="1.6" />
+      </g>
+    </g>
+    <text x="698" y="194" text-anchor="middle" class="lbl-red">every choice</text>
+    <text x="698" y="214" text-anchor="middle" class="lbl-red">yours</text>
+
+    <!-- Cute deadpan Xiaohei standing on the stem, clipping the active move tile -->
+    <g class="xiaohei-anchor" transform="translate(404 180)">
+      <g class="xiaohei" data-xiaohei>
+        <path d="M -9 44 L -10 58 L -16 59" fill="none" stroke="#1a1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 8 44 L 10 57 L 16 58" fill="none" stroke="#1a1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M -22 8 C -22 -18, -10 -28, 3 -28 C 18 -28, 25 -14, 25 10 C 25 32, 16 46, 0 46 C -15 46, -22 32, -22 8 Z" fill="#141413" />
+        <g class="xiaohei-face" data-face>
+          <ellipse class="eye" cx="-9" cy="-4" rx="2.6" ry="2.6" fill="#ffffff" />
+          <ellipse class="eye" cx="3" cy="-3" rx="2.6" ry="2.6" fill="#ffffff" />
+          <line x1="-6" y1="6" x2="1" y2="6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        </g>
+        <path class="arm-top" d="M -18 -2 C -32 -12, -38 -20, -42 -26" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" />
+        <path class="arm-low" d="M -20 12 C -32 14, -38 12, -46 8" fill="none" stroke="#1a1917" stroke-width="2.2" stroke-linecap="round" />
+        <g class="held-tile" data-held-tile transform="translate(-88 -12) rotate(-7)">
+          <path d="M 46 -12 C 42 -4, 34 0, 29 3" fill="none" stroke="#1a1917" stroke-width="1.4" stroke-linecap="round" />
+          <rect x="0" y="2" width="58" height="30" rx="4" fill="#ffffff" stroke="#17663a" stroke-width="2" />
+          <circle cx="29" cy="7" r="1.8" fill="#17663a" />
+          <text x="29" y="24" text-anchor="middle" class="lbl-held" data-held-label>shape</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Clickable lean domain skills below -->
+    <g class="domains">
+      <g class="domain-node is-active" data-domain="code" tabindex="0" role="button" aria-label="Coding domain" aria-pressed="true">
+        <rect x="218" y="302" width="64" height="58" rx="8" class="domain-hit" />
+        <text x="250" y="330" text-anchor="middle" class="domain-icon">{"{ }"}</text>
+        <text x="250" y="351" text-anchor="middle" class="domain-lbl">code</text>
+      </g>
+
+      <g class="domain-node" data-domain="writing" tabindex="0" role="button" aria-label="Writing domain" aria-pressed="false">
+        <rect x="300" y="302" width="64" height="58" rx="8" class="domain-hit" />
+        <g transform="translate(321 309)" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="1" width="16" height="20" rx="2" />
+          <line x1="5" y1="7" x2="13" y2="7" />
+          <line x1="5" y1="11.5" x2="13" y2="11.5" />
+          <line x1="5" y1="16" x2="10" y2="16" />
+        </g>
+        <text x="332" y="351" text-anchor="middle" class="domain-lbl">writing</text>
+      </g>
+
+      <g class="domain-node" data-domain="thinking" tabindex="0" role="button" aria-label="Thinking domain" aria-pressed="false">
+        <rect x="384" y="302" width="64" height="58" rx="8" class="domain-hit" />
+        <g transform="translate(405 308)" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 11 2 A 7.5 7.5 0 0 0 6.5 15.5 C 7.3 16.3 7.6 17 7.6 18 L 14.4 18 C 14.4 17 14.7 16.3 15.5 15.5 A 7.5 7.5 0 0 0 11 2 Z" />
+          <line x1="8.2" y1="21" x2="13.8" y2="21" />
+        </g>
+        <text x="416" y="351" text-anchor="middle" class="domain-lbl">thinking</text>
+      </g>
+
+      <g class="domain-node" data-domain="music" tabindex="0" role="button" aria-label="Music domain" aria-pressed="false">
+        <rect x="466" y="302" width="64" height="58" rx="8" class="domain-hit" />
+        <g transform="translate(486 309)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 8 18 L 8 5 L 20 3 L 20 16" />
+          <circle cx="5.5" cy="18.5" r="2.6" />
+          <circle cx="17.5" cy="16.5" r="2.6" />
+        </g>
+        <text x="498" y="351" text-anchor="middle" class="domain-lbl">music</text>
+      </g>
+
+      <text x="374" y="388" text-anchor="middle" class="lbl-sub">your lean domain skills · click any move or domain</text>
+    </g>
+  </svg>
+
+  <figcaption class="hero-caption">
+    <code class="cap-cmd" data-cap-cmd>/hope:shape + code</code>
+    <span class="cap-text" data-cap-text>Choose between queue retry and webhook dedup with each tradeoff previewed.</span>
+  </figcaption>
+</figure>
+
+<script>
+  const STORIES: Record<string, Record<string, { cmd: string; text: string }>> = {
+    code: {
+      intent: { cmd: "/hope:intent + /tdd", text: "Nail down idempotency and edge cases before a single test is written." },
+      shape: { cmd: "/hope:shape + /superpowers", text: "Choose between queue retry and webhook dedup with each tradeoff previewed." },
+      consult: { cmd: "/hope:consult + /code-review", text: "Weigh Fowler and Beck on the seam before refactoring the boundary." },
+      grasp: { cmd: "/hold:grasp + repo", text: "Walk through the diff and pass a short quiz until you own the change." },
+    },
+    writing: {
+      intent: { cmd: "/hope:intent + /essay-voice", text: "Lock the single claim and reader before drafting a single paragraph." },
+      shape: { cmd: "/hope:shape + /outline", text: "Compare a narrative arc against a teardown before writing section one." },
+      consult: { cmd: "/hope:consult + draft", text: "Stress-test the argument through Orwell and Graham before publishing." },
+      grasp: { cmd: "/hold:land + deck", text: "Turn dense notes into stepped slides that leave the audience holding one point." },
+    },
+    thinking: {
+      intent: { cmd: "/hope:intent + rough note", text: "Turn a foggy hunch into one crisp work order and what it must not do." },
+      shape: { cmd: "/hope:shape + decision", text: "Surface the hidden fork so you compare real paths instead of guessing." },
+      consult: { cmd: "/hope:consult + strategy", text: "Bring Munger and Meadows onto your decision before committing." },
+      grasp: { cmd: "/hold:toy + system", text: "Build a small interactive world you drive until the dynamics feel obvious." },
+    },
+    music: {
+      intent: { cmd: "/hope:intent + /daw-skill", text: "Set mood, groove, and what the track must avoid before opening the synth." },
+      shape: { cmd: "/hope:shape + /arrangement", text: "Choose tension-and-release structure while your DAW skill stays about sound." },
+      consult: { cmd: "/hope:consult + mix", text: "Weigh Eno and Rubin lenses on subtraction before adding another layer." },
+      grasp: { cmd: "/hold:grasp + harmony", text: "Step through the chord voicings until you hear why the turnaround lands." },
+    },
+  };
+
+  const MOVES = ["intent", "shape", "consult", "grasp"] as const;
+  const DOMAINS = ["code", "writing", "thinking", "music"] as const;
+
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-hero-stage]")) {
+    const moveEls = [...stage.querySelectorAll<SVGGElement>("[data-move]")];
+    const domainEls = [...stage.querySelectorAll<SVGGElement>("[data-domain]")];
+    const rootEls = [...stage.querySelectorAll<SVGPathElement>("[data-root]")];
+    const heldLabel = stage.querySelector<SVGTextElement>("[data-held-label]");
+    const heldTile = stage.querySelector<SVGGElement>("[data-held-tile]");
+    const xiaohei = stage.querySelector<SVGGElement>("[data-xiaohei]");
+    const bloom = stage.querySelector<SVGGElement>("[data-bloom]");
+    const capCmd = stage.querySelector<HTMLElement>("[data-cap-cmd]");
+    const capText = stage.querySelector<HTMLElement>("[data-cap-text]");
+
+    let activeMove: (typeof MOVES)[number] = "shape";
+    let activeDomain: (typeof DOMAINS)[number] = "code";
+    let bloomAngle = 0;
+    let userTouched = false;
+    let timer: number | undefined;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const pulse = () => {
+      if (reduced) return;
+      bloomAngle += 15;
+      if (bloom) bloom.style.transform = `rotate(${bloomAngle}deg) scale(1.04)`;
+      xiaohei?.classList.remove("is-hopping");
+      heldTile?.classList.remove("is-plucked");
+      void stage.offsetWidth;
+      xiaohei?.classList.add("is-hopping");
+      heldTile?.classList.add("is-plucked");
+      window.setTimeout(() => {
+        if (bloom) bloom.style.transform = `rotate(${bloomAngle}deg) scale(1)`;
+      }, 220);
+    };
+
+    const render = (animatePulse = true) => {
+      for (const el of moveEls) {
+        const on = el.dataset.move === activeMove;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-pressed", String(on));
+      }
+      for (const el of domainEls) {
+        const on = el.dataset.domain === activeDomain;
+        el.classList.toggle("is-active", on);
+        el.setAttribute("aria-pressed", String(on));
+      }
+      for (const r of rootEls) {
+        r.classList.toggle("is-active", r.dataset.root === activeDomain);
+      }
+      if (heldLabel) heldLabel.textContent = activeMove;
+      const story = STORIES[activeDomain]?.[activeMove];
+      if (story && capCmd && capText) {
+        capCmd.textContent = story.cmd;
+        capText.textContent = story.text;
+      }
+      if (animatePulse) pulse();
+    };
+
+    const stopIdle = () => {
+      userTouched = true;
+      if (timer) window.clearInterval(timer);
+    };
+
+    const selectMove = (m: (typeof MOVES)[number], fromUser = true) => {
+      if (fromUser) stopIdle();
+      activeMove = m;
+      render(true);
+    };
+    const selectDomain = (d: (typeof DOMAINS)[number], fromUser = true) => {
+      if (fromUser) stopIdle();
+      activeDomain = d;
+      render(true);
+    };
+
+    for (const el of moveEls) {
+      const m = el.dataset.move as (typeof MOVES)[number];
+      el.addEventListener("click", () => selectMove(m, true));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectMove(m, true);
+        }
+      });
+    }
+    for (const el of domainEls) {
+      const d = el.dataset.domain as (typeof DOMAINS)[number];
+      el.addEventListener("click", () => selectDomain(d, true));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectDomain(d, true);
+        }
+      });
+    }
+
+    render(false);
+
+    if (!reduced) {
+      let step = 1;
+      const pairs: [(typeof DOMAINS)[number], (typeof MOVES)[number]][] = [
+        ["code", "shape"],
+        ["writing", "intent"],
+        ["thinking", "consult"],
+        ["music", "shape"],
+        ["code", "grasp"],
+      ];
+      window.setTimeout(() => {
+        if (userTouched) return;
+        timer = window.setInterval(() => {
+          if (userTouched) return;
+          const [d, m] = pairs[step % pairs.length];
+          activeDomain = d;
+          activeMove = m;
+          step++;
+          render(true);
+        }, 4200);
+      }, 2600);
+    }
+  }
+</script>
+
+<style>
+  .hero-stage {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    margin: 0;
+    background: transparent;
+  }
+
+  .hero-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
+  .lbl-ink { font: 600 16px / 1 var(--__sl-font); fill: #1a1917; }
+  .lbl-orange { font: 600 15px / 1 var(--__sl-font); fill: #c86b28; }
+  .lbl-red { font: 600 15px / 1.2 var(--__sl-font); fill: #b43e2d; }
+  .lbl-tag { font: 500 13px / 1 var(--__sl-font-mono); fill: #1a1917; }
+  .lbl-held { font: 600 13px / 1 var(--__sl-font-mono); fill: #17663a; }
+  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: #6e6a62; }
+
+  .move-tag { cursor: pointer; outline: none; }
+  .move-tag .tag-card {
+    transform-box: fill-box;
+    transform-origin: top center;
+    transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .move-tag:hover .tag-card { transform: translateY(3px) rotate(-3deg); }
+  }
+  .move-tag:focus-visible rect { stroke: #17663a; stroke-width: 2.4; }
+  .move-tag.is-active .tag-card { opacity: 0.34; transform: translateY(-2px); }
+  .move-tag.is-active rect { stroke-dasharray: 4 3; stroke: #17663a; }
+
+  .xiaohei {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: xiaohei-breathe 3.8s ease-in-out infinite;
+  }
+  .xiaohei.is-hopping {
+    animation: xiaohei-hop 260ms var(--ease-out), xiaohei-breathe 3.8s ease-in-out 280ms infinite;
+  }
+  .eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: xiaohei-blink 4.6s ease-in-out infinite;
+  }
+  .held-tile {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 220ms var(--ease-out);
+  }
+  .held-tile.is-plucked { animation: tile-clip 240ms var(--ease-out); }
+
+  .bloom-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .root-line {
+    stroke: #8a857c;
+    opacity: 0.5;
+    transition: stroke 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  .root-line.is-active { stroke: #17663a; opacity: 1; }
+
+  .domain-node { cursor: pointer; color: #55524c; outline: none; }
+  .domain-hit {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.5;
+    transition: fill 160ms var(--ease-out), stroke 160ms var(--ease-out);
+  }
+  .domain-icon { font: 600 20px / 1 var(--__sl-font-mono); fill: currentColor; }
+  .domain-lbl { font: 500 13px / 1 var(--__sl-font); fill: currentColor; }
+  @media (hover: hover) and (pointer: fine) {
+    .domain-node:hover { color: #1a1917; }
+    .domain-node:hover .domain-hit { fill: rgb(255 255 255 / 0.5); }
+  }
+  .domain-node:focus-visible .domain-hit { stroke: #17663a; }
+  .domain-node.is-active { color: #17663a; }
+  .domain-node.is-active .domain-hit { fill: #e1efe5; stroke: #9ac4a8; }
+
+  .hero-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.38rem;
+    padding: 0.75rem 0.25rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+    background: transparent;
+    font-size: 0.84375rem;
+    line-height: 1.4;
+  }
+  .cap-cmd {
+    justify-self: start;
+    font: 600 0.78rem / 1.2 var(--__sl-font-mono);
+    color: var(--moo-accent);
+    background: var(--sl-color-accent-low);
+    padding: 0.16rem 0.48rem;
+    border-radius: 0.3rem;
+  }
+  .cap-text {
+    color: var(--sl-color-gray-2);
+    min-width: 0;
+    min-height: 2.8em;
+  }
+  @media (min-width: 78rem) {
+    .cap-text { min-height: 1.45em; }
+  }
+
+  @keyframes xiaohei-breathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes xiaohei-hop {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-7px) scale(1.02, 0.98); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes tile-clip {
+    0% { transform: translate(-88px, -22px) rotate(-14deg) scale(0.95); }
+    100% { transform: translate(-88px, -12px) rotate(-7deg) scale(1); }
+  }
+  @keyframes xiaohei-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xiaohei, .xiaohei.is-hopping, .eye, .held-tile.is-plucked { animation: none; }
+    .bloom-spin, .move-tag .tag-card { transition: opacity 150ms ease; }
+  }
+</style>

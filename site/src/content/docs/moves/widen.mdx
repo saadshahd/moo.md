@@ -3,11 +3,61 @@ title: /widen
 move: covers the class, not the case
 description: "You gather every case like this one, so the rule fits unseen ones."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { widenScene } from "../../../demo/scenes";
 
-<Demo
-  scene={widenScene}
-  summary="Claude Code. With moo off, you ask Claude to fix a bug: after you press play in the preview, the card's keyframes in the editor jump to their end values. Claude finds that a vendored library writes into the keyframes it is given, passes it a deep copy instead, and the tests pass. With moo on, you type /hope:widen and the same words. Claude fixes the bug and states one rule: only the editor writes the document; any other code that writes document data, or keeps it, gets its own copy. A table tests the rule, and Claude makes the same fix in four more places: SVG export, the layers panel, the timeline panel and undo history. A second table applies the rule to situations outside those cases and finds none where it goes wrong. It ends with a timeline sort problem it left alone and asks whether to fix it next."
-/>
+<MoveRef id="moves/widen">
+  <DemoDialog
+    slot="demo"
+    scene={widenScene}
+    summary="Claude Code. With moo off, you ask Claude to fix a bug: after you press play in the preview, the card's keyframes in the editor jump to their end values. Claude finds that a vendored library writes into the keyframes it is given, passes it a deep copy instead, and the tests pass. With moo on, you type /hope:widen and the same words. Claude fixes the bug and states one rule: only the editor writes the document; any other code that writes document data, or keeps it, gets its own copy. A table tests the rule, and Claude makes the same fix in four more places: SVG export, the layers panel, the timeline panel and undo history. A second table applies the rule to situations outside those cases and finds none where it goes wrong. It ends with a timeline sort problem it left alone and asks whether to fix it next."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>One real case exposes a broader class of problems that no rule yet decides.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The case set is closed and you only want shorter wording (<code>reduce</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Assemble real cases.** Collects every related case in context with its wrong and required answers.
+2. **Induce widest rule.** Derives a fresh rule covering all real cases, favoring reach over brevity.
+3. **Probe unseen cases.** Tests the rule against 10 new situations outside the original case set.
+4. **Hunt for counterexamples.** Narrows minimally whenever a probe fails without dropping any real case.
+5. **Return rule and proof.** Hands back the final rule beside one line per real and probed case.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:widen Clicking preview play mutates the editor's keyframes because the playback library writes into its input array.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Collects every subsystem touching document arrays, induces one ownership rule, and probes 10 unseen call sites for false blocks.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Rule:</strong> Only the editor mutates document data; any consumer that writes or retains document slices receives its own copy. Flags and fixes all 4 sibling call sites, not just preview play.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

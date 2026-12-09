@@ -3,11 +3,68 @@ title: /consult
 move: how experts would see it
 description: "You see how named experts would change your choice, then decide yourself."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { consultScene } from "../../../demo/scenes";
 
-<Demo
-  scene={consultScene}
-  summary="Claude Code. With moo off, you ask whether a teammate is right to delete the unit tests and test billing only end to end. Claude says partly: the fake payments service drifted and nothing caught it, but deleting unit tests wouldn't fix that, and the 31-hour delay came from when tests run. It proposes a contract test run on a schedule, points out that a pending charge marks an invoice unpaid, and changes nothing. With moo on, you type /hope:consult and the same words. The reply weighs four views, each with why it applies or not: Freeman's, one contract test run on the fake and on staging; Humble's, run that test against staging every hour; Beck's, keep the fast unit tests and add one for a pending charge; and your teammate's, which doesn't apply because end-to-end tests take 14 minutes and would still miss a break from the payments service's deploy. It names the gain, a payments change caught within an hour instead of 31 hours, and asks you to decide what a pending charge should set before it writes the tests."
-/>
+<MoveRef id="start/consult">
+  <DemoDialog
+    slot="demo"
+    scene={consultScene}
+    summary="Claude Code. With moo off, you ask whether a teammate is right to delete the unit tests and test billing only end to end. Claude says partly: the fake payments service drifted and nothing caught it, but deleting unit tests wouldn't fix that, and the 31-hour delay came from when tests run. It proposes a contract test run on a schedule, points out that a pending charge marks an invoice unpaid, and changes nothing. With moo on, you type /hope:consult and the same words. The reply weighs four views, each with why it applies or not: Freeman's, one contract test run on the fake and on staging; Humble's, run that test against staging every hour; Beck's, keep the fast unit tests and add one for a pending charge; and your teammate's, which doesn't apply because end-to-end tests take 14 minutes and would still miss a break from the payments service's deploy. It names the gain, a payments change caught within an hour instead of 31 hours, and asks you to decide what a pending charge should set before it writes the tests."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You want distinct expert angles on a trade-off, design choice, or stuck problem.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>One fact settles it, or you want a ruling (<code>judge</code>) or critique (<code>interrogate</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Pick the panel.** Uses your named experts and adds built-in profiles for missing angles.
+2. **State concrete changes.** Lists 3 to 5 changes with no preamble, each in the expert's voice.
+3. **Weigh against taste.** Marks chosen changes bold and states why every idea applies or drops.
+4. **Surface real forks.** Leaves conflicting taste calls open and shows what each option gains and costs.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:consult This 3,000-word essay on local-first software feels dense. How should I cut and restructure it? (Orwell, Minto, Tufte)</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Produces one concrete structural edit per thinker, then filters against your audience and goal.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`1. Minto: **Lead with the thesis and three supporting claims**
+   *Readers scan top-down; burying the claim forces a reread.*
+   Chosen because your brief targets skimming CTOs.
+2. Tufte: **Replace the three prose sync timelines with one table**
+   *Side-by-side rows show drift faster than paragraphs.*
+   Chosen because the draft repeats the same four states in prose.
+3. Orwell: Cut the framing metaphor in the opening
+   *Familiar figures blur the concrete claim.*
+   Doesn't apply because the metaphor is the series title.`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

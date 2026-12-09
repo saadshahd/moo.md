@@ -1,26 +1,37 @@
 ---
 title: Install
-description: Install hope, hold and hunch, and set the hold:Plain output style. In Claude Code, or as skill files for other agents.
+description: One-line install for Claude Code, Antigravity, and universal skill files (Codex, Cursor, Copilot, Gemini CLI, opencode), plus optional sound for any codebase.
 tableOfContents: false
 ---
 import Copy from "../../components/Copy.astro";
 import WhatThisRuns from "../../components/WhatThisRuns.mdx";
-import { FIRST_COMMAND, INSTALL_LINE } from "../../install";
+import { INSTALL_LINE, SKILL_PICKER, pluginInstall } from "../../install";
+import { href } from "../../link";
 
 <div class="ways not-content">
   <section>
-    <h2>One line</h2>
-    <p>Paste it in a terminal. Run it again to update.</p>
+    <h2>One line (30 seconds)</h2>
+    <p>Detects your agent and installs <code>hope</code>, <code>hold</code>, and <code>hunch</code>. Re-run to update.</p>
     <Copy command={INSTALL_LINE} />
-    <p class="optional">Then, in Claude Code. A session already open needs /reload-plugins first.</p>
-    <Copy command={FIRST_COMMAND} />
+    <p class="optional">Grow a seed across coding, writing, thinking, or music (open Claude Code sessions need <code>/reload-plugins</code> first; drop <code>hope:</code> on file-copy agents):</p>
+    <Copy command="/hope:compose <your seed> /your-domain-skill" />
   </section>
   <section>
     <h2>What you get</h2>
-    <p><strong>Claude Code:</strong> the hope, hold and hunch plugins, and the hold:Plain output style.</p>
-    <p><strong>Antigravity:</strong> the same plugins, installed natively.</p>
-    <p><strong>Other agents:</strong> the same skills as files in ~/.agents/skills, yours to edit. /hope:compose arrives as /compose.</p>
+    <p><strong>Claude Code:</strong> the <code>hope</code>, <code>hold</code>, and <code>hunch</code> plugins, the <code>hold:Plain</code> output style, and marketplace auto-update.</p>
+    <p><strong>Antigravity:</strong> the same native plugins via <code>agy plugin install</code>, with <code>fresh-reader</code>, <code>/hope:full</code>, and the <code>hold:Plain</code> rule.</p>
+    <p><strong>Codex, Cursor, Copilot, Gemini CLI, opencode:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>grasp</code>).</p>
   </section>
 </div>
+
+## Optional: `sound` for any codebase
+
+`sound` is an optional code-taste plugin (not included in the default one-line install). It probes any codebase's stack, cites real source files, and installs only the rules and checks you confirm. See <a href={href("parts/sound")}><code>sound</code></a> for details.
+
+<Copy command={pluginInstall("sound")} />
+
+For Windsurf, Goose, or choosing `sound` on other agents, run the interactive picker:
+
+<Copy command={SKILL_PICKER} />
 
 <WhatThisRuns />

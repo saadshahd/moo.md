@@ -3,11 +3,60 @@ title: /shift
 move: sees it through another domain lens
 description: "You see your problem in another field's words, and what yours were hiding."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { shiftScene } from "../../../demo/scenes";
 
-<Demo
-  scene={shiftScene}
-  summary="Claude Code. With moo off, you ask Claude to help name the parts of an idea in your notes, so it can replace an older skill called relay. Claude says the problem is not which flight words to pick: it takes names only from your own paragraph, in a table of relay part, new name and your words, notes that two of your rules already cover relay's failures, and lists three parts with no word of yours yet. With moo on, you type /hope:shift and the same words. The reply names the parts in aviation's words, adding new parts rather than renaming relay's: a table runs from passenger and flight plan through handoff, reporting point, overdue and hold to block-in. It says aviation treats silence as an alarm, while relay has no word for something gone missing, and offers to draft the skill from these rows when you say go."
-/>
+<MoveRef id="moves/shift">
+  <DemoDialog
+    slot="demo"
+    scene={shiftScene}
+    summary="Claude Code. With moo off, you ask Claude to help name the parts of an idea in your notes, so it can replace an older skill called relay. Claude says the problem is not which flight words to pick: it takes names only from your own paragraph, in a table of relay part, new name and your words, notes that two of your rules already cover relay's failures, and lists three parts with no word of yours yet. With moo on, you type /hope:shift and the same words. The reply names the parts in aviation's words, adding new parts rather than renaming relay's: a table runs from passenger and flight plan through handoff, reporting point, overdue and hold to block-in. It says aviation treats silence as an alarm, while relay has no word for something gone missing, and offers to draft the skill from these rows when you say go."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A problem keeps circling inside its own vocabulary without breaking open.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Home terms answer it directly, or you just lack a settled concept (<code>explain</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Pick distant domain.** Chooses a field solving the same tension daily without 1:1 synonyms.
+2. **Restate completely.** Rewrites the entire problem in the borrowed vocabulary, avoiding half-translations.
+3. **Reject shallow renaming.** Discards any mapping that collapses 1:1 and tries a more distant field once.
+4. **Name hidden primitives.** Returns the restatement plus one line stating what the home vocabulary hid.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:shift We keep redesigning our multi-agent handoff protocol and still lose track of stalled background tasks.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Recasts the protocol in air-traffic control terms (flight plan, reporting point, overdue alert, block-in) and checks for new primitives.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>What the shift exposes:</strong> Aviation treats <em>silence past a reporting point</em> as an active alarm (overdue), whereas your task protocol has words only for "running", "done", and "failed", leaving nothing for an agent that quietly stops answering.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

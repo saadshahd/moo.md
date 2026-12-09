@@ -9,10 +9,32 @@ moves:
   - widen
   - anchor
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
 import { chainScene } from "../../../demo/scenes";
+import { href } from "../../../link";
 
-<Demo
+One prompt (*"some customers were charged twice this week; find the cause and make sure it can't come back"*) routed automatically across a sequence of `hope` moves by `/hope:compose`.
+
+<DemoDialog
+  variant="card"
   scene={chainScene}
+  label="Watch recorded session"
+  heading="A fix that you can trust: recorded session"
+  note="Same prompt with moo off vs /hope:compose on. Opens the interactive dual-terminal recording."
   summary="Claude Code. With moo off, you ask: some customers were charged twice this week; find the cause and make sure it can't come back, with /freeze /widen /deepen /anchor named. Claude says those aren't installed skills, so it doesn't run them, and traces every double charge to a production override that retries timed-out charges, lists seven to refund, €580.96, adds an idempotency key with tests, and says it couldn't check whether the provider honors it. With moo on, you type /hope:compose and the same words. Each move takes over as it comes up: /freeze while it reads the production snapshot, then /deepen. A dialog asks the one fact it can't check: whether the payment provider honors an idempotency key; you answer yes, with a note that their docs say a repeat within 24 hours returns the first charge. It writes tests that fail on today's code, and /widen and /anchor follow. The reply says to set the timeout to 3000 ms with no retries, then gives the cause, the seven charges to refund, and a table of what is tested and what is proposed."
 />
+
+## How the chain unfolds
+
+| Stage | Move | What happens in this session |
+| --- | --- | --- |
+| 1 | <a href={href("start/compose")}><code>/hope:compose</code></a> | Stages the moves and fires each only when its condition arrives. |
+| 2 | <a href={href("moves/freeze")}><code>/hope:freeze</code></a> | Pins the production log snapshot read-only so diagnosis never rests on stale memory. |
+| 3 | <a href={href("moves/deepen")}><code>/hope:deepen</code></a> | Stops before coding to ask the one fact it cannot check locally: whether the payment provider honors an idempotency key. |
+| 4 | <a href={href("moves/widen")}><code>/hope:widen</code></a> | Extends the single timeout fix to the full retry class across the codebase. |
+| 5 | <a href={href("moves/anchor")}><code>/hope:anchor</code></a> | Turns the finding into tests that fail on today's code and pass with the fix. |
+
+## What changes vs. moo off
+
+- **With moo off:** Claude traces the cause, lists the seven refunds (€580.96), and ships an idempotency-key patch while noting *after the fact* that it could not verify whether the provider honors it.
+- **With moo on:** `deepen` surfaces that single uncheckable assumption *before* writing code, captures your 24-hour dedup window note, writes failing regression tests first, and separates what is **tested** from what is **proposed**.

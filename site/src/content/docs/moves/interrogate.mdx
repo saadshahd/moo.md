@@ -3,11 +3,63 @@ title: /interrogate
 move: attacks your weakest assumptions
 description: "You defend each decision in your plan, or change it, before it's built."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { interrogateScene } from "../../../demo/scenes";
 
-<Demo
-  scene={interrogateScene}
-  summary="Claude Code. With moo off, you say you have settled how callgate works: a fast judge model checks every tool call before it runs and blocks the slow-for-no-reason ones once. You ask Claude to build it. Claude builds the hook as the plan describes, with passing tests, and lists decisions to check and what the judge's trial data says: it gives different answers to the same call and never names a faster way. With moo on, you type /hope:interrogate and the same words. A dialog gives the plan's strongest case and the judge's flip-flops in its trials, then asks what makes the judge the right decider; you pick judge only, fix the judge. A second dialog opens on three more questions; the pane ends on its first, unanswered: since the judge gave the same verdict on the same call only 1 time in 3, what must it hit before callgate turns on?"
-/>
+<MoveRef id="moves/interrogate">
+  <DemoDialog
+    slot="demo"
+    scene={interrogateScene}
+    summary="Claude Code. With moo off, you say you have settled how callgate works: a fast judge model checks every tool call before it runs and blocks the slow-for-no-reason ones once. You ask Claude to build it. Claude builds the hook as the plan describes, with passing tests, and lists decisions to check and what the judge's trial data says: it gives different answers to the same call and never names a faster way. With moo on, you type /hope:interrogate and the same words. A dialog gives the plan's strongest case and the judge's flip-flops in its trials, then asks what makes the judge the right decider; you pick judge only, fix the judge. A second dialog opens on three more questions; the pane ends on its first, unanswered: since the judge gave the same verdict on the same call only 1 time in 3, what must it hit before callgate turns on?"
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You committed to a plan, but its load-bearing decisions have not been defended yet.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You want an external ruling (<code>judge</code>), unspoken taste (<code>elicit</code>), or direct repo review.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Steelman first.** States the strongest case for your committed proposal before launching any attack.
+2. **Press one decision.** Probes failure modes and trade-offs one choice at a time, skipping repo-settled facts.
+3. **Refuse vague defences.** Pushes back immediately on unanchored words until you name concrete numbers.
+4. **Sort every answer.** Records each reply as a kept defence, an amendment, or a queued decision.
+5. **Return amended plan.** Hands back every surfaced decision in your words, flagging any left undefended.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:interrogate We're switching our SaaS from seat pricing to usage credits next quarter. Pressure-test the plan before we announce it.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Steelmans usage alignment, then probes one choice at a time: annual contract predictability and the exact rollback churn cap.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`- Billing predictability (amended): grandfather existing annual plans for 12 months.
+- Credit rollover (defended): 30-day cap stays; unused credits never bank past a quarter.
+- Rollback trigger (undefended, stopped early): no churn ceiling agreed yet.`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

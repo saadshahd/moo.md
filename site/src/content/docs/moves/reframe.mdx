@@ -3,11 +3,61 @@ title: /reframe
 move: finds what the ask is for
 description: "You see the outcome your ask serves before you build the step you named."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { reframeScene } from "../../../demo/scenes";
 
-<Demo
-  scene={reframeScene}
-  summary="Claude Code. With moo off, you ask Claude to build your own clone of Pixlane, a visual-check service: snapshot every screen's HTML on each PR, diff it against main, and a command to approve the diffs. Claude builds it with Node's own snapshot tests and an approve command, lists what it tested and how it differs from Pixlane, and leaves you the steps to run it on PRs. With moo on, you type /hope:reframe and the same words. The reply restates the problem: no PR merges until a reviewer has seen every change to a screen's HTML. Screen HTML is plain text, so committed snapshots make the PR's own diff the review, and Node's own snapshot update is the approve command. That drops the hosted store, diff viewer and approval UI. It ends with the next step, one snapshot test per screen, and offers to write it when you say go."
-/>
+<MoveRef id="moves/reframe">
+  <DemoDialog
+    slot="demo"
+    scene={reframeScene}
+    summary="Claude Code. With moo off, you ask Claude to build your own clone of Pixlane, a visual-check service: snapshot every screen's HTML on each PR, diff it against main, and a command to approve the diffs. Claude builds it with Node's own snapshot tests and an approve command, lists what it tested and how it differs from Pixlane, and leaves you the steps to run it on PRs. With moo on, you type /hope:reframe and the same words. The reply restates the problem: no PR merges until a reviewer has seen every change to a screen's HTML. Screen HTML is plain text, so committed snapshots make the PR's own diff the review, and Node's own snapshot update is the approve command. That drops the hosted store, diff viewer and approval UI. It ends with the next step, one snapshot test per screen, and offers to write it when you say go."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Every option inside the current framing loses, or the ask names a step without its outcome.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>An option inside the frame wins, you chose the frame, or you want <code>judge</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Map current frame.** Identifies the exact subject, level, and scope fixed by the current ask.
+2. **Shift one axis.** Raises steps to their outcome or recasts artifacts as the job they perform.
+3. **Reject disguised restatements.** Discards rewrites keeping the same level and retries a different axis once.
+4. **Name what unlocks.** Returns one plain restatement plus what it frees that the old frame blocked.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:reframe Build an internal clone of a visual-diff service: snapshot every screen's HTML on each PR, diff against main, and add an approve CLI.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Spots an artifact-framed ask (a hosted diff clone), shifts to the review outcome, and verifies the level changed.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Reframed problem:</strong> No PR merges until a reviewer sees every change to rendered screen HTML.</p>
+      <p><strong>What it frees:</strong> HTML is plain text, so committed test snapshots make the PR diff itself the viewer and <code>--update-snapshots</code> the approval, deleting the hosted store, diff UI, and custom CLI.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

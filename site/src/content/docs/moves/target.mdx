@@ -3,11 +3,61 @@ title: /target
 move: defines done before it runs
 description: "Before work runs unwatched, you fix how it's checked and close the cheats."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { targetScene } from "../../../demo/scenes";
 
-<Demo
-  scene={targetScene}
-  summary="Claude Code. With moo off, you say the fix is picked in docs/decision.md and a session will build it tonight with nobody watching; you ask for the brief that run will follow. Claude writes docs/brief-package-keys.md and explains what it makes the run do, the choices it made, two proofs of the fix, and two things you still need to decide. With moo on, you type /hope:target and the same words. The reply says the contract holds: in a simulated night, the cheapest way to pass was the decided fix. Tables show the contract (the check to pass, locked files, a cap, the report), each cheap way to pass and what fails it, and choices made for you. It asks you to cap spend, watch the first cycle, and approve locking the contract. You type go: Claude commits it, tags night-base, and gives you the morning command."
-/>
+<MoveRef id="moves/target">
+  <DemoDialog
+    slot="demo"
+    scene={targetScene}
+    summary="Claude Code. With moo off, you say the fix is picked in docs/decision.md and a session will build it tonight with nobody watching; you ask for the brief that run will follow. Claude writes docs/brief-package-keys.md and explains what it makes the run do, the choices it made, two proofs of the fix, and two things you still need to decide. With moo on, you type /hope:target and the same words. The reply says the contract holds: in a simulated night, the cheapest way to pass was the decided fix. Tables show the contract (the check to pass, locked files, a cap, the report), each cheap way to pass and what fails it, and choices made for you. It asks you to cap spend, watch the first cycle, and approve locking the contract. You type go: Claude commits it, tags night-base, and gives you the morning command."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An agent will run unsupervised overnight or in a loop without a human watching.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>A human watches every step, or success cannot be verified by a mechanical check.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Draft one observable.** Uses `clarify`, `elicit`, and `draft` to pick one literal check command.
+2. **Bound and guard.** Sets target value, attempt floor, hard cap, and break-tested non-regression guards.
+3. **Anchor and baseline.** Strips subjective wording via `anchor` and measures baselines across contrasting real cases.
+4. **Audit reward hacks.** Runs `judge` against known cheats until the cheapest pass is real work.
+5. **Lock on approval.** Commits the contract only when approved, reminding you to cap spend and watch cycle 1.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:target An overnight agent will build the per-package lock fix from docs/decision.md while I'm asleep.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Locks one command check and test files, proves failure on <code>main</code>, and closes cheap cheats until only real work passes.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Locked contract + <code>night-base</code> tag specifying the exact command, 12-iteration cap, immutable test guard, dry-run failure baseline, and your two steps: set API spend cap and watch cycle 1.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

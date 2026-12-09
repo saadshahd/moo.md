@@ -9,14 +9,14 @@ import Band from "./Band.astro";
 import BandPile from "./BandPile.astro";
 
 const { id, data } = Astro.locals.starlightRoute.entry;
-const { title, description, move, band } = data;
+const { title, description, move, band, refPage } = data;
 const pieces = { pile: BandPile };
 const Piece = band && pieces[band];
 if (Piece && !(move && description)) throw new Error(`PageTitle: ${id} has a band but no move line or description`);
 ---
 
 {
-  Piece ? (
+  refPage ? null : Piece ? (
     <Band>
       <h1 id="_top">{title}</h1>
       <p class="lead">{move}</p>
@@ -39,9 +39,9 @@ if (Piece && !(move && description)) throw new Error(`PageTitle: ${id} has a ban
     font-weight: 600;
     color: var(--sl-color-white);
   }
-  :global(:root:has(.demo)) h1 {
+  :global(:root:has(.demo:not(.demo-in-modal), .front)) h1 {
     position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
   }
-  :global(:root:has(.demo)) .lede { display: none; }
+  :global(:root:has(.demo:not(.demo-in-modal), .front)) .lede { display: none; }
 </style>

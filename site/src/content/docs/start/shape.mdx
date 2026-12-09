@@ -3,11 +3,60 @@ title: /shape
 move: picks how to build it
 description: "You pick how to build it and see why each other way lost."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { shapeScene } from "../../../demo/scenes";
 
-<Demo
-  scene={shapeScene}
-  summary="Claude Code. With moo off, you ask Claude to fix a vendor webhook that fails when a translator publishes: posts for one package land together and some get 500 on the package lock. Claude moves the vendor fetch out of the lock and merges a burst of posts into one save, adds tests, and notes that this only helps within one process. With moo on, you type /hope:shape and the same words. Before it edits the webhook, a dialog asks two questions. The first says moving the fetch out of the lock is not enough, since 8 posts in a row pass the 1 s lock timeout, and asks how many processes serve the webhook: one, two to four, or five or more, where combined saves fail and keys need a row each. You pick one process. The second asks whether the vendor resends a batch after a 500, and you pick no retry. The reply says the fix is built and tested: 6 of 6 tests pass, and the old code fails the 8-post and 40-post tests. A table lists the fetch moved out of the lock, one save per package, the tests, and two gaps: a failed save gives every post in it a 500, and the vendor won't retry. It leaves the change uncommitted for you to review."
-/>
+<MoveRef id="start/shape">
+  <DemoDialog
+    slot="demo"
+    scene={shapeScene}
+    summary="Claude Code. With moo off, you ask Claude to fix a vendor webhook that fails when a translator publishes: posts for one package land together and some get 500 on the package lock. Claude moves the vendor fetch out of the lock and merges a burst of posts into one save, adds tests, and notes that this only helps within one process. With moo on, you type /hope:shape and the same words. Before it edits the webhook, a dialog asks two questions. The first says moving the fetch out of the lock is not enough, since 8 posts in a row pass the 1 s lock timeout, and asks how many processes serve the webhook: one, two to four, or five or more, where combined saves fail and keys need a row each. You pick one process. The second asks whether the vendor resends a batch after a 500, and you pick no retry. The reply says the fix is built and tested: 6 of 6 tests pass, and the old code fails the 8-post and 40-post tests. A table lists the fetch moved out of the lock, one save per package, the tests, and two gaps: a failed save gives every post in it a 500, and the vendor won't retry. It leaves the change uncommitted for you to review."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>What you want is settled, but multiple real ways to build it remain.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The ask itself is still rough or ambiguous; start with <code>intent</code> instead.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Hold all edits.** Touches no production files while any architectural choice remains open.
+2. **Check sources first.** Reads repo facts, taste rules, or a throwaway test to settle choices.
+3. **Route open choices.** Dispatches `judge`, `draft`, `dissolve`, `dig`, `elicit`, `clarify`, or `explain` per fork.
+4. **Settle and harden.** Records every pick with what lost, lands riskiest work first, and runs `inversion`.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:shape Fix our webhook lock timeouts when 8+ vendor posts land for the same package at once.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Measures lock hold time, proves moving HTTP alone times out on 8 posts, and asks process count and retry policy.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Chosen path:</strong> Move vendor fetch outside the lock + coalesce burst saves per package in-process (valid because single process). <strong>Lost:</strong> per-key DB rows (unneeded below 5 processes). <strong>Constraint from inversion:</strong> fail-loud test proving 40 concurrent posts succeed without a 500.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

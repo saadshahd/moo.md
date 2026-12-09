@@ -3,11 +3,63 @@ title: /intent
 move: sharpens a rough ask
 description: "You start from a clear ask, after answering only what you alone know."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { intentScene } from "../../../demo/scenes";
 
-<Demo
-  scene={intentScene}
-  summary="Claude Code. With moo off, you say the agent box is running out of disk space and ask what can be cleaned safely. Claude reads the dumped df, du and worktree state and ranks what is safe to clean: idle worktrees and build output, about 315 GB. It warns against deleting straight from the stale snapshot and lists a second tier to check first. With moo on, you type /hope:intent and the same words. /reframe comes up, and one question notes the agent runner never removes its worktree, so free space falls about 12 GB a day, and asks which job you want; you pick cleanup plus stopping the growth. /deepen follows. The reply says it will write a sweep script and change the runner, then tables what is safe to clean, what to keep and what to ask about, and the rules: a dry run by default, how you will know it worked, and what it must not touch. It ends with your step: run the sweep on the box, dry run first."
-/>
+<MoveRef id="start/intent">
+  <DemoDialog
+    slot="demo"
+    scene={intentScene}
+    summary="Claude Code. With moo off, you say the agent box is running out of disk space and ask what can be cleaned safely. Claude reads the dumped df, du and worktree state and ranks what is safe to clean: idle worktrees and build output, about 315 GB. It warns against deleting straight from the stale snapshot and lists a second tier to check first. With moo on, you type /hope:intent and the same words. /reframe comes up, and one question notes the agent runner never removes its worktree, so free space falls about 12 GB a day, and asks which job you want; you pick cleanup plus stopping the growth. /deepen follows. The reply says it will write a sweep script and change the runner, then tables what is safe to clean, what to keep and what to ask about, and the rules: a dry run by default, how you will know it worked, and what it must not touch. It ends with your step: run the sweep on the box, dry run first."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Your ask is rough, leaves the real goal unspoken, or reads two ways.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The ask is concrete and only the approach is open; start with <code>shape</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Retrieve first.** Checks the repo and notes before asking anything a source already settles.
+2. **Route every gap.** Calls `clarify`, `elicit`, `explain`, `interrogate`, or `reframe` for each open gap.
+3. **Ask only essentials.** States cheap assumptions plainly and asks only what you alone know.
+4. **Raise and verify.** Runs `deepen` and `readback`, outputting crisp `Ask`, `Bar`, `Not`, and `Assumed` lines.
+5. **Hand off cleanly.** Routes to `shape` once the goal is confirmed and implementation stays open.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:intent The build server is running out of disk space; what can we clean safely?</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Finds the runner leaks ~12 GB/day of worktrees, reframes cleanup vs. fixing the leak, then runs <code>deepen</code> and <code>readback</code>.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Ask:</strong> Reclaim idle worktrees/build caches and stop the runner from leaking new ones.</p>
+      <p><strong>Bar:</strong> Dry-run by default; zero active worktrees touched; free space stops dropping across 3 runs.</p>
+      <p><strong>Not:</strong> Delete unpushed branches or run destructive deletes from a stale snapshot.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

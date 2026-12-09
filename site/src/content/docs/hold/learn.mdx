@@ -1,0 +1,55 @@
+---
+title: /learn
+move: picks how to build understanding
+description: "Identifies what kind of understanding is missing and routes to grasp, toy, or land."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hold/learn">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Something already exists and you need to understand it, without knowing which <code>hold</code> format fits.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Nothing is built yet (use <code>hope</code>), one chat view works (<code>hope:explain</code>), or you need a user deliverable.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Diagnose the gap.** Read sources first to identify who must hold it and what is missing.
+2. **Route to one format.** Pick `hold:grasp` for concepts, `hold:toy` for behavior, or `hold:land` for one takeaway.
+3. **Re-route on a miss.** If the chosen gate exposes another gap, dispatch the next move until covered.
+4. **Report honest status.** End on **Held** only after you pass or restate it, else **Not yet**.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hold:learn I reviewed the token-bucket rate limiter PR and approved it, but I still can't explain burst behavior under sudden spikes.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Spots that you know the code but lack timing intuition, so it routes straight to <code>hold:toy</code>.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Opens a single-behavior interactive rate-limiter toy with prediction prompts. Marks status <strong>Not yet</strong> until you confirm your predictions land.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

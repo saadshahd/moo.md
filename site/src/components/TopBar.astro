@@ -1,13 +1,8 @@
 ---
 // The site's one bar, in place of Starlight's header and sidebar: the mark,
-// the site's menus (menus.ts), search (⌘K), GitHub and Install, the one action,
-// as a filled pill. It has one height at every width (--sl-nav-height,
-// chrome.css), so a demo's terminal sits at the same place on every page. Its
-// contents sit in the content's centred column; its ground runs full width.
-// Under 50rem the menus and GitHub
-// fold into one Menu sheet; Install stays in the bar.
-// Menus are popovers: no script opens them; the script below only places each
-// under its button.
+// Reference (active across all move docs), Chains and Parts menus, search
+// (⌘K), GitHub, and Install. Start and Moves dropdowns stay out of the desktop
+// bar because the sticky MoveSidebar already provides instant filtered jump.
 import Search from "@astrojs/starlight/components/Search.astro";
 import Mark from "./Mark.astro";
 import MenuItems from "./MenuItems.astro";
@@ -15,20 +10,35 @@ import { href } from "../link";
 import { siteMenus } from "../menus";
 
 const here = Astro.url.pathname;
-const menus = await siteMenus();
+const allMenus = await siteMenus();
+// Desktop bar keeps Chains and Parts; MoveSidebar covers Start & Moves.
+const barMenus = allMenus.filter((m) => m.id === "chains" || m.id === "parts");
+const reference = href("reference");
 const install = href("install");
-const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const home = `${base}/`;
 const github = "https://github.com/saadshahd/moo.md";
+const relPath = here.startsWith(base) ? here.slice(base.length) : here;
+const onReference =
+  here === reference ||
+  /^\/(start|moves|hold|hunch|sound)\//.test(relPath);
 ---
 
 <div class="bar">
   <a class="home" href={home}><Mark /></a>
+  <span class="bar-div wide" aria-hidden="true"></span>
 
   <nav aria-label="Site">
-    {menus.map((m) => (
+    <a class="wide menu-btn nav-link" href={reference} aria-current={onReference ? "page" : undefined}>
+      Reference
+    </a>
+    {barMenus.map((m) => (
       <>
-        <button type="button" class="wide menu-btn" popovertarget={`menu-${m.id}`} aria-current={m.items.some((i) => i.href === here) ? "true" : undefined}>
-          {m.label}
+        <button type="button" class="wide menu-btn has-menu" popovertarget={`menu-${m.id}`} aria-current={m.items.some((i) => i.href === here) ? "true" : undefined}>
+          <span>{m.label}</span>
+          <svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </button>
         <div id={`menu-${m.id}`} class={`wide menu ${m.look}`} popover>
           <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
@@ -40,9 +50,9 @@ const github = "https://github.com/saadshahd/moo.md";
   <div class="end">
     <Search />
     <a class="wide gh" href={github} aria-label="moo.md on GitHub">
-      <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     </a>
-    <a class="moo-action install" href={install} aria-current={install === here ? "page" : undefined}>Install</a>
+    <a class="install-btn" href={install} aria-current={install === here ? "page" : undefined}>Install</a>
     <button type="button" class="narrow sheet-btn" popovertarget="menu-sheet" aria-label="Menu">
       <svg class="open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="close" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -51,7 +61,12 @@ const github = "https://github.com/saadshahd/moo.md";
 
   <div id="menu-sheet" class="sheet" popover>
     <nav aria-label="Site">
-      {menus.map((m) => (
+      <section>
+        <a class="sheet-ref" href={reference} aria-current={reference === here ? "page" : undefined}>
+          All moves: filterable reference
+        </a>
+      </section>
+      {barMenus.map((m) => (
         <section>
           <h2>{m.label}</h2>
           <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} stack at="sheet" />
@@ -63,8 +78,6 @@ const github = "https://github.com/saadshahd/moo.md";
 </div>
 
 <script>
-  // A menu opens under its button. Popovers sit in the top layer, so they
-  // are placed in viewport units; the bar never scrolls, so the place holds.
   for (const menu of document.querySelectorAll<HTMLElement>(".bar .menu")) {
     const button = document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`)!;
     menu.addEventListener("beforetoggle", (e) => {
@@ -72,7 +85,6 @@ const github = "https://github.com/saadshahd/moo.md";
       const r = button.getBoundingClientRect();
       menu.style.left = `${Math.round(r.left)}px`;
     });
-    // A menu wider than the room right of its button moves left to fit.
     menu.addEventListener("toggle", (e) => {
       if ((e as ToggleEvent).newState !== "open") return;
       const over = menu.getBoundingClientRect().right - (innerWidth - 16);
@@ -83,53 +95,113 @@ const github = "https://github.com/saadshahd/moo.md";
 
 <style>
   .bar {
-    display: flex; align-items: center; gap: 1rem; height: 100%;
+    display: flex; align-items: center; gap: 0.75rem; height: 100%;
     max-width: var(--sl-content-width); margin-inline: auto;
   }
-  .home { display: inline-flex; align-items: center; margin-inline-end: 0.5rem; color: var(--sl-color-white); text-decoration: none; }
-  .bar > nav { display: flex; align-items: center; gap: 0.25rem; }
-  .end { margin-inline-start: auto; display: flex; align-items: center; gap: 0.875rem; }
+  .home {
+    display: inline-flex; align-items: center; color: var(--moo-ink); text-decoration: none;
+  }
+  .bar-div {
+    width: 1px; height: 1rem; background: rgb(26 25 23 / 0.14); margin-inline: 0.25rem; flex: none;
+  }
+  .bar > nav { display: flex; align-items: center; gap: 0.15rem; }
+  .end { margin-inline-start: auto; display: flex; align-items: center; gap: 0.5rem; }
 
-  /* A menu is a plain word in ink. It shows a tone only on hover, and the
-     surface's tone while its panel is open. */
+  /* Restrained editorial nav links: hairline active state, never puffy white ovals */
   .menu-btn {
-    display: inline-flex; align-items: center; gap: 0.4rem; height: 2rem; padding: 0 0.75rem;
-    font: 500 0.9375rem / 1 var(--__sl-font); color: var(--moo-ink);
-    background: none; border: 0; border-radius: var(--moo-pill); cursor: pointer;
-    transition: background-color 120ms ease-out;
+    position: relative;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    height: var(--moo-bar-item); padding: 0 0.65rem;
+    font: 500 0.875rem / 1 var(--__sl-font); letter-spacing: -0.005em;
+    color: var(--sl-color-gray-2);
+    background: transparent; border: 0; border-radius: 0.4rem;
+    cursor: pointer; text-decoration: none;
+    transition: color 120ms ease-out, background-color 120ms ease-out;
   }
-  .menu-btn:hover { background: var(--moo-paper); }
-  .menu-btn:has(+ .menu:popover-open) { background: var(--moo-surface); }
+  .menu-btn:hover {
+    color: var(--moo-ink);
+    background: rgb(26 25 23 / 0.045);
+  }
+  .menu-btn[aria-current="page"],
+  .menu-btn[aria-current="true"] {
+    color: var(--moo-ink);
+    font-weight: 600;
+  }
+  .menu-btn[aria-current="page"]::after,
+  .menu-btn[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: calc(-1 * var(--moo-bar-pad));
+    height: 2px;
+    background: var(--moo-accent);
+    border-radius: 1px;
+  }
+  .menu-btn:has(+ .menu:popover-open) {
+    color: var(--moo-ink);
+    background: rgb(26 25 23 / 0.06);
+  }
+  .menu-btn .chev {
+    color: var(--sl-color-gray-3);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 120ms ease-out;
+  }
+  .menu-btn:hover .chev { color: var(--moo-ink); }
+  .menu-btn:has(+ .menu:popover-open) .chev { transform: rotate(180deg); color: var(--moo-ink); }
 
+  /* Unified right-side toolbar: exact 2rem height & 0.45rem corner family */
   .gh, .sheet-btn {
-    display: inline-flex; align-items: center; justify-content: center; color: var(--sl-color-gray-2);
-    background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; transition: color 120ms ease-out, background-color 120ms ease-out;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--moo-bar-item); height: var(--moo-bar-item);
+    border-radius: 0.45rem; color: var(--sl-color-gray-2);
+    background: transparent; border: 0; padding: 0; cursor: pointer; text-decoration: none;
+    transition: color 120ms ease-out, background-color 120ms ease-out;
   }
-  .gh:hover, .sheet-btn:hover { color: var(--moo-ink); }
-  .install { height: var(--moo-bar-item); padding: 0 1.1rem; font-size: var(--sl-text-sm); }
-  .sheet-btn { width: var(--moo-bar-item); height: var(--moo-bar-item); border-radius: var(--moo-pill); }
+  .gh:hover, .sheet-btn:hover { color: var(--moo-ink); background: rgb(26 25 23 / 0.055); }
+
+  .install-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: var(--moo-bar-item); padding: 0 0.85rem;
+    border-radius: 0.45rem;
+    background: var(--moo-accent); color: var(--moo-on-accent);
+    font: 600 0.8125rem / 1 var(--__sl-font); letter-spacing: -0.005em;
+    text-decoration: none;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+  }
+  .install-btn:hover { background: var(--sl-color-accent-high); color: var(--moo-on-accent); }
+  .install-btn:active { transform: translateY(1px); }
+  .install-btn[aria-current="page"] { background: var(--moo-ink); color: var(--moo-paper); }
+
   .sheet-btn .close { display: none; }
-  .bar:has(.sheet:popover-open) .sheet-btn { background: var(--moo-surface); color: var(--moo-ink); }
+  .bar:has(.sheet:popover-open) .sheet-btn { background: rgb(26 25 23 / 0.08); color: var(--moo-ink); }
   .bar:has(.sheet:popover-open) .sheet-btn .open { display: none; }
   .bar:has(.sheet:popover-open) .sheet-btn .close { display: block; }
 
-  /* Panels float, so they alone carry a shadow. */
-  .menu, .sheet { margin: 0; border: 0; background: var(--moo-surface); color: var(--moo-ink); }
+  .menu, .sheet { margin: 0; background: var(--moo-paper); color: var(--moo-ink); }
   .menu {
-    position: fixed; top: calc(var(--sl-nav-height) - 0.125rem); padding: var(--moo-menu-pad);
-    border-radius: var(--moo-menu-radius); box-shadow: var(--sl-shadow-md);
-    /* As wide as its longest line, so none wraps. */
+    position: fixed; top: calc(var(--sl-nav-height) + 0.25rem); padding: var(--moo-menu-pad);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    box-shadow: 0 12px 32px rgb(20 19 17 / 0.1), 0 2px 6px rgb(20 19 17 / 0.04);
     width: max-content; max-width: calc(100vw - 2rem);
   }
-  /* On a phone, one sheet from the bar to the foot of the screen. */
-  .sheet { position: fixed; inset: var(--sl-nav-height) 0 0 0; width: 100%; height: auto; max-height: none; overflow: auto; padding: 1.5rem 1rem; }
+  .sheet {
+    position: fixed; inset: var(--sl-nav-height) 0 0 0; width: 100%; height: auto; max-height: none;
+    overflow: auto; padding: 1.5rem 1rem; border: 0; border-top: 1px solid var(--sl-color-gray-5);
+  }
   .sheet section + section { margin-top: 1.75rem; }
-  .sheet h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 var(--moo-row-pad) 0.5rem; font: 600 1.375rem / 1.2 var(--moo-heading); letter-spacing: -0.02em; color: var(--moo-ink); }
+  .sheet h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 var(--moo-row-pad) 0.5rem; font: 600 1.25rem / 1.2 var(--moo-heading); letter-spacing: -0.02em; color: var(--moo-ink); }
+  .sheet-ref {
+    display: block; margin: 0 var(--moo-row-pad); padding: 0.7rem 0.9rem;
+    border-radius: 0.45rem; background: var(--moo-band); color: var(--moo-ink);
+    font: 600 0.9375rem / 1.25 var(--__sl-font); text-decoration: none;
+  }
+  .sheet-ref:hover { background: var(--sl-color-gray-5); }
   .sheet-gh { display: inline-block; margin: 1.75rem 0.75rem 0; color: var(--sl-color-gray-2); font: 400 var(--sl-text-base) / 1.4 var(--__sl-font); }
   .narrow { display: none; }
   @media (max-width: 50rem) {
     .bar { gap: 0.5rem; }
-    .end { gap: 0.5rem; }
+    .end { gap: 0.35rem; }
     .bar .wide { display: none; }
     .narrow { display: inline-flex; }
   }

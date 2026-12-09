@@ -3,11 +3,64 @@ title: /deepen
 move: raises the bar, not the scope
 description: "Your work is held to the bar a top expert in its field sets."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { deepenScene } from "../../../demo/scenes";
 
-<Demo
-  scene={deepenScene}
-  summary="Claude Code. With moo off, you say three rule branches conflict with main and ask Claude to resolve them, one subagent per branch, each in its own worktree. Claude starts three subagents and explains the conflict, and a second problem git won't flag: the rule count merges cleanly to the wrong number. As each subagent finishes, Claude checks its branch itself, then reports all three resolved in a table, and warns that they will conflict again as each lands. With moo on, you type /hope:deepen and the same words. A dialog asks how to resolve the rule count, and you pick derive it, and whether to merge or rebase, and you pick merge main in. The reply sets the bar a release engineer would: start from each branch's merge-tree, replace the hardcoded count with a test, and pass on green tests and no conflict. One gap stays open: the others clash again once one lands. It proposes starting the three subagents."
-/>
+<MoveRef id="moves/deepen">
+  <DemoDialog
+    slot="demo"
+    scene={deepenScene}
+    summary="Claude Code. With moo off, you say three rule branches conflict with main and ask Claude to resolve them, one subagent per branch, each in its own worktree. Claude starts three subagents and explains the conflict, and a second problem git won't flag: the rule count merges cleanly to the wrong number. As each subagent finishes, Claude checks its branch itself, then reports all three resolved in a table, and warns that they will conflict again as each lands. With moo on, you type /hope:deepen and the same words. A dialog asks how to resolve the rule count, and you pick derive it, and whether to merge or rebase, and you pick merge main in. The reply sets the bar a release engineer would: start from each branch's merge-tree, replace the hardcoded count with a test, and pass on green tests and no conflict. One gap stays open: the others clash again once one lands. It proposes starting the three subagents."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Your ask is clear, but lacks raw sources, expert methods, or an outside check.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The ask is rough (<code>intent</code>) or you want competing options (<code>consult</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the craft.** Grounds the ask in a real practice like SRE or investigative reporting.
+2. **Set practitioner bar.** Names raw sources, proven methods, an ambitious target, and an outside check.
+3. **Guard scope ruthlessly.** Cuts every idea adding deliverables; deeper work never means bigger scope.
+4. **Confirm costly upgrades.** Asks before adding time or spend, then returns the four-line bar.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:deepen Write a 1,500-word piece on why our city approved fewer apartments last year.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Anchors in housing journalism, cuts scope creep, and swaps press summaries for primary permit CSVs and a fact-check.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`Bar, as investigative journalism would set it:
+- start from: raw municipal permit CSV + planning-board minutes, not press releases
+- method: reconcile approved vs. withdrawn filings by parcel ID and delay stage
+- aim: isolate the single bottleneck accounting for >50% of the drop
+- right if: every count reproduces from the linked CSV and the planning clerk cannot dispute a row`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

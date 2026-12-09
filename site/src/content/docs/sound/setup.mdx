@@ -1,0 +1,55 @@
+---
+title: /setup
+move: installs evidence-cited code taste rules
+description: "Probes any codebase's stack, proposes cited taste rules, and installs confirmed rules and checks."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="sound/setup">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Any codebase needs evidence-cited rules in <code>.claude/sound/</code>, or its stack changed since installation.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Rules are already installed and current: use <code>sound:prime</code> before editing or <code>sound:review</code> before committing.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Probe verified facts.** Inspect manifests, real source use sites, linters, and git hooks in any codebase.
+2. **Cite every rule.** Propose rules only when a real source file proves the surface; explain every skip.
+3. **Confirm before writing.** Present facts, cited rules, dry-run lint checks, and hook wiring for your approval.
+4. **Install plain files.** Write `.claude/sound/` rules, wire checks and hooks, and roll back if lint breaks.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/sound:setup</code> (run inside a Next.js + Drizzle + Stripe webhook monorepo using oxlint and lefthook)</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Verifies active surfaces at source use sites, proposes cited rules with skip reasons, dry-runs checks, and asks confirmation.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Plain rule files in <code>.claude/sound/</code>, generated <code>.claude/sound/plugin.mjs</code> wired into oxlint with passing baseline lint, and confirmed pre-commit gates added to <code>lefthook.yml</code>.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

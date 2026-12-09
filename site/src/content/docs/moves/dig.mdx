@@ -1,0 +1,56 @@
+---
+title: /dig
+move: builds a model to gain insight
+description: "Builds the smallest working model on the real problem and keeps only tested claims."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="moves/dig">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Answers keep arriving without a why, and no source in reach explains it.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>A source holds it (<code>explain</code>), cases need a rule (<code>widen</code>), or language traps you (<code>shift</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Work real cases.** Uses the live failing problem so the model cannot dodge reality.
+2. **Build smallest model.** Creates a table, script, or diagram making the hard step obvious.
+3. **Predict before acting.** Writes down expected outcomes before running each step in the model.
+4. **Mine every snag.** Turns mismatches into either model fixes or testable discoveries about reality.
+5. **Keep proven claims.** Retains only novel claims verified outside the model, alongside disproved beliefs.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:dig The chorus harmonies clip only on bars 33–36 even though every individual vocal track peaks below -8 dBFS.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Builds a 4-bar gain-stage table, spots a +6 dB divergence on bar 33, and verifies reverb phase summing by flipping polarity.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Kept claim:</strong> Coherent low-mid reverb build on the held D4 pushes the vocal bus +4.2 dB above dry sum; verified by high-passing the reverb return at 180 Hz (bus peak drops from +1.1 to -3.4 dBFS). <strong>Disproved belief:</strong> track fader automation was not the cause.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

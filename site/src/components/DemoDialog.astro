@@ -1,0 +1,234 @@
+---
+// Opens an existing recorded <Demo> pair on demand inside a native modal
+// <dialog>. The demo stays mounted lazily on first open so reference pages
+// render instantly and never auto-play or hijack scrolling.
+import type { Pair } from "../demo/types";
+import Demo from "./Demo.astro";
+
+type Props = {
+  scene: Pair;
+  summary: string;
+  label?: string;
+  heading?: string;
+  note?: string;
+  variant?: "inline" | "card";
+  triggerId?: string;
+};
+
+const {
+  scene,
+  summary,
+  label = "Watch recorded session",
+  heading,
+  note = "Side-by-side Claude Code recording: moo off vs moo on.",
+  variant = "inline",
+  triggerId,
+} = Astro.props;
+const { entry } = Astro.locals.starlightRoute;
+const modalTitle = heading ?? `${entry.data.title} · recorded session`;
+const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ?? "main"}`;
+---
+
+<div class:list={["demo-trigger-wrap", `variant-${variant}`, "not-content"]} data-demo-dialog-wrap>
+  {variant === "card" ? (
+    <div class="demo-card">
+      <div class="demo-card-copy">
+        <p class="demo-card-eyebrow">Recorded session · moo off vs moo on</p>
+        <p class="demo-card-note">{note}</p>
+      </div>
+      <button
+        type="button"
+        id={triggerId}
+        class="demo-open-btn primary"
+        data-demo-open={uid}
+        aria-haspopup="dialog"
+        aria-controls={uid}
+      >
+        <span class="play-icon" aria-hidden="true">▶</span>
+        <span>{label}</span>
+      </button>
+    </div>
+  ) : (
+    <button
+      type="button"
+      id={triggerId}
+      class="demo-open-btn"
+      data-demo-open={uid}
+      aria-haspopup="dialog"
+      aria-controls={uid}
+    >
+      <span class="play-icon" aria-hidden="true">▶</span>
+      <span>{label}</span>
+      <span class="demo-pill-sub">moo off vs on</span>
+    </button>
+  )}
+
+  <dialog id={uid} class="demo-dialog" aria-labelledby={`${uid}-title`}>
+    <div class="demo-dialog-head">
+      <div class="demo-dialog-titles">
+        <h2 id={`${uid}-title`}>{modalTitle}</h2>
+        <p class="demo-dialog-sub">{note}</p>
+      </div>
+      <button type="button" class="demo-close-btn" data-demo-close aria-label="Close recorded session">
+        Close <kbd>Esc</kbd>
+      </button>
+    </div>
+    <div class="demo-dialog-stage">
+      <Demo scene={scene} summary={summary} modal />
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { mount } from "../demo/player";
+
+  const mounted = new WeakSet<HTMLElement>();
+
+  for (const wrap of document.querySelectorAll<HTMLElement>("[data-demo-dialog-wrap]")) {
+    const openBtn = wrap.querySelector<HTMLButtonElement>("[data-demo-open]");
+    const dialog = wrap.querySelector<HTMLDialogElement>("dialog.demo-dialog");
+    const closeBtn = wrap.querySelector<HTMLButtonElement>("[data-demo-close]");
+    const demoRoot = wrap.querySelector<HTMLElement>("[data-demo]");
+    if (!openBtn || !dialog || !demoRoot) continue;
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      // Mount lazily on first open once the dialog has layout dimensions.
+      requestAnimationFrame(() => {
+        if (!mounted.has(demoRoot)) {
+          mounted.add(demoRoot);
+          mount(demoRoot);
+        } else {
+          demoRoot.dispatchEvent(new CustomEvent("moo:open"));
+        }
+      });
+    };
+
+    const close = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    openBtn.addEventListener("click", open);
+    closeBtn?.addEventListener("click", close);
+
+    // Click on backdrop closes the modal.
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) close();
+    });
+
+    dialog.addEventListener("close", () => {
+      if (mounted.has(demoRoot)) {
+        demoRoot.dispatchEvent(new CustomEvent("moo:close"));
+      }
+    });
+  }
+</script>
+
+<style>
+  .demo-trigger-wrap { display: inline-flex; align-items: center; max-width: 100%; }
+  .demo-trigger-wrap.variant-card { display: block; width: 100%; }
+
+  .demo-open-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    height: 2.25rem; padding: 0 0.9rem; max-width: 100%;
+    border: 1px solid var(--sl-color-gray-5); border-radius: var(--moo-radius);
+    background: var(--moo-surface); color: var(--moo-ink);
+    font: 600 0.8125rem / 1 var(--__sl-font); cursor: pointer;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+  }
+  .demo-open-btn:hover { background: var(--moo-band); border-color: var(--sl-color-gray-4); }
+  .demo-open-btn:active { transform: translateY(1px); }
+  .demo-open-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .demo-open-btn .play-icon {
+    display: inline-grid; place-items: center;
+    width: 1.25rem; height: 1.25rem; border-radius: var(--moo-pill);
+    background: var(--moo-accent); color: var(--moo-on-accent);
+    font-size: 0.5625rem; padding-left: 1px;
+  }
+  .demo-open-btn .demo-pill-sub {
+    font: 400 0.75rem / 1 var(--__sl-font-mono); color: var(--sl-color-gray-3);
+    padding-left: 0.35rem; border-left: 1px solid var(--sl-color-gray-5);
+  }
+  .demo-open-btn.primary {
+    height: 2.5rem; padding: 0 1.2rem;
+    border-color: var(--moo-accent); background: var(--moo-accent); color: var(--moo-on-accent);
+  }
+  .demo-open-btn.primary:hover { background: var(--sl-color-accent-high); border-color: var(--sl-color-accent-high); }
+  .demo-open-btn.primary .play-icon { background: var(--moo-on-accent); color: var(--moo-accent); }
+
+  .demo-card {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
+    padding: 1.1rem 1.35rem; border-radius: var(--moo-radius);
+    background: var(--moo-ink); color: var(--moo-paper); border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .demo-card-copy { display: grid; gap: 0.25rem; }
+  .demo-card-eyebrow {
+    margin: 0; font: 600 0.72rem / 1.2 var(--__sl-font-mono);
+    text-transform: uppercase; letter-spacing: 0.05em; color: #67c587;
+  }
+  .demo-card-note { margin: 0; font: 400 var(--sl-text-sm) / 1.45 var(--__sl-font); color: #c7c3ba; max-width: 58ch; }
+
+  .demo-dialog {
+    --moo-step: 0.6875rem;
+    --moo-demo-h: calc(min(92dvh, 54rem) - 8.5rem);
+    width: min(96vw, 114rem);
+    max-width: min(96vw, 114rem);
+    max-height: 94dvh;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0.85rem;
+    background: var(--moo-paper);
+    color: var(--moo-ink);
+    box-shadow: 0 24px 64px rgb(20 19 17 / 0.34), 0 2px 8px rgb(20 19 17 / 0.14);
+    overflow: hidden;
+  }
+  .demo-dialog[open] { display: flex; flex-direction: column; }
+  .demo-dialog::backdrop {
+    background: rgb(22 20 17 / 0.56);
+    backdrop-filter: blur(3px);
+  }
+
+  .demo-dialog-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: var(--moo-band);
+    flex: none;
+  }
+  .demo-dialog-titles { min-width: 0; }
+  .demo-dialog-head h2 {
+    margin: 0; font: 600 1rem / 1.2 var(--moo-heading); letter-spacing: -0.015em; color: var(--moo-ink);
+  }
+  .demo-dialog-sub {
+    margin: 0.15rem 0 0; font: 400 0.8125rem / 1.3 var(--__sl-font); color: var(--sl-color-gray-3);
+  }
+  .demo-close-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    height: 2rem; padding: 0 0.75rem;
+    border: 0; border-radius: var(--moo-pill);
+    background: var(--moo-paper); color: var(--moo-ink);
+    font: 600 0.8125rem / 1 var(--__sl-font); cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+  .demo-close-btn:hover { background: var(--moo-surface); }
+  .demo-close-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .demo-close-btn kbd {
+    font: 400 0.6875rem / 1 var(--__sl-font-mono); color: var(--sl-color-gray-3);
+    background: var(--moo-band); padding: 0.15rem 0.35rem; border-radius: 0.25rem;
+  }
+
+  .demo-dialog-stage {
+    flex: 1; min-height: 0; overflow: auto;
+    padding: 1.35rem 1.25rem 1.1rem;
+    container-type: inline-size;
+  }
+
+  @media (max-width: 40rem) {
+    .demo-open-btn .demo-pill-sub { display: none; }
+    .demo-dialog { width: 98vw; max-width: 98vw; max-height: 96dvh; --moo-demo-h: calc(92dvh - 8.5rem); }
+    .demo-dialog-head { padding: 0.7rem 0.9rem; }
+    .demo-dialog-sub { display: none; }
+    .demo-dialog-stage { padding: 0.6rem 0.6rem 0.85rem; }
+  }
+</style>

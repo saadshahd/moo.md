@@ -1,0 +1,346 @@
+---
+// Ramda-style tabular reference index across hope, hold, hunch, and optional
+// code-specific sound.
+// Single filter lives in MoveSidebar (zero duplicate search bar or "/" conflict).
+import { href } from "../link";
+import { MOVES, PLUGIN_INFO, type MoveMeta, type PluginId } from "../move-registry";
+import MoveSidebar from "./MoveSidebar.astro";
+
+type IndexGroup = {
+  plugin: PluginId;
+  heading: string;
+  items: MoveMeta[];
+};
+
+const groups: IndexGroup[] = [];
+for (const m of MOVES) {
+  const key = `${m.plugin}::${m.group}`;
+  let g = groups.find((x) => `${x.plugin}::${x.heading}` === key);
+  if (!g) {
+    g = { plugin: m.plugin, heading: m.group, items: [] };
+    groups.push(g);
+  }
+  g.items.push(m);
+}
+---
+
+<div class="ref-shell">
+  <MoveSidebar />
+
+  <section class="idx-main not-content" data-ref-index>
+    <header class="idx-head">
+      <div class="idx-head-top">
+        <h1 id="_top">Move Reference</h1>
+        <div class="idx-head-controls">
+          <label class="idx-demo-toggle">
+            <input type="checkbox" data-index-demo-only />
+            <span>Has demo</span>
+          </label>
+        </div>
+      </div>
+      <p class="idx-lede">
+        Composable moves across <strong>hope</strong>, <strong>hold</strong>, <strong>hunch</strong>, and optional code-specific <strong>sound</strong>. Press <kbd>/</kbd> to filter.
+      </p>
+    </header>
+
+    <div class="idx-groups">
+      {groups.map((g) => {
+        const info = PLUGIN_INFO[g.plugin];
+        return (
+          <section class="idx-group" data-index-group data-plugin={g.plugin}>
+            <div class="idx-group-head">
+              <h2 class="idx-group-title">
+                <span class:list={["idx-plugin-badge", `p-${g.plugin}`]}>{g.plugin}</span>
+                <span>{g.heading}</span>
+              </h2>
+              {info.badge && <span class="idx-group-note">{info.badge}</span>}
+            </div>
+
+            <div class="idx-table" role="list">
+              {g.items.map((m) => {
+                const hay = `${m.slug} ${m.plugin} ${m.group} ${m.signature} ${m.summary} ${m.whenShort} ${m.claudeInvoke} ${m.fileCopyInvoke} ${m.trigger}`.toLowerCase();
+                return (
+                  <a
+                    class="idx-row"
+                    role="listitem"
+                    href={href(m.id)}
+                    data-index-row
+                    data-plugin={m.plugin}
+                    data-has-demo={m.hasDemo ? "true" : "false"}
+                    data-search={hay}
+                  >
+                    <span class="idx-col-name">
+                      <span class="idx-name">{m.slug}</span>
+                    </span>
+                    <span class="idx-col-main">
+                      <code class="idx-sig">{m.signature}</code>
+                      <span class="idx-desc">{m.summary}</span>
+                    </span>
+                    <span class="idx-col-meta">
+                      {m.hasDemo && <span class="idx-tag demo">▶ demo</span>}
+                      {m.trigger === "user-only" && <span class="idx-tag user-only">user</span>}
+                      <code class="idx-cmd">{m.claudeInvoke}</code>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      <p class="idx-empty" data-index-empty hidden>
+        No moves match that filter. Clear the filter or switch plugin in the sidebar.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-ref-index]")) {
+    const demoOnly = root.querySelector<HTMLInputElement>("[data-index-demo-only]");
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-index-row]")];
+    const groups = [...root.querySelectorAll<HTMLElement>("[data-index-group]")];
+    const empty = root.querySelector<HTMLElement>("[data-index-empty]");
+
+    let activePlugin = "all";
+    let activeQuery = "";
+
+    const apply = () => {
+      const tokens = activeQuery ? activeQuery.split(/\s+/) : [];
+      const wantDemo = Boolean(demoOnly?.checked);
+      let shown = 0;
+
+      for (const row of rows) {
+        const pluginOk = activePlugin === "all" || row.dataset.plugin === activePlugin;
+        const demoOk = !wantDemo || row.dataset.hasDemo === "true";
+        const hay = row.dataset.search ?? "";
+        const textOk = tokens.every((t) => hay.includes(t));
+        const show = pluginOk && demoOk && textOk;
+        row.hidden = !show;
+        if (show) shown++;
+      }
+
+      for (const g of groups) {
+        g.hidden = g.querySelector("[data-index-row]:not([hidden])") === null;
+      }
+
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    window.addEventListener("moo:ref-filter", (e) => {
+      const detail = (e as CustomEvent<{ query: string; plugin: string }>).detail;
+      activeQuery = detail?.query ?? "";
+      activePlugin = detail?.plugin ?? "all";
+      apply();
+    });
+
+    demoOnly?.addEventListener("change", apply);
+  }
+</script>
+
+<style>
+  .ref-shell {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+  }
+
+  .idx-main {
+    min-width: 0;
+    padding: 2rem 0 4.5rem 2.75rem;
+  }
+
+  .idx-head {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .idx-head-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+  .idx-head h1 {
+    margin: 0;
+    font: 600 clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem) / 1.1 var(--moo-heading);
+    letter-spacing: -0.03em;
+    color: var(--moo-ink);
+  }
+  .idx-head-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .idx-demo-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.8125rem / 1 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .idx-demo-toggle input {
+    accent-color: var(--moo-accent);
+    width: 0.9rem;
+    height: 0.9rem;
+    cursor: pointer;
+  }
+  .idx-lede {
+    margin: 0.55rem 0 0;
+    max-width: 68ch;
+    font: 400 0.96875rem / 1.5 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+  }
+  .idx-lede kbd {
+    font: 500 0.75rem / 1 var(--__sl-font-mono);
+    background: var(--moo-band);
+    color: var(--moo-ink);
+    padding: 0.12rem 0.36rem;
+    border-radius: 0.25rem;
+  }
+
+  .idx-groups {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .idx-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+  .idx-group-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 600 0.95rem / 1.2 var(--moo-heading);
+    letter-spacing: -0.01em;
+    color: var(--moo-ink);
+  }
+  .idx-plugin-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 1.3rem;
+    padding: 0 0.5rem;
+    border-radius: 0.35rem;
+    font: 600 0.7rem / 1 var(--__sl-font-mono);
+  }
+  .idx-plugin-badge.p-hope { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); }
+  .idx-plugin-badge.p-hold { background: var(--moo-band); color: var(--moo-ink); }
+  .idx-plugin-badge.p-hunch { background: #f3e4c7; color: #704400; }
+  .idx-plugin-badge.p-sound { background: #dde5f3; color: #203b6e; }
+  .idx-group-note {
+    font: 500 0.72rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-3);
+  }
+
+  .idx-table {
+    border-top: 1px solid var(--sl-color-gray-5);
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    background: transparent;
+  }
+
+  /* Strict 3-column grid: zero x-jitter across all rows. */
+  .idx-row {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) 13.5rem;
+    gap: 0 1.25rem;
+    align-items: baseline;
+    padding: 0.78rem 0.65rem;
+    color: var(--moo-ink);
+    text-decoration: none;
+    border-top: 1px solid var(--moo-band);
+    transition: background-color 110ms ease-out;
+  }
+  .idx-row:first-child { border-top: 0; }
+  .idx-row:hover { background: var(--moo-band); }
+  .idx-row:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
+
+  .idx-col-name {
+    min-width: 0;
+  }
+  .idx-name {
+    font: 600 0.9375rem / 1.3 var(--__sl-font-mono);
+    color: var(--moo-ink);
+  }
+
+  .idx-col-main {
+    min-width: 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .idx-sig {
+    font: 500 0.8125rem / 1.35 var(--__sl-font-mono);
+    color: var(--moo-accent);
+    background: none;
+    padding: 0;
+  }
+  .idx-desc {
+    font: 400 0.85rem / 1.45 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+  }
+
+  .idx-col-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .idx-tag {
+    font: 500 0.6875rem / 1 var(--__sl-font-mono);
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.3rem;
+  }
+  .idx-tag.demo {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .idx-tag.user-only {
+    background: var(--moo-band);
+    color: var(--sl-color-gray-2);
+  }
+  .idx-cmd {
+    font: 400 0.76rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-3);
+    background: var(--moo-paper);
+    border: 1px solid var(--moo-band);
+    padding: 0.2rem 0.42rem;
+    border-radius: 0.3rem;
+  }
+
+  .idx-empty {
+    margin: 1rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--moo-radius);
+    background: var(--moo-surface);
+    color: var(--sl-color-gray-2);
+  }
+
+  @media (max-width: 62rem) {
+    .ref-shell { grid-template-columns: minmax(0, 1fr); }
+    .idx-main { padding: 0 0 3.5rem; }
+  }
+  @media (max-width: 50rem) {
+    .idx-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "name meta"
+        "main main";
+      gap: 0.35rem 0.75rem;
+      padding: 0.85rem 0.9rem;
+    }
+    .idx-col-name { grid-area: name; }
+    .idx-col-meta { grid-area: meta; }
+    .idx-col-main { grid-area: main; }
+  }
+</style>

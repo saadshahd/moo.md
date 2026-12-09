@@ -1,0 +1,55 @@
+---
+title: /toy
+move: interactive world you drive
+description: "Builds a focused interactive world where you predict, step, and scrub internals live."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hold/toy">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Reading about a behavior has not clicked, so you need to drive it until predictions land.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You lack what the thing is (<code>hold:grasp</code>), or you need a polished demo shipped to end users.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Isolate one behavior.** Keep only controls predictions need, using the real engine or `approximate` data.
+2. **Match the control.** Pick a stepper, command center, direct manipulation, or live sliders for the gap.
+3. **Predict before pressing.** Place a prediction slot beside each control and compare guess against outcome without scores.
+4. **Open and step back.** Write one standalone HTML file outside the repo and name any approximations.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hold:toy I keep mis-dialing attack and release on my drum bus compressor; reading articles hasn't clicked.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Builds one HTML page with a kick-and-snare transient, live compressor sliders, gain-reduction overlay, and a prediction prompt.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Opens <code>/tmp/2026-12-09-compressor-envelope.html</code> (labeled approximate: pure feed-forward envelope, no analog saturation). You scrub attack from 1 ms to 30 ms until predicting transient snap feels obvious.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

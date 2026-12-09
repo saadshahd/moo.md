@@ -1,0 +1,60 @@
+---
+title: /complain
+move: surfaces unspoken agent friction
+description: "Surfaces decisions, wasted effort, or tool friction the agent kept to itself."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hunch/complain">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>The agent holds unspoken friction, wasted effort, or a better route it has not shared.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You already discussed the issue, or want automated cross-session fixes on a branch (<code>hunch:smooth</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Use the agent's standard.** Surface genuine session friction instead of what sounds polite.
+2. **Never repeat points.** Drop anything already said in chat or emitted in an earlier card.
+3. **Stay action-first.** Format each item as `<problem> -> <what I would do>`, holding long rationale back.
+4. **Emit a trailing card.** Append a `card` JSON block so `hunch` captures suggestions without interrupting work.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hunch:complain Anything you saw during this migration that you'd change?</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Scans recent tool calls and dead ends, drops discussed items, and emits two action-first lines in a card.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`\`\`\`card
+{"suggestions":[
+  "Every test run rebuilt the Docker image from scratch (45s each) -> mount dist/ in docker-compose.test.yml",
+  "README still names the old staging host -> update docs/ops.md so new sessions stop probing dead DNS"
+]}
+\`\`\``}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

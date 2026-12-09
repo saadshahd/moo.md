@@ -1,32 +1,33 @@
 ---
 title: hold
-move: comprehension at your pace
-description: "You can say how it works with the agent out of the room."
+move: own the work at your pace
+description: "Own the work at your pace: you can say how it works with the agent out of the room."
 tableOfContents: false
-band: pile
 ---
 import Copy from "../../../components/Copy.astro";
 import { OUTPUT_STYLE_COMMAND, RELOAD_PLUGINS, pluginInstall, skillFiles } from "../../../install";
 import { href } from "../../../link";
 
-hold takes something that already exists and hands you a thing to work through at your own speed.
+`hold` takes something that already exists (code, a paper, a system, a mix chain, a policy) and builds a self-contained artifact so you own the work at your own pace. Domain-agnostic.
 
 ## Skills
 
-| Command | What it does |
-| --- | --- |
-| `/hold:learn` | finds what you still lack and runs the skill that fits |
-| `/hold:grasp` | builds a walkthrough you work through until you pass a quiz on it |
-| `/hold:toy` | builds a world you drive until a behavior feels obvious |
-| `/hold:land` | builds a stepped deck that leaves an audience holding one thing |
+| Command | Signature | What it does |
+| --- | --- | --- |
+| <a href={href("hold/learn")}><code>/hold:learn</code></a> | `learning gap -> routed comprehension format` | finds what you still lack and runs the skill that fits |
+| <a href={href("hold/grasp")}><code>/hold:grasp</code></a> | `subject -> literate walkthrough + self-check quiz` | builds a walkthrough you work through until you pass a quiz on it |
+| <a href={href("hold/toy")}><code>/hold:toy</code></a> | `behavior -> interactive world you drive` | builds a world you drive until a behavior feels obvious |
+| <a href={href("hold/land")}><code>/hold:land</code></a> | `material + audience -> stepped visual deck` | builds a stepped deck that leaves an audience holding one thing |
+
+Browse all moves in the <a href={`${href("reference")}?plugin=hold`}>filterable reference</a>.
 
 ## What else it ships
 
-- The `hold:Plain` output style keeps replies short and puts the next action first.
+- The `hold:Plain` output style keeps replies short and plain, putting the next action first.
 
 ## Install
 
-<a href={href("install")}>Install</a> sets up hope, hold and hunch together. To add hold alone, in a terminal:
+<a href={href("install")}>Install</a> sets up `hope`, `hold` and `hunch` together. To add `hold` alone, in a terminal:
 
 <Copy command={pluginInstall("hold")} />
 
@@ -35,6 +36,6 @@ Then, in Claude Code:
 <Copy command={RELOAD_PLUGINS} />
 <Copy command={OUTPUT_STYLE_COMMAND} />
 
-For other agents, copy the skill files. Take every hold skill: `learn` calls the others by name.
+For other agents, copy the skill files. Take every `hold` skill: `learn` calls the others by name.
 
 <Copy command={skillFiles("hold")} />

@@ -1,11 +1,17 @@
 ---
-// Every page, one list per menu group side by side (menus.ts), for a page that
-// has lost its reader: the 404.
+// Every page, one list per menu group side by side (menus.ts), plus a link
+// to the filterable reference, for a page that has lost its
+// reader: the 404.
 import MenuItems from "./MenuItems.astro";
+import { href } from "../link";
 import { siteMenus } from "../menus";
 
 const menus = await siteMenus();
 ---
+
+<p class="not-content" style="margin: 0 0 1.5rem;">
+  <a class="moo-action" href={href("reference")}>Open filterable reference</a>
+</p>
 
 <div class="ways not-content">
   {menus.map((m) => (

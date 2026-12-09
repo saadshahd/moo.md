@@ -15,6 +15,10 @@ export const collections = {
         // A part page with a top band: the motion piece beside its title
         // (PageTitle.astro).
         band: z.enum(["pile"]).optional(),
+        // A Ramda-style reference page (MoveShell / ReferenceIndex): suppresses
+        // Starlight's full-width top banner so the two-column reference layout
+        // opens directly under the top bar with its own h1.
+        refPage: z.boolean().optional(),
       }),
     }),
   }),

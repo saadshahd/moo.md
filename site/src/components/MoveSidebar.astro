@@ -1,0 +1,449 @@
+---
+// Ramda-style flush full-height sticky move sidebar. Single "/" filter and
+// plugin switcher for all moves across hope, hold, hunch, and sound.
+// Dispatches "moo:ref-filter" so /reference/ filters in lockstep without a
+// duplicate search bar.
+import { href } from "../link";
+import { MOVES, type MoveMeta, type PluginId } from "../move-registry";
+
+type Props = {
+  currentId?: string;
+};
+
+const { currentId } = Astro.props;
+
+type SidebarGroup = {
+  plugin: PluginId;
+  heading: string;
+  items: MoveMeta[];
+};
+
+const groups: SidebarGroup[] = [];
+for (const m of MOVES) {
+  const key = `${m.plugin}::${m.group}`;
+  let g = groups.find((x) => `${x.plugin}::${x.heading}` === key);
+  if (!g) {
+    g = { plugin: m.plugin, heading: m.group, items: [] };
+    groups.push(g);
+  }
+  g.items.push(m);
+}
+
+const plugins: { id: "all" | PluginId; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "hope", label: "hope" },
+  { id: "hold", label: "hold" },
+  { id: "hunch", label: "hunch" },
+  { id: "sound", label: "sound" },
+];
+
+const refHref = href("reference");
+const here = Astro.url.pathname;
+---
+
+<aside class="ref-sidebar not-content" aria-label="Move reference index" data-ref-sidebar>
+  <details class="ref-sidebar-disclosure" open>
+    <summary class="ref-sidebar-summary">
+      <span>All moves</span>
+      <span class="ref-summary-hint">Filter &amp; jump</span>
+    </summary>
+
+    <div class="ref-sidebar-body">
+      <div class="ref-sidebar-controls">
+        <label class="ref-search-wrap">
+          <span class="vh">Filter moves by name, plugin, or situation</span>
+          <input
+            type="search"
+            class="ref-search"
+            placeholder="Filter moves…"
+            autocomplete="off"
+            spellcheck="false"
+            data-sidebar-search
+          />
+          <kbd class="ref-slash" aria-hidden="true">/</kbd>
+        </label>
+
+        <div class="ref-plugin-tabs" role="group" aria-label="Filter by plugin">
+          {plugins.map((p) => (
+            <button
+              type="button"
+              class="ref-plugin-btn"
+              data-sidebar-plugin={p.id}
+              aria-pressed={p.id === "all" ? "true" : "false"}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <a class="ref-index-link" href={refHref} aria-current={here === refHref ? "page" : undefined}>
+        <span>All moves</span>
+      </a>
+
+      <nav class="ref-list" aria-label="Moves">
+        {groups.map((g) => (
+          <section class="ref-group" data-sidebar-group data-plugin={g.plugin}>
+            <div class="ref-group-head">
+              <span class:list={["ref-plugin-dot", `p-${g.plugin}`]} aria-hidden="true"></span>
+              <span>{g.plugin === "hope" ? g.heading : `${g.plugin} · ${g.heading}`}</span>
+            </div>
+            <ul>
+              {g.items.map((m) => {
+                const searchBlob = `${m.slug} ${m.plugin} ${m.group} ${m.signature} ${m.summary} ${m.whenShort} ${m.claudeInvoke}`.toLowerCase();
+                return (
+                  <li
+                    data-sidebar-item
+                    data-plugin={m.plugin}
+                    data-search={searchBlob}
+                  >
+                    <a
+                      href={href(m.id)}
+                      aria-current={currentId === m.id ? "page" : undefined}
+                      title={`${m.claudeInvoke}: ${m.signature}`}
+                    >
+                      <span class="ref-item-name">{m.slug}</span>
+                      <span class="ref-item-meta">
+                        {m.hasDemo && <span class="ref-demo-dot" title="Includes recorded demo" aria-label="demo">▶</span>}
+                        <span class:list={["ref-item-plugin", `p-${m.plugin}`]}>{m.plugin}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        <p class="ref-empty" data-sidebar-empty hidden>No moves match.</p>
+      </nav>
+    </div>
+  </details>
+</aside>
+
+<script>
+  for (const sidebar of document.querySelectorAll<HTMLElement>("[data-ref-sidebar]")) {
+    const disclosure = sidebar.querySelector<HTMLDetailsElement>(".ref-sidebar-disclosure");
+    const input = sidebar.querySelector<HTMLInputElement>("[data-sidebar-search]");
+    const pluginBtns = [...sidebar.querySelectorAll<HTMLButtonElement>("[data-sidebar-plugin]")];
+    const items = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-item]")];
+    const groups = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-group]")];
+    const emptyEl = sidebar.querySelector<HTMLElement>("[data-sidebar-empty]");
+    if (!input) continue;
+
+    const mq = window.matchMedia("(max-width: 62rem)");
+    if (disclosure && mq.matches) disclosure.open = false;
+
+    let activePlugin = "all";
+
+    const apply = (emit = true) => {
+      const q = input.value.trim().toLowerCase();
+      const tokens = q ? q.split(/\s+/) : [];
+      let visible = 0;
+
+      for (const item of items) {
+        const pluginOk = activePlugin === "all" || item.dataset.plugin === activePlugin;
+        const hay = item.dataset.search ?? "";
+        const textOk = tokens.every((t) => hay.includes(t));
+        const show = pluginOk && textOk;
+        item.hidden = !show;
+        if (show) visible++;
+      }
+
+      for (const group of groups) {
+        const hasVisible = group.querySelector("[data-sidebar-item]:not([hidden])") !== null;
+        group.hidden = !hasVisible;
+      }
+
+      if (emptyEl) emptyEl.hidden = visible > 0;
+
+      if (emit) {
+        window.dispatchEvent(new CustomEvent("moo:ref-filter", { detail: { query: q, plugin: activePlugin } }));
+      }
+    };
+
+    // Hydrate ?plugin= and ?q= URL params on /reference/
+    const params = new URLSearchParams(window.location.search);
+    const pParam = params.get("plugin");
+    if (pParam && pluginBtns.some((b) => b.dataset.sidebarPlugin === pParam)) {
+      activePlugin = pParam;
+      for (const b of pluginBtns) b.setAttribute("aria-pressed", String(b.dataset.sidebarPlugin === activePlugin));
+    }
+    const qParam = params.get("q");
+    if (qParam) input.value = qParam;
+    if (pParam || qParam) {
+      queueMicrotask(() => apply(true));
+    }
+
+    input.addEventListener("input", () => apply(true));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        input.value = "";
+        apply(true);
+        input.blur();
+      } else if (e.key === "Enter") {
+        const first = sidebar.querySelector<HTMLAnchorElement>("[data-sidebar-item]:not([hidden]) a");
+        if (first) {
+          e.preventDefault();
+          window.location.href = first.href;
+        }
+      }
+    });
+
+    for (const btn of pluginBtns) {
+      btn.addEventListener("click", () => {
+        activePlugin = btn.dataset.sidebarPlugin ?? "all";
+        for (const b of pluginBtns) {
+          b.setAttribute("aria-pressed", String(b === btn));
+        }
+        apply(true);
+      });
+    }
+
+    // Single "/" shortcut owner across the entire reference experience.
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (document.activeElement as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      if (disclosure && !disclosure.open) disclosure.open = true;
+      input.focus();
+      input.select();
+    });
+
+    const current = sidebar.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (current && !mq.matches) {
+      current.scrollIntoView({ block: "nearest" });
+    }
+  }
+</script>
+
+<style>
+  .vh {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .ref-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    align-self: start;
+    height: calc(100dvh - var(--sl-nav-height));
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.25rem 0 0;
+    border-right: 1px solid var(--sl-color-gray-5);
+  }
+
+  .ref-sidebar-disclosure {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .ref-sidebar-summary {
+    display: none;
+    list-style: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 var(--sl-text-sm) / 1.2 var(--__sl-font);
+    color: var(--moo-ink);
+    padding: 0.7rem 0.9rem;
+  }
+  .ref-sidebar-summary::-webkit-details-marker { display: none; }
+  .ref-summary-hint {
+    font: 400 0.75rem / 1 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+  }
+
+  .ref-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .ref-sidebar-controls {
+    flex: none;
+    display: grid;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+
+  .ref-search-wrap {
+    position: relative;
+    display: block;
+  }
+  .ref-search {
+    width: 100%;
+    height: 2.125rem;
+    padding: 0 1.9rem 0 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--moo-radius);
+    background: var(--moo-surface);
+    color: var(--moo-ink);
+    font: 400 0.875rem / 1 var(--__sl-font);
+  }
+  .ref-search::placeholder { color: var(--sl-color-gray-4); }
+  .ref-search:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 1px; border-color: transparent; }
+  .ref-slash {
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font: 500 0.7rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-3);
+    background: var(--moo-band);
+    padding: 0.16rem 0.36rem;
+    border-radius: 0.25rem;
+    pointer-events: none;
+  }
+
+  .ref-plugin-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, auto));
+    gap: 0.2rem;
+  }
+  .ref-plugin-btn {
+    height: 1.65rem;
+    padding: 0 0.38rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font: 500 0.72rem / 1 var(--__sl-font-mono);
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 110ms ease-out, color 110ms ease-out;
+  }
+  .ref-plugin-btn:hover { background: var(--moo-band); color: var(--moo-ink); }
+  .ref-plugin-btn[aria-pressed="true"] { background: var(--moo-ink); color: var(--moo-paper); }
+  .ref-plugin-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 1px; }
+
+  .ref-index-link {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.55rem;
+    padding: 0.42rem 0.55rem;
+    border-radius: 0.375rem;
+    font: 600 0.8125rem / 1.2 var(--__sl-font);
+    color: var(--moo-ink);
+    text-decoration: none;
+    transition: background-color 110ms ease-out;
+  }
+  .ref-index-link:hover,
+  .ref-index-link[aria-current="page"] { background: var(--moo-band); }
+
+  /* Smooth bottom fade mask prevents any clipped half-line at the viewport edge. */
+  .ref-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 0.35rem;
+    padding: 0 0.25rem 2.75rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sl-color-gray-5) transparent;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+  }
+
+  .ref-group { margin-top: 0.85rem; }
+  .ref-group:first-child { margin-top: 0.25rem; }
+  .ref-group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.25rem;
+    padding: 0 0.55rem;
+    font: 600 0.6875rem / 1.2 var(--__sl-font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .ref-plugin-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    flex: none;
+  }
+  .ref-plugin-dot.p-hope { background: var(--moo-accent); }
+  .ref-plugin-dot.p-hold { background: var(--moo-ink); }
+  .ref-plugin-dot.p-hunch { background: var(--moo-off); }
+  .ref-plugin-dot.p-sound { background: #3b5998; }
+
+  .ref-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1px;
+  }
+  .ref-list li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.34rem 0.55rem;
+    border-radius: 0.375rem;
+    color: var(--moo-ink);
+    text-decoration: none;
+    font: 400 0.84375rem / 1.25 var(--__sl-font-mono);
+    transition: background-color 100ms ease-out;
+  }
+  .ref-list li a:hover { background: var(--moo-band); }
+  .ref-list li a[aria-current="page"] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-weight: 600;
+  }
+  .ref-list li a:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
+
+  .ref-item-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+  }
+  .ref-demo-dot {
+    font-size: 0.55rem;
+    color: var(--moo-accent);
+    opacity: 0.85;
+  }
+  .ref-item-plugin {
+    font: 400 0.6875rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-4);
+  }
+
+  .ref-empty {
+    margin: 1rem 0.55rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 62rem) {
+    .ref-sidebar {
+      position: static;
+      height: auto;
+      padding: 0;
+      margin: 1rem 0 1.25rem;
+      border-right: 0;
+      border: 1px solid var(--sl-color-gray-5);
+      border-radius: var(--moo-radius);
+      background: var(--moo-surface);
+    }
+    .ref-sidebar-summary { display: flex; }
+    .ref-sidebar-body {
+      padding: 0 0.85rem 0.85rem;
+      max-height: 22rem;
+    }
+    .ref-list {
+      padding-bottom: 1.5rem;
+    }
+  }
+</style>

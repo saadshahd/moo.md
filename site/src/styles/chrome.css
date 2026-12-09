@@ -3,10 +3,9 @@
    Colours and type come from identity.css. */
 :root,
 :root[data-theme] {
-  /* The bar is its tallest item, Install (TopBar.astro), with one padding
-     above and below: no row reserved for anything else. */
-  --moo-bar-item: 2.25rem;
-  --moo-bar-pad: 0.375rem;
+  /* Unified 32px toolbar controls inside a comfortable 52px header bar. */
+  --moo-bar-item: 2rem;
+  --moo-bar-pad: 0.625rem;
   --sl-nav-height: calc(var(--moo-bar-item) + 2 * var(--moo-bar-pad));
   /* One centred column: the bar's contents (TopBar.astro) and every page's
      title and content share its edges, between equal gutters. The bar's side
@@ -26,6 +25,7 @@
 /* Starlight's hairline under the bar is clear here, so it would only take a
    pixel off the bottom padding. */
 .header { border-bottom: 0; }
+:root:has(.ref-shell) .header { border-bottom: 1px solid var(--sl-color-gray-5); }
 
 /* The band: the bar and the first panel (another page's title; a demo
    page's holds only its hidden title) on one tone, the page below on paper.
@@ -38,34 +38,105 @@
    its own contained scroll. */
 html, body { overscroll-behavior: none; }
 
-/* ⌘K: a filled pill on wide screens, an icon on narrow ones. */
+/* ⌘K: matches the toolbar's exact 2rem height and 0.45rem corner radius. */
 site-search button[data-open-modal] {
-  height: 2rem;
-  border: 0;
-  border-radius: var(--moo-pill);
-  background: var(--moo-paper);
+  height: var(--moo-bar-item);
+  border: 1px solid rgb(26 25 23 / 0.11);
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 0.52);
   color: var(--sl-color-gray-3);
-  font-size: var(--sl-text-sm);
-  transition: background-color 120ms ease-out, color 120ms ease-out;
+  font-size: 0.8125rem;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
-site-search button[data-open-modal]:hover { background: var(--moo-surface); color: var(--moo-ink); }
-site-search button[data-open-modal] kbd { background: transparent; border: 0; color: var(--sl-color-gray-3); }
+site-search button[data-open-modal]:hover {
+  background: rgb(255 255 255 / 0.85);
+  border-color: rgb(26 25 23 / 0.2);
+  color: var(--moo-ink);
+}
+site-search button[data-open-modal] kbd {
+  background: var(--moo-paper);
+  border: 1px solid rgb(26 25 23 / 0.1);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.32rem;
+  font: 500 0.6875rem / 1 var(--__sl-font-mono);
+  color: var(--sl-color-gray-3);
+}
 @media (min-width: 50rem) {
-  site-search button[data-open-modal] { width: 15rem; max-width: none; padding-inline: 0.85rem 0.65rem; }
+  site-search button[data-open-modal] { width: 12.5rem; max-width: none; padding-inline: 0.65rem 0.4rem; }
 }
 @media (max-width: 50rem) {
-  site-search button[data-open-modal] { width: var(--moo-bar-item); height: var(--moo-bar-item); background: none; justify-content: center; }
+  site-search button[data-open-modal] {
+    width: var(--moo-bar-item); height: var(--moo-bar-item);
+    border-color: transparent; background: transparent; justify-content: center;
+  }
 }
 
-/* Pages without a demo or a band (Install, 404): the title at display size,
-   the description under it in plain words, the content across the column.
-   A band's heading takes the same display size (band.css). */
-:root:not(:has(.demo, .band)) .main-frame .content-panel:first-child { padding-block: 3rem 2.5rem; }
-:root:not(:has(.demo)) .content-panel h1,
-:root .band h2 {
-  font-size: clamp(2.5rem, 1.2rem + 5vw, 5.5rem); line-height: 0.95; letter-spacing: -0.04em;
+/* Secondary doc pages (Install, Parts, Chains, 404): restrained editorial
+   header and comfortable readable measure instead of giant 88px titles or
+   1400px-wide prose lines. */
+:root:not(:has(.demo:not(.demo-in-modal), .band, .ref-shell)) .main-frame .content-panel:first-child {
+  padding-block: 2.25rem 1.75rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
 }
-.lede { margin: 1rem 0 0; max-width: 40ch; font-size: var(--sl-text-xl); line-height: 1.45; color: var(--moo-ink); }
+:root:not(:has(.demo:not(.demo-in-modal), .band, .ref-shell)) .content-panel h1 {
+  font-size: clamp(1.85rem, 1.4rem + 1.6vw, 2.65rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+:root .band h2 {
+  font-size: clamp(2.15rem, 1.4rem + 2.6vw, 3.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.lede { margin: 0.65rem 0 0; max-width: 58ch; font-size: 1.0625rem; line-height: 1.5; color: var(--sl-color-gray-2); }
+
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content {
+  max-width: 58rem;
+}
+:root:has(.ways) .sl-markdown-content {
+  max-width: 72rem;
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+  border-top: 1px solid var(--sl-color-gray-5);
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  font-size: 0.925rem;
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content th,
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content td {
+  padding: 0.75rem 0.9rem 0.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--moo-band);
+  text-align: left;
+  vertical-align: top;
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content thead th {
+  border-top: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  font: 600 0.7rem / 1.2 var(--__sl-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content td:first-child code,
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content td:nth-child(2) code {
+  white-space: nowrap;
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content details {
+  padding: 0.85rem 0;
+  border: 0;
+  border-top: 1px solid var(--sl-color-gray-5);
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  background: transparent;
+}
+:root:not(:has(.demo:not(.demo-in-modal), .front, .ref-shell)) .sl-markdown-content details summary {
+  font-weight: 600;
+  cursor: pointer;
+}
 
 /* The demo sits centred on the page, so the gutters either side stay equal
    at every width; the panes take the size their column count gives them
@@ -118,7 +189,10 @@ site-search dialog { border: 0; border-radius: var(--moo-radius); background: va
 
 /* Install: the two ways side by side across the column, one under the other
    on a phone. */
-.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem 2rem; }
+.ways { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem 2.5rem; }
+@media (max-width: 60rem) {
+  .ways { grid-template-columns: minmax(0, 1fr); }
+}
 .ways h2 { margin: 0 0 0.5rem; font: 600 clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem) / 1.15 var(--moo-heading); letter-spacing: -0.025em; color: var(--moo-ink); }
 .ways p { margin: 0 0 0.25rem; max-width: 46ch; line-height: 1.5; }
 /* hunch, the optional third command: a plain line set apart from hope's two. */
@@ -140,12 +214,23 @@ site-search dialog { border: 0; border-radius: var(--moo-radius); background: va
    panel holds only the hidden title, so it takes no room. What the screen
    has left under the bar, less the steps and the 2rem player, is the
    demo's height: Demo.astro fits the panes and their rows to it. */
-:root:has(.demo) {
+:root:has(.demo:not(.demo-in-modal)) {
   --moo-step: 0.6875rem;
   --moo-demo-h: calc(100dvh - var(--sl-nav-height) - 3 * var(--moo-step) - 2rem);
 }
-:root:has(.demo) .main-frame main .content-panel:first-child { padding-block: 0; }
-:root:has(.demo) .main-frame main .content-panel + .content-panel { padding-block: var(--moo-step) 0; }
+:root:has(.demo:not(.demo-in-modal)) .main-frame main .content-panel:first-child { padding-block: 0; }
+:root:has(.demo:not(.demo-in-modal)) .main-frame main .content-panel + .content-panel { padding-block: var(--moo-step) 0; }
+
+/* Reference pages (MoveShell / ReferenceIndex) and the front page (which
+   opens on its own hero Band) open straight under the bar so Starlight's
+   title panel takes no extra vertical room. */
+:root:has(.ref-shell) .main-frame main .content-panel:first-child { display: none; }
+:root:has(.ref-shell) .main-frame main .content-panel + .content-panel { padding-block: 0; }
+:root:has(.ref-shell) .sl-markdown-content { margin-top: 0; }
+:root:has(.ref-shell) .sl-markdown-content > .ref-shell { margin-top: 0; }
+:root:has(.ref-shell) .ref-shell > * { margin-top: 0; }
+:root:has(.front) .main-frame main .content-panel:first-child { padding-block: 0; }
+:root:has(.front) .main-frame main .content-panel + .content-panel { padding-block: 0; }
 
 /* The player under the panes, as wide as they are: a filled round play
    button, the time so far and the length, a rail in two parts with a knob and

@@ -1,0 +1,55 @@
+---
+title: /find
+move: picks live-verified tools for one need
+description: "Searches live registries and returns up to 3 verified tools ranked against your memory pick."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="sound/find">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You or the agent need a CLI, library, framework, or MCP server before picking from memory.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>An installed project tool already meets the need, or you want a full repo audit (<code>sound:stack</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Log your memory pick.** Write what you would pick from memory first so live results compete honestly.
+2. **Query live sources.** Search registries, skills, MCP, and GitHub read-only; stop if offline.
+3. **Gate every candidate.** Require agent-runnable CLI, readable output, compatible license, active tests, zero advisories, and release provenance.
+4. **Rank up to three.** Order by manual work removed, keeping human judgment un-tooled and naming runtime changes.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/sound:find Need a fast CLI to verify all internal and external links in our built static HTML directory.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Logs memory pick (<code>broken-link-checker</code>), checks live registries and advisories, rejects unverified candidates, and ranks top picks.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Memory pick:</strong> <code>broken-link-checker</code> (rejected: archived, stale deps). <strong>1. <code>lycheeverse/lychee</code>:</strong> checks local HTML offline or online with JSON exit codes, Apache-2.0/MIT, signed releases, 0 advisories, live URLs cited.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

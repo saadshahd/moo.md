@@ -3,11 +3,60 @@ title: /anchor
 move: turns findings into checks
 description: "Your finding becomes a rule the harness checks the same way every time."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { anchorScene } from "../../../demo/scenes";
 
-<Demo
-  scene={anchorScene}
-  summary="Claude Code. You give a finding from Tuesday's outage: migration 0042 ran CREATE INDEX on payments without CONCURRENTLY, and writes to payments blocked for 9 minutes. You ask for a rule for the team that covers every table, except a table created in the same migration. With moo off, a dialog asks whether migration 0043, which has the same bug, has run in production, and you pick not yet. Claude writes the rule in the README, enforces it with a test that runs squawk, a migration linter it installs from npm, rewrites 0043, adds an install step to CI, and reports 5 of 5 tests passing. With moo on, you type /hope:anchor and the same words. No dialog opens. The reply states the rule in one sentence, then as an if/else check, then as a table of cases: 0042 and 0043 rejected, 0042 rewritten passes, an index on a partitioned table marked as a gap. It shows 0042 rewritten, says it doesn't know whether production has run 0043, and asks whether fixing 0043 and a test that enforces the rule should come next."
-/>
+<MoveRef id="moves/anchor">
+  <DemoDialog
+    slot="demo"
+    scene={anchorScene}
+    summary="Claude Code. You give a finding from Tuesday's outage: migration 0042 ran CREATE INDEX on payments without CONCURRENTLY, and writes to payments blocked for 9 minutes. You ask for a rule for the team that covers every table, except a table created in the same migration. With moo off, a dialog asks whether migration 0043, which has the same bug, has run in production, and you pick not yet. Claude writes the rule in the README, enforces it with a test that runs squawk, a migration linter it installs from npm, rewrites 0043, adds an install step to CI, and reports 5 of 5 tests passing. With moo on, you type /hope:anchor and the same words. No dialog opens. The reply states the rule in one sentence, then as an if/else check, then as a table of cases: 0042 and 0043 rejected, 0042 rewritten passes, an index on a partitioned table marked as a gap. It shows 0042 rewritten, says it doesn't know whether production has run 0043, and asks whether fixing 0043 and a test that enforces the rule should come next."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A rule or quality claim uses subjective words that two readers score differently.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The rule misses unseen cases (<code>widen</code>) or the underlying goal itself changed.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Locate hidden judgment.** Finds the exact phrase two careful readers could score differently.
+2. **Make it mechanical.** Replaces judgment with a yes/no check, machine test, or explicit fixture.
+3. **Preserve original coverage.** Verifies every original case matches, backing off minimally if one drops.
+4. **Surface irreducible gaps.** Flags anything resisting automation and proves the rule on real cases.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:anchor Rewrite our editorial guideline: "Keep blog post introductions punchy and get to the point quickly."</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Replaces "punchy" and "quickly" with structural checks any script reads identically, audited against three past posts.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><strong>Anchored rule:</strong> The opening is ≤ 80 words, states the central claim before the first subheading, and contains zero rhetorical throat-clearing ("In today's fast-paced world…"). Pass/fail demonstrated on draft #14 (fails at 142 words; claim sits in paragraph 4).</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

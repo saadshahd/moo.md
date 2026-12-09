@@ -1,0 +1,55 @@
+---
+title: /land
+move: stepped deck for one takeaway
+description: "Builds a stepped visual HTML deck so an audience leaves holding one thing."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hold/land">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An audience needs to leave holding one lasting takeaway, action, or flipped belief.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You want solo study (<code>hold:grasp</code>), an interactive model (<code>hold:toy</code>), or one chat diagram (<code>hope:explain</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Lock the brief.** Confirm the audience and one takeaway; cut every extra slide.
+2. **Open a curiosity gap.** Lead with a question, surprising number, or flipped belief, never a title.
+3. **Draw the meaning.** Use clean visuals that carry the point without bullet lists or slide narration.
+4. **Step on press.** Advance comparisons manually in one standalone HTML deck, then name what you left out.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hold:land Build a 5-slide deck for leadership showing why doubling our cache memory won't speed up checkout.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Confirms the executive audience and single takeaway, then steps through a 10×10 request grid showing uncached checkout calls.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>Opens <code>/tmp/2026-12-09-cache-misconception.html</code>: 5 stepped visual slides with zero bullet lists, ready to advance manually in the meeting.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

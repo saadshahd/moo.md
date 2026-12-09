@@ -3,11 +3,63 @@ title: /router
 move: routes work, never does it
 description: "You talk to one agent that hands out the work and checks every return."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { routerScene } from "../../../demo/scenes";
 
-<Demo
-  scene={routerScene}
-  summary="Claude Code. With moo off, you ask Claude to review the feat/csv-export and feat/due-dates branches against docs/rules.md, build a taskline ls command, and sketch a first design in docs/sync.md. Claude does all four itself. It reports that neither branch is ready to merge, lists each broken rule and bug, shows the ls diff, and ends with decisions for you about the sync design. With moo on, you type /hope:router and the same words. Claude sends all four pieces to agents. As each returns, it checks the work and reports: both reviews hold up, and ls passes its tests. When all four are back, a table marks each piece verified, tested, proposed or open: neither branch should merge, ls works, and the sync design is ready to read. It ends by asking whether to merge feat/ls and fix save() on main, or send the reviews to the branch authors."
-/>
+<MoveRef id="moves/router">
+  <DemoDialog
+    slot="demo"
+    scene={routerScene}
+    summary="Claude Code. With moo off, you ask Claude to review the feat/csv-export and feat/due-dates branches against docs/rules.md, build a taskline ls command, and sketch a first design in docs/sync.md. Claude does all four itself. It reports that neither branch is ready to merge, lists each broken rule and bug, shows the ls diff, and ends with decisions for you about the sync design. With moo on, you type /hope:router and the same words. Claude sends all four pieces to agents. As each returns, it checks the work and reports: both reviews hold up, and ls passes its tests. When all four are back, a table marks each piece verified, tested, proposed or open: neither branch should merge, ls works, and the sync design is ready to read. It ends by asking whether to merge feat/ls and fix save() on main, or send the reviews to the branch authors."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Work splits into pieces subagents can carry while your main session decides and verifies.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Work is one quick pass, or the delegated run needs an unwatched <code>target</code> contract first.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Hold routing stance.** Sends file, shell, and web work to subagents so the main thread stays clean.
+2. **Write self-contained briefs.** Packs rules, scope, and pass bars into each prompt, checked with `readback`.
+3. **Verify at source.** Checks real diffs, file lines, and tests directly instead of trusting agent summaries.
+4. **Report honest status.** Marks every returned piece explicitly as `verified` and settled or `unverified` and open.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:router Review feat/csv-export and feat/due-dates against docs/rules.md, build taskline ls, and draft docs/sync.md.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Dispatches all four pieces in parallel with <code>readback</code>-checked briefs, then verifies every branch finding and test directly.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <pre>{`- feat/csv-export review: verified, blocks merge (2 rule violations cited)
+- feat/due-dates review: verified, blocks merge (missing save() guard)
+- taskline ls: tested, passes suite on clean branch
+- docs/sync.md: proposed, open for your design decisions`}</pre>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

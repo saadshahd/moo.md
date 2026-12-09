@@ -3,11 +3,61 @@ title: /compose
 move: chains the skills an ask needs
 description: "You answer each question when the work reaches it, and see what lost in each choice made for you."
 tableOfContents: false
+refPage: true
 ---
-import Demo from "../../../components/Demo.astro";
+import DemoDialog from "../../../components/DemoDialog.astro";
+import MoveRef from "../../../components/MoveRef.astro";
 import { composeScene } from "../../../demo/scenes";
 
-<Demo
-  scene={composeScene}
-  summary="Claude Code. With moo off, you send one long ask about a todo shelf: a maximise key, shortcut hints, a cleaner header and row, drag to reassign like a kanban board, a clearer drawer, and nesting that means dependency, with /consult, /shape and /deepen named. One dialog asks four questions; Claude writes 9 issues, 0042 to 0050, says the three skills aren't installed, and lists four choices for you to check. With moo on, you type /hope:compose and the same words. /clarify comes up, and a dialog asks which todo waits when nested and what to hand back; you pick Child waits on parent and Issues for build agents. /consult, /shape and /deepen follow, and a second dialog asks where a todo owned by another agent shows, how the maximised shelf lays out, and what happens to issue 0041; you pick its own owner's group, owner columns, and renumbering it. Claude writes 10 uncommitted issues, 0042 to 0051, with a table of its decisions and what each lost, and asks whether reordering siblings should change dependency."
-/>
+<MoveRef id="start/compose">
+  <DemoDialog
+    slot="demo"
+    scene={composeScene}
+    summary="Claude Code. With moo off, you send one long ask about a todo shelf: a maximise key, shortcut hints, a cleaner header and row, drag to reassign like a kanban board, a clearer drawer, and nesting that means dependency, with /consult, /shape and /deepen named. One dialog asks four questions; Claude writes 9 issues, 0042 to 0050, says the three skills aren't installed, and lists four choices for you to check. With moo on, you type /hope:compose and the same words. /clarify comes up, and a dialog asks which todo waits when nested and what to hand back; you pick Child waits on parent and Issues for build agents. /consult, /shape and /deepen follow, and a second dialog asks where a todo owned by another agent shows, how the maximised shelf lays out, and what happens to issue 0041; you pick its own owner's group, owner columns, and renumbering it. Claude writes 10 uncommitted issues, 0042 to 0051, with a table of its decisions and what each lost, and asks whether reordering siblings should change dependency."
+  />
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An ask spans multiple concerns or names several skills that should fire only when needed.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>A single move fits directly, or you want the fixed four-stage loop in <code>full</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Explore off-thread.** Delegates exploratory reading to a subagent so the main thread stays clean.
+2. **Select and stage.** Picks one skill per needed outcome and records each trigger condition.
+3. **Invoke in order.** Fires each skill when due and checks output against its refusal rules.
+4. **Adapt on misses.** Updates failed beliefs instead of marching through a stale plan.
+5. **Return the work.** Hands back finished results without narrating skill choreography.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p><code>/hope:compose Turn these six rough notes for the task shelf into build-ready issues; use /consult, /shape, and /deepen.</code></p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Clarifies nesting direction via <code>clarify</code>, then fires <code>consult</code>, <code>shape</code>, and <code>deepen</code> as each question comes due.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>10 uncommitted issues grounded in your answers, a compact table of resolved choices and what lost, plus one open edge question.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>
