@@ -7,6 +7,7 @@ import {
   AGY_ASKS_RULE,
   AGY_CARD_FORMAT,
   latestListCard,
+  openAsks,
   parseListCard,
 } from "../core/tend.ts";
 import type { Input } from "./io.ts";
@@ -97,14 +98,45 @@ describe("parseListCard & latestListCard", () => {
     assert.deepEqual(parseListCard("Just a normal reply.\nNothing here."), {});
   });
 
-  it("parses a list with only Asks", () => {
+  it("parses asks with done, working, and blocked symbols", () => {
     const card = parseListCard(
-      "Working on it.\nAsks\n- update the readme — working on it\n- check ci — with #4 (proof: https://example.com)",
+      [
+        "Working on it.",
+        "Asks",
+        "1. ◐ Sync agy hooks — #9333",
+        "2. ! Cut agy prompts — yours: run installer",
+        "3. ✓ Allow URL reads — #9332",
+        "4. ✓ Missing proof stays open",
+      ].join("\n"),
     );
     assert.deepEqual(card, {
       asks: [
-        { said: "update the readme", where: "working on it" },
-        { said: "check ci", where: "with #4", proof: "https://example.com" },
+        { said: "Sync agy hooks", where: "#9333" },
+        { said: "Cut agy prompts", where: "yours: run installer" },
+        { said: "Allow URL reads", proof: "#9332" },
+        { said: "Missing proof stays open" },
+      ],
+    });
+    assert.deepEqual(
+      openAsks(card.asks).map((a) => a.said),
+      ["Sync agy hooks", "Cut agy prompts", "Missing proof stays open"],
+    );
+  });
+
+  it("parses bare symbol asks and legacy bullet proof syntax", () => {
+    const card = parseListCard(
+      [
+        "Asks",
+        "◐ update readme — working",
+        "✓ check ci — #4",
+        "- old form — with #5 (proof: https://example.com)",
+      ].join("\n"),
+    );
+    assert.deepEqual(card, {
+      asks: [
+        { said: "update readme", where: "working" },
+        { said: "check ci", proof: "#4" },
+        { said: "old form", where: "with #5", proof: "https://example.com" },
       ],
     });
   });
@@ -114,18 +146,18 @@ describe("parseListCard & latestListCard", () => {
       [
         "Carried",
         "1. README tells the marketplace story first",
-        "2. One meta-layer illustration, not two",
+        "2. One meta-layer illustration (not two)",
         "Open",
         "q1. Story before install? — yes / no",
-        "Draft: docs/plan.md",
         "Next skills",
-        "- shape — next",
+        "1. /shape — next",
+        "Draft: docs/plan.md",
       ].join("\n"),
     );
     assert.deepEqual(card, {
       facts: [
         "README tells the marketplace story first",
-        "One meta-layer illustration, not two",
+        "One meta-layer illustration (not two)",
       ],
       questions: [{ q: "Story before install?", options: ["yes", "no"] }],
       draft: "docs/plan.md",
