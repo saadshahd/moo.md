@@ -14,7 +14,8 @@ Build the contract by invoking each named skill with the Skill tool (on agy, rea
   - the literal command that reads it: the strongest check the work allows, from the table below, its tool version pinned, quick enough to run on every change;
   - which direction is better, the value that ends the work, and a floor of attempts so a lucky early win cannot end it;
   - a cap that ends it even unmet;
-  - what must keep passing while optimizing, led by the promise whose break would harm users most and that tests rarely reach;
+  - a total — time, size, cost — split into stages read from real runs, median and tail each, so the work fixes the biggest stage first, one measured change per step;
+  - what must keep passing while optimizing, led by the promise whose break would harm users most and that tests rarely reach; these rules outrank the metric;
   - every check it names, seen failing on a planted break of what it guards, then passing once the break is undone;
   - that a failing check is a finding to report: no one loosens it, or bends the code it guards, to make it pass, and a check updated after the code changed is written from the code before it reruns.
 - Any part leans on someone's judgment — "clean", "better", "reasonable" → use **anchor** skill: replace it with a trigger a machine evaluates identically every time. The dry run is the anchored rule deciding contrasting real cases — the target case and easier ones, each the median of repeated runs — record the values it reads now. A command that will not run, or values that do not separate the cases past the run-to-run spread, fail here, loudly.
