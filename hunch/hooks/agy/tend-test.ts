@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -44,6 +44,7 @@ describe("tend agy hooks", () => {
     await writeFile(
       transcript,
       JSON.stringify({
+        type: "PLANNER_RESPONSE",
         content: "Done.\nCarried\n1. one\nNext skills\n- shape — next",
       }) + "\n",
     );
@@ -52,6 +53,41 @@ describe("tend agy hooks", () => {
     const second = await before(input);
     assert.ok(second.some((t) => t.includes(AGY_CARD_FORMAT)));
     assert.ok(second.some((t) => t.includes("/shape (next)")));
+    delete process.env.PLUGIN_DATA;
+  });
+
+  it("ignores SYSTEM_MESSAGE carrying AGY_CARD_FORMAT and reads only PLANNER_RESPONSE", async () => {
+    const dir = await makeDir();
+    const transcript = join(dir, "transcript.jsonl");
+    process.env.PLUGIN_DATA = join(dir, "data");
+    const input: Input = {
+      conversationId: "c2",
+      rootConversationId: "c2",
+      cwd: dir,
+      hookEventName: "Stop",
+      invocationNum: 0,
+      lastUserInput: "hello",
+      transcriptPath: transcript,
+      workspacePaths: [dir],
+    };
+    await writeFile(
+      transcript,
+      [
+        JSON.stringify({ type: "SYSTEM_MESSAGE", content: AGY_CARD_FORMAT }),
+        JSON.stringify({
+          type: "PLANNER_RESPONSE",
+          content: "OK.\nCarried\n1. Real fact\nOpen\nq1. Real question? — yes / no",
+        }),
+      ].join("\n") + "\n",
+    );
+    await after(input);
+    const saved = JSON.parse(
+      await readFile(join(dir, "data", "c2", "tend.json"), "utf8"),
+    );
+    assert.deepEqual(saved.card, {
+      facts: ["Real fact"],
+      questions: [{ q: "Real question?", options: ["yes", "no"] }],
+    });
     delete process.env.PLUGIN_DATA;
   });
 });

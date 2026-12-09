@@ -40,6 +40,20 @@ export async function transcriptTexts(path: string): Promise<string[]> {
   });
 }
 
+export async function replyTexts(path: string): Promise<string[]> {
+  const raw = await readFile(path, "utf8").catch(() => "");
+  return raw.split("\n").flatMap((line) => {
+    try {
+      const { type, content } = JSON.parse(line);
+      return type === "PLANNER_RESPONSE" && typeof content === "string"
+        ? [content]
+        : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
 export async function unheld(input: Input, texts: string[]): Promise<string[]> {
   const held = await transcriptTexts(input.transcriptPath);
   return texts.filter((t) => !holds(held, t));

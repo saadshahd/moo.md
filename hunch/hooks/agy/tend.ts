@@ -17,7 +17,7 @@ import {
   type Card,
   type Question,
 } from "../core/tend.ts";
-import { readJson, stateDir, transcriptTexts, writeJson } from "./io.ts";
+import { readJson, replyTexts, stateDir, writeJson } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
 type TendState = {
@@ -41,7 +41,7 @@ export const before: Handler = async (input: Input) => {
   const prompt = input.lastUserInput ?? "";
   const dir = await stateDir(input);
   const state = await readJson<TendState>(statePath(dir), EMPTY);
-  const texts = await transcriptTexts(input.transcriptPath);
+  const texts = await replyTexts(input.transcriptPath);
   const hasCard = texts.some((t) => Object.keys(parseListCard(t)).length > 0);
   const name = slashName(prompt);
   const asked = name
@@ -82,7 +82,7 @@ export const after: Handler = async (input: Input) => {
   if (input.conversationId !== input.rootConversationId) return [];
   const dir = await stateDir(input);
   const state = await readJson<TendState>(statePath(dir), EMPTY);
-  const texts = await transcriptTexts(input.transcriptPath);
+  const texts = await replyTexts(input.transcriptPath);
   const card = latestListCard(texts.map((text) => ({ role: "assistant", text })));
   const lastAnswer = texts.at(-1) ?? "";
   const openQuestions = turnQuestions(
