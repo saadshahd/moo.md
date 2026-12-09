@@ -4,44 +4,16 @@ move: installable code taste, and tools for hand steps
 description: "Optional code-specific plugin: any codebase gets only the rules its code calls for, plus a live-verified tool finder."
 tableOfContents: false
 ---
-import Copy from "../../../components/Copy.astro";
-import { RELOAD_PLUGINS, pluginInstall, skillFiles } from "../../../install";
-import { href } from "../../../link";
 
-`sound` is **optional and code-specific** (not included in the default one-line install). It probes any codebase's stack and proposes only the rules your code shows a real surface for. Each proposal cites the file that earns it; the rules you confirm land as plain files in `.claude/sound/`, yours to edit.
-
-## Skills
-
-| Command | Signature | What it does |
-| --- | --- | --- |
-| <a href={href("sound/setup")}><code>/sound:setup</code></a> | `repo stack -> evidence-cited .claude/sound/ rules` | reads your stack, proposes rules with file evidence, installs confirmed rules, lint checks, and gates |
-| <a href={href("sound/prime")}><code>/sound:prime</code></a> | `coding task -> relevant .claude/sound/ rules loaded` | browses `.claude/sound/` and loads rules for the surfaces about to change |
-| <a href={href("sound/review")}><code>/sound:review</code></a> | `diff, range, or sweep -> rule-grounded verdicts` | checks a staged diff, commit range, or test/comment sweep against installed rules |
-| <a href={href("sound/find")}><code>/sound:find</code></a> | `one need -> up to 3 live-verified tools` | names up to three tools for one need checked against live registries and advisories |
-| <a href={href("sound/stack")}><code>/sound:stack</code></a> | `manual repo steps -> verified ## Tools in CLAUDE.md` | lists hand steps in a repo, runs `find` in parallel, and writes picks into `CLAUDE.md` |
-
-Browse all moves in the <a href={`${href("reference")}?plugin=sound`}>filterable reference</a>.
-
-Run `/sound:setup` again after your stack changes. It reconciles with the rules you already have.
-
-When your repo runs oxlint or a flat ESLint config, `/sound:setup` also adds a lint check for each confirmed rule that a linter can decide. It runs your whole lint after the edit and restores your config if anything breaks. `/sound:review` reads the check hits first.
-
-A rule that needs a measuring tool brings it along: for the rule that simple functions get no test of their own, `/sound:setup` installs [cccc](https://github.com/moznion/cccc) when it is missing, and `/sound:review` reads each function's cognitive complexity from it.
-
-`find` names a tool only when an agent can run it from text, can read the result back, its license and docs check out, and its provenance and advisories pass. `stack` installs nothing and edits no manifest.
-
-## Install
-
-In a terminal:
-
-<Copy command={pluginInstall("sound")} />
-
-Then, in Claude Code:
-
-<Copy command={RELOAD_PLUGINS} />
-
-Then run `/sound:setup` in your repo.
-
-For other agents, copy the skill files. `/sound:review` arrives as `review`.
-
-<Copy command={skillFiles("sound")} />
+<div class="part-brief not-content">
+  <section class="part-pane">
+    <p class="part-kicker">What it is</p>
+    <p>An optional, code-specific plugin that reads any repo's stack, proposes evidence-cited taste rules into editable <code>.claude/sound/</code> files, and finds live-verified tools for manual steps.</p>
+    <p class="part-muted">Works across any language or stack, with optional linter wiring when your repo uses one.</p>
+  </section>
+  <section class="part-pane">
+    <p class="part-kicker">Why it exists</p>
+    <p>Generic style guides bloat agent context with rules your codebase never hits, while unverified tool suggestions rot fast.</p>
+    <p class="part-muted"><code>sound</code> installs only the rules your files earn and checks every tool against live registries and advisories first.</p>
+  </section>
+</div>

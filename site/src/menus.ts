@@ -17,17 +17,25 @@ const byTitle = (a: { data: { title: string } }, b: { data: { title: string } })
 const pages = async (dir: string) => (await getCollection("docs", (e) => e.id.startsWith(`${dir}/`))).sort(byTitle);
 const pageName = (dir: string, id: string) => id.slice(dir.length + 1);
 
+const PART_BADGE: Record<string, string> = {
+  hold: "included",
+  hunch: "experimental",
+  sound: "optional",
+};
+
 export const siteMenus = async () => {
   const menus = await Promise.all(
     GROUPS.map(async ({ id, label }) => ({
       id,
       label,
-      look: id === "chains" ? "chains" : "commands",
+      look: id === "chains" ? "chains" : id === "parts" ? "parts" : "commands",
       items: (await pages(id)).map((e) => ({
         name: pageName(id, e.id),
         href: href(e.id),
         label: e.data.title,
         note: id === "chains" ? e.data.description : id === "moves" ? undefined : e.data.move,
+        moves: id === "chains" ? e.data.moves : undefined,
+        badge: id === "parts" ? PART_BADGE[pageName(id, e.id)] : undefined,
       })),
     })),
   );

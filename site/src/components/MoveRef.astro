@@ -18,6 +18,7 @@ const { id } = Astro.props;
 const move = getMove(id);
 const pluginInfo = PLUGIN_INFO[move.plugin];
 const hasDemoSlot = Astro.slots.has("demo");
+const sigParts = move.signature.split(/\s*(?:→|->)\s*/).filter(Boolean);
 
 const routedByLinks = move.routedBy.map((name) => {
   const found =
@@ -60,9 +61,21 @@ const pairItems = move.pairs.map((p) => {
 
       <h1 id="_top">{move.slug}</h1>
 
-      <p class="ref-signature">
-        <code>{move.signature}</code>
-      </p>
+      <div class="ref-signature" aria-label={`Signature: ${move.signature}`}>
+        {sigParts.map((part, i) => (
+          <>
+            {i > 0 && (
+              <svg class="sig-arrow" viewBox="0 0 18 12" width="16" height="11" aria-hidden="true">
+                <path d="M1 6h14.5m-4-4L15.5 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            )}
+            <span class:list={["sig-token", i === sigParts.length - 1 ? "is-out" : "is-in"]}>
+              {i === sigParts.length - 1 && <i class="sig-dot" aria-hidden="true"></i>}
+              <span>{part}</span>
+            </span>
+          </>
+        ))}
+      </div>
 
       <p class="ref-summary">{move.summary}</p>
     </header>
@@ -239,8 +252,8 @@ const pairItems = move.pairs.map((p) => {
   .ref-plugin-badge a:hover { text-decoration: underline; }
   .ref-plugin-badge.p-hope { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); }
   .ref-plugin-badge.p-hold { background: var(--moo-band); color: var(--moo-ink); }
-  .ref-plugin-badge.p-hunch { background: #f3e4c7; color: #704400; }
-  .ref-plugin-badge.p-sound { background: #dde5f3; color: #203b6e; }
+  .ref-plugin-badge.p-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
+  .ref-plugin-badge.p-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
 
   .ref-sep {
     color: var(--sl-color-gray-4);
@@ -255,8 +268,8 @@ const pairItems = move.pairs.map((p) => {
     padding: 0.2rem 0.45rem;
     border-radius: 0.3rem;
   }
-  .ref-scope-tag.s-sound { background: #eef2fa; color: #203b6e; }
-  .ref-scope-tag.s-hunch { background: #fbf4e6; color: #704400; }
+  .ref-scope-tag.s-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
+  .ref-scope-tag.s-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
 
   .ref-head h1 {
     margin: 0;
@@ -265,16 +278,46 @@ const pairItems = move.pairs.map((p) => {
     color: var(--moo-ink);
   }
 
+  /* Crafted functional type-flow strip: warm input token -> eucalyptus outcome token */
   .ref-signature {
-    margin: 0.85rem 0 0;
+    margin: 1rem 0 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
   }
-  .ref-signature code {
-    display: inline-block;
-    padding: 0.35rem 0 0.35rem 0.8rem;
-    border-left: 2.5px solid var(--moo-accent);
-    background: transparent;
-    font: 500 0.92rem / 1.35 var(--__sl-font-mono);
-    color: var(--moo-accent);
+  .sig-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.42rem;
+    font: 500 0.83rem / 1.25 var(--__sl-font-mono);
+    letter-spacing: -0.01em;
+  }
+  .sig-token.is-in {
+    background: var(--moo-band);
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-1);
+  }
+  .sig-token.is-out {
+    background: var(--sl-color-accent-low);
+    border: 1px solid color-mix(in srgb, var(--moo-accent) 26%, transparent);
+    color: var(--sl-color-accent-high);
+    font-weight: 600;
+  }
+  .sig-dot {
+    display: block;
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: var(--moo-accent);
+    flex: none;
+  }
+  .sig-arrow {
+    color: var(--sl-color-gray-4);
+    flex: none;
   }
 
   .ref-summary {
@@ -297,28 +340,63 @@ const pairItems = move.pairs.map((p) => {
     gap: 1.35rem;
   }
 
+  /* Tactile studio playback cassette in the right rail */
   .ref-aside-demo :global(.demo-trigger-wrap) {
     display: block;
     width: 100%;
   }
   .ref-aside-demo :global(.demo-open-btn) {
     width: 100%;
-    height: 2.35rem;
-    justify-content: center;
-    background: var(--moo-ink);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.65rem 0.72rem 0.68rem;
+    font-size: 0.8rem;
+    border-radius: 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(180deg, #2d2620 0%, #201b16 100%);
     color: var(--moo-paper);
-    border: 0;
-    border-radius: var(--moo-pill);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 3px 0 #120f0c,
+      0 8px 20px rgb(34 29 24 / 0.14);
+  }
+  .ref-aside-demo :global(.demo-btn-main) {
+    gap: 0.45rem;
   }
   .ref-aside-demo :global(.demo-open-btn:hover) {
-    background: #2c2b28;
+    transform: translateY(-1.5px);
+    background: linear-gradient(180deg, #352d26 0%, #241e19 100%);
+    border-color: rgb(255 255 255 / 0.16);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 4px 0 #120f0c,
+      0 12px 24px rgb(34 29 24 / 0.2);
   }
-  .ref-aside-demo :global(.demo-open-btn .play-icon) {
-    background: var(--moo-accent);
+  .ref-aside-demo :global(.demo-open-btn:active) {
+    transform: translateY(1.5px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 1px 0 #120f0c,
+      0 3px 8px rgb(34 29 24 / 0.14);
+  }
+  .ref-aside-demo :global(.demo-btn-top) {
+    display: flex;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .ref-aside-demo :global(.play-badge) {
+    background: #278865;
     color: #ffffff;
   }
-  .ref-aside-demo :global(.demo-pill-sub) {
-    display: none;
+  .ref-aside-demo :global(.demo-open-btn:hover .play-badge) {
+    background: #2fa077;
+  }
+  .ref-aside-demo :global(.demo-btn-arrow) {
+    color: rgb(250 247 242 / 0.5);
+  }
+  .ref-aside-demo :global(.demo-open-btn:hover .demo-btn-arrow) {
+    color: #56c98f;
   }
 
   .ref-spec {
@@ -703,8 +781,8 @@ const pairItems = move.pairs.map((p) => {
       width: auto;
     }
     .ref-aside-demo :global(.demo-open-btn) {
-      width: auto;
-      padding: 0 1.15rem;
+      width: min(100%, 17.5rem);
+      padding: 0.7rem 0.9rem 0.72rem;
     }
     .ref-spec {
       grid-template-columns: repeat(2, minmax(0, 1fr));

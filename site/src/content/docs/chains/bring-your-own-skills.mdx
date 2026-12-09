@@ -12,37 +12,72 @@ import DemoDialog from "../../../components/DemoDialog.astro";
 import { skillsScene } from "../../../demo/scenes";
 import { href } from "../../../link";
 
-`/hope:compose` does not restrict you to `moo.md`'s own moves. It sits above your domain skills and stages any third-party or personal skills you name, such as [superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), or your own custom skills across coding, writing, thinking, and music, so each loads at its exact step instead of colliding at the start of the turn.
+<div class="chain-prompt not-content">
+  <div class="chain-prompt-row">
+    <span class="chain-tag">Prompt</span>
+    <p class="chain-quote">"Add a late fee to overdue invoices."</p>
+  </div>
+  <div class="chain-flow">
+    <span class="chain-tag">Chain</span>
+    <a class="chain-step is-entry" href={href("start/compose")}>/hope:compose</a>
+    <span class="chain-arr" aria-hidden="true">→</span>
+    <span class="chain-step is-ext">domain-modeling</span>
+    <span class="chain-arr" aria-hidden="true">+</span>
+    <span class="chain-step is-ext">show-me</span>
+    <span class="chain-arr" aria-hidden="true">→</span>
+    <span class="chain-step is-ext">tdd</span>
+  </div>
+  <div class="chain-compat">
+    <span class="chain-tag">Plug in</span>
+    <a href="https://github.com/obra/superpowers">superpowers</a>
+    <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>
+    <span>or your own custom skills across coding, writing, thinking, and music.</span>
+  </div>
+</div>
 
 <DemoDialog
   variant="card"
   scene={skillsScene}
-  label="Watch recorded session"
+  label="Watch session"
   heading="Bring your own skills: recorded session"
-  note="Same invoice late-fee prompt with moo off vs /hope:compose on. Opens the interactive dual-terminal recording."
+  note="Dual-terminal Claude Code recording of the same invoice late-fee prompt."
   summary="Claude Code. With moo off, you ask to add a late fee to overdue invoices, with /domain-modeling /tdd /show-me named, skills from two other plugins. All three load at the start; in one dialog you pick a flat fee per invoice, charged once, from the day it is overdue, tested through amountDue only. The reply says 5 tests pass and asks whether to add a guard. With moo on, you type /hope:compose and the same words. Each skill takes over as it comes up. Three dialogs ask which fee rule, with a box beside each option showing what one invoice would owe month by month: you pick a percent per month and note 1.5% a month, capped at 10% of the total; where the rate lives and how it rounds: on each invoice, rounded down; and what the tests check: amountDue only. The reply says overdue invoices now owe late interest, 8 tests pass, nothing is committed, and asks whether old unpaid invoices get 0/0 or 150/1000 terms. You answer 0/0, since those customers never agreed to interest; it adds a test, and 9 pass."
 />
 
 ## How the chain unfolds
 
-| Stage | Skill | What happens in this session |
+| Stage | Skill | What happens |
 | --- | --- | --- |
-| 1 | <a href={href("start/compose")}><code>/hope:compose</code></a> | Defers loading all three skills until each reaches its dependency point. |
-| 2 | <code>domain-modeling</code> + <code>show-me</code> | Asks which late-fee rule you want, previewing month-by-month invoice amounts beside each option before settling rounding and where the rate lives. |
-| 3 | <code>tdd</code> | Encodes your answers (1.5%/month capped at 10%, rounded down, plus 0/0 terms for pre-existing unpaid invoices) directly into passing unit tests. |
+| 01 | <a href={href("start/compose")}><code>/hope:compose</code></a> | Defers all three skills until each reaches its step. |
+| 02 | <code>domain-modeling</code> + <code>show-me</code> | Previews month-by-month amounts beside each option before settling rate, cap, and rounding. |
+| 03 | <code>tdd</code> | Encodes 1.5%/month capped at 10% and 0/0 legacy terms straight into unit tests. |
 
 ## What changes vs. moo off
 
-- **With moo off:** All three skills dump their instructions into turn 1 at once; one hurried dialog locks a flat fee and misses how pre-existing unpaid invoices should be treated.
-- **With moo on:** Each skill runs at its turn with concrete previews, your nuanced rate/cap rule lands intact, and the edge case on legacy unpaid invoices becomes test #9.
+<div class="diff-grid not-content">
+  <div class="diff-col is-off">
+    <span class="diff-head"><i aria-hidden="true"></i>moo off</span>
+    <ul>
+      <li>All three skills collide on turn 1.</li>
+      <li>One rushed dialog locks a flat fee.</li>
+      <li>Misses how legacy unpaid invoices behave.</li>
+    </ul>
+  </div>
+  <div class="diff-col is-on">
+    <span class="diff-head"><i aria-hidden="true"></i>moo on</span>
+    <ul>
+      <li>Each skill loads only at its step.</li>
+      <li>Month-by-month previews land your 1.5% / 10% cap intact.</li>
+      <li>Legacy unpaid rule becomes test #9.</li>
+    </ul>
+  </div>
+</div>
 
-## Pair `/hope:compose` across domains
-
-Keep domain skills thin instead of copying intent and shaping blocks into every skill:
+## Pair across domains
 
 | Work | How `/hope:compose` fits |
 | --- | --- |
-| **Coding** | Pair with <code>superpowers</code>, <code>mattpocock/skills</code>, or repo-specific skills so each runs when its step arrives. |
-| **Writing** | Grow an essay from a rough seed, reframe a stuck angle, or run a fresh readback. |
-| **Thinking** | Interrogate a committed plan, invert a goal, or consult named experts. |
-| **Music** | Keep DAW, synth, and arrangement skills focused on sound while `moo` steers choices. |
+| **Coding** | Pair with `superpowers`, `mattpocock/skills`, or repo skills so each fires on cue. |
+| **Writing** | Grow an essay from a seed, reframe a stuck angle, or run a fresh readback. |
+| **Thinking** | Interrogate a plan, invert a goal, or consult named experts. |
+| **Music** | Keep DAW, synth, and mix skills focused on sound while `moo` steers choices. |

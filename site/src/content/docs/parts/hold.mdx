@@ -4,38 +4,16 @@ move: own the work at your pace
 description: "Own the work at your pace: you can say how it works with the agent out of the room."
 tableOfContents: false
 ---
-import Copy from "../../../components/Copy.astro";
-import { OUTPUT_STYLE_COMMAND, RELOAD_PLUGINS, pluginInstall, skillFiles } from "../../../install";
-import { href } from "../../../link";
 
-`hold` takes something that already exists (code, a paper, a system, a mix chain, a policy) and builds a self-contained artifact so you own the work at your own pace. Domain-agnostic.
-
-## Skills
-
-| Command | Signature | What it does |
-| --- | --- | --- |
-| <a href={href("hold/learn")}><code>/hold:learn</code></a> | `learning gap -> routed comprehension format` | finds what you still lack and runs the skill that fits |
-| <a href={href("hold/grasp")}><code>/hold:grasp</code></a> | `subject -> literate walkthrough + self-check quiz` | builds a walkthrough you work through until you pass a quiz on it |
-| <a href={href("hold/toy")}><code>/hold:toy</code></a> | `behavior -> interactive world you drive` | builds a world you drive until a behavior feels obvious |
-| <a href={href("hold/land")}><code>/hold:land</code></a> | `material + audience -> stepped visual deck` | builds a stepped deck that leaves an audience holding one thing |
-
-Browse all moves in the <a href={`${href("reference")}?plugin=hold`}>filterable reference</a>.
-
-## What else it ships
-
-- The `hold:Plain` output style keeps replies short and plain, putting the next action first.
-
-## Install
-
-<a href={href("install")}>Install</a> sets up `hope`, `hold` and `hunch` together. To add `hold` alone, in a terminal:
-
-<Copy command={pluginInstall("hold")} />
-
-Then, in Claude Code:
-
-<Copy command={RELOAD_PLUGINS} />
-<Copy command={OUTPUT_STYLE_COMMAND} />
-
-For other agents, copy the skill files. Take every `hold` skill: `learn` calls the others by name.
-
-<Copy command={skillFiles("hold")} />
+<div class="part-brief not-content">
+  <section class="part-pane">
+    <p class="part-kicker">What it is</p>
+    <p>Domain-agnostic comprehension moves that turn existing work (code, papers, systems, mixes, policies) into self-contained walkthroughs, interactive toys, and stepped decks.</p>
+    <p class="part-muted">Also ships the <code>hold:Plain</code> output style so replies stay short, plain, and action-first.</p>
+  </section>
+  <section class="part-pane">
+    <p class="part-kicker">Why it exists</p>
+    <p>Shipping fast with an agent is worthless if you cannot explain or defend what landed once the session closes.</p>
+    <p class="part-muted"><code>hold</code> lets you slow down on demand and genuinely own the work at your own pace.</p>
+  </section>
+</div>

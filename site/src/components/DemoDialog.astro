@@ -33,19 +33,26 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
   {variant === "card" ? (
     <div class="demo-card">
       <div class="demo-card-copy">
-        <p class="demo-card-eyebrow">Recorded session · moo off vs moo on</p>
+        <div class="demo-card-meta">
+          <span class="demo-chan is-off"><i aria-hidden="true"></i>moo off</span>
+          <span class="demo-vs">vs</span>
+          <span class="demo-chan is-on"><i aria-hidden="true"></i>moo on</span>
+        </div>
         <p class="demo-card-note">{note}</p>
       </div>
       <button
         type="button"
         id={triggerId}
-        class="demo-open-btn primary"
+        class="demo-open-btn is-keycap"
         data-demo-open={uid}
         aria-haspopup="dialog"
         aria-controls={uid}
       >
-        <span class="play-icon" aria-hidden="true">▶</span>
-        <span>{label}</span>
+        <span class="play-badge" aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 2.1 10 6 3 9.9Z" fill="currentColor"/></svg>
+        </span>
+        <span class="demo-btn-label">{label}</span>
+        <span class="demo-btn-arrow" aria-hidden="true">↗</span>
       </button>
     </div>
   ) : (
@@ -57,9 +64,20 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
       aria-haspopup="dialog"
       aria-controls={uid}
     >
-      <span class="play-icon" aria-hidden="true">▶</span>
-      <span>{label}</span>
-      <span class="demo-pill-sub">moo off vs on</span>
+      <span class="demo-btn-top" aria-hidden="true">
+        <span class="demo-pips">
+          <i class="pip-off"></i>
+          <i class="pip-on"></i>
+        </span>
+        <span class="demo-btn-kicker">recorded · off vs on</span>
+      </span>
+      <span class="demo-btn-main">
+        <span class="play-badge" aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 2.1 10 6 3 9.9Z" fill="currentColor"/></svg>
+        </span>
+        <span class="demo-btn-label">{label}</span>
+        <span class="demo-btn-arrow" aria-hidden="true">↗</span>
+      </span>
     </button>
   )}
 
@@ -129,45 +147,174 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
   .demo-trigger-wrap { display: inline-flex; align-items: center; max-width: 100%; }
   .demo-trigger-wrap.variant-card { display: block; width: 100%; }
 
+  /* Tactile studio playback trigger: crisp keycap lift + dual off/on pips */
   .demo-open-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    height: 2.25rem; padding: 0 0.9rem; max-width: 100%;
-    border: 1px solid var(--sl-color-gray-5); border-radius: var(--moo-radius);
-    background: var(--moo-surface); color: var(--moo-ink);
-    font: 600 0.8125rem / 1 var(--__sl-font); cursor: pointer;
-    transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+    max-width: 100%;
+    border: 1px solid rgb(34 29 24 / 0.14);
+    border-radius: 0.65rem;
+    background: var(--moo-surface);
+    color: var(--moo-ink);
+    box-shadow: 0 2px 0 rgb(34 29 24 / 0.12), 0 4px 12px rgb(34 29 24 / 0.06);
+    font: 600 0.84375rem / 1 var(--__sl-font);
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    transition:
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 140ms ease-out,
+      border-color 140ms ease-out;
   }
-  .demo-open-btn:hover { background: var(--moo-band); border-color: var(--sl-color-gray-4); }
-  .demo-open-btn:active { transform: translateY(1px); }
+  .demo-open-btn:hover {
+    transform: translateY(-1px);
+    background: #ffffff;
+    border-color: rgb(34 29 24 / 0.22);
+    box-shadow: 0 3px 0 rgb(34 29 24 / 0.14), 0 8px 18px rgb(34 29 24 / 0.1);
+  }
+  .demo-open-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgb(34 29 24 / 0.14), 0 2px 4px rgb(34 29 24 / 0.06);
+  }
   .demo-open-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
-  .demo-open-btn .play-icon {
-    display: inline-grid; place-items: center;
-    width: 1.25rem; height: 1.25rem; border-radius: var(--moo-pill);
-    background: var(--moo-accent); color: var(--moo-on-accent);
-    font-size: 0.5625rem; padding-left: 1px;
-  }
-  .demo-open-btn .demo-pill-sub {
-    font: 400 0.75rem / 1 var(--__sl-font-mono); color: var(--sl-color-gray-3);
-    padding-left: 0.35rem; border-left: 1px solid var(--sl-color-gray-5);
-  }
-  .demo-open-btn.primary {
-    height: 2.5rem; padding: 0 1.2rem;
-    border-color: var(--moo-accent); background: var(--moo-accent); color: var(--moo-on-accent);
-  }
-  .demo-open-btn.primary:hover { background: var(--sl-color-accent-high); border-color: var(--sl-color-accent-high); }
-  .demo-open-btn.primary .play-icon { background: var(--moo-on-accent); color: var(--moo-accent); }
 
+  /* Inline default hides the 2-row micro-header; MoveRef rail activates it */
+  .demo-btn-top {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.5rem;
+  }
+  .demo-btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+  }
+  .demo-pips {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
+  .demo-pips i {
+    display: block;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease-out;
+  }
+  .demo-pips .pip-off { background: #e39a3b; }
+  .demo-pips .pip-on { background: #56c98f; }
+  .demo-open-btn:hover .pip-on {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 3px rgb(86 201 143 / 0.24);
+  }
+  .demo-btn-kicker {
+    font: 500 0.675rem / 1 var(--__sl-font-mono);
+    letter-spacing: 0.02em;
+    color: rgb(250 247 242 / 0.62);
+  }
+
+  .play-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 0.42rem;
+    background: var(--moo-accent);
+    color: var(--moo-on-accent);
+    flex: none;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out;
+  }
+  .play-badge svg {
+    display: block;
+    transform: translateX(0.5px);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .demo-open-btn:hover .play-badge {
+    background: var(--sl-color-accent-high);
+  }
+  .demo-open-btn:hover .play-badge svg {
+    transform: translateX(1.5px) scale(1.06);
+  }
+  .demo-btn-label {
+    white-space: nowrap;
+  }
+  .demo-btn-arrow {
+    margin-left: auto;
+    font: 500 0.85rem / 1 var(--__sl-font);
+    color: var(--sl-color-gray-4);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms ease-out;
+  }
+  .demo-open-btn:hover .demo-btn-arrow {
+    transform: translate(1.5px, -1.5px);
+    color: var(--moo-accent);
+  }
+
+  /* Warm dark espresso studio strip on Chains pages */
   .demo-card {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem;
-    padding: 1.1rem 1.35rem; border-radius: var(--moo-radius);
-    background: var(--moo-ink); color: var(--moo-paper); border: 1px solid rgb(255 255 255 / 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, #2a241e 0%, #201b16 100%);
+    color: var(--moo-paper);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 24px rgb(34 29 24 / 0.12);
   }
-  .demo-card-copy { display: grid; gap: 0.25rem; }
-  .demo-card-eyebrow {
-    margin: 0; font: 600 0.72rem / 1.2 var(--__sl-font-mono);
-    text-transform: uppercase; letter-spacing: 0.05em; color: #67c587;
+  .demo-card-copy { display: grid; gap: 0.35rem; }
+  .demo-card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 600 0.72rem / 1 var(--__sl-font-mono);
   }
-  .demo-card-note { margin: 0; font: 400 var(--sl-text-sm) / 1.45 var(--__sl-font); color: #c7c3ba; max-width: 58ch; }
+  .demo-chan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 0.35rem;
+    background: rgb(255 255 255 / 0.08);
+    color: #f4efe7;
+  }
+  .demo-chan i {
+    display: block;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+  }
+  .demo-chan.is-off i { background: #e39a3b; }
+  .demo-chan.is-on i { background: #56c98f; }
+  .demo-vs {
+    color: #9e9386;
+    font-weight: 400;
+  }
+  .demo-card-note {
+    margin: 0;
+    font: 400 0.875rem / 1.45 var(--__sl-font);
+    color: #d6cdc1;
+    max-width: 56ch;
+  }
+  .demo-open-btn.is-keycap {
+    background: var(--moo-surface);
+    color: var(--moo-ink);
+    border-color: transparent;
+    box-shadow: 0 2px 0 #120f0c, 0 6px 14px rgb(0 0 0 / 0.22);
+  }
+  .demo-open-btn.is-keycap:hover {
+    background: #ffffff;
+    box-shadow: 0 3px 0 #120f0c, 0 8px 18px rgb(0 0 0 / 0.28);
+  }
+  .demo-open-btn.is-keycap:active {
+    box-shadow: 0 1px 0 #120f0c, 0 2px 6px rgb(0 0 0 / 0.2);
+  }
 
   .demo-dialog {
     --moo-step: 0.6875rem;
@@ -181,12 +328,12 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
     border-radius: 0.85rem;
     background: var(--moo-paper);
     color: var(--moo-ink);
-    box-shadow: 0 24px 64px rgb(20 19 17 / 0.34), 0 2px 8px rgb(20 19 17 / 0.14);
+    box-shadow: 0 24px 64px rgb(34 29 24 / 0.34), 0 2px 8px rgb(34 29 24 / 0.14);
     overflow: hidden;
   }
   .demo-dialog[open] { display: flex; flex-direction: column; }
   .demo-dialog::backdrop {
-    background: rgb(22 20 17 / 0.56);
+    background: rgb(26 22 18 / 0.56);
     backdrop-filter: blur(3px);
   }
 
@@ -225,10 +372,12 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
   }
 
   @media (max-width: 40rem) {
-    .demo-open-btn .demo-pill-sub { display: none; }
     .demo-dialog { width: 98vw; max-width: 98vw; max-height: 96dvh; --moo-demo-h: calc(92dvh - 8.5rem); }
     .demo-dialog-head { padding: 0.7rem 0.9rem; }
     .demo-dialog-sub { display: none; }
     .demo-dialog-stage { padding: 0.6rem 0.6rem 0.85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo-open-btn, .play-badge, .play-badge svg, .demo-btn-arrow, .demo-pips i { transition: none; }
   }
 </style>

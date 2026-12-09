@@ -4,51 +4,16 @@ move: experiments that graduate or die
 description: "You try moo's experiments early. Each one graduates or dies."
 tableOfContents: false
 ---
-import Copy from "../../../components/Copy.astro";
-import { RELOAD_PLUGINS, pluginInstall, skillFiles } from "../../../install";
-import { href } from "../../../link";
 
-`hunch` holds experimental moves and guards tried here before they earn a place in `hope` or `sound`. Each experiment enters with a rough skill and a note stating what better looks like, when it graduates, and what kills it. At every release each one graduates, stays with a stated reason, or dies.
-
-## Skills
-
-| Command | Signature | What it does |
-| --- | --- | --- |
-| <a href={href("hunch/brief")}><code>/hunch:brief</code></a> | `finished work -> ten-second decision brief` | briefs finished work from its real artifacts so a decider sees change, size, confidence, and risk fast |
-| <a href={href("hunch/complain")}><code>/hunch:complain</code></a> | `unspoken friction -> one-line suggestions card` | says what the agent would change and kept to itself |
-| <a href={href("hunch/dream")}><code>/hunch:dream</code></a> | `stale memory notes -> verified git commit` | checks Claude Code's project memory notes against the repo and fixes the ones that went false |
-| <a href={href("hunch/fly")}><code>/hunch:fly</code></a> | `one thought -> concurrent agents + accounted landing` | carries one thought across concurrent agents until you have accounted for every detail merged |
-| <a href={href("hunch/pin")}><code>/hunch:pin</code></a> | `session card facts -> verbatim subagent prompt block` | copies relevant settled card facts and draft link word for word into another agent's prompt |
-| <a href={href("hunch/smooth")}><code>/hunch:smooth</code></a> | `agent friction logs -> one fix on smooth/<date>` | counts what slowed agents down over a window and leaves one fix on a branch you keep or drop |
-| <a href={href("hunch/statechart")}><code>/hunch:statechart</code></a> | `stateful flow -> TLA+ check + reader-worded chart` | models a flow in TLA+, checks invariants with everystate, and charts shortest bug paths |
-
-Browse all moves in the <a href={`${href("reference")}?plugin=hunch`}>filterable reference</a>.
-
-## Features
-
-These run without a command once `hunch` is installed in Claude Code.
-
-| Feature | What it does |
-| --- | --- |
-| tend | keeps the session's open questions and Claude's suggestions one click away, above the prompt |
-| short replies | redraws a long reply short once its turn ends; `/long` shows it at full length |
-| unsaid | asks about each line of intent's work order that you never said, in tend's questions |
-| dream button | offers `/hunch:dream` above the prompt once memory notes moved since the last dream; a press runs it in the background and shows what it fixed |
-| named skills | tells Claude to run each skill you name later in a prompt (`… then /hope:consult`), which Claude Code alone would leave as text; one that still did not run is named to Claude on your next prompt |
-| pin | puts the card facts a task depends on, word for word, in the prompt Claude writes for another agent; a task that only reads gets none |
-| owed steps | names to Claude, beside each of your prompts, the skills the card says the work still owes, until each one runs; `/steps` lists them |
-| asks | tells Claude, in every session, to keep each ask you send in its card, in your words, with where it is, until it shows the link, PR, Issue or path that proves it done |
-
-## Install
-
-<a href={href("install")}>Install</a> sets up `hope`, `hold` and `hunch` together. To add `hunch` alone, in a terminal:
-
-<Copy command={pluginInstall("hunch")} />
-
-Then, in Claude Code:
-
-<Copy command={RELOAD_PLUGINS} />
-
-For other agents, copy the skill files. The features (plus `dream` and `smooth`) need Claude Code.
-
-<Copy command={skillFiles("hunch")} />
+<div class="part-brief not-content">
+  <section class="part-pane">
+    <p class="part-kicker">What it is</p>
+    <p>The workshop for new moves and session guards tested in real work before they earn a place in <code>hope</code> or <code>sound</code>.</p>
+    <p class="part-muted">Each experiment enters with an explicit bar: what better looks like, when it graduates, and what kills it.</p>
+  </section>
+  <section class="part-pane">
+    <p class="part-kicker">Why it exists</p>
+    <p>Core plugins stay lean only when rough ideas have a proving ground with a real exit door.</p>
+    <p class="part-muted">At every release, each experiment graduates into core, stays with a stated reason, or gets cut.</p>
+  </section>
+</div>

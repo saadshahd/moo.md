@@ -1,12 +1,10 @@
-/* moo.md's identity, one light theme: bone paper and ink, and one pine
-   green, with the terminal always dark (Demo.astro); Instrument Sans for the
-   chrome, Switzer Semibold set tight for headings, and Fira Code only for
-   what is code: the terminal, the commands, the moves and the mark. The bar and the title row sit on a band one tone
-   off the page: surfaces part by tone, never by a line.
-   Contrast: ink on paper 15.3:1, on the band 13.6; muted 6.8 and 6.1;
-   pine on paper 6.1, on the band 5.5; white on pine 7.0. A demo's moo-off
-   part is amber, lighter than the pine so the two part in grey too:
-   on paper 3.4, on the band 3.0, ink on it 4.5. */
+/* moo.md's identity, one warm editorial light theme: sunlit linen paper,
+   oatmeal parchment band, espresso ink, and botanical eucalyptus green, with
+   recorded terminals always dark (Demo.astro). Inter Variable for UI and prose,
+   Switzer Semibold set tight for headings, and JetBrains Mono Variable for
+   commands, moves, and signatures.
+   Contrast: ink on paper 15.4:1, on band 13.8:1; muted 5.6:1; eucalyptus on
+   paper 5.6:1, white on eucalyptus 5.9:1. */
 /* Fetched at build time (tools/fetch-fonts.mjs); see its note on the licence. */
 @font-face {
   font-family: "Switzer";
@@ -59,24 +57,31 @@
   /* Starlight's own light values apply too: ThemeProvider.astro keeps
      data-theme light. */
   color-scheme: light;
-  --moo-paper: #f0efeb;
-  --moo-band: #e5e3de;
-  --moo-surface: #fbfbfa;
-  --moo-ink: #1a1917;
-  --moo-accent: #17663a;
+  --moo-paper: #faf7f2;
+  --moo-band: #f1ebe1;
+  --moo-surface: #fffdf9;
+  --moo-ink: #221d18;
+  --moo-accent: #1d6f52;
   --moo-on-accent: #ffffff;
-  --moo-off: #b5730a;
+  --moo-warm: #c25e2c;
+  --moo-warm-low: #f7e7dc;
+  --moo-off: #c67c22;
+  --moo-hunch-low: #f6e7d4;
+  --moo-hunch-ink: #7a4510;
+  --moo-sound: #3a5d8e;
+  --moo-sound-low: #e4ecf6;
+  --moo-sound-ink: #233f6b;
 
-  --sl-color-gray-1: #2a2825;
-  --sl-color-gray-2: #3a3733;
-  --sl-color-gray-3: #55524c;
-  --sl-color-gray-4: #8a857c;
-  --sl-color-gray-5: #d3cfc6;
-  --sl-color-accent-low: #d6e9dc;
-  --sl-color-accent-high: #0f4f2c;
-  --sl-color-text-accent: #17663a;
-  --sl-color-backdrop-overlay: rgb(28 26 22 / 0.35);
-  --sl-shadow-md: 0 8px 24px rgb(28 26 22 / 0.12), 0 1px 2px rgb(28 26 22 / 0.08);
+  --sl-color-gray-1: #342d26;
+  --sl-color-gray-2: #4d443b;
+  --sl-color-gray-3: #6e6357;
+  --sl-color-gray-4: #998d7f;
+  --sl-color-gray-5: #e1d7c8;
+  --sl-color-accent-low: #dff0e8;
+  --sl-color-accent-high: #14533d;
+  --sl-color-text-accent: #1d6f52;
+  --sl-color-backdrop-overlay: rgb(34 29 24 / 0.36);
+  --sl-shadow-md: 0 12px 32px rgb(34 29 24 / 0.1), 0 2px 6px rgb(34 29 24 / 0.05);
 }
 
 :root .content-panel h1,

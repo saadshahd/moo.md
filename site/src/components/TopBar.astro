@@ -41,7 +41,19 @@ const onReference =
           </svg>
         </button>
         <div id={`menu-${m.id}`} class={`wide menu ${m.look}`} popover>
-          <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
+          <div class="menu-head">
+            <span class="menu-head-title">{m.id === "chains" ? "Walkthroughs" : "Marketplace"}</span>
+            <span class="menu-head-sub">{m.id === "chains" ? "recorded sessions" : "plugins"}</span>
+          </div>
+          <div class="menu-body">
+            <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
+          </div>
+          {m.id === "parts" && (
+            <a class="menu-foot" href={reference}>
+              <span>Browse all moves</span>
+              <span class="menu-foot-arrow" aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
       </>
     ))}
@@ -177,13 +189,84 @@ const onReference =
   .bar:has(.sheet:popover-open) .sheet-btn .open { display: none; }
   .bar:has(.sheet:popover-open) .sheet-btn .close { display: block; }
 
-  .menu, .sheet { margin: 0; background: var(--moo-paper); color: var(--moo-ink); }
+  .menu, .sheet { margin: 0; background: var(--moo-surface); color: var(--moo-ink); }
   .menu {
-    position: fixed; top: calc(var(--sl-nav-height) + 0.25rem); padding: var(--moo-menu-pad);
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.6rem;
-    box-shadow: 0 12px 32px rgb(20 19 17 / 0.1), 0 2px 6px rgb(20 19 17 / 0.04);
-    width: max-content; max-width: calc(100vw - 2rem);
+    position: fixed;
+    top: calc(var(--sl-nav-height) + 0.35rem);
+    padding: 0;
+    border: 1px solid rgb(34 29 24 / 0.11);
+    border-radius: 0.85rem;
+    box-shadow:
+      0 20px 48px rgb(34 29 24 / 0.13),
+      0 4px 12px rgb(34 29 24 / 0.05);
+    width: max-content;
+    min-width: 22rem;
+    max-width: min(29rem, calc(100vw - 2rem));
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+    transform-origin: top left;
+    transition:
+      opacity 140ms ease-out,
+      transform 170ms cubic-bezier(0.23, 1, 0.32, 1),
+      overlay 170ms allow-discrete,
+      display 170ms allow-discrete;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .menu:popover-open {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.985);
+    }
+  }
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 1rem 0.6rem;
+    background: var(--moo-paper);
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .menu-head-title {
+    font: 600 0.6875rem / 1 var(--__sl-font-mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .menu-head-sub {
+    font: 500 0.72rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-4);
+  }
+  .menu-body {
+    padding: 0.4rem;
+  }
+  .menu-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    background: var(--moo-paper);
+    border-top: 1px solid var(--sl-color-gray-5);
+    color: var(--moo-accent);
+    font: 600 0.8125rem / 1 var(--__sl-font);
+    text-decoration: none;
+    transition: background-color 120ms ease-out;
+  }
+  .menu-foot:hover {
+    background: var(--moo-band);
+  }
+  .menu-foot-arrow {
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .menu-foot:hover .menu-foot-arrow {
+    transform: translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .menu-foot-arrow { transition: none; }
   }
   .sheet {
     position: fixed; inset: var(--sl-nav-height) 0 0 0; width: 100%; height: auto; max-height: none;

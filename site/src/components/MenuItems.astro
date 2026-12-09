@@ -1,17 +1,25 @@
 ---
-// One menu's links (TopBar.astro). A chain shows its title and its one line;
-// any other page its command and what it does. The page you are on is toned,
-// with an ink bar: a state marker, so it never takes the accent. A menu with
-// groups (the Moves) shows each group under its heading, three columns wide;
-// `stack` fits as many columns as its width holds (the phone sheet, the 404).
-// Tab order follows the groups either way. `at` names the place
-// the menu shows, for the headings' ids.
-type Item = { href: string; label: string; note?: string };
+// One menu's links (TopBar.astro, SiteIndex.astro, HopeMoves.astro).
+// Chains show an editorial icon, title, short line, and move flow preview.
+// Parts show a color-coded plugin emblem, monospace name, status chip, and
+// short line. Commands stay compact in aligned columns for 404 / mobile sheet.
+type Item = {
+  name?: string;
+  href: string;
+  label: string;
+  note?: string;
+  moves?: string[];
+  badge?: string;
+};
 type Group = { heading: string; items: Item[] };
 const { items, groups, here, kind, stack = false, at } = Astro.props as {
-  items: Item[]; groups?: Group[]; here: string; kind: string; stack?: boolean; at: string;
+  items: Item[];
+  groups?: Group[];
+  here: string;
+  kind: string;
+  stack?: boolean;
+  at: string;
 };
-// Group headings' ids: unique per place a menu shows on the page.
 const id = `${at}-group`;
 ---
 
@@ -33,6 +41,59 @@ const id = `${at}-group`;
       </div>
     ))}
   </div>
+) : kind === "chains" ? (
+  <ul class:list={["chains", { stack }]}>
+    {items.map((i) => (
+      <li>
+        <a class="chain-row" href={i.href} aria-current={i.href === here ? "page" : undefined}>
+          <span class:list={["chain-icon", `c-${i.name ?? "chain"}`]} aria-hidden="true">
+            {i.name === "bring-your-own-skills" ? (
+              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 2.5v3M11 2.5v3M5 5.5h8v2.2a4 4 0 0 1-8 0V5.5ZM9 11.7v3.8" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="4.5" cy="9" r="2" />
+                <circle cx="13.5" cy="5" r="2" />
+                <circle cx="13.5" cy="13" r="2" />
+                <path d="M6.5 9h2.2c1.2 0 1.6-4 2.8-4M8.7 9c1.2 0 1.6 4 2.8 4" />
+              </svg>
+            )}
+          </span>
+          <span class="row-copy">
+            <span class="row-title">
+              <span class="label">{i.label}</span>
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </span>
+            {i.note && <span class="note">{i.note}</span>}
+            {i.moves && i.moves.length > 0 && (
+              <span class="chain-trail">{i.moves.join(" → ")}</span>
+            )}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : kind === "parts" ? (
+  <ul class:list={["parts-menu", { stack }]}>
+    {items.map((i) => (
+      <li>
+        <a class:list={["part-row", `p-${i.name ?? "part"}`]} href={i.href} aria-current={i.href === here ? "page" : undefined}>
+          <span class:list={["part-emblem", `p-${i.name ?? "part"}`]} aria-hidden="true">
+            <i></i>
+          </span>
+          <span class="row-copy">
+            <span class="row-title">
+              <span class="part-label">{i.label}</span>
+              {i.badge && <span class:list={["part-badge", `b-${i.name ?? "part"}`]}>{i.badge}</span>}
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </span>
+            {i.note && <span class="note">{i.note}</span>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
 ) : (
   <ul class:list={[kind, { stack }]}>
     {items.map((i) => (
@@ -50,42 +111,156 @@ const id = `${at}-group`;
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   a {
     position: relative; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.7rem var(--moo-row-pad);
-    border-radius: var(--moo-row-radius); color: var(--moo-ink); text-decoration: none; transition: background-color 120ms ease-out;
+    border-radius: 0.55rem; color: var(--moo-ink); text-decoration: none;
+    transition: background-color 120ms ease-out;
   }
-  a:hover, a[aria-current="page"] { background: var(--moo-band); }
+  a:hover, a[aria-current="page"] { background: var(--moo-paper); }
+  a[aria-current="page"] { background: var(--moo-band); }
   a:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
-  /* The page you are on: a bar in the row's left padding. */
-  a[aria-current="page"]::before {
-    content: ""; position: absolute; left: 0.375rem; top: 0.75rem; bottom: 0.75rem; width: 0.25rem; background: var(--moo-ink);
+
+  /* Chains & Parts editorial rows */
+  .chains,
+  .parts-menu {
+    width: 100%;
+    gap: 0.2rem;
   }
-  .label { font: 600 0.9375rem / 1.25 var(--__sl-font); }
-  .note { font: 400 0.875rem / 1.35 var(--__sl-font); color: var(--sl-color-gray-3); }
-  /* A list is as wide as its longest row. Commands with lines line up in two
-     columns shared by every row (subgrid): the commands', as wide as the
-     longest, then one gap, then the lines', which never wrap. */
-  ul { width: max-content; max-width: 100%; }
+  .chain-row,
+  .part-row {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.72rem 0.75rem;
+  }
+  .chain-row:hover,
+  .part-row:hover {
+    background: var(--moo-paper);
+  }
+  .chain-row[aria-current="page"],
+  .part-row[aria-current="page"] {
+    background: var(--moo-band);
+  }
+
+  .chain-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    flex: none;
+    margin-top: 0.05rem;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out;
+  }
+  .chain-icon.c-bring-your-own-skills {
+    background: var(--moo-warm-low);
+    color: var(--moo-warm);
+  }
+  .chain-row:hover .chain-icon {
+    transform: scale(1.04);
+  }
+
+  .part-emblem {
+    display: inline-grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 0.48rem;
+    background: var(--moo-band);
+    flex: none;
+    margin-top: 0.05rem;
+  }
+  .part-emblem i {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--moo-ink);
+  }
+  .part-emblem.p-hunch { background: var(--moo-hunch-low); }
+  .part-emblem.p-hunch i { background: var(--moo-off); }
+  .part-emblem.p-sound { background: var(--moo-sound-low); }
+  .part-emblem.p-sound i { background: var(--moo-sound); }
+
+  .row-copy {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    gap: 0.22rem;
+  }
+  .row-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .label { font: 600 0.9125rem / 1.25 var(--__sl-font); color: var(--moo-ink); }
+  .part-label { font: 600 0.9125rem / 1.2 var(--__sl-font-mono); color: var(--moo-ink); }
+  .note { font: 400 0.825rem / 1.4 var(--__sl-font); color: var(--sl-color-gray-3); }
+
+  .chain-trail {
+    margin-top: 0.2rem;
+    font: 500 0.72rem / 1.3 var(--__sl-font-mono);
+    color: var(--moo-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .part-badge {
+    font: 500 0.675rem / 1 var(--__sl-font-mono);
+    padding: 0.18rem 0.42rem;
+    border-radius: 0.3rem;
+    background: var(--moo-band);
+    color: var(--sl-color-gray-2);
+  }
+  .part-badge.b-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
+  .part-badge.b-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
+
+  .row-arrow {
+    margin-left: auto;
+    font: 500 0.85rem / 1 var(--__sl-font);
+    color: var(--sl-color-gray-4);
+    opacity: 0;
+    transform: translateX(-3px);
+    transition:
+      opacity 140ms ease-out,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms ease-out;
+  }
+  .chain-row:hover .row-arrow,
+  .part-row:hover .row-arrow,
+  .chain-row[aria-current="page"] .row-arrow,
+  .part-row[aria-current="page"] .row-arrow {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--moo-ink);
+  }
+
+  /* Compact commands list (SiteIndex 404, HopeMoves, mobile sheet) */
+  .commands { width: max-content; max-width: 100%; }
   .commands .label { font: 400 0.9375rem / 1.25 var(--__sl-font-mono); }
   .commands:has(.note) { grid-template-columns: max-content max-content; column-gap: 1rem; }
   .commands:has(.note) :is(li, a) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 1rem; align-items: baseline; }
   .commands .note { white-space: nowrap; }
+  .commands a[aria-current="page"]::before {
+    content: ""; position: absolute; left: 0.375rem; top: 0.75rem; bottom: 0.75rem; width: 0.25rem; background: var(--moo-ink);
+  }
 
-  /* Groups: three columns, filled row by row, so the order reads and tabs
-     group by group. A line stays on one row. */
   .groups { display: grid; grid-template-columns: repeat(3, max-content); align-items: start; gap: 0.75rem 0.5rem; }
   .heading {
     margin: 0.5rem var(--moo-row-pad) 0.25rem; font: 500 0.75rem / 1.2 var(--__sl-font);
     letter-spacing: 0.04em; text-transform: uppercase; color: var(--sl-color-gray-3);
   }
   .groups a { padding-block: 0.55rem; }
-  /* Stacked: as many columns as fit one command, /interrogate, the longest. */
   .groups.stack { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem 0.5rem; }
-  /* Stacked groups whose moves show their lines: as many columns as fit the
-     longest row, a move and its line. */
   .groups.stack:has(.note) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
-  /* On a phone, each line goes under its command, so none wraps. */
+
   @media (max-width: 27rem) {
     :is(.commands.stack, .groups.stack .commands):has(.note) { grid-template-columns: max-content; }
     :is(.commands.stack, .groups.stack .commands):has(.note) a { row-gap: 0.2rem; }
     :is(.commands.stack, .groups.stack .commands):has(.note) .note { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chain-icon, .row-arrow { transition: none; }
   }
 </style>
