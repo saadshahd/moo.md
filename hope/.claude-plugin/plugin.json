@@ -13,5 +13,6 @@
     "name": "Saad Shahd",
     "url": "https://saadshahd.github.io"
   },
-  "types": "./slop.d.ts"
+  "types": "./slop.d.ts",
+  "hooks": "./hooks/claude.json"
 }

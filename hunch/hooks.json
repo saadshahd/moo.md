@@ -1,0 +1,6 @@
+{
+  "hunch": {
+    "PreInvocation": [{ "type": "command", "command": "sh hooks/agy/run.sh" }],
+    "Stop": [{ "type": "command", "command": "sh hooks/agy/run.sh" }]
+  }
+}
