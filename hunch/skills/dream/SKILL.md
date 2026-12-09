@@ -4,6 +4,8 @@ description: Check this project's memory notes against the repo, fix the ones th
 disable-model-invocation: true
 ---
 
-Run `${CLAUDE_SKILL_DIR}/scripts/dream.sh <memory-dir> $ARGUMENTS` from the project root, in the background: it takes minutes. `<memory-dir>` is the auto-memory directory your system prompt names. It fails → show its error and stop.
+Reads Claude Code's auto-memory and transcripts only; on agy, stop and report that.
+
+Run `<skill-dir>/scripts/dream.sh <memory-dir> [all]` from the project root, in the background: it takes minutes. `<skill-dir>` is the directory containing this `SKILL.md`, `<memory-dir>` is the auto-memory directory your system prompt names, and `[all]` is `all` if the ask passed it. It fails → show its error and stop.
 
 When it ends, show its output as it printed it.

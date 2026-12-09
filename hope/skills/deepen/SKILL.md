@@ -15,7 +15,7 @@ Name the actual thing, not its category.
 
 Keep the user's goal and scope. Drop any answer that adds a deliverable, a feature or a side quest, or that makes the job larger and costlier rather than better. Nothing survives → the ask already meets its field's bar; say so in one line.
 
-Ask first, with AskUserQuestion, about each kept item that spends the user's money or time or changes what ships; the rest stand without asking. Then hand back the field and one line per kept item, as the bar the work will meet:
+Ask first, with AskUserQuestion (agy: `ask_question`), about each kept item that spends the user's money or time or changes what ships; the rest stand without asking. Then hand back the field and one line per kept item, as the bar the work will meet:
 
 ```
 Bar, as <field> would set it:
