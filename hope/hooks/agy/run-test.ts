@@ -34,7 +34,10 @@ async function turn(transcript: string[] = []) {
   );
   return {
     input: { ...recorded, cwd: dir, workspacePaths: [dir], transcriptPath },
-    env: { PLUGIN_DATA: join(dir, "data") },
+    env: {
+      PLUGIN_DATA: join(dir, "data"),
+      CLAUDE_CONFIG_DIR: join(dir, "claude"),
+    },
   };
 }
 
@@ -43,15 +46,23 @@ const texts = (out: string): string[] =>
     (s: any) => s.systemMessage.systemMessage,
   );
 
-test("reach's rule is injected on a conversation that lacks it", async () => {
+test("reach's rule and memory guidance are injected on a conversation that lacks them", async () => {
   const { input, env } = await turn();
-  assert.deepEqual(texts(await hook(input, env)), [RULE]);
+  const said = texts(await hook(input, env));
+  assert.equal(said.length, 2);
+  assert.equal(said[0], RULE);
+  assert.match(said[1]!, /^# Auto memory \(/);
 });
 
-test("reach's rule is not injected again once the transcript holds it", async () => {
-  const { input, env } = await turn([
-    `<SYSTEM_MESSAGE>\n${RULE}\n</SYSTEM_MESSAGE>`,
-  ]);
+test("reach and memory are not injected again once the transcript holds them", async () => {
+  const { input, env } = await turn();
+  const initial = texts(await hook(input, env));
+  await writeFile(
+    input.transcriptPath,
+    initial
+      .map((t) => JSON.stringify({ content: `<SYSTEM_MESSAGE>\n${t}\n</SYSTEM_MESSAGE>` }))
+      .join("\n"),
+  );
   assert.equal(await hook(input, env), "{}");
 });
 
