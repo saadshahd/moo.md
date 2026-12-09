@@ -3,7 +3,7 @@ name: readback
 description: Have a fresh reader restate what the agent wrote, and fix the text where the restatement goes wrong. Use when the agent wrote text that a reader who never saw the chat will act on — an order for another agent, a work order, a memory, a Pad.
 ---
 
-Give the reader exactly what the text's next reader will have: start a **hope:fresh-reader** agent with the Agent tool — fresh, never a fork — and pass the text alone, with no summary of the chat.
+Give the reader exactly what the text's next reader will have: start a **hope:fresh-reader** agent with the Agent tool (agy: `invoke_subagent`) — fresh, never a fork — and pass the text alone, with no summary of the chat.
 
 Compare its restatement with what you meant. Every difference counts against the text:
 

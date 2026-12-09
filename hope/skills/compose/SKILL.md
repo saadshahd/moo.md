@@ -13,7 +13,7 @@ Choose the skills that matter to the ask, scaled to it — one skill per outcome
 
 Work the ask, invoking each skill as the conversation reaches its condition, in dependency order:
 
-1. Invoke it via the Skill tool. As its body loads, conclude its wrong-if — the conditions under which it refuses.
+1. Invoke it via the Skill tool (on agy, read its `SKILL.md`). As its body loads, conclude its wrong-if — the conditions under which it refuses.
 2. After the output, silently check the wrong-if against what came out; if it trips, correct the output in the same turn.
 
 A wrong-if trip, or a turn where no chosen skill's condition fits, amends the one held belief that failed — re-derive the chosen set only if needed. The loop ends when every stage the plan defined has had its skill run, or the user stops the composing.

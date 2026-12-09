@@ -18,7 +18,7 @@ Find each of these in the project and the harness before anything else; add noth
 
 | Needed | Use what exists |
 |---|---|
-| Agents flying their parts at once | Solo `spawn_agent`, the Agent tool, `claude -p` in a terminal, one worktree per part |
+| Agents flying their parts at once | Solo `spawn_agent`, the Agent tool (agy: `invoke_subagent`), `claude -p` in a terminal, one worktree per part |
 | The log: where every agent reads the destination and where what happened shows | git across worktrees, the Solo scratchpad, the agents' own returns, the tracker or PR the project already uses |
 | Where the user looks | the running app, a browser they can drive |
 

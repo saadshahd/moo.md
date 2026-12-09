@@ -5,7 +5,7 @@ description: Define how unsupervised work is judged before it runs. Use when wor
 
 ## Build
 
-Build the contract by invoking each named skill with the Skill tool where its condition holds:
+Build the contract by invoking each named skill with the Skill tool (on agy, read its `SKILL.md`) where its condition holds:
 
 - What "done" means reads two ways that would build different things → use **clarify** skill.
 - The user holds a bar they can't yet state → use **elicit** skill.

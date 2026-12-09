@@ -5,7 +5,7 @@ description: Freeze the state the work reads into one snapshot. Use when the wor
 
 ## Observe
 
-Build the snapshot, invoking each named skill with the Skill tool where its condition holds:
+Build the snapshot, invoking each named skill with the Skill tool (on agy, read its `SKILL.md`) where its condition holds:
 
 - Which outside facts this work touches reads two ways, and the two would build different snapshots → use **clarify** skill. Scope to the slice the work touches, not a general map.
 - Name the facts the work depends on.
