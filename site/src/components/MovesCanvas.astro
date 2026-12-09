@@ -133,6 +133,11 @@ const ENTRIES = [
 const defaultPair = [SOCKETS[1], SOCKETS[2]];
 const defaultX = Math.round((defaultPair[0].x + defaultPair[1].x) / 2);
 const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
+
+const counter = globalThis as { __mooMovesCanvasId?: number };
+const uid = `mc-${(counter.__mooMovesCanvasId = (counter.__mooMovesCanvasId ?? 0) + 1)}`;
+const XIAOHEI_BODY =
+  "M -18 -38 C -18 -60, -8 -68, 2 -68 C 15 -68, 21 -56, 21 -36 C 21 -18, 13 -8, 0 -8 C -12 -8, -18 -18, -18 -38 Z";
 ---
 
 <figure class="moves-stage not-content" data-moves-stage data-compose-href={composeUrl}>
@@ -147,23 +152,30 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
       </filter>
+      <clipPath id={`${uid}-xiaohei-clip`}>
+        <path d={XIAOHEI_BODY} />
+      </clipPath>
+      <radialGradient id={`${uid}-xiaohei-rim`} cx="0.3" cy="0.24" r="0.88">
+        <stop offset="0" stop-color="var(--mc-mascot-rim)" stop-opacity="0.3" />
+        <stop offset="0.55" stop-color="var(--mc-mascot-rim)" stop-opacity="0" />
+      </radialGradient>
     </defs>
 
     <!-- Left tangled seed ball -->
     <g class="seed-ball" filter="url(#moves-sketch)">
       <text x="72" y="136" text-anchor="middle" class="lbl-ink">seed</text>
-      <circle cx="72" cy="184" r="34" fill="none" stroke="#221d18" stroke-width="1.9" />
+      <circle cx="72" cy="184" r="34" fill="none" stroke="var(--mc-ink)" stroke-width="1.9" />
       <path
         d="M46 174 C62 151 97 157 100 181 C103 206 64 219 48 197 C33 179 69 145 92 166 C112 184 77 220 55 204 C40 192 50 162 76 158 C99 155 107 191 84 209 C61 224 36 196 51 171 C66 148 100 174 88 200 C77 218 49 202 59 178 C67 161 92 171 82 192 C74 206 58 194 68 181"
         fill="none"
-        stroke="#221d18"
+        stroke="var(--mc-ink)"
         stroke-width="1.55"
         stroke-linecap="round"
       />
       <path
         d="M53 163 C76 174 89 158 95 186 C80 179 62 202 49 186 C69 188 85 204 97 174"
         fill="none"
-        stroke="#221d18"
+        stroke="var(--mc-ink)"
         stroke-width="1.35"
         stroke-linecap="round"
       />
@@ -171,7 +183,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       <path
         d="M104 188 C118 194, 126 206, 138 208 M102 198 C116 208, 126 216, 138 214 M100 206 C114 216, 125 224, 139 220"
         fill="none"
-        stroke="#221d18"
+        stroke="var(--mc-ink)"
         stroke-width="1.45"
         stroke-linecap="round"
       />
@@ -181,12 +193,12 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
     <g class="pipe-group" filter="url(#moves-sketch)">
       <path
         d="M 164 207 C 194 199, 210 200, 228 201 C 264 203, 282 215, 310 215 C 344 215, 362 209, 392 209 C 424 209, 444 217, 474 217 C 508 217, 526 205, 556 203 C 574 202, 588 200, 602 199 L 602 221 C 588 222, 574 224, 556 225 C 526 227, 508 239, 474 239 C 444 239, 424 231, 392 231 C 362 231, 344 237, 310 237 C 282 237, 264 225, 228 223 C 210 222, 194 221, 164 229 Z"
-        fill="#fdf7f0"
+        fill="var(--mc-pipe-fill)"
       />
       <path
         d="M 168 218 C 204 210, 240 210, 272 219 C 304 228, 338 227, 374 221 C 410 216, 444 228, 476 228 C 510 228, 534 215, 598 210"
         fill="none"
-        stroke="#c25e2c"
+        stroke="var(--mc-stem)"
         stroke-width="7"
         stroke-linecap="round"
         opacity="0.16"
@@ -194,7 +206,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       <path
         d="M 172 215 C 210 207, 246 208, 284 218 M 332 225 C 364 221, 396 218, 430 222 M 498 226 C 526 221, 554 212, 588 209"
         fill="none"
-        stroke="#c25e2c"
+        stroke="var(--mc-stem)"
         stroke-width="1.2"
         stroke-linecap="round"
         opacity="0.38"
@@ -202,39 +214,39 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       <path
         d="M 164 207 C 194 199, 210 200, 228 201 C 264 203, 282 215, 310 215 C 344 215, 362 209, 392 209 C 424 209, 444 217, 474 217 C 508 217, 526 205, 556 203 C 574 202, 588 200, 602 199"
         fill="none"
-        stroke="#c25e2c"
+        stroke="var(--mc-stem)"
         stroke-width="2.2"
         stroke-linecap="round"
       />
       <path
         d="M 164 229 C 194 221, 210 222, 228 223 C 264 225, 282 237, 310 237 C 344 237, 362 231, 392 231 C 424 231, 444 239, 474 239 C 508 239, 526 227, 556 225 C 574 224, 588 222, 602 221"
         fill="none"
-        stroke="#c25e2c"
+        stroke="var(--mc-stem)"
         stroke-width="2.2"
         stroke-linecap="round"
       />
       <!-- Open hollow pipe exit -->
-      <ellipse cx="602" cy="210" rx="5.5" ry="11" fill="#fbf6f0" stroke="#c25e2c" stroke-width="2" />
-      <ellipse cx="602" cy="210" rx="2.6" ry="6.5" fill="#e8cfb6" stroke="#c25e2c" stroke-width="1.2" />
+      <ellipse cx="602" cy="210" rx="5.5" ry="11" fill="var(--mc-pipe-cap)" stroke="var(--mc-stem)" stroke-width="2" />
+      <ellipse cx="602" cy="210" rx="2.6" ry="6.5" fill="var(--mc-pipe-inner)" stroke="var(--mc-stem)" stroke-width="1.2" />
       <text x="196" y="250" text-anchor="middle" class="lbl-orange" transform="rotate(-8 196 250)">grow</text>
     </g>
 
     <!-- Keyhole entrance plate at the pipe mouth -->
     <g class="keyhole-plate" data-keyhole>
-      <ellipse class="keyhole-ring" data-keyhole-ring cx="152" cy="215" rx="20" ry="30" fill="none" stroke="#1d6f52" stroke-width="1.8" />
+      <ellipse class="keyhole-ring" data-keyhole-ring cx="152" cy="215" rx="20" ry="30" fill="none" stroke="var(--mc-accent)" stroke-width="1.8" />
       <g filter="url(#moves-sketch)">
-        <ellipse cx="156" cy="215" rx="15" ry="25" fill="#f7efe6" stroke="#221d18" stroke-width="1.8" />
-        <ellipse cx="152" cy="215" rx="15" ry="25" fill="#ffffff" stroke="#221d18" stroke-width="2" />
+        <ellipse cx="156" cy="215" rx="15" ry="25" fill="var(--mc-plate-back)" stroke="var(--mc-ink)" stroke-width="1.8" />
+        <ellipse cx="152" cy="215" rx="15" ry="25" fill="var(--mc-card)" stroke="var(--mc-ink)" stroke-width="2" />
       </g>
-      <circle cx="151" cy="209" r="4.2" fill="#221d18" />
-      <path d="M 149 212 L 147.6 225 L 154.4 225 L 153 212 Z" fill="#221d18" />
+      <circle cx="151" cy="209" r="4.2" fill="var(--mc-ink)" />
+      <path d="M 149 212 L 147.6 225 L 154.4 225 L 153 212 Z" fill="var(--mc-ink)" />
       <!-- Active entry key clicking into the keyhole -->
       <g class="keyhole-key" data-keyhole-key>
         <g transform="translate(151 215)">
-          <line x1="-2" y1="1" x2="-22" y2="11" stroke="#1d6f52" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="-11" y1="6" x2="-9" y2="10" stroke="#1d6f52" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="-27" cy="14" r="6" fill="#eef6f0" stroke="#1d6f52" stroke-width="1.9" />
-          <circle cx="-27" cy="14" r="2" fill="#ffffff" stroke="#1d6f52" stroke-width="1.2" />
+          <line x1="-2" y1="1" x2="-22" y2="11" stroke="var(--mc-accent)" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="-11" y1="6" x2="-9" y2="10" stroke="var(--mc-accent)" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="-27" cy="14" r="6" fill="var(--mc-accent-soft)" stroke="var(--mc-accent)" stroke-width="1.9" />
+          <circle cx="-27" cy="14" r="2" fill="var(--mc-card)" stroke="var(--mc-accent)" stroke-width="1.2" />
         </g>
       </g>
     </g>
@@ -243,7 +255,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
     <g class="keyring-group">
       <text x="56" y="252" text-anchor="middle" class="lbl-blue">entries</text>
       <!-- Little chain connecting keyhole bottom to keyring -->
-      <g filter="url(#moves-sketch)" fill="none" stroke="#221d18" stroke-width="1.6" stroke-linecap="round">
+      <g filter="url(#moves-sketch)" fill="none" stroke="var(--mc-ink)" stroke-width="1.6" stroke-linecap="round">
         <path d="M 148 240 C 146 250, 141 256, 138 263" />
         <ellipse cx="141" cy="256" rx="3" ry="5" transform="rotate(24 141 256)" />
         <ellipse cx="135" cy="268" rx="3" ry="5" transform="rotate(20 135 268)" />
@@ -266,7 +278,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       >
         <rect x="8" y="271" width="104" height="28" rx="6" class="hit-area" />
         <g class="key-visual">
-          <circle cx="109" cy="291" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="109" cy="291" r="4.5" fill="var(--mc-card)" stroke="currentColor" stroke-width="1.7" />
           <line x1="104" y1="290" x2="74" y2="285" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           <path d="M 84 287 L 83 292 M 79 286 L 78 292" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </g>
@@ -287,7 +299,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       >
         <rect x="24" y="303" width="72" height="28" rx="6" class="hit-area" />
         <g class="key-visual">
-          <circle cx="112" cy="302" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="112" cy="302" r="4.5" fill="var(--mc-card)" stroke="currentColor" stroke-width="1.7" />
           <line x1="108" y1="304" x2="81" y2="319" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           <path d="M 91 314 L 93 319 M 86 316 L 88 321" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </g>
@@ -308,7 +320,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       >
         <rect x="86" y="310" width="44" height="58" rx="6" class="hit-area" />
         <g class="key-visual">
-          <circle cx="121" cy="310" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="121" cy="310" r="4.5" fill="var(--mc-card)" stroke="currentColor" stroke-width="1.7" />
           <line x1="120" y1="315" x2="111" y2="344" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           <path d="M 114 334 L 119 336 M 112 339 L 117 341" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </g>
@@ -329,7 +341,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       >
         <rect x="132" y="324" width="80" height="40" rx="6" class="hit-area" />
         <g class="key-visual">
-          <circle cx="133" cy="308" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="133" cy="308" r="4.5" fill="var(--mc-card)" stroke="currentColor" stroke-width="1.7" />
           <line x1="135" y1="312" x2="151" y2="339" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           <path d="M 145 329 L 141 332 M 148 334 L 144 337" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </g>
@@ -350,7 +362,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       >
         <rect x="142" y="293" width="82" height="29" rx="6" class="hit-area" />
         <g class="key-visual">
-          <circle cx="141" cy="299" r="4.5" fill="#ffffff" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="141" cy="299" r="4.5" fill="var(--mc-card)" stroke="currentColor" stroke-width="1.7" />
           <line x1="145" y1="300" x2="175" y2="309" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           <path d="M 164 306 L 163 311 M 170 308 L 168 313" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </g>
@@ -409,12 +421,12 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
             <g class="socket-collar" transform={`translate(${s.x} ${s.y})`}>
               <path
                 d="M -13 -5 L -13 3 C -13 7, 13 7, 13 3 L 13 -5"
-                fill="#fbf6f0"
-                stroke="#c25e2c"
+                fill="var(--mc-pipe-cap)"
+                stroke="var(--mc-stem)"
                 stroke-width="1.7"
               />
-              <ellipse cx="0" cy="-5" rx="13" ry="4.8" fill="#fbf6f0" stroke="currentColor" stroke-width="1.8" class="collar-rim" />
-              <ellipse cx="0" cy="-5" rx="9" ry="3" fill="#e6cbb0" />
+              <ellipse cx="0" cy="-5" rx="13" ry="4.8" fill="var(--mc-pipe-cap)" stroke="currentColor" stroke-width="1.8" class="collar-rim" />
+              <ellipse cx="0" cy="-5" rx="9" ry="3" fill="var(--mc-collar-inner)" />
             </g>
 
             <!-- Tapered cork plug that slides down into the socket -->
@@ -422,15 +434,15 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
               <g class="cork-plug" data-cork>
                 <path
                   d="M -9.2 -17 L -7.4 0 C -7.4 2.4, 7.4 2.4, 7.4 0 L 9.2 -17 Z"
-                  fill="#e5c8a8"
-                  stroke="#221d18"
+                  fill="var(--mc-cork)"
+                  stroke="var(--mc-cork-stroke)"
                   stroke-width="1.65"
                   stroke-linejoin="round"
                 />
-                <ellipse cx="0" cy="-17" rx="9.2" ry="3.2" fill="#f3e1cc" stroke="#221d18" stroke-width="1.55" />
-                <circle cx="-3" cy="-8" r="0.9" fill="#8a5a32" opacity="0.6" />
-                <circle cx="3.2" cy="-5" r="0.8" fill="#8a5a32" opacity="0.55" />
-                <circle cx="1.2" cy="-11" r="0.7" fill="#8a5a32" opacity="0.5" />
+                <ellipse cx="0" cy="-17" rx="9.2" ry="3.2" fill="var(--mc-cork-top)" stroke="var(--mc-cork-stroke)" stroke-width="1.55" />
+                <circle cx="-3" cy="-8" r="0.9" fill="var(--mc-cork-dot)" opacity="0.6" />
+                <circle cx="3.2" cy="-5" r="0.8" fill="var(--mc-cork-dot)" opacity="0.55" />
+                <circle cx="1.2" cy="-11" r="0.7" fill="var(--mc-cork-dot)" opacity="0.5" />
               </g>
             </g>
           </g>
@@ -447,25 +459,32 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
       <g class="xiaohei-flip" data-xiaohei-flip>
         <g class="xiaohei-body" data-xiaohei>
           <!-- Legs standing on top of the pipe -->
-          <path d="M -7 -12 L -8 0 L -13 1" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M 7 -12 L 8 -1 L 13 0" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M -7 -12 L -8 0 L -13 1" fill="none" stroke="var(--mc-mascot-body)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 7 -12 L 8 -1 L 13 0" fill="none" stroke="var(--mc-mascot-body)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           <!-- Stretchy cartoon arms reaching onto one or two corks -->
           <g class="xiaohei-arms">
-            <path data-arm-left d="M -15 -36 Q -30 -34 -41 -14" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" />
-            <circle data-hand-left cx="-41" cy="-14" r="2.7" fill="#141413" />
-            <path data-arm-right d="M 15 -36 Q 30 -34 41 -20" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" />
-            <circle data-hand-right cx="41" cy="-20" r="2.7" fill="#141413" />
+            <path data-arm-left d="M -15 -36 Q -30 -34 -41 -14" fill="none" stroke="var(--mc-mascot-body)" stroke-width="2.2" stroke-linecap="round" />
+            <circle data-hand-left cx="-41" cy="-14" r="2.7" fill="var(--mc-mascot-body)" />
+            <path data-arm-right d="M 15 -36 Q 30 -34 41 -20" fill="none" stroke="var(--mc-mascot-body)" stroke-width="2.2" stroke-linecap="round" />
+            <circle data-hand-right cx="41" cy="-20" r="2.7" fill="var(--mc-mascot-body)" />
           </g>
-          <!-- Plump ink body -->
-          <path
-            d="M -18 -38 C -18 -60, -8 -68, 2 -68 C 15 -68, 21 -56, 21 -36 C 21 -18, 13 -8, 0 -8 C -12 -8, -18 -18, -18 -38 Z"
-            fill="#141413"
-          />
+          <!-- Forked emerald/pine sprout with twin diamond leaves matching Mascot.astro -->
+          <g class="xiaohei-sprout">
+            <path d="M 1.5 -65 L 1.5 -73 L -9.5 -81 M 1.5 -73 L 12.5 -81" fill="none" stroke="var(--mc-accent)" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M -9.5 -86.6 L -4.5 -81 L -9.5 -75.4 L -14.5 -81 Z" fill="var(--mc-accent)" />
+            <path d="M 12.5 -86.6 L 17.5 -81 L 12.5 -75.4 L 7.5 -81 Z" fill="var(--mc-accent)" />
+          </g>
+          <!-- Plump mascot body with rim sheen, inner shade, highlight arc, and forehead visor -->
+          <path d={XIAOHEI_BODY} fill="var(--mc-mascot-body)" />
+          <path d={XIAOHEI_BODY} fill={`url(#${uid}-xiaohei-rim)`} />
+          <ellipse cx="12" cy="-18" rx="18" ry="15" fill="var(--mc-mascot-shade)" opacity="0.22" clip-path={`url(#${uid}-xiaohei-clip)`} />
+          <path d="M -14 -47 C -13.2 -57, -7.2 -63, 0 -64.2" fill="none" stroke="var(--mc-mascot-rim)" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="-20" y="-58.5" width="43" height="2.1" fill="var(--mc-accent)" opacity="0.72" clip-path={`url(#${uid}-xiaohei-clip)`} />
           <!-- Deadpan face -->
           <g class="xiaohei-face">
-            <ellipse class="eye" cx="-6" cy="-48" rx="2.2" ry="2.2" fill="#ffffff" />
-            <ellipse class="eye" cx="5" cy="-47" rx="2.2" ry="2.2" fill="#ffffff" />
-            <line x1="-4" y1="-39" x2="3" y2="-39" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" />
+            <ellipse class="eye" cx="-6" cy="-48" rx="2.4" ry="2.4" fill="var(--mc-mascot-eye)" />
+            <ellipse class="eye" cx="5" cy="-47" rx="2.4" ry="2.4" fill="var(--mc-mascot-eye)" />
+            <line x1="-4" y1="-39" x2="3" y2="-39" stroke="var(--mc-mascot-eye)" stroke-width="1.8" stroke-linecap="round" />
           </g>
         </g>
       </g>
@@ -474,7 +493,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
     <!-- Right-hand structured geometric bloom ("plug only what fits") -->
     <g class="bloom-wrap" transform="translate(668 206)">
       <g class="bloom-spin" data-bloom>
-        <g stroke="#8a4b1f" stroke-width="1.45" fill="#fbf6f0">
+        <g stroke="var(--mc-bloom-stroke)" stroke-width="1.45" fill="var(--mc-bloom-fill)">
           <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" />
           <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(45)" />
           <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(90)" />
@@ -484,7 +503,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
           <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(270)" />
           <path d="M 0 -42 C 13 -29 13 -13 0 0 C -13 -13 -13 -29 0 -42 Z" transform="rotate(315)" />
         </g>
-        <g stroke="#1d6f52" stroke-width="1.35" fill="#eef6f0" transform="rotate(22.5)">
+        <g stroke="var(--mc-accent)" stroke-width="1.35" fill="var(--mc-accent-soft)" transform="rotate(22.5)">
           <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" />
           <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(45)" />
           <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(90)" />
@@ -494,7 +513,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
           <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(270)" />
           <path d="M 0 -26 C 8.5 -18 8.5 -7.5 0 0 C -8.5 -7.5 -8.5 -18 0 -26 Z" transform="rotate(315)" />
         </g>
-        <circle cx="0" cy="0" r="8.5" fill="#ffffff" stroke="#8a4b1f" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="8.5" fill="var(--mc-card)" stroke="var(--mc-bloom-stroke)" stroke-width="1.5" />
       </g>
     </g>
 
@@ -770,8 +789,66 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
 <style>
   .moves-stage {
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* Dark theme default */
+    --mc-ink: #e6e6e6;
+    --mc-entry: #d4d4d4;
+    --mc-card: #1f1f1f;
+    --mc-plate-back: #27221d;
+    --mc-pipe-fill: #211914;
+    --mc-pipe-cap: #1d1814;
+    --mc-pipe-inner: #36261a;
+    --mc-collar-inner: #35251a;
+    --mc-stem: #e07b48;
+    --mc-accent: #34d47c;
+    --mc-accent-soft: #132a1e;
+    --mc-accent-border: #2a6f4b;
+    --mc-focus-bg: rgb(52 212 124 / 0.12);
+    --mc-bloom-fill: #1d1d1d;
+    --mc-bloom-stroke: #d4824f;
+    --mc-cork: #c49c72;
+    --mc-cork-top: #dbb892;
+    --mc-cork-dot: #6b4423;
+    --mc-cork-stroke: #3b2717;
+    --mc-blue: #7ab0ff;
+    --mc-red: #ff8b7a;
+    --mc-moves: #b0b0b0;
+    --mc-muted: #9a9a9a;
+    --mc-mascot-body: var(--moo-mascot-body, #ececec);
+    --mc-mascot-eye: var(--moo-mascot-eye, #141414);
+    --mc-mascot-rim: var(--moo-mascot-rim, #ffffff);
+    --mc-mascot-shade: var(--moo-mascot-shade, #000000);
     margin: 0;
     background: transparent;
+  }
+
+  :global(:root[data-theme="light"]) .moves-stage {
+    --mc-ink: #221d18;
+    --mc-entry: #2b2926;
+    --mc-card: #ffffff;
+    --mc-plate-back: #f7efe6;
+    --mc-pipe-fill: #fdf7f0;
+    --mc-pipe-cap: #fbf6f0;
+    --mc-pipe-inner: #e8cfb6;
+    --mc-collar-inner: #e6cbb0;
+    --mc-stem: #c25e2c;
+    --mc-accent: var(--moo-accent, #1d6f52);
+    --mc-accent-soft: #eef6f0;
+    --mc-accent-border: #b9d9c3;
+    --mc-focus-bg: rgb(23 102 58 / 0.05);
+    --mc-bloom-fill: #fbf6f0;
+    --mc-bloom-stroke: #8a4b1f;
+    --mc-cork: #e5c8a8;
+    --mc-cork-top: #f3e1cc;
+    --mc-cork-dot: #8a5a32;
+    --mc-cork-stroke: #221d18;
+    --mc-blue: #24578a;
+    --mc-red: #b43e2d;
+    --mc-moves: #55524c;
+    --mc-muted: #6e6a62;
+    --mc-mascot-body: var(--moo-mascot-body, var(--moo-ink, #221d18));
+    --mc-mascot-eye: var(--moo-mascot-eye, var(--moo-surface, #fffdf9));
+    --mc-mascot-rim: var(--moo-mascot-rim, #ffffff);
+    --mc-mascot-shade: var(--moo-mascot-shade, #000000);
   }
 
   .moves-svg {
@@ -781,14 +858,14 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
     user-select: none;
   }
 
-  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
-  .lbl-ink { font: 600 15.5px / 1 var(--__sl-font); fill: #221d18; }
-  .lbl-orange { font: 600 14.5px / 1 var(--__sl-font); fill: #c25e2c; }
-  .lbl-red { font: 600 14.5px / 1.2 var(--__sl-font); fill: #b43e2d; }
-  .lbl-job { font: 600 14.5px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
-  .lbl-moves { font: 500 11.5px / 1 var(--__sl-font-mono); fill: #55524c; }
+  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: var(--mc-blue); letter-spacing: -0.01em; }
+  .lbl-ink { font: 600 15.5px / 1 var(--__sl-font); fill: var(--mc-ink); }
+  .lbl-orange { font: 600 14.5px / 1 var(--__sl-font); fill: var(--mc-stem); }
+  .lbl-red { font: 600 14.5px / 1.2 var(--__sl-font); fill: var(--mc-red); }
+  .lbl-job { font: 600 14.5px / 1 var(--__sl-font); fill: var(--mc-blue); letter-spacing: -0.01em; }
+  .lbl-moves { font: 500 11.5px / 1 var(--__sl-font-mono); fill: var(--mc-moves); }
   .lbl-key { font: 500 12.5px / 1 var(--__sl-font-mono); fill: currentColor; }
-  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: #6e6a62; }
+  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: var(--mc-muted); }
 
   .hit-area,
   .cork-hit {
@@ -801,7 +878,7 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
   .entry-key {
     cursor: pointer;
     outline: none;
-    color: #2b2926;
+    color: var(--mc-entry);
   }
   .entry-key .key-visual {
     transform-box: fill-box;
@@ -809,14 +886,14 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
     transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
-    .entry-key:hover { color: #1d6f52; }
+    .entry-key:hover { color: var(--mc-accent); }
     .entry-key:hover .key-visual { transform: translate(2px, -2px) rotate(6deg); }
   }
   .entry-key:focus-visible .hit-area {
-    stroke: #1d6f52;
-    fill: rgb(23 102 58 / 0.05);
+    stroke: var(--mc-accent);
+    fill: var(--mc-focus-bg);
   }
-  .entry-key.is-active { color: #1d6f52; }
+  .entry-key.is-active { color: var(--mc-accent); }
   .entry-key.is-active .lbl-key { font-weight: 600; }
   .entry-key.is-active .key-visual { transform: translate(3px, -3px) rotate(9deg); }
 
@@ -842,17 +919,17 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
   .cork-socket {
     cursor: pointer;
     outline: none;
-    color: #c25e2c;
+    color: var(--mc-stem);
   }
   .label-pill {
-    fill: #eef6f0;
-    stroke: #b9d9c3;
+    fill: var(--mc-accent-soft);
+    stroke: var(--mc-accent-border);
     stroke-width: 1.3;
     opacity: 0;
     transition: opacity 180ms var(--ease-out);
   }
   .socket-guide {
-    stroke: #c25e2c;
+    stroke: var(--mc-stem);
     stroke-width: 1.25;
     stroke-dasharray: 2.5 3.5;
     opacity: 0.42;
@@ -866,18 +943,18 @@ const defaultY = Math.round((defaultPair[0].y + defaultPair[1].y) / 2) + 1;
   }
   @media (hover: hover) and (pointer: fine) {
     .cork-socket:hover .cork-plug { transform: translateY(-9px); }
-    .cork-socket:hover .lbl-job { fill: #1d6f52; }
+    .cork-socket:hover .lbl-job { fill: var(--mc-accent); }
     .cork-socket:hover .label-pill { opacity: 0.55; }
   }
   .cork-socket:focus-visible .hit-area {
-    stroke: #1d6f52;
-    fill: rgb(23 102 58 / 0.05);
+    stroke: var(--mc-accent);
+    fill: var(--mc-focus-bg);
   }
-  .cork-socket.is-active { color: #1d6f52; }
+  .cork-socket.is-active { color: var(--mc-accent); }
   .cork-socket.is-active .label-pill { opacity: 1; }
-  .cork-socket.is-active .lbl-job { fill: #1d6f52; }
-  .cork-socket.is-active .lbl-moves { fill: #221d18; }
-  .cork-socket.is-active .socket-guide { stroke: #1d6f52; opacity: 0.75; }
+  .cork-socket.is-active .lbl-job { fill: var(--mc-accent); }
+  .cork-socket.is-active .lbl-moves { fill: var(--mc-ink); }
+  .cork-socket.is-active .socket-guide { stroke: var(--mc-accent); opacity: 0.75; }
   .cork-socket.is-active .cork-plug { transform: translateY(0px); }
   .cork-socket.is-active .cork-plug.is-settling {
     animation: cork-settle 240ms var(--ease-out);

@@ -1,0 +1,47 @@
+---
+// The moo.md mascot, Direction C: a deadpan bean with a headband bar and a
+// mitered, forked sprout ending in diamond tips (seed -> grow, every choice
+// yours). Colours come from --moo-mascot-* and --moo-accent with safe
+// fallbacks so it follows any theme. Each instance gets its own gradient and
+// clip ids, so several mascots on one page never share (or break) one another's
+// defs.
+const px = 24;
+const counter = globalThis as { __mooMascotId?: number };
+const uid = `moo-m${(counter.__mooMascotId = (counter.__mooMascotId ?? 0) + 1)}`;
+const BODY = "M7.2 15.2 C7.2 10.7 10.1 8.8 14 8.8 C17.9 8.8 20.8 10.7 20.8 15.2 C20.8 20.4 18.2 24.4 14 24.4 C9.8 24.4 7.2 20.4 7.2 15.2 Z";
+---
+
+<svg class="mascot" width={px} height={px} viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id={`${uid}-clip`}><path d={BODY} /></clipPath>
+    <radialGradient id={`${uid}-rim`} cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="var(--moo-mascot-rim, #ffffff)" stop-opacity=".3" />
+      <stop offset=".55" stop-color="var(--moo-mascot-rim, #ffffff)" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <path d="M14 9.6 L14 7 L9.4 3.4 M14 7 L18.6 3.4" fill="none" stroke="var(--mascot-accent)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" />
+  <path d="M9.4 0.6 L12 3.4 L9.4 6.2 L6.8 3.4Z" fill="var(--mascot-accent)" />
+  <path d="M18.6 0.6 L21.2 3.4 L18.6 6.2 L16 3.4Z" fill="var(--mascot-accent)" />
+  <path d={BODY} fill="var(--mascot-body)" />
+  <path d={BODY} fill={`url(#${uid}-rim)`} />
+  <ellipse cx="17.6" cy="22" rx="7.2" ry="5.2" fill="var(--moo-mascot-shade, #000000)" opacity=".22" clip-path={`url(#${uid}-clip)`} />
+  <path d="M8.6 14.2 C8.9 11.6 10.8 10.2 13.2 9.9" fill="none" stroke="var(--moo-mascot-rim, #ffffff)" stroke-opacity=".6" stroke-width="1" stroke-linecap="round" />
+  <rect x="7" y="12.1" width="14" height=".8" fill="var(--mascot-accent)" opacity=".7" clip-path={`url(#${uid}-clip)`} />
+  <circle cx="11.5" cy="15.4" r="1.4" fill="var(--mascot-eye)" />
+  <circle cx="16.5" cy="15.4" r="1.4" fill="var(--mascot-eye)" />
+  <line x1="12.6" y1="19" x2="15.4" y2="19" stroke="var(--mascot-eye)" stroke-width="1.5" stroke-linecap="round" />
+</svg>
+
+<style>
+  .mascot {
+    flex: none;
+    display: block;
+    --mascot-body: var(--moo-mascot-body, var(--moo-ink, #221d18));
+    --mascot-eye: var(--moo-mascot-eye, var(--moo-surface, #fffdf9));
+    --mascot-accent: var(--moo-accent, #1d6f52);
+  }
+  :global(:root[data-theme="dark"]) .mascot {
+    --mascot-body: var(--moo-mascot-body, #ececec);
+    --mascot-eye: var(--moo-mascot-eye, #141414);
+  }
+</style>

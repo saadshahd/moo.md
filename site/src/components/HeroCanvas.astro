@@ -5,6 +5,10 @@
 // plucks that move onto the growing stem, the bloom responds, and a concrete
 // 1-line example updates below. Compositor-only transform/opacity motion with
 // Emil Kowalski's strong ease-out curve and full prefers-reduced-motion support.
+const counter = globalThis as { __mooHeroCanvasId?: number };
+const uid = `hc-${(counter.__mooHeroCanvasId = (counter.__mooHeroCanvasId ?? 0) + 1)}`;
+const XIAOHEI_BODY =
+  "M -22 8 C -22 -18, -10 -28, 3 -28 C 18 -28, 25 -14, 25 10 C 25 32, 16 46, 0 46 C -15 46, -22 32, -22 8 Z";
 ---
 
 <figure class="hero-stage not-content" data-hero-stage>
@@ -19,46 +23,53 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
+      <clipPath id={`${uid}-xiaohei-clip`}>
+        <path d={XIAOHEI_BODY} />
+      </clipPath>
+      <radialGradient id={`${uid}-xiaohei-rim`} cx="0.3" cy="0.24" r="0.88">
+        <stop offset="0" stop-color="var(--hc-mascot-rim)" stop-opacity="0.3" />
+        <stop offset="0.55" stop-color="var(--hc-mascot-rim)" stop-opacity="0" />
+      </radialGradient>
     </defs>
 
     <!-- Overhead meta-layer wire -->
     <g class="meta-wire">
       <text x="380" y="42" text-anchor="middle" class="lbl-blue">moo.md · meta layer</text>
-      <path d="M 225 62 Q 380 76 535 62" fill="none" stroke="#221d18" stroke-width="2" stroke-linecap="round" filter="url(#sketch)" />
-      <path d="M 225 56 L 225 68 M 535 56 L 535 68" stroke="#221d18" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M 225 62 Q 380 76 535 62" fill="none" stroke="var(--hc-ink)" stroke-width="2" stroke-linecap="round" filter="url(#sketch)" />
+      <path d="M 225 56 L 225 68 M 535 56 L 535 68" stroke="var(--hc-ink)" stroke-width="1.8" stroke-linecap="round" />
 
       <g class="move-tag" data-move="intent" tabindex="0" role="button" aria-label="Compose intent move" aria-pressed="false">
-        <line x1="262" y1="67" x2="262" y2="92" stroke="#221d18" stroke-width="1.4" />
+        <line x1="262" y1="67" x2="262" y2="92" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
-          <rect x="234" y="92" width="56" height="30" rx="4" fill="#fffdf9" stroke="#221d18" stroke-width="1.7" />
-          <circle cx="262" cy="97" r="1.8" fill="#221d18" />
+          <rect x="234" y="92" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
+          <circle cx="262" cy="97" r="1.8" fill="var(--hc-ink)" />
           <text x="262" y="114" text-anchor="middle" class="lbl-tag">intent</text>
         </g>
       </g>
 
       <g class="move-tag is-active" data-move="shape" tabindex="0" role="button" aria-label="Compose shape move" aria-pressed="true">
-        <line x1="340" y1="71" x2="340" y2="96" stroke="#221d18" stroke-width="1.4" />
+        <line x1="340" y1="71" x2="340" y2="96" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
-          <rect x="312" y="96" width="56" height="30" rx="4" fill="#fffdf9" stroke="#221d18" stroke-width="1.7" />
-          <circle cx="340" cy="101" r="1.8" fill="#221d18" />
+          <rect x="312" y="96" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
+          <circle cx="340" cy="101" r="1.8" fill="var(--hc-ink)" />
           <text x="340" y="118" text-anchor="middle" class="lbl-tag">shape</text>
         </g>
       </g>
 
       <g class="move-tag" data-move="consult" tabindex="0" role="button" aria-label="Compose consult move" aria-pressed="false">
-        <line x1="422" y1="71" x2="422" y2="96" stroke="#221d18" stroke-width="1.4" />
+        <line x1="422" y1="71" x2="422" y2="96" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
-          <rect x="390" y="96" width="64" height="30" rx="4" fill="#fffdf9" stroke="#221d18" stroke-width="1.7" />
-          <circle cx="422" cy="101" r="1.8" fill="#221d18" />
+          <rect x="390" y="96" width="64" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
+          <circle cx="422" cy="101" r="1.8" fill="var(--hc-ink)" />
           <text x="422" y="118" text-anchor="middle" class="lbl-tag">consult</text>
         </g>
       </g>
 
       <g class="move-tag" data-move="grasp" tabindex="0" role="button" aria-label="Compose grasp move" aria-pressed="false">
-        <line x1="500" y1="67" x2="500" y2="92" stroke="#221d18" stroke-width="1.4" />
+        <line x1="500" y1="67" x2="500" y2="92" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
-          <rect x="472" y="92" width="56" height="30" rx="4" fill="#fffdf9" stroke="#221d18" stroke-width="1.7" />
-          <circle cx="500" cy="97" r="1.8" fill="#221d18" />
+          <rect x="472" y="92" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
+          <circle cx="500" cy="97" r="1.8" fill="var(--hc-ink)" />
           <text x="500" y="114" text-anchor="middle" class="lbl-tag">grasp</text>
         </g>
       </g>
@@ -67,19 +78,19 @@
     <!-- Left tangled seed ball -->
     <g class="seed-ball" filter="url(#sketch)">
       <text x="48" y="230" text-anchor="middle" class="lbl-ink">seed</text>
-      <circle cx="122" cy="224" r="42" fill="none" stroke="#221d18" stroke-width="2" />
-      <path d="M90 212 C110 184 152 192 156 220 C160 250 112 266 92 240 C74 218 118 176 146 202 C170 224 128 268 100 248 C82 234 94 196 126 192 C154 188 164 232 136 254 C108 272 78 238 96 208 C114 180 156 212 142 244 C128 266 94 246 106 216 C116 196 146 208 134 234 C124 250 104 236 116 220" fill="none" stroke="#221d18" stroke-width="1.65" stroke-linecap="round" />
-      <path d="M98 198 C126 212 142 192 150 226 C132 218 110 246 94 226 C118 228 138 248 152 212" fill="none" stroke="#221d18" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="122" cy="224" r="42" fill="none" stroke="var(--hc-ink)" stroke-width="2" />
+      <path d="M90 212 C110 184 152 192 156 220 C160 250 112 266 92 240 C74 218 118 176 146 202 C170 224 128 268 100 248 C82 234 94 196 126 192 C154 188 164 232 136 254 C108 272 78 238 96 208 C114 180 156 212 142 244 C128 266 94 246 106 216 C116 196 146 208 134 234 C124 250 104 236 116 220" fill="none" stroke="var(--hc-ink)" stroke-width="1.65" stroke-linecap="round" />
+      <path d="M98 198 C126 212 142 192 150 226 C132 218 110 246 94 226 C118 228 138 248 152 212" fill="none" stroke="var(--hc-ink)" stroke-width="1.4" stroke-linecap="round" />
     </g>
 
     <!-- Main growing orange stem & branches -->
     <g class="stem-group" filter="url(#sketch)">
       <text x="228" y="196" text-anchor="middle" class="lbl-orange">grow</text>
-      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="#c25e2c" stroke-width="4.5" stroke-linecap="round" opacity="0.22" />
-      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="#c25e2c" stroke-width="2.3" stroke-linecap="round" />
-      <path d="M 274 214 C 296 200, 316 194, 336 184" fill="none" stroke="#c25e2c" stroke-width="2" stroke-linecap="round" />
-      <path d="M 514 202 C 516 188, 528 184, 534 192 C 528 198, 520 202, 514 202 Z" fill="#f7efe6" stroke="#c25e2c" stroke-width="1.5" />
-      <path d="M 526 202 C 538 206, 548 214, 546 222 C 538 220, 530 212, 526 202 Z" fill="#f7efe6" stroke="#c25e2c" stroke-width="1.5" />
+      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="var(--hc-stem)" stroke-width="4.5" stroke-linecap="round" opacity="0.22" />
+      <path d="M 164 222 C 218 206, 266 208, 316 224 C 368 242, 424 246, 488 214 C 516 200, 540 198, 562 200" fill="none" stroke="var(--hc-stem)" stroke-width="2.3" stroke-linecap="round" />
+      <path d="M 274 214 C 296 200, 316 194, 336 184" fill="none" stroke="var(--hc-stem)" stroke-width="2" stroke-linecap="round" />
+      <path d="M 514 202 C 516 188, 528 184, 534 192 C 528 198, 520 202, 514 202 Z" fill="var(--hc-leaf-fill)" stroke="var(--hc-stem)" stroke-width="1.5" />
+      <path d="M 526 202 C 538 206, 548 214, 546 222 C 538 220, 530 212, 526 202 Z" fill="var(--hc-leaf-fill)" stroke="var(--hc-stem)" stroke-width="1.5" />
     </g>
 
     <!-- Domain roots connecting lean skills into stem -->
@@ -93,7 +104,7 @@
     <!-- Right-hand structured geometric bloom ("every choice yours") -->
     <g class="bloom-wrap" transform="translate(604 198)">
       <g class="bloom-spin" data-bloom>
-        <g stroke="#8a4b1f" stroke-width="1.5" fill="#fbf6f0">
+        <g stroke="var(--hc-bloom-stroke)" stroke-width="1.5" fill="var(--hc-bloom-fill)">
           <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" />
           <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(45)" />
           <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(90)" />
@@ -103,7 +114,7 @@
           <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(270)" />
           <path d="M 0 -46 C 14 -32 14 -14 0 0 C -14 -14 -14 -32 0 -46 Z" transform="rotate(315)" />
         </g>
-        <g stroke="#1d6f52" stroke-width="1.4" fill="#eef6f0" transform="rotate(22.5)">
+        <g stroke="var(--hc-accent)" stroke-width="1.4" fill="var(--hc-inner-fill)" transform="rotate(22.5)">
           <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" />
           <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(45)" />
           <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(90)" />
@@ -113,7 +124,7 @@
           <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(270)" />
           <path d="M 0 -28 C 9 -19 9 -8 0 0 C -9 -8 -9 -19 0 -28 Z" transform="rotate(315)" />
         </g>
-        <circle cx="0" cy="0" r="9" fill="#fffdf9" stroke="#8a4b1f" stroke-width="1.6" />
+        <circle cx="0" cy="0" r="9" fill="var(--hc-card)" stroke="var(--hc-bloom-stroke)" stroke-width="1.6" />
       </g>
     </g>
     <text x="698" y="194" text-anchor="middle" class="lbl-red">every choice</text>
@@ -122,20 +133,30 @@
     <!-- Cute deadpan Xiaohei standing on the stem, clipping the active move tile -->
     <g class="xiaohei-anchor" transform="translate(404 180)">
       <g class="xiaohei" data-xiaohei>
-        <path d="M -9 44 L -10 58 L -16 59" fill="none" stroke="#221d18" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M 8 44 L 10 57 L 16 58" fill="none" stroke="#221d18" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M -22 8 C -22 -18, -10 -28, 3 -28 C 18 -28, 25 -14, 25 10 C 25 32, 16 46, 0 46 C -15 46, -22 32, -22 8 Z" fill="#141413" />
-        <g class="xiaohei-face" data-face>
-          <ellipse class="eye" cx="-9" cy="-4" rx="2.6" ry="2.6" fill="#fffdf9" />
-          <ellipse class="eye" cx="3" cy="-3" rx="2.6" ry="2.6" fill="#fffdf9" />
-          <line x1="-6" y1="6" x2="1" y2="6" stroke="#fffdf9" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M -9 44 L -10 58 L -16 59" fill="none" stroke="var(--hc-mascot-body)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 8 44 L 10 57 L 16 58" fill="none" stroke="var(--hc-mascot-body)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Forked emerald/pine sprout with twin diamond leaves matching Mascot.astro -->
+        <g class="xiaohei-sprout">
+          <path d="M 2 -25 L 2 -31.5 L -9.5 -39.5 M 2 -31.5 L 13.5 -39.5" fill="none" stroke="var(--hc-accent)" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M -9.5 -44.8 L -4.6 -39.5 L -9.5 -34.2 L -14.4 -39.5 Z" fill="var(--hc-accent)" />
+          <path d="M 13.5 -44.8 L 18.4 -39.5 L 13.5 -34.2 L 8.6 -39.5 Z" fill="var(--hc-accent)" />
         </g>
-        <path class="arm-top" d="M -18 -2 C -32 -12, -38 -20, -42 -26" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" />
-        <path class="arm-low" d="M -20 12 C -32 14, -38 12, -46 8" fill="none" stroke="#221d18" stroke-width="2.2" stroke-linecap="round" />
+        <path d={XIAOHEI_BODY} fill="var(--hc-mascot-body)" />
+        <path d={XIAOHEI_BODY} fill={`url(#${uid}-xiaohei-rim)`} />
+        <ellipse cx="14" cy="34" rx="22" ry="18" fill="var(--hc-mascot-shade)" opacity="0.22" clip-path={`url(#${uid}-xiaohei-clip)`} />
+        <path d="M -17 -3 C -16 -15, -9 -22, 0 -23.5" fill="none" stroke="var(--hc-mascot-rim)" stroke-opacity="0.48" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="-24" y="-16" width="52" height="2.4" fill="var(--hc-accent)" opacity="0.72" clip-path={`url(#${uid}-xiaohei-clip)`} />
+        <g class="xiaohei-face" data-face>
+          <ellipse class="eye" cx="-9" cy="-4" rx="2.8" ry="2.8" fill="var(--hc-mascot-eye)" />
+          <ellipse class="eye" cx="3" cy="-3" rx="2.8" ry="2.8" fill="var(--hc-mascot-eye)" />
+          <line x1="-6" y1="6" x2="1" y2="6" stroke="var(--hc-mascot-eye)" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <path class="arm-top" d="M -18 -2 C -32 -12, -38 -20, -42 -26" fill="none" stroke="var(--hc-mascot-body)" stroke-width="2.2" stroke-linecap="round" />
+        <path class="arm-low" d="M -20 12 C -32 14, -38 12, -46 8" fill="none" stroke="var(--hc-mascot-body)" stroke-width="2.2" stroke-linecap="round" />
         <g class="held-tile" data-held-tile transform="translate(-88 -12) rotate(-7)">
-          <path d="M 46 -12 C 42 -4, 34 0, 29 3" fill="none" stroke="#221d18" stroke-width="1.4" stroke-linecap="round" />
-          <rect x="0" y="2" width="58" height="30" rx="4" fill="#fffdf9" stroke="#1d6f52" stroke-width="2" />
-          <circle cx="29" cy="7" r="1.8" fill="#1d6f52" />
+          <path d="M 46 -12 C 42 -4, 34 0, 29 3" fill="none" stroke="var(--hc-ink)" stroke-width="1.4" stroke-linecap="round" />
+          <rect x="0" y="2" width="58" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-accent)" stroke-width="2" />
+          <circle cx="29" cy="7" r="1.8" fill="var(--hc-accent)" />
           <text x="29" y="24" text-anchor="middle" class="lbl-held" data-held-label>shape</text>
         </g>
       </g>
@@ -342,8 +363,54 @@
 <style>
   .hero-stage {
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* Dark theme default */
+    --hc-ink: #e6e6e6;
+    --hc-paper: #141414;
+    --hc-card: #1f1f1f;
+    --hc-stem: #e07b48;
+    --hc-leaf-fill: #231a15;
+    --hc-bloom-fill: #1d1d1d;
+    --hc-bloom-stroke: #d4824f;
+    --hc-inner-fill: #132a1e;
+    --hc-accent: #34d47c;
+    --hc-blue: #7ab0ff;
+    --hc-red: #ff8b7a;
+    --hc-muted: #9a9a9a;
+    --hc-root: #666666;
+    --hc-domain: #b0b0b0;
+    --hc-hit-hover: rgb(255 255 255 / 0.08);
+    --hc-hit-bg: #12291d;
+    --hc-hit-stroke: #2a6f4b;
+    --hc-mascot-body: var(--moo-mascot-body, #ececec);
+    --hc-mascot-eye: var(--moo-mascot-eye, #141414);
+    --hc-mascot-rim: var(--moo-mascot-rim, #ffffff);
+    --hc-mascot-shade: var(--moo-mascot-shade, #000000);
     margin: 0;
     background: transparent;
+  }
+
+  :global(:root[data-theme="light"]) .hero-stage {
+    --hc-ink: #221d18;
+    --hc-paper: #faf7f2;
+    --hc-card: #fffdf9;
+    --hc-stem: #c25e2c;
+    --hc-leaf-fill: #f7efe6;
+    --hc-bloom-fill: #fbf6f0;
+    --hc-bloom-stroke: #8a4b1f;
+    --hc-inner-fill: #eef6f0;
+    --hc-accent: var(--moo-accent, #1d6f52);
+    --hc-blue: #24578a;
+    --hc-red: #b43e2d;
+    --hc-muted: #6e6a62;
+    --hc-root: #8a857c;
+    --hc-domain: #55524c;
+    --hc-hit-hover: rgb(255 255 255 / 0.5);
+    --hc-hit-bg: #e1efe5;
+    --hc-hit-stroke: #9ac4a8;
+    --hc-mascot-body: var(--moo-mascot-body, var(--moo-ink, #221d18));
+    --hc-mascot-eye: var(--moo-mascot-eye, var(--moo-surface, #fffdf9));
+    --hc-mascot-rim: var(--moo-mascot-rim, #ffffff);
+    --hc-mascot-shade: var(--moo-mascot-shade, #000000);
   }
 
   .hero-svg {
@@ -353,13 +420,13 @@
     user-select: none;
   }
 
-  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: #24578a; letter-spacing: -0.01em; }
-  .lbl-ink { font: 600 16px / 1 var(--__sl-font); fill: #221d18; }
-  .lbl-orange { font: 600 15px / 1 var(--__sl-font); fill: #c25e2c; }
-  .lbl-red { font: 600 15px / 1.2 var(--__sl-font); fill: #b43e2d; }
-  .lbl-tag { font: 500 13px / 1 var(--__sl-font-mono); fill: #221d18; }
-  .lbl-held { font: 600 13px / 1 var(--__sl-font-mono); fill: #1d6f52; }
-  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: #6e6a62; }
+  .lbl-blue { font: 600 15px / 1 var(--__sl-font); fill: var(--hc-blue); letter-spacing: -0.01em; }
+  .lbl-ink { font: 600 16px / 1 var(--__sl-font); fill: var(--hc-ink); }
+  .lbl-orange { font: 600 15px / 1 var(--__sl-font); fill: var(--hc-stem); }
+  .lbl-red { font: 600 15px / 1.2 var(--__sl-font); fill: var(--hc-red); }
+  .lbl-tag { font: 500 13px / 1 var(--__sl-font-mono); fill: var(--hc-ink); }
+  .lbl-held { font: 600 13px / 1 var(--__sl-font-mono); fill: var(--hc-accent); }
+  .lbl-sub { font: 500 12.5px / 1 var(--__sl-font); fill: var(--hc-muted); }
 
   .move-tag { cursor: pointer; outline: none; }
   .move-tag .tag-card {
@@ -370,9 +437,9 @@
   @media (hover: hover) and (pointer: fine) {
     .move-tag:hover .tag-card { transform: translateY(3px) rotate(-3deg); }
   }
-  .move-tag:focus-visible rect { stroke: #1d6f52; stroke-width: 2.4; }
+  .move-tag:focus-visible rect { stroke: var(--hc-accent); stroke-width: 2.4; }
   .move-tag.is-active .tag-card { opacity: 0.34; transform: translateY(-2px); }
-  .move-tag.is-active rect { stroke-dasharray: 4 3; stroke: #1d6f52; }
+  .move-tag.is-active rect { stroke-dasharray: 4 3; stroke: var(--hc-accent); }
 
   .xiaohei {
     transform-box: fill-box;
@@ -401,13 +468,13 @@
   }
 
   .root-line {
-    stroke: #8a857c;
+    stroke: var(--hc-root);
     opacity: 0.5;
     transition: stroke 180ms var(--ease-out), opacity 180ms var(--ease-out);
   }
-  .root-line.is-active { stroke: #1d6f52; opacity: 1; }
+  .root-line.is-active { stroke: var(--hc-accent); opacity: 1; }
 
-  .domain-node { cursor: pointer; color: #55524c; outline: none; }
+  .domain-node { cursor: pointer; color: var(--hc-domain); outline: none; }
   .domain-hit {
     fill: transparent;
     stroke: transparent;
@@ -417,12 +484,12 @@
   .domain-icon { font: 600 20px / 1 var(--__sl-font-mono); fill: currentColor; }
   .domain-lbl { font: 500 13px / 1 var(--__sl-font); fill: currentColor; }
   @media (hover: hover) and (pointer: fine) {
-    .domain-node:hover { color: #221d18; }
-    .domain-node:hover .domain-hit { fill: rgb(255 255 255 / 0.5); }
+    .domain-node:hover { color: var(--hc-ink); }
+    .domain-node:hover .domain-hit { fill: var(--hc-hit-hover); }
   }
-  .domain-node:focus-visible .domain-hit { stroke: #1d6f52; }
-  .domain-node.is-active { color: #1d6f52; }
-  .domain-node.is-active .domain-hit { fill: #e1efe5; stroke: #9ac4a8; }
+  .domain-node:focus-visible .domain-hit { stroke: var(--hc-accent); }
+  .domain-node.is-active { color: var(--hc-accent); }
+  .domain-node.is-active .domain-hit { fill: var(--hc-hit-bg); stroke: var(--hc-hit-stroke); }
 
   .hero-caption {
     display: grid;

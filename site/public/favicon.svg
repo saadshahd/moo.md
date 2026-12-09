@@ -1,10 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#faf7f2"/>
-  <path d="M16 11 C16 7.5 13.4 5.2 10.2 4.5 M16 10 C16.4 6.9 19 5 22.2 4.3" fill="none" stroke="#1d6f52" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="9.8" cy="4.4" r="1.6" fill="#1d6f52"/>
-  <circle cx="22.5" cy="4.3" r="1.6" fill="#1d6f52"/>
-  <path d="M8.4 17.5 C8.4 12.2 11.7 10.1 16 10.1 C20.3 10.1 23.6 12.2 23.6 17.5 C23.6 23.4 20.6 27.6 16 27.6 C11.4 27.6 8.4 23.4 8.4 17.5 Z" fill="#221d18"/>
-  <circle cx="13.2" cy="17.4" r="1.45" fill="#fffdf9"/>
-  <circle cx="18.8" cy="17.4" r="1.45" fill="#fffdf9"/>
-  <line x1="14.6" y1="21.3" x2="17.4" y2="21.3" stroke="#fffdf9" stroke-width="1.45" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <style>
+    :root { --body: #161616; --eye: #fafafa; --accent: #0b7a3e; --rim: #ffffff; --shade: #000000; }
+    @media (prefers-color-scheme: dark) {
+      :root { --body: #ececec; --eye: #141414; --accent: #34d47c; }
+    }
+  </style>
+  <defs>
+    <clipPath id="c"><path d="M7.2 15.2 C7.2 10.7 10.1 8.8 14 8.8 C17.9 8.8 20.8 10.7 20.8 15.2 C20.8 20.4 18.2 24.4 14 24.4 C9.8 24.4 7.2 20.4 7.2 15.2 Z"/></clipPath>
+    <radialGradient id="g" cx=".3" cy=".25" r=".9">
+      <stop offset="0" stop-color="var(--rim)" stop-opacity=".3"/>
+      <stop offset=".55" stop-color="var(--rim)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M14 9.6 L14 7 L9.4 3.4 M14 7 L18.6 3.4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M9.4 0.6 L12 3.4 L9.4 6.2 L6.8 3.4Z" fill="var(--accent)"/>
+  <path d="M18.6 0.6 L21.2 3.4 L18.6 6.2 L16 3.4Z" fill="var(--accent)"/>
+  <path d="M7.2 15.2 C7.2 10.7 10.1 8.8 14 8.8 C17.9 8.8 20.8 10.7 20.8 15.2 C20.8 20.4 18.2 24.4 14 24.4 C9.8 24.4 7.2 20.4 7.2 15.2 Z" fill="var(--body)"/>
+  <path d="M7.2 15.2 C7.2 10.7 10.1 8.8 14 8.8 C17.9 8.8 20.8 10.7 20.8 15.2 C20.8 20.4 18.2 24.4 14 24.4 C9.8 24.4 7.2 20.4 7.2 15.2 Z" fill="url(#g)"/>
+  <ellipse cx="17.6" cy="22" rx="7.2" ry="5.2" fill="var(--shade)" opacity=".22" clip-path="url(#c)"/>
+  <path d="M8.6 14.2 C8.9 11.6 10.8 10.2 13.2 9.9" fill="none" stroke="var(--rim)" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/>
+  <rect x="7" y="12.1" width="14" height=".8" fill="var(--accent)" opacity=".7" clip-path="url(#c)"/>
+  <circle cx="11.5" cy="15.4" r="1.4" fill="var(--eye)"/>
+  <circle cx="16.5" cy="15.4" r="1.4" fill="var(--eye)"/>
+  <line x1="12.6" y1="19" x2="15.4" y2="19" stroke="var(--eye)" stroke-width="1.5" stroke-linecap="round"/>
 </svg>
