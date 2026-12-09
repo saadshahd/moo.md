@@ -4,7 +4,7 @@ name: manifests
 
 on:
   pull_request:
-    paths: ["*/.claude-plugin/plugin.json", "*/.antigravity-plugin/plugin.json", ".claude-plugin/marketplace.json", "site/tools/check-manifests.sh"]
+    paths: ["*/.claude-plugin/plugin.json", "*/.antigravity-plugin/plugin.json", ".claude-plugin/marketplace.json", "site/tools/check-manifests.sh", "hope/claude/agents/**", "hope/agents-agy/**", "site/tools/sync-agy-agents.sh"]
   push:
     branches: [main]
 
@@ -17,3 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash site/tools/check-manifests.sh
+      - run: bash site/tools/sync-agy-agents.sh --check
