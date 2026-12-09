@@ -112,14 +112,6 @@ ul.front, .front ul { list-style: none; }
   border-radius: 0.4rem;
 }
 
-/* Hand-drawn ink SVGs in HeroCanvas / MovesCanvas use dark ink strokes on a
-   transparent canvas; invert luminance while preserving hue in dark mode so
-   strokes, seed, keys, and Xiaohei stay legible with zero white boxes. */
-:root:not([data-theme="light"]) .hero-stage .hero-svg,
-:root:not([data-theme="light"]) .moves-stage .moves-svg {
-  filter: invert(0.91) hue-rotate(180deg);
-}
-
 /* Meta-layer architecture stack: shared rail above 4 thin domain cards */
 .meta-stack {
   margin-top: 1.65rem;
