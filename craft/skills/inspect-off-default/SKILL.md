@@ -1,6 +1,6 @@
 ---
 name: inspect-off-default
-description: Check a made thing where defects hide: in motion, mid-change, at the extremes, each layer alone, with the forgiving effects off. Use when checking a made thing — picture, sound, model, screen — before calling it right.
+description: Check a made thing where defects hide — in motion, mid-change, at the extremes, each layer alone, with the forgiving effects off. Use when checking a made thing — picture, sound, model, screen — before calling it right.
 ---
 
 1. View it in the medium it plays in: in motion, at speed, on the target screen or speakers.

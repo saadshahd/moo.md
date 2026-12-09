@@ -1,7 +1,7 @@
 {
   "name": "craft",
-  "version": "0.1.0",
-  "description": "Craft moves for film, 3D and music, each one alone and composable: name the moves, take a reference by role, turn a vague reaction into causes, ban the cheap fake. No style ships inside.",
+  "version": "0.2.0",
+  "description": "Craft moves for film, 3D and music, each one alone and composable: name the moves, split a reference, find causes, ban fakes, lock an anchor, keep one clock, pace and join beats, separate layers, build looks from causes, preview before rendering, inspect and measure what ships, critique in rounds that end. No style ships inside.",
   "keywords": [
     "film",
     "3d",

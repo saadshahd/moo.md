@@ -1,6 +1,6 @@
 ---
 name: code-owns-exact
-description: Split a job between a generative model and code: code makes the exact parts, the model makes the look. Use when a generative model (image, video, 3D, audio) and code can share one job that holds exact parts — text, numbers, sizes, timing, positions.
+description: Let code make the exact parts of a job and a generative model make the look. Use when a generative model (image, video, 3D, audio) and code can share one job that holds exact parts — text, numbers, sizes, timing, positions.
 ---
 
 1. List the job's exact parts: text, digits, sizes, dimensions, timing, positions, state.

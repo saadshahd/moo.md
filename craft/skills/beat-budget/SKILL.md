@@ -1,6 +1,6 @@
 ---
 name: beat-budget
-description: Plan a piece's run of events against its length before making it: hook first, holds, one marked moment, a moving end. Use when ordering events over time — a film, song, reel, talk or demo — before its parts are made.
+description: Plan a piece's run of events against its length before making it, with the hook first, holds, one marked moment and a moving end. Use when ordering events over time — a film, song, reel, talk or demo — before its parts are made.
 ---
 
 1. Take the length. Lay out the events across it as a list of beats with times.
