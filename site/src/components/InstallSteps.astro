@@ -1,0 +1,187 @@
+---
+import WhatThisRuns from "./WhatThisRuns.mdx";
+import { INSTALL_LINE } from "../install";
+
+const RUN_CMD = "/compose <your task>";
+---
+
+<div class="install-strip not-content" data-install-strip>
+  <div class="install-grid">
+    <span class="install-k">Install</span>
+    <code class="install-v">{INSTALL_LINE}</code>
+    <button type="button" class="copy-btn" data-strip-copy={INSTALL_LINE}>Copy</button>
+
+    <span class="install-k">Run</span>
+    <code class="install-v"><span class="cmd-acc">/compose</span> &lt;your task&gt;</code>
+    <button type="button" class="copy-btn" data-strip-copy={RUN_CMD}>Copy</button>
+  </div>
+  <span class="sr-only" aria-live="polite" data-strip-live></span>
+
+  <div class="what-runs">
+    <WhatThisRuns />
+  </div>
+</div>
+
+<script>
+  for (const strip of document.querySelectorAll<HTMLElement>("[data-install-strip]")) {
+    const live = strip.querySelector<HTMLElement>("[data-strip-live]");
+    for (const btn of strip.querySelectorAll<HTMLButtonElement>("[data-strip-copy]")) {
+      let timer = 0;
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.stripCopy ?? "";
+        let label = "Copied";
+        try {
+          await navigator.clipboard.writeText(text);
+          if (live) live.textContent = `Copied ${text}`;
+        } catch {
+          const code = btn.previousElementSibling;
+          if (code) window.getSelection()?.selectAllChildren(code);
+          label = "Press ⌘C";
+        }
+        window.clearTimeout(timer);
+        btn.dataset.copied = "true";
+        btn.textContent = label;
+        timer = window.setTimeout(() => {
+          delete btn.dataset.copied;
+          btn.textContent = "Copy";
+        }, 1500);
+      });
+    }
+  }
+</script>
+
+<style>
+  .install-strip {
+    --is-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: var(--front-gap, 4rem);
+  }
+
+  :global(.band h2 .line-two) {
+    display: block;
+  }
+
+  :global(.band h2 .acc) {
+    color: var(--moo-accent);
+  }
+
+  .install-grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: 0.875rem 1.5rem;
+    align-items: center;
+  }
+
+  .install-k {
+    font: 600 0.8125rem / 1.2 var(--sl-font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sl-color-gray-3);
+  }
+
+  .install-v {
+    display: block;
+    font: 500 0.875rem / 1.45 var(--sl-font-mono);
+    color: var(--moo-ink);
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 0.5625rem 0.875rem;
+    background: var(--moo-surface);
+    box-shadow: inset 0 0 0 1px var(--moo-line, var(--sl-color-gray-5));
+    border-radius: var(--moo-radius);
+    scrollbar-width: none;
+  }
+
+  .install-v::-webkit-scrollbar { display: none; }
+
+  .cmd-acc {
+    color: var(--moo-accent);
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    border: 0;
+    align-self: stretch;
+    font: 600 0.8125rem / 1 var(--sl-font-mono);
+    color: var(--moo-ink);
+    background: var(--moo-surface);
+    box-shadow: inset 0 0 0 1px var(--moo-line, var(--sl-color-gray-5));
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--moo-radius);
+    min-width: 4.875rem;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      transform 140ms var(--is-ease),
+      background-color 150ms var(--is-ease),
+      color 150ms var(--is-ease),
+      box-shadow 150ms var(--is-ease);
+  }
+
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn:focus-visible { outline: 2px solid var(--moo-accent); outline-offset: 2px; }
+
+  .copy-btn[data-copied="true"] {
+    background: var(--moo-accent);
+    color: var(--moo-on-accent);
+    box-shadow: inset 0 0 0 1px var(--moo-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy-btn:not([data-copied="true"]):hover {
+      background: var(--moo-band);
+      box-shadow: inset 0 0 0 1px var(--moo-line-strong, var(--sl-color-gray-4));
+    }
+  }
+
+  .what-runs :global(details) {
+    padding: 0.25rem 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .what-runs :global(summary) {
+    font: 500 0.8125rem / 1.3 var(--sl-font-mono);
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .what-runs :global(summary:hover) { color: var(--moo-head, var(--moo-ink)); }
+
+  .what-runs :global(a) {
+    color: var(--moo-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .what-runs :global(p) {
+    margin: 0.75rem 0 0.5rem;
+    max-width: 68ch;
+  }
+
+  .what-runs :global(code:not(pre code)) {
+    font: 500 0.8125rem / 1.4 var(--sl-font-mono);
+    background: var(--moo-band);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--moo-head, var(--moo-ink));
+  }
+
+  @media (max-width: 42.5rem) {
+    .install-grid {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .install-k {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+    }
+
+    .install-k:first-child { margin-top: 0; }
+  }
+</style>
