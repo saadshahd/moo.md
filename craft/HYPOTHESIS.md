@@ -23,4 +23,4 @@ Log each fire by kind: on its own, through a route, or through `make`.
 
 - Source: the user's ask for an entry skill that fires on its own ("I want to block disable model invocation") and for route lines like hope's `deepen` and `dig`.
 - Routes added only between moves whose triggers overlap: the three pairs above, plus `ban-fakes` with `build-from-causes` and `detail-where-seen`, `name-moves` with `beat-budget`, `find-causes` and `measure-delivered` with `inspect-off-default`, and `split-reference` with `lock-anchor`.
-- `make` fired on 1 of 4 media prompts (music; not film, 3D or site motion) and 0 of 4 others: Sonnet, clean room, one run each. A planted one-line prompt proves the mechanism, never the value.
+- `make` fired on 1 of 4 media prompts (music; not film, 3D or site motion) and 0 of 4 others: Sonnet, clean room, one run each. A description naming concrete starts (cutting a video, modeling 3D, composing music, animating a page) fired on 0 of 8 media prompts and 0 of 8 others, so it was not kept. A planted one-line prompt proves the mechanism, never the value.
