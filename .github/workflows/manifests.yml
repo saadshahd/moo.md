@@ -4,7 +4,7 @@ name: manifests
 
 on:
   pull_request:
-    paths: ["*/.claude-plugin/plugin.json", "*/.antigravity-plugin/plugin.json", ".claude-plugin/marketplace.json", "site/tools/check-manifests.sh", "hope/claude/agents/**", "hope/agents-agy/**", "site/tools/sync-agy-agents.sh"]
+    paths: ["*/.claude-plugin/plugin.json", "*/.antigravity-plugin/plugin.json", ".claude-plugin/marketplace.json", "site/tools/check-manifests.sh", "hope/claude/agents/**", "hope/agents/**", "site/tools/sync-agy-agents.sh"]
   push:
     branches: [main]
 

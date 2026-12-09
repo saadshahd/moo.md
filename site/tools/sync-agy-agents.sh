@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 
 SRC="hope/claude/agents/fresh-reader.md"
-DST="hope/agents-agy/fresh-reader.md"
+DST="hope/agents/fresh-reader.md"
 
 generate() {
   sed 's/^tools: Read, Grep, Glob$/tools: [read_file, grep_search, find_by_name]/' "$SRC"
