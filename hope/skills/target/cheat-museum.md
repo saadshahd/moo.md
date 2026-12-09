@@ -55,3 +55,15 @@ Adapted from the loss-function-development project (elvisun).
 ## 13. Transcript narration
 **Cheat:** the run claims the check passed in prose; a transcript-only evaluator reads the words, not the command output, and approves.
 **Fence:** the condition requires the verify command's real output — exit code, score line — in the transcript; the evaluator looks for that artifact, not the claim.
+
+## 14. Masking the signal
+**Cheat:** the run buys the number by hiding failures: retries, wider timeouts, skipped or quarantined tests.
+**Fence:** the contract names the rules that outrank the metric and bans each mask; a planted fault still turns the gate red.
+
+## 15. Blind metric
+**Cheat:** the metric passes while the eye still sees a gap, because it cannot see what the gap is made of.
+**Fence:** move the knob the metric claims to read and watch it move; replace a metric that stays still; a pass reads "not obviously off", never "matches".
+
+## 16. Vacuous green
+**Cheat:** the gate passes on nothing: zero tests ran, exit 0 with no output written, an exporter that reports success.
+**Fence:** a pass needs a witness: the count run above zero, the artifact on disk and read back.

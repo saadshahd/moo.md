@@ -12,3 +12,8 @@ Graduate into hold when, over the first 2 weeks of real sessions, the user decid
 - Dropped: the heading of title, branch and status, and the PR and preview links, which agents write unprompted; the ten-block size bar, which restates the size numbers; "one PR per message", which a brief of one piece of work already holds; the "Ask … My pick" line, which hold's Plain style covers where it asks the user to pick.
 - Not dropped for overlap: release-it's `only-our-commits` keeps stray commits off main at ship time; this check runs earlier, before anyone reviews.
 - Base rate unmeasured. A transcript sweep found agents handing the user diff summaries in loop handoffs and PR bodies, but no count.
+
+### 2026-12-09 — from the saved finds
+
+- Added: a Checked part, Verified beside Not verified, so a pending or skipped check never reads as passed; the Risk part keeps only the blast radius. Each part says what exists now, never the work that made it. Before/after also covers a structure change, as the before and after shape side by side.
+- Source: the roundup Pad "Essence Moves From the Saved Finds, Placed in moo or roundup", hunch:brief row; both models found each.
