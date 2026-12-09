@@ -1,4 +1,4 @@
-With craft on, an agent making film, 3D, music or motion works from small moves that each fire on their own trigger and end on a check: naming, reading references, finding causes, timing, layering, previewing, inspecting, measuring and critiquing. `make` fires when such work starts, plans the moves the piece needs and runs each at its stage. Of two moves easy to confuse, the wrong one routes to the right one. No style, preset or number ships in the part; each move takes those as inputs from the work.
+With craft on, an agent making film, 3D, music or motion works from small moves that each fire on their own trigger and end on a check: naming, reading references, finding causes, timing, layering, previewing, inspecting, measuring and critiquing. `make`, typed by the owner, plans the moves the piece needs and runs each at its stage. Of two moves easy to confuse, the wrong one routes to the right one. No style, preset or number ships in the part; each move takes those as inputs from the work.
 
 Graduate a move into a lasting part when, over the first 2 weeks of the user's media sessions, it fires on its own 3 times and its check holds each time. Kill a move if the user rewrites its output into a look it did not ask for, or if it fires fewer than 3 times; under that count, check the description before judging the move.
 
@@ -33,3 +33,8 @@ Log each fire by kind: on its own, through a route, or through `make`.
 - Checks held on 13 runs; `preview-ladder` and `own-band` were still open at export. `measure-delivered` held against X's limits and could not read the color tags.
 - Not run: `build-from-causes` (`ban-fakes` set the light), `critique-rounds` and `find-causes`. The owner's vague reaction went to hope's `consult` and `deepen`, which the owner named.
 - Graduation count so far: 0 fires on their own for any move.
+
+### 2026-12-09 — make is typed, not selected
+
+- The owner's words: "I don't want it to be auto triggered but also I don't want disable model invocation". `make`'s description now names no condition to select it, only the command to type. That lowers the odds a model picks it; it is a rate, not a guarantee, and unmeasured.
+- A fire of `make` now counts as named by the owner. The moves' own fires stay the graduation count.

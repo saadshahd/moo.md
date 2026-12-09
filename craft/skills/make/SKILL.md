@@ -1,6 +1,6 @@
 ---
 name: make
-description: Plan and run the craft moves a piece needs. Use when film, 3D, music or motion work starts, or its aim changes.
+description: Plan and run the craft moves a film, 3D, music or motion piece needs, typed as /craft:make <brief>.
 ---
 
 ## Plan
