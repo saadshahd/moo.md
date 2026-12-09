@@ -37,11 +37,11 @@
    Its text sits on the body's line, 1.5rem, or 1.25rem where it packs under
    the copy. */
 .band-piece { --piece-line: 1.5rem; min-width: 0; }
-.band-piece > * { display: grid; row-gap: var(--moo-space-3); min-width: 0; }
+.band-piece > :not(script, style) { display: grid; row-gap: var(--moo-space-3); min-width: 0; }
 .band-piece p { margin: 0; max-width: 34rem; font-size: 0.9375rem; line-height: var(--piece-line); }
 @media (max-width: 68rem) {
   .band-piece { --piece-line: 1.25rem; }
-  .band-piece > * { row-gap: var(--moo-space-2); }
+  .band-piece > :not(script, style) { row-gap: var(--moo-space-2); }
   .band-piece p { font-size: 0.8125rem; }
 }
 .band-top { display: flex; align-items: center; gap: var(--moo-space-3); min-width: 0; }

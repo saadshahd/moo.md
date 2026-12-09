@@ -1,8 +1,9 @@
 ---
 // One menu's links (TopBar.astro, SiteIndex.astro, HopeMoves.astro).
-// Chains show an editorial icon, title, short line, and move flow preview.
-// Parts show a color-coded plugin emblem, monospace name, status chip, and
-// short line. Commands stay compact in aligned columns for 404 / mobile sheet.
+// Chains show title, one-line summary, and crisp inline move tokens.
+// Parts match the landing page's marketplace grammar: inline color dot,
+// monospace plugin name, quiet role note, and one-line summary.
+// Active rows show a crisp eucalyptus check rather than a navigation arrow.
 type Item = {
   name?: string;
   href: string;
@@ -43,56 +44,67 @@ const id = `${at}-group`;
   </div>
 ) : kind === "chains" ? (
   <ul class:list={["chains", { stack }]}>
-    {items.map((i) => (
-      <li>
-        <a class="chain-row" href={i.href} aria-current={i.href === here ? "page" : undefined}>
-          <span class:list={["chain-icon", `c-${i.name ?? "chain"}`]} aria-hidden="true">
-            {i.name === "bring-your-own-skills" ? (
-              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 2.5v3M11 2.5v3M5 5.5h8v2.2a4 4 0 0 1-8 0V5.5ZM9 11.7v3.8" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="4.5" cy="9" r="2" />
-                <circle cx="13.5" cy="5" r="2" />
-                <circle cx="13.5" cy="13" r="2" />
-                <path d="M6.5 9h2.2c1.2 0 1.6-4 2.8-4M8.7 9c1.2 0 1.6 4 2.8 4" />
-              </svg>
-            )}
-          </span>
-          <span class="row-copy">
-            <span class="row-title">
+    {items.map((i) => {
+      const active = i.href === here;
+      return (
+        <li>
+          <a class="chain-row" href={i.href} aria-current={active ? "page" : undefined}>
+            <span class="row-top">
               <span class="label">{i.label}</span>
-              <span class="row-arrow" aria-hidden="true">→</span>
+              {active ? (
+                <span class="row-check" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.2 6.4 4.8 9 9.8 3.2" />
+                  </svg>
+                </span>
+              ) : (
+                <span class="row-arrow" aria-hidden="true">→</span>
+              )}
             </span>
             {i.note && <span class="note">{i.note}</span>}
             {i.moves && i.moves.length > 0 && (
-              <span class="chain-trail">{i.moves.join(" → ")}</span>
+              <span class="chain-steps" aria-hidden="true">
+                {i.moves.map((m, idx) => (
+                  <>
+                    {idx > 0 && <span class="step-sep">›</span>}
+                    <span class:list={["step-tok", idx === 0 && "is-first"]}>{m}</span>
+                  </>
+                ))}
+              </span>
             )}
-          </span>
-        </a>
-      </li>
-    ))}
+          </a>
+        </li>
+      );
+    })}
   </ul>
 ) : kind === "parts" ? (
   <ul class:list={["parts-menu", { stack }]}>
-    {items.map((i) => (
-      <li>
-        <a class:list={["part-row", `p-${i.name ?? "part"}`]} href={i.href} aria-current={i.href === here ? "page" : undefined}>
-          <span class:list={["part-emblem", `p-${i.name ?? "part"}`]} aria-hidden="true">
-            <i></i>
-          </span>
-          <span class="row-copy">
-            <span class="row-title">
-              <span class="part-label">{i.label}</span>
-              {i.badge && <span class:list={["part-badge", `b-${i.name ?? "part"}`]}>{i.badge}</span>}
-              <span class="row-arrow" aria-hidden="true">→</span>
+    {items.map((i) => {
+      const active = i.href === here;
+      return (
+        <li>
+          <a class:list={["part-row", `p-${i.name ?? "part"}`]} href={i.href} aria-current={active ? "page" : undefined}>
+            <span class="row-top">
+              <span class="part-id">
+                <i class:list={["part-dot", `p-${i.name ?? "part"}`]} aria-hidden="true"></i>
+                <span class="part-label">{i.label}</span>
+              </span>
+              {i.badge && <span class="part-role">{i.badge}</span>}
+              {active ? (
+                <span class="row-check" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.2 6.4 4.8 9 9.8 3.2" />
+                  </svg>
+                </span>
+              ) : (
+                <span class="row-arrow" aria-hidden="true">→</span>
+              )}
             </span>
             {i.note && <span class="note">{i.note}</span>}
-          </span>
-        </a>
-      </li>
-    ))}
+          </a>
+        </li>
+      );
+    })}
   </ul>
 ) : (
   <ul class:list={[kind, { stack }]}>
@@ -110,26 +122,37 @@ const id = `${at}-group`;
 <style>
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   a {
-    position: relative; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.7rem var(--moo-row-pad);
-    border-radius: 0.55rem; color: var(--moo-ink); text-decoration: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem var(--moo-row-pad);
+    border-radius: 0.5rem;
+    color: var(--moo-ink);
+    text-decoration: none;
     transition: background-color 120ms ease-out;
   }
-  a:hover, a[aria-current="page"] { background: var(--moo-paper); }
-  a[aria-current="page"] { background: var(--moo-band); }
+  a:hover { background: var(--moo-paper); }
+  a[aria-current="page"] { background: var(--moo-paper); }
   a:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
 
-  /* Chains & Parts editorial rows */
+  /* Chains & Parts: clean hairline separation, zero clipart boxes or pill soup */
   .chains,
   .parts-menu {
     width: 100%;
-    gap: 0.2rem;
+    gap: 0;
   }
+  .chains > li + li,
+  .parts-menu > li + li {
+    border-top: 1px solid var(--moo-band);
+    padding-top: 0.2rem;
+    margin-top: 0.2rem;
+  }
+
   .chain-row,
   .part-row {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.8rem;
-    padding: 0.72rem 0.75rem;
+    padding: 0.72rem 0.85rem;
+    gap: 0.28rem;
   }
   .chain-row:hover,
   .part-row:hover {
@@ -137,85 +160,84 @@ const id = `${at}-group`;
   }
   .chain-row[aria-current="page"],
   .part-row[aria-current="page"] {
-    background: var(--moo-band);
+    background: color-mix(in srgb, var(--sl-color-accent-low) 48%, var(--moo-surface));
   }
 
-  .chain-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.5rem;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-accent-high);
-    flex: none;
-    margin-top: 0.05rem;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out;
-  }
-  .chain-icon.c-bring-your-own-skills {
-    background: var(--moo-warm-low);
-    color: var(--moo-warm);
-  }
-  .chain-row:hover .chain-icon {
-    transform: scale(1.04);
-  }
-
-  .part-emblem {
-    display: inline-grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    border-radius: 0.48rem;
-    background: var(--moo-band);
-    flex: none;
-    margin-top: 0.05rem;
-  }
-  .part-emblem i {
-    display: block;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--moo-ink);
-  }
-  .part-emblem.p-hunch { background: var(--moo-hunch-low); }
-  .part-emblem.p-hunch i { background: var(--moo-off); }
-  .part-emblem.p-sound { background: var(--moo-sound-low); }
-  .part-emblem.p-sound i { background: var(--moo-sound); }
-
-  .row-copy {
-    min-width: 0;
-    flex: 1;
-    display: grid;
-    gap: 0.22rem;
-  }
-  .row-title {
+  .row-top {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
-  .label { font: 600 0.9125rem / 1.25 var(--__sl-font); color: var(--moo-ink); }
-  .part-label { font: 600 0.9125rem / 1.2 var(--__sl-font-mono); color: var(--moo-ink); }
-  .note { font: 400 0.825rem / 1.4 var(--__sl-font); color: var(--sl-color-gray-3); }
-
-  .chain-trail {
-    margin-top: 0.2rem;
-    font: 500 0.72rem / 1.3 var(--__sl-font-mono);
-    color: var(--moo-accent);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .label {
+    font: 600 0.9125rem / 1.25 var(--__sl-font);
+    letter-spacing: -0.01em;
+    color: var(--moo-ink);
+  }
+  .note {
+    font: 400 0.825rem / 1.42 var(--__sl-font);
+    color: var(--sl-color-gray-3);
   }
 
-  .part-badge {
-    font: 500 0.675rem / 1 var(--__sl-font-mono);
-    padding: 0.18rem 0.42rem;
-    border-radius: 0.3rem;
+  /* Inline functional chain tokens */
+  .chain-steps {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.22rem;
+  }
+  .step-tok {
+    font: 500 0.71rem / 1 var(--__sl-font-mono);
+    padding: 0.2rem 0.42rem;
+    border-radius: 0.28rem;
     background: var(--moo-band);
     color: var(--sl-color-gray-2);
   }
-  .part-badge.b-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
-  .part-badge.b-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
+  .step-tok.is-first {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .step-sep {
+    font: 500 0.75rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-4);
+  }
 
+  /* Parts rows: inline color dot matching landing page's marketplace index */
+  .part-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .part-dot {
+    display: block;
+    width: 0.46rem;
+    height: 0.46rem;
+    border-radius: 50%;
+    background: var(--moo-ink);
+    flex: none;
+  }
+  .part-dot.p-hunch { background: var(--moo-off); }
+  .part-dot.p-sound { background: var(--moo-sound); }
+  .part-label {
+    font: 600 0.9125rem / 1.2 var(--__sl-font-mono);
+    color: var(--moo-ink);
+  }
+  .part-role {
+    font: 400 0.72rem / 1 var(--__sl-font-mono);
+    color: var(--sl-color-gray-4);
+  }
+
+  .row-check {
+    margin-left: auto;
+    display: inline-grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    flex: none;
+  }
   .row-arrow {
     margin-left: auto;
     font: 500 0.85rem / 1 var(--__sl-font);
@@ -223,17 +245,15 @@ const id = `${at}-group`;
     opacity: 0;
     transform: translateX(-3px);
     transition:
-      opacity 140ms ease-out,
-      transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
-      color 140ms ease-out;
+      opacity 130ms ease-out,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 130ms ease-out;
   }
   .chain-row:hover .row-arrow,
-  .part-row:hover .row-arrow,
-  .chain-row[aria-current="page"] .row-arrow,
-  .part-row[aria-current="page"] .row-arrow {
+  .part-row:hover .row-arrow {
     opacity: 1;
     transform: translateX(0);
-    color: var(--moo-ink);
+    color: var(--moo-accent);
   }
 
   /* Compact commands list (SiteIndex 404, HopeMoves, mobile sheet) */
@@ -261,6 +281,6 @@ const id = `${at}-group`;
     :is(.commands.stack, .groups.stack .commands):has(.note) .note { grid-column: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .chain-icon, .row-arrow { transition: none; }
+    .row-arrow { transition: none; }
   }
 </style>

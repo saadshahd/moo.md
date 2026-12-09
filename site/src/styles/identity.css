@@ -101,3 +101,5 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+script, style { display: none !important; }
