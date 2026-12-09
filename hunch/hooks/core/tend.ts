@@ -23,6 +23,8 @@ const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
 const FACTS_CHOICE =
   "one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on.";
+const AGY_FACTS =
+  "one line each (<= 80 chars), minimal plain words, no file paths, tool steps or quotes; if it settles a choice, add `(not <lost>)` briefly.";
 const QUESTIONS =
   "every question still open; the user's next prompt closes them all, so restate any still open.";
 const DRAFT = "the path or link of a draft the user approved this session";
@@ -34,6 +36,8 @@ const IDEAS_BODY =
   "test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: `idea 2: …`.";
 const ASKS_BODY =
   "An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (`q1: …`) is none, nor is another agent's message (`From <name>:`, `Follow this instruction:`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as `working on it`, `with #N`, `with <agent>` or `yours: <what only the user can do>`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, `with #N`, until you see that Issue closed.";
+const AGY_ASKS_BODY =
+  "An ask is a user message requesting work or an answer (mid-turn included). A card answer (`q1: …`) or agent message (`From <name>:`, `Follow this instruction:`) is none; an ask this reply finishes never enters. Keep each line <= 80 chars in minimal words: `✓` done (right side must be the link, PR, Issue or path you saw done), `◐` working (`working`, `#N`, `<agent>`), `!` blocked (`yours: <step>` or blocker). List every ask when one changes, done ones too; a repeat stays one entry. An ask handed to an Issue stays `◐` (`#N`) until you see that Issue closed.";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
 {"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…","steps":[{"skill":"…","when":"…"}]}
@@ -48,31 +52,31 @@ export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block a
 {"asks":[{"said":"…","where":"…","proof":"…"}]}
 ${ASKS_BODY}`;
 
-export const AGY_CARD_FORMAT = `End your reply with a readable list of what it settled; omit unchanged sections, an empty section (just the heading) clears it:
+export const AGY_CARD_FORMAT = `End your reply with a compact list of what it settled; one line per item (<= 80 chars), minimal words. Omit unchanged sections; an empty heading clears it:
 Carried
-1. …
+1. <fact>
 Open
-q1. … — option 1 / option 2
-Draft: …
+q1. <question> — <option 1> / <option 2>
 Next skills
-- <skill> — <when>
-Carried: ${FACTS}; ${FACTS_CHOICE}
+1. /<skill> — <when>
+Draft: <path>
+Carried: ${AGY_FACTS}
 Open: ${QUESTIONS}
-Draft: ${DRAFT}; "Draft:" alone clears it.
 Next skills: ${STEPS}
+Draft: ${DRAFT}; "Draft:" alone clears it.
 ${CITE_CARD}`;
 
-export const AGY_IDEAS_FORMAT = `End your reply with a readable list of the ideas:
+export const AGY_IDEAS_FORMAT = `End your reply with a compact list of the ideas; one line per item (<= 80 chars), minimal words:
 Ideas
 1. <expert>: <idea> — <why> (test: <test>; chosen / dropped)
 Open
-q1. … — option 1 / option 2
+q1. <question> — <option 1> / <option 2>
 ${IDEAS_BODY}`;
 
-export const AGY_ASKS_RULE = `Keep the user's open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
+export const AGY_ASKS_RULE = `Keep open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
 Asks
-- <said> — <where> (proof: <proof> when done)
-${ASKS_BODY}`;
+1. <✓|◐|!> <short ask> — <state or proof>
+${AGY_ASKS_BODY}`;
 
 const SKILL_KEYS = [
   "hope:intent",
@@ -183,6 +187,8 @@ export function latestCard(msgs: Msg[]): Card {
 
 const LIST_SECTIONS = new Set(["Carried", "Open", "Asks", "Next skills"]);
 const ITEM_RE = /^(?:[-*]|\d+[.)]|q\d+[.:])\s+(.*)$/;
+const ASK_SYM_RE = /^([✓✔◐●○▸!✗⊘])\s+(.*)$/;
+const DONE_SYMS = new Set(["✓", "✔"]);
 
 function parseQuestionLine(body: string): Question {
   const sep = body.lastIndexOf(" — ");
@@ -198,6 +204,12 @@ function parseQuestionLine(body: string): Question {
 
 function parseAskLine(body: string): Ask {
   let rest = body.trim();
+  let done = false;
+  const sym = rest.match(ASK_SYM_RE);
+  if (sym) {
+    done = DONE_SYMS.has(sym[1]);
+    rest = sym[2].trim();
+  }
   let proof: string | undefined;
   const proofMatch = rest.match(/^(.*?)\s*\(proof:\s*(.+?)\)\s*$/);
   if (proofMatch) {
@@ -206,9 +218,12 @@ function parseAskLine(body: string): Ask {
   }
   const sep = rest.lastIndexOf(" — ");
   if (sep < 0) return cleanAsk({ said: rest, ...(proof ? { proof } : {}) });
+  const said = rest.slice(0, sep).trim();
+  const right = rest.slice(sep + 3).trim();
+  if (done && !proof) return cleanAsk({ said, proof: right });
   return cleanAsk({
-    said: rest.slice(0, sep).trim(),
-    where: rest.slice(sep + 3).trim(),
+    said,
+    where: right,
     ...(proof ? { proof } : {}),
   });
 }
@@ -246,7 +261,11 @@ export function parseListCard(text: string): Card {
       continue;
     }
     if (!section) continue;
-    const item = trimmed.match(ITEM_RE);
+    const item =
+      trimmed.match(ITEM_RE) ??
+      (section === "Asks" && ASK_SYM_RE.test(trimmed)
+        ? [trimmed, trimmed]
+        : null);
     if (!item) {
       if (trimmed) section = undefined;
       continue;
