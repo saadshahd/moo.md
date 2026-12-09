@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
@@ -74,4 +74,19 @@ test("without node the hook says so once and fails open", async () => {
   assert.deepEqual(said, ["hope hooks are off: node is not on PATH"]);
   await writeFile(input.transcriptPath, JSON.stringify({ content: said[0] }));
   assert.equal(await hook(input, { ...env, PATH: bin }), "{}");
+});
+
+test("a node too old to run TypeScript is reported once with its version", async () => {
+  const { input, env } = await turn();
+  const bin = await mkdtemp(join(tmpdir(), "hope-bin-"));
+  await writeFile(join(bin, "node"), "#!/bin/sh\necho '22.5.0 false'\n");
+  await chmod(join(bin, "node"), 0o755);
+  const path = `${bin}:${process.env.PATH}`;
+  const said = texts(await hook(input, { ...env, PATH: path }));
+  assert.match(
+    said[0]!,
+    /^hope hooks are off: node 22\.5\.0 cannot run TypeScript/,
+  );
+  await writeFile(input.transcriptPath, JSON.stringify({ content: said[0] }));
+  assert.equal(await hook(input, { ...env, PATH: path }), "{}");
 });
