@@ -55,10 +55,17 @@ ul.front, .front ul { list-style: none; }
   color: var(--moo-accent);
 }
 :root:has(.front) .band h2 {
-  font-size: clamp(2.15rem, 1.4rem + 2.6vw, 3.35rem);
-  line-height: 1.02;
+  font-size: clamp(1.85rem, 1.25rem + 2vw, 2.75rem);
+  line-height: 1.08;
   letter-spacing: -0.035em;
-  max-width: 18ch;
+  max-width: none;
+}
+.band-copy h2 .line-two {
+  display: block;
+  margin-top: 0.15em;
+}
+.band-copy h2 .acc {
+  color: var(--moo-accent);
 }
 .band-copy > .lead {
   margin-top: 0.85rem;
@@ -375,6 +382,10 @@ ul.front, .front ul { list-style: none; }
     padding: 1.15rem 0.25rem;
   }
   .market-section .part:first-child { border-top: 0; }
+}
+
+.front.install-band {
+  padding-bottom: var(--front-gap);
 }
 
 /* Closing 2-column band: locked header row + equal-height body row + full-width details row */
