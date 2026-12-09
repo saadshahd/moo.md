@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { reply, unheld } from "./io.ts";
+import { reply, stateDir, unheld } from "./io.ts";
 
 const fixture = async (name: string) =>
   JSON.parse(
@@ -48,4 +48,22 @@ test("a conversation with no transcript yet holds nothing", async () => {
     transcriptPath: join(tmpdir(), "hope-missing.jsonl"),
   };
   assert.deepEqual(await unheld(input, ["the rule"]), ["the rule"]);
+});
+
+test("without PLUGIN_DATA, state sits in agy's plugin_data folder beside brain/", async () => {
+  delete process.env.PLUGIN_DATA;
+  const root = await mkdtemp(join(tmpdir(), "agy-root-"));
+  const input = {
+    ...(await fixture("pre-invocation")),
+    conversationId: "c1",
+    transcriptPath: join(
+      root,
+      "brain",
+      "c1",
+      ".system_generated",
+      "logs",
+      "t.jsonl",
+    ),
+  };
+  assert.equal(await stateDir(input), join(root, "plugin_data", "hope", "c1"));
 });

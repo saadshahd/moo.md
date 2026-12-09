@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join, sep } from "node:path";
 import { holds } from "../core/holds.ts";
 
 /** agy's side of a hook: what it sends on stdin and what it accepts on stdout. Plain Node, so a
@@ -53,10 +53,12 @@ export async function unheld(input: Input, texts: string[]): Promise<string[]> {
 
 /** Where this conversation's state lives: the plugin's data folder when agy sets one, else a
  * folder beside the conversation's transcript. */
+/** `PLUGIN_DATA` when agy sets it; else `<agy root>/plugin_data/hope/<conversation>`, the root being the folder above `brain/` in the transcript path. */
 export async function stateDir(input: Input): Promise<string> {
+  const root = input.transcriptPath.split(`${sep}brain${sep}`)[0];
   const dir = process.env.PLUGIN_DATA
     ? join(process.env.PLUGIN_DATA, input.conversationId)
-    : join(dirname(input.transcriptPath), "hope");
+    : join(root, "plugin_data", "hope", input.conversationId);
   await mkdir(dir, { recursive: true });
   return dir;
 }
