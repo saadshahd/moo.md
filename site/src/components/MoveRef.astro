@@ -442,18 +442,17 @@ const pairItems = move.pairs.map((p) => {
     text-underline-offset: 0.2em;
   }
 
-  /* Scannable editorial reference prose (zero wall-of-text feel) */
+  /* Scannable editorial reference prose */
   .ref-prose {
-    margin-top: 1.85rem;
+    margin-top: 2rem;
   }
   .ref-prose :global(h2) {
-    margin: 2.15rem 0 0.85rem;
-    padding-top: 1.5rem;
+    margin: 2.5rem 0 1.1rem;
+    padding-top: 1.65rem;
     border-top: 1px solid var(--moo-band);
-    font: 600 0.8rem / 1.2 var(--__sl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
+    font: 600 1.15rem / 1.25 var(--moo-heading);
+    letter-spacing: -0.02em;
+    color: var(--moo-ink);
     scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
   }
   .ref-prose :global(h2:first-child) {
@@ -463,8 +462,8 @@ const pairItems = move.pairs.map((p) => {
   }
   .ref-prose :global(p),
   .ref-prose :global(li) {
-    font-size: 0.95rem;
-    line-height: 1.58;
+    font-size: 0.9375rem;
+    line-height: 1.62;
     color: var(--moo-ink);
   }
   .ref-prose :global(code) {
@@ -475,36 +474,54 @@ const pairItems = move.pairs.map((p) => {
     border-radius: 0.25rem;
   }
 
-  /* Use / Skip 2-column scannable strip */
+  /* Ruled 2-column decision matrix for "When to use it" (Do / Don't craft) */
   .ref-prose :global(.use-grid) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
-    padding: 0.15rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+    border-bottom: 1px solid var(--sl-color-gray-5);
   }
   .ref-prose :global(.use-col) {
     display: grid;
     align-content: start;
-    gap: 0.35rem;
-    padding-left: 0.85rem;
-    border-left: 2px solid var(--sl-color-gray-5);
+    gap: 0.55rem;
+    padding: 1.05rem 1.25rem 1.15rem 0;
   }
-  .ref-prose :global(.use-col.is-use) {
-    border-left-color: var(--moo-accent);
+  .ref-prose :global(.use-col.is-skip) {
+    padding: 1.05rem 0 1.15rem 1.35rem;
+    border-left: 1px solid var(--sl-color-gray-5);
   }
   .ref-prose :global(.use-tag) {
-    font: 600 0.7rem / 1 var(--__sl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 600 0.8125rem / 1 var(--__sl-font);
+    letter-spacing: -0.005em;
+    color: var(--sl-color-gray-2);
+  }
+  .ref-prose :global(.use-tag::before) {
+    content: "–";
+    display: inline-grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: var(--moo-band);
+    color: var(--sl-color-gray-2);
+    font: 700 0.72rem / 1 var(--__sl-font);
   }
   .ref-prose :global(.use-col.is-use .use-tag) {
+    color: var(--moo-ink);
+  }
+  .ref-prose :global(.use-col.is-use .use-tag::before) {
+    content: "✓";
+    background: var(--sl-color-accent-low);
     color: var(--moo-accent);
   }
   .ref-prose :global(.use-col p) {
     margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: 0.9125rem;
+    line-height: 1.58;
     color: var(--moo-ink);
   }
   .ref-prose :global(.use-col.is-skip p) {
@@ -613,11 +630,10 @@ const pairItems = move.pairs.map((p) => {
     border-top: 1px solid var(--moo-band);
   }
   .ref-pairs h2 {
-    margin: 0 0 0.65rem;
-    font: 600 0.8rem / 1.2 var(--__sl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
+    margin: 0 0 1rem;
+    font: 600 1.15rem / 1.25 var(--moo-heading);
+    letter-spacing: -0.02em;
+    color: var(--moo-ink);
     scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
   }
   .ref-pair-table {
@@ -716,7 +732,9 @@ const pairItems = move.pairs.map((p) => {
   }
 
   @media (max-width: 44rem) {
-    .ref-prose :global(.use-grid) { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .ref-prose :global(.use-grid) { grid-template-columns: minmax(0, 1fr); }
+    .ref-prose :global(.use-col) { padding: 0.9rem 0; }
+    .ref-prose :global(.use-col.is-skip) { padding: 0.9rem 0; border-left: 0; border-top: 1px solid var(--moo-band); }
     .ref-spec { grid-template-columns: minmax(0, 1fr); }
     .ref-prose :global(.ex-row) { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
     .ref-pair-row {

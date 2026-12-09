@@ -19,10 +19,8 @@ export default defineConfig({
         Footer: "./src/components/Footer.astro",
       },
       customCss: [
-        "@fontsource/instrument-sans/latin-400.css",
-        "@fontsource/instrument-sans/latin-600.css",
-        // Fira Code on every page: the mark and the commands are code.
-        "@fontsource/fira-code/latin-400.css",
+        "@fontsource-variable/inter",
+        "@fontsource-variable/jetbrains-mono",
         "./src/styles/identity.css",
         "./src/styles/chrome.css",
       ],

@@ -22,7 +22,7 @@
      like the move chips. */
   --moo-radius: 0.5rem;
   --moo-pill: 999px;
-  --moo-heading: "Switzer", "Instrument Sans", sans-serif;
+  --moo-heading: "Switzer", "Inter Variable", system-ui, sans-serif;
   /* One spacing scale: every gap in a page's band and in its piece is one
      of these steps (band.css). */
   --moo-space-1: 0.25rem;
@@ -53,8 +53,8 @@
   --sl-color-hairline: transparent;
   --sl-color-hairline-shade: transparent;
 
-  --sl-font: "Instrument Sans";
-  --sl-font-mono: "Fira Code";
+  --sl-font: "Inter Variable", system-ui, -apple-system, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
   /* Starlight's own light values apply too: ThemeProvider.astro keeps
      data-theme light. */
@@ -90,3 +90,9 @@
 :root .sl-markdown-content h3 { font-size: 1.25rem; }
 
 ::selection { background: var(--sl-color-accent-low); color: var(--moo-ink); }
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
