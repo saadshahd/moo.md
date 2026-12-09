@@ -12,6 +12,7 @@
     "url": "https://saadshahd.github.io"
   },
   "types": "./hunch.d.ts",
+  "hooks": "./hooks/claude.json",
   "userConfig": {
     "dreamNotes": {
       "type": "number",

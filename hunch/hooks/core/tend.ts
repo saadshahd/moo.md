@@ -1,0 +1,229 @@
+export type Question = { q: string; options: string[] };
+export type Idea = {
+  by: string;
+  idea: string;
+  why?: string;
+  test?: string;
+  chosen?: boolean;
+};
+export type Ask = { said: string; where?: string; proof?: string };
+export type Step = { skill: string; when: string };
+export type Card = {
+  facts?: string[];
+  suggestions?: string[];
+  questions?: Question[];
+  ideas?: Idea[];
+  draft?: string;
+  steps?: Step[];
+  asks?: Ask[];
+};
+export type Msg = { role: string; text: string };
+
+const FACTS =
+  "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
+
+export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
+{"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…","steps":[{"skill":"…","when":"…"}]}
+facts: ${FACTS}; one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on. questions: every question still open; the user's next prompt closes them all, so restate any still open. draft: the path or link of a draft the user approved this session; "" clears it. steps: the skills still to run for this work, in order, each with when it runs: those a loaded skill or a plan calls for.
+The user cites items by 1-based position: \`fact 2: …\`, \`q1: <option> — …\`.`;
+
+export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
+{"ideas":[{"by":"<expert>","idea":"…","why":"…","test":"…","chosen":true}],"questions":[{"q":"…","options":["…"]}]}
+test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: \`idea 2: …\`.`;
+
+export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block at the end of each reply where an ask comes in, moves or closes (the block may follow the last line, whatever the reply format says):
+{"asks":[{"said":"…","where":"…","proof":"…"}]}
+An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (\`q1: …\`) is none, nor is another agent's message (\`From <name>:\`, \`Follow this instruction:\`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as \`working on it\`, \`with #N\`, \`with <agent>\` or \`yours: <what only the user can do>\`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, \`with #N\`, until you see that Issue closed.`;
+
+export const CARD_SKILLS = new Map([
+  ...[
+    "hope:intent",
+    "hope:shape",
+    "hope:clarify",
+    "hope:elicit",
+    "hope:draft",
+    "hope:compose",
+  ].map((k) => [k, CARD_FORMAT] as const),
+  ["hope:consult", IDEAS_FORMAT],
+]);
+
+export function stripCards(text: string): string {
+  return text.replace(CARD_RE, "").trim();
+}
+
+export const CARD_RE = /(?<=^|\n)```card[^\S\n]*\n([\s\S]*?)\n```[^\S\n]*\n?/g;
+
+
+/** A short key for a reply's text, so the store holds its short form without the long one. */
+
+const str = (v: unknown): v is string =>
+  typeof v === "string" && v.trim() !== "";
+
+
+const anyString = (v: unknown): v is string => typeof v === "string";
+const list = <T,>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
+  Array.isArray(v) ? v.filter(keep) : undefined;
+
+const SAID_MAX = 120;
+
+/** An ask with its words on one line, cut to SAID_MAX. */
+function cleanAsk(a: Ask): Ask {
+  const said = a.said.replace(/\s+/g, " ").trim();
+  return {
+    said: said.length > SAID_MAX ? `${said.slice(0, SAID_MAX - 1)}…` : said,
+    ...(a.where?.trim() ? { where: a.where.trim() } : {}),
+    ...(a.proof?.trim() ? { proof: a.proof.trim() } : {}),
+  };
+}
+
+/** The model's JSON, keeping only well-formed parts, so a bad field can't break the band. */
+export function cleanCard(c: any): Card {
+  const card: Card = {
+    facts: list(c.facts, str),
+    suggestions: list(c.suggestions, str),
+    questions: list(
+      c.questions,
+      (q): q is Question =>
+        str(q?.q) && Array.isArray(q.options) && q.options.every(str),
+    ),
+    ideas: list(
+      c.ideas,
+      (d): d is Idea =>
+        str(d?.by) &&
+        str(d.idea) &&
+        (d.why === undefined || str(d.why)) &&
+        (d.test === undefined || str(d.test)) &&
+        (d.chosen === undefined || typeof d.chosen === "boolean"),
+    ),
+    draft: anyString(c.draft) ? c.draft.trim() : undefined,
+    steps: list(c.steps, (s): s is Step => str(s?.skill) && str(s.when)),
+    asks: list(
+      c.asks,
+      (a): a is Ask =>
+        str(a?.said) &&
+        (a.where == null || anyString(a.where)) &&
+        (a.proof == null || anyString(a.proof)),
+    )?.map(cleanAsk),
+  };
+  for (const k of Object.keys(card) as (keyof Card)[])
+    if (card[k] === undefined) delete card[k];
+  return card;
+}
+
+/** Each key from the newest block that has it: a clarify card keeps consult's ideas.
+ * Suggestions add up instead, oldest first: a later one never hides an earlier, and a repeat shows once. */
+export function latestCard(msgs: Msg[]): Card {
+  const card: Card = {};
+  const suggestions: string[] = [];
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    if (msgs[i].role !== "assistant") continue;
+    for (const b of [...msgs[i].text.matchAll(CARD_RE)].reverse()) {
+      let c: unknown;
+      try {
+        c = JSON.parse(b[1]);
+      } catch {
+        continue;
+      }
+      if (!c || typeof c !== "object" || Array.isArray(c)) continue;
+      const clean = cleanCard(c);
+      suggestions.unshift(...(clean.suggestions ?? []));
+      for (const k of Object.keys(clean) as (keyof Card)[])
+        if (k !== "suggestions" && !(k in card)) (card as any)[k] = clean[k];
+    }
+  }
+  if (suggestions.length) card.suggestions = [...new Set(suggestions)];
+  return card;
+}
+
+/** Lines of a reply that ask something, outside code and the card: each ends with `?`,
+ * list markers dropped. None already in `known`, none twice. */
+export function proseQuestions(text: string, known: string[]): string[] {
+  const seen = new Set(known);
+  const out: string[] = [];
+  let fenced = false;
+  for (const raw of stripCards(text).split("\n")) {
+    if (raw.trim().startsWith("```")) fenced = !fenced;
+    const q = raw.trim().replace(/^(?:[-*+>]\s+|\d+[.)]\s+)+/, "");
+    if (fenced || !q.endsWith("?") || seen.has(q)) continue;
+    seen.add(q);
+    out.push(q);
+  }
+  return out;
+}
+
+/** The prompt with question `n`'s answer set to `pick`: its first `qn: <option>` already in `box`
+ * swapped, the rest of the box as it was; undefined when no answer to it is there yet. */
+export function swapAnswer(
+  box: string,
+  n: number,
+  options: string[],
+  pick: string,
+): string | undefined {
+  const at = `q${n}: `;
+  const found = options
+    .map((o) => ({ from: box.indexOf(at + o), len: at.length + o.length }))
+    .filter((f) => f.from >= 0)
+
+    .sort((x, y) => x.from - y.from || y.len - x.len)[0];
+  return (
+    found &&
+    box.slice(0, found.from) + at + pick + box.slice(found.from + found.len)
+  );
+}
+
+/** The questions a turn leaves open: its reply's card's when it lists any, since a card lists every
+ * open one; else those already open, then the ones it asked in prose, with no options. */
+export function turnQuestions(answer: string, open: Question[]): Question[] {
+  const carded = latestCard([{ role: "assistant", text: answer }]).questions;
+  if (carded?.length) return carded;
+  const asked = carded ?? open;
+  return [
+    ...asked,
+    ...proseQuestions(
+      answer,
+      asked.map((q) => q.q),
+    ).map((q) => ({ q, options: [] })),
+  ];
+}
+
+/** The card with the questions still open in place of its blocks' own; `undefined` (a session from
+ * before open questions were kept) leaves the blocks' own. */
+
+export function owedLine(steps: Step[]): string {
+  return `The card still owes ${steps.map((s) => `/${s.skill} (${s.when})`).join(", then ")}; run each with the Skill tool when its condition holds, and drop from the card's steps any step that no longer applies.`;
+}
+
+export function answeredContext(
+  prompt: string,
+  asked: number,
+  unheard: Question[],
+): string | undefined {
+  const cited = unheard
+    .map((q, i) => ({ q, n: asked + i + 1 }))
+    .filter(({ n }) => new RegExp(`(?<!\\w)q${n}:`).test(prompt));
+  return cited.length
+    ? `The user's prompt answers questions the band asked them, which you never asked:\n${cited.map(({ q, n }) => `q${n}: ${q.q}`).join("\n")}`
+    : undefined;
+}
+
+export const openAsks = (asks: Ask[] | undefined): Ask[] =>
+  (asks ?? []).filter((a) => !a.proof);
+
+export function carriedLine(asks: Ask[]): string {
+  return `Asks the user sent earlier in this project, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. List them in your card's asks, and give a proof for each one you see done.`;
+}
+
+export function slashName(text: string): string | undefined {
+  return text.match(/^\/([\w:-]+)(?:\s|$)/)?.[1];
+}
+
+export function commandFor(names: string[], name: string): string | undefined {
+  if (names.includes(name)) return name;
+  const plugins = names.filter((n) => n.endsWith(`:${name}`));
+  return plugins.length === 1 ? plugins[0] : undefined;
+}
+
+export function cardAsk(command: string | undefined): string[] {
+  const format = CARD_SKILLS.get(command ?? "");
+  return format ? [format] : [];
+}

@@ -1,6 +1,14 @@
 import type { Args } from "claude-code";
 import type { Named } from "../hunch.d.ts";
-import { commandFor, loadedIn, slashName, type ApiMessage } from "./tend.tsx";
+import {
+  laterCommands,
+  missLine,
+  namedSkills,
+  runLine,
+} from "./core/named.ts";
+import { loadedIn, type ApiMessage } from "./tend.tsx";
+
+export { laterCommands, missLine, namedSkills, runLine };
 
 /* Claude Code runs only the command a prompt starts with: a skill named later in it
  * (`/compose /intent … /consult`) is text the agent may pass over. So at the user's own Enter, each
@@ -9,24 +17,6 @@ import { commandFor, loadedIn, slashName, type ApiMessage } from "./tend.tsx";
  * prompt's words, the session's skill listing and the skill rows the conversation holds. */
 
 const NAMED = { plugin: "hunch", key: "named" } as const;
-
-/* A skill is named as its command, `/hope:consult` or `/consult`, never as a bare word: in the
- * user's typed prompts, a bare skill name stands for the plain word ("draft", "review"). */
-const COMMAND_RE = /(?<![\w/.:~-])\/([\w-]+(?::[\w-]+)?)(?![\w:-]|[/.]\w)/g;
-
-/** The commands a prompt writes past the one it starts with, which Claude Code runs itself; a path
- * or a URL writes none. */
-export function laterCommands(text: string): string[] {
-  const first = slashName(text);
-  const rest = first ? text.slice(first.length + 1) : text;
-  return Array.from(rest.matchAll(COMMAND_RE), (m) => m[1] as string);
-}
-
-/** The skills a prompt names past its first command, each once, as `skills` spells them. */
-export function namedSkills(text: string, skills: string[]): string[] {
-  const named = laterCommands(text).flatMap((n) => commandFor(skills, n) ?? []);
-  return [...new Set(named)];
-}
 
 /** Which of `skills` the conversation the model reads holds the text of. */
 export function heldSkills(
@@ -37,16 +27,6 @@ export function heldSkills(
 }
 
 /** What Claude reads beside a prompt that names skills it does not hold yet. */
-export function runLine(names: string[]): string {
-  return `The user named ${names.join(", ")} in this prompt; run ${names.length > 1 ? "each" : "it"} with the Skill tool where its description holds.`;
-}
-
-/** What Claude reads beside the next prompt, of skills the last one named that never ran. */
-export function missLine(names: string[]): string {
-  return `The user named ${names.join(", ")} on the last prompt, and ${names.length > 1 ? "they" : "it"} did not run; run ${names.length > 1 ? "each" : "it"} now with the Skill tool where its description holds.`;
-}
-
-/** The skills Claude may run, as the session lists them to it: one only the user may run is not listed. */
 async function listedSkills($: any): Promise<string[]> {
   const { context } = await $.session.usage({ breakdown: "summary" });
   return (context.breakdown?.skills?.skillFrontmatter ?? []).map(

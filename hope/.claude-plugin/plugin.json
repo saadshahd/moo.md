@@ -14,5 +14,6 @@
     "url": "https://saadshahd.github.io"
   },
   "types": "./slop.d.ts",
+  "hooks": "./hooks/claude.json",
   "agents": "./claude/agents/fresh-reader.md"
 }
