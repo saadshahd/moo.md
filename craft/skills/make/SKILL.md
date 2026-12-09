@@ -9,7 +9,7 @@ Name the piece: medium, length, what ships, who calls it done. Lay out its stage
 
 ## Run
 
-Make the piece stage by stage. When a planned move's condition arrives, invoke it with the Skill tool and work it on the piece. A stage ends when each of its moves' Check holds; on a failed check, fix the work, never the check. A condition no planned move covers → add to the plan the craft move whose trigger fits it.
+Make the piece stage by stage. When a planned move's condition arrives, invoke it with the Skill tool (on agy, read its `SKILL.md`) and work it on the piece. A stage ends when each of its moves' Check holds; on a failed check, fix the work, never the check. A condition no planned move covers → add to the plan the craft move whose trigger fits it.
 
 ## Result
 
