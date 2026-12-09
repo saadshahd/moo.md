@@ -41,21 +41,21 @@ html, body { overscroll-behavior: none; }
 /* ⌘K: matches the toolbar's exact 2rem height and 0.45rem corner radius. */
 site-search button[data-open-modal] {
   height: var(--moo-bar-item);
-  border: 1px solid rgb(26 25 23 / 0.11);
+  border: 1px solid var(--moo-line);
   border-radius: 0.45rem;
-  background: rgb(255 255 255 / 0.52);
+  background: var(--moo-glass);
   color: var(--sl-color-gray-3);
   font-size: 0.8125rem;
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 site-search button[data-open-modal]:hover {
-  background: rgb(255 255 255 / 0.85);
-  border-color: rgb(26 25 23 / 0.2);
+  background: var(--moo-glass-strong);
+  border-color: var(--moo-line-strong);
   color: var(--moo-ink);
 }
 site-search button[data-open-modal] kbd {
   background: var(--moo-paper);
-  border: 1px solid rgb(26 25 23 / 0.1);
+  border: 1px solid var(--moo-line);
   border-radius: 0.25rem;
   padding: 0.1rem 0.32rem;
   font: 500 0.6875rem / 1 var(--__sl-font-mono);
@@ -271,8 +271,8 @@ site-search dialog { border: 0; border-radius: var(--moo-radius); background: va
   transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 .demo .tabs button:hover { background: var(--moo-band); }
-.demo .tabs [data-tab="off"][aria-pressed="true"] { background: var(--moo-off); color: var(--moo-ink); }
-.demo .tabs [data-tab="on"][aria-pressed="true"] { background: var(--moo-accent); color: var(--moo-paper); }
+.demo .tabs [data-tab="off"][aria-pressed="true"] { background: var(--moo-off); color: var(--moo-on-warm); }
+.demo .tabs [data-tab="on"][aria-pressed="true"] { background: var(--moo-accent); color: var(--moo-on-accent); }
 @media (prefers-reduced-motion: reduce) { .demo .tabs button { transition: none; } }
 
 /* Chains pages: scannable prompt card, inline move flow, and side-by-side

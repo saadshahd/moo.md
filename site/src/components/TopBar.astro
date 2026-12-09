@@ -1,8 +1,9 @@
 ---
 // The site's one bar, in place of Starlight's header and sidebar: the mark,
 // Reference (active across all move docs), Chains and Parts menus, search
-// (⌘K), GitHub, and Install. Start and Moves dropdowns stay out of the desktop
-// bar because the sticky MoveSidebar already provides instant filtered jump.
+// (⌘K), dark/light toggle, GitHub, and Install. Start and Moves dropdowns stay
+// out of the desktop bar because the sticky MoveSidebar already provides
+// instant filtered jump.
 import Search from "@astrojs/starlight/components/Search.astro";
 import Mark from "./Mark.astro";
 import MenuItems from "./MenuItems.astro";
@@ -57,6 +58,10 @@ const onReference =
 
   <div class="end">
     <Search />
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="Dark mode" title="Dark mode" data-theme-toggle>
+      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
     <a class="wide gh" href={github} aria-label="moo.md on GitHub">
       <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     </a>
@@ -86,6 +91,16 @@ const onReference =
 </div>
 
 <script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  const sync = () => toggle.setAttribute("aria-pressed", String(document.documentElement.dataset.theme !== "light"));
+  sync();
+  document.addEventListener("moo-theme-change", sync);
+  toggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    sync();
+    localStorage.setItem("moo-theme", next);
+  });
   for (const menu of document.querySelectorAll<HTMLElement>(".bar .menu")) {
     const button = document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`)!;
     menu.addEventListener("beforetoggle", (e) => {
@@ -110,7 +125,7 @@ const onReference =
     display: inline-flex; align-items: center; color: var(--moo-ink); text-decoration: none;
   }
   .bar-div {
-    width: 1px; height: 1rem; background: rgb(26 25 23 / 0.14); margin-inline: 0.25rem; flex: none;
+    width: 1px; height: 1rem; background: var(--moo-line); margin-inline: 0.25rem; flex: none;
   }
   .bar > nav { display: flex; align-items: center; gap: 0.15rem; }
   .end { margin-inline-start: auto; display: flex; align-items: center; gap: 0.5rem; }
@@ -128,7 +143,7 @@ const onReference =
   }
   .menu-btn:hover {
     color: var(--moo-ink);
-    background: rgb(26 25 23 / 0.045);
+    background: var(--moo-hover);
   }
   .menu-btn[aria-current="page"],
   .menu-btn[aria-current="true"] {
@@ -148,7 +163,7 @@ const onReference =
   }
   .menu-btn:has(+ .menu:popover-open) {
     color: var(--moo-ink);
-    background: rgb(26 25 23 / 0.06);
+    background: var(--moo-hover);
   }
   .menu-btn .chev {
     color: var(--sl-color-gray-3);
@@ -158,14 +173,14 @@ const onReference =
   .menu-btn:has(+ .menu:popover-open) .chev { transform: rotate(180deg); color: var(--moo-ink); }
 
   /* Unified right-side toolbar: exact 2rem height & 0.45rem corner family */
-  .gh, .sheet-btn {
+  .gh, .sheet-btn, .theme-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: var(--moo-bar-item); height: var(--moo-bar-item);
     border-radius: 0.45rem; color: var(--sl-color-gray-2);
     background: transparent; border: 0; padding: 0; cursor: pointer; text-decoration: none;
     transition: color 120ms ease-out, background-color 120ms ease-out;
   }
-  .gh:hover, .sheet-btn:hover { color: var(--moo-ink); background: rgb(26 25 23 / 0.055); }
+  .gh:hover, .sheet-btn:hover, .theme-btn:hover { color: var(--moo-ink); background: var(--moo-hover); }
 
   .install-btn {
     display: inline-flex; align-items: center; justify-content: center;
@@ -180,8 +195,11 @@ const onReference =
   .install-btn:active { transform: translateY(1px); }
   .install-btn[aria-current="page"] { background: var(--moo-ink); color: var(--moo-paper); }
 
+  :global(:root[data-theme="light"]) .theme-btn .moon, .theme-btn .sun { display: none; }
+  :global(:root[data-theme="light"]) .theme-btn .sun { display: block; }
+  .theme-btn .moon { display: block; }
   .sheet-btn .close { display: none; }
-  .bar:has(.sheet:popover-open) .sheet-btn { background: rgb(26 25 23 / 0.08); color: var(--moo-ink); }
+  .bar:has(.sheet:popover-open) .sheet-btn { background: var(--moo-press); color: var(--moo-ink); }
   .bar:has(.sheet:popover-open) .sheet-btn .open { display: none; }
   .bar:has(.sheet:popover-open) .sheet-btn .close { display: block; }
 
@@ -190,11 +208,11 @@ const onReference =
     position: fixed;
     top: calc(var(--sl-nav-height) + 0.35rem);
     padding: 0;
-    border: 1px solid rgb(34 29 24 / 0.09);
+    border: 1px solid var(--moo-line);
     border-radius: 0.75rem;
     box-shadow:
-      0 18px 40px -8px rgb(34 29 24 / 0.14),
-      0 4px 12px -2px rgb(34 29 24 / 0.05);
+      0 18px 40px -8px var(--moo-shadow),
+      0 4px 12px -2px var(--moo-shadow-soft);
     width: max-content;
     min-width: 21rem;
     max-width: min(27rem, calc(100vw - 2rem));

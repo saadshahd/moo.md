@@ -353,50 +353,50 @@ const pairItems = move.pairs.map((p) => {
     padding: 0.65rem 0.72rem 0.68rem;
     font-size: 0.8rem;
     border-radius: 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    background: linear-gradient(180deg, #2d2620 0%, #201b16 100%);
-    color: var(--moo-paper);
+    border: 1px solid var(--moo-term-line);
+    background: linear-gradient(180deg, var(--moo-term-bg-hi) 0%, var(--moo-term-bg-lo) 100%);
+    color: var(--moo-term-fg);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 3px 0 #120f0c,
-      0 8px 20px rgb(34 29 24 / 0.14);
+      inset 0 1px 0 var(--moo-term-line-hi),
+      0 3px 0 var(--moo-term-edge),
+      0 8px 20px var(--moo-shadow);
   }
   .ref-aside-demo :global(.demo-btn-main) {
     gap: 0.45rem;
   }
   .ref-aside-demo :global(.demo-open-btn:hover) {
     transform: translateY(-1.5px);
-    background: linear-gradient(180deg, #352d26 0%, #241e19 100%);
-    border-color: rgb(255 255 255 / 0.16);
+    background: linear-gradient(180deg, var(--moo-term-bg-hi) 0%, var(--moo-term-bg-lo) 100%);
+    border-color: var(--moo-term-line-hi);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      0 4px 0 #120f0c,
-      0 12px 24px rgb(34 29 24 / 0.2);
+      inset 0 1px 0 var(--moo-term-line-hi),
+      0 4px 0 var(--moo-term-edge),
+      0 12px 24px var(--moo-shadow);
   }
   .ref-aside-demo :global(.demo-open-btn:active) {
     transform: translateY(1.5px);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 1px 0 #120f0c,
-      0 3px 8px rgb(34 29 24 / 0.14);
+      inset 0 1px 0 var(--moo-term-fill),
+      0 1px 0 var(--moo-term-edge),
+      0 3px 8px var(--moo-shadow);
   }
   .ref-aside-demo :global(.demo-btn-top) {
     display: flex;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid var(--moo-term-fill);
   }
   .ref-aside-demo :global(.play-badge) {
-    background: #278865;
-    color: #ffffff;
+    background: var(--moo-term-ok-strong);
+    color: var(--moo-term-fg-strong);
   }
   .ref-aside-demo :global(.demo-open-btn:hover .play-badge) {
-    background: #2fa077;
+    background: var(--moo-term-ok-hover);
   }
   .ref-aside-demo :global(.demo-btn-arrow) {
-    color: rgb(250 247 242 / 0.5);
+    color: var(--moo-term-fg-mute);
   }
   .ref-aside-demo :global(.demo-open-btn:hover .demo-btn-arrow) {
-    color: #56c98f;
+    color: var(--moo-term-ok);
   }
 
   .ref-spec {
@@ -488,7 +488,7 @@ const pairItems = move.pairs.map((p) => {
     display: block;
     width: 100%;
     font-size: 0.78rem;
-    color: #704400;
+    color: var(--moo-warm);
   }
 
   .ref-toc {
@@ -663,13 +663,13 @@ const pairItems = move.pairs.map((p) => {
   }
   .ref-prose :global(.ex-row:first-child) {
     border-top: 0;
-    background: var(--moo-ink);
-    color: var(--moo-paper);
+    background: var(--moo-term-bg-lo);
+    color: var(--moo-term-fg);
   }
-  .ref-prose :global(.ex-row:first-child .ex-label) { color: #9c9890; }
+  .ref-prose :global(.ex-row:first-child .ex-label) { color: var(--moo-term-fg-mute); }
   .ref-prose :global(.ex-row:first-child .ex-body),
   .ref-prose :global(.ex-row:first-child code) {
-    color: #f4f2ec;
+    color: var(--moo-term-fg);
     background: transparent;
     padding: 0;
   }
@@ -694,11 +694,11 @@ const pairItems = move.pairs.map((p) => {
     margin: 0.35rem 0 0;
     padding: 0.7rem 0.85rem;
     border-radius: 0.4rem;
-    background: var(--moo-ink);
+    background: var(--moo-term-bg-lo);
     border: 0;
     overflow-x: auto;
     font: 400 0.8rem / 1.48 var(--__sl-font-mono);
-    color: #f4f2ec;
+    color: var(--moo-term-fg);
   }
 
   /* See also: clean borderless hairline list directly on paper */

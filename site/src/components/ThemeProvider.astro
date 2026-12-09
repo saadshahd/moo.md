@@ -1,8 +1,26 @@
 ---
-// The site has one theme, light, with the terminal always dark (identity.css,
-// Demo.astro). Starlight renders <html data-theme="dark"> and its own
-// ThemeProvider picks a theme from a saved choice or the system; this one sets
-// light before the first paint, so Starlight's light values apply.
+// Direction C is dark first. Starlight renders <html data-theme="dark"> and its
+// own ThemeProvider reads a saved choice or the system; this one reads the
+// site's own "moo-theme" key and falls back to dark, before the first paint, so
+// a visitor never sees a flash of the other theme. The toggle (TopBar.astro)
+// writes the key; the storage event keeps other tabs in step.
 ---
 
-<script is:inline>document.documentElement.dataset.theme = "light";</script>
+<script is:inline>
+  (() => {
+    const apply = (v) => {
+      const t = v === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    };
+    const read = () => {
+      try { return localStorage.getItem("moo-theme"); } catch { return null; }
+    };
+    apply(read());
+    addEventListener("storage", (e) => {
+      if (e.key === "moo-theme" || e.key === null) {
+        apply(read());
+        document.dispatchEvent(new CustomEvent("moo-theme-change"));
+      }
+    });
+  })();
+</script>
