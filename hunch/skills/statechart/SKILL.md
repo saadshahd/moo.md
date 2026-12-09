@@ -43,9 +43,9 @@ Aim for about 20 arrows. First give one label to states that act the same; never
 ## Run
 
 ```sh
-bun <skill-dir>/scripts/statechart.ts SPEC.tla --view view.ts --out <folder>
+bun ${CLAUDE_SKILL_DIR}/scripts/statechart.ts SPEC.tla --view view.ts --out <folder>
 ```
-(`<skill-dir>` is the directory containing this `SKILL.md`.)
+(on agy, `${CLAUDE_SKILL_DIR}` is the folder holding this `SKILL.md`.)
 
 It runs everystate, a TLC-compatible model checker, through `bunx`, so it needs only bun.
 
