@@ -1,22 +1,23 @@
 import { join } from "node:path";
 import {
-  ASKS_RULE,
-  CARD_FORMAT,
-  CARD_SKILLS,
+  AGY_ASKS_RULE,
+  AGY_CARD_FORMAT,
+  AGY_CARD_SKILLS,
   answeredContext,
   cardAsk,
   carriedLine,
   commandFor,
-  latestCard,
+  latestListCard,
   openAsks,
   owedLine,
+  parseListCard,
   slashName,
   turnQuestions,
   type Ask,
   type Card,
   type Question,
 } from "../core/tend.ts";
-import { readJson, stateDir, transcriptTexts, writeJson } from "./io.ts";
+import { readJson, replyTexts, stateDir, writeJson } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
 type TendState = {
@@ -40,11 +41,11 @@ export const before: Handler = async (input: Input) => {
   const prompt = input.lastUserInput ?? "";
   const dir = await stateDir(input);
   const state = await readJson<TendState>(statePath(dir), EMPTY);
-  const texts = await transcriptTexts(input.transcriptPath);
-  const hasCard = texts.some((t) => t.includes("```card"));
+  const texts = await replyTexts(input.transcriptPath);
+  const hasCard = texts.some((t) => Object.keys(parseListCard(t)).length > 0);
   const name = slashName(prompt);
   const asked = name
-    ? cardAsk(commandFor([...CARD_SKILLS.keys()], name))
+    ? cardAsk(commandFor([...AGY_CARD_SKILLS.keys()], name), AGY_CARD_SKILLS)
     : [];
   const answered = answeredContext(
     prompt,
@@ -65,7 +66,7 @@ export const before: Handler = async (input: Input) => {
     asked.length || !hasCard
       ? []
       : [
-          `Only if this turn settles or changes what the card holds (the block may follow the last line, whatever the reply format says):\n${CARD_FORMAT}`,
+          `Only if this turn settles or changes what the card holds (the list may follow the last line, whatever the reply format says):\n${AGY_CARD_FORMAT}`,
         ];
   return [
     ...asked,
@@ -73,7 +74,7 @@ export const before: Handler = async (input: Input) => {
     ...(answered ? [answered] : []),
     ...owed,
     ...carried,
-    ASKS_RULE,
+    AGY_ASKS_RULE,
   ];
 };
 
@@ -81,10 +82,14 @@ export const after: Handler = async (input: Input) => {
   if (input.conversationId !== input.rootConversationId) return [];
   const dir = await stateDir(input);
   const state = await readJson<TendState>(statePath(dir), EMPTY);
-  const texts = await transcriptTexts(input.transcriptPath);
-  const card = latestCard(texts.map((text) => ({ role: "assistant", text })));
+  const texts = await replyTexts(input.transcriptPath);
+  const card = latestListCard(texts.map((text) => ({ role: "assistant", text })));
   const lastAnswer = texts.at(-1) ?? "";
-  const openQuestions = turnQuestions(lastAnswer, state.card.questions ?? []);
+  const openQuestions = turnQuestions(
+    lastAnswer,
+    state.card.questions ?? [],
+    latestListCard,
+  );
   const asks = openAsks(card.asks ?? state.asks);
   await writeJson(statePath(dir), {
     ...state,

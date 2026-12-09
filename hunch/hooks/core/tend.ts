@@ -21,30 +21,76 @@ export type Msg = { role: string; text: string };
 
 const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
+const FACTS_CHOICE =
+  "one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on.";
+const QUESTIONS =
+  "every question still open; the user's next prompt closes them all, so restate any still open.";
+const DRAFT = "the path or link of a draft the user approved this session";
+const STEPS =
+  "the skills still to run for this work, in order, each with when it runs: those a loaded skill or a plan calls for.";
+const CITE_CARD =
+  "The user cites items by 1-based position: `fact 2: …`, `q1: <option> — …`.";
+const IDEAS_BODY =
+  "test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: `idea 2: …`.";
+const ASKS_BODY =
+  "An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (`q1: …`) is none, nor is another agent's message (`From <name>:`, `Follow this instruction:`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as `working on it`, `with #N`, `with <agent>` or `yours: <what only the user can do>`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, `with #N`, until you see that Issue closed.";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
 {"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…","steps":[{"skill":"…","when":"…"}]}
-facts: ${FACTS}; one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on. questions: every question still open; the user's next prompt closes them all, so restate any still open. draft: the path or link of a draft the user approved this session; "" clears it. steps: the skills still to run for this work, in order, each with when it runs: those a loaded skill or a plan calls for.
-The user cites items by 1-based position: \`fact 2: …\`, \`q1: <option> — …\`.`;
+facts: ${FACTS}; ${FACTS_CHOICE} questions: ${QUESTIONS} draft: ${DRAFT}; "" clears it. steps: ${STEPS}
+${CITE_CARD}`;
 
 export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
 {"ideas":[{"by":"<expert>","idea":"…","why":"…","test":"…","chosen":true}],"questions":[{"q":"…","options":["…"]}]}
-test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: \`idea 2: …\`.`;
+${IDEAS_BODY}`;
 
 export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block at the end of each reply where an ask comes in, moves or closes (the block may follow the last line, whatever the reply format says):
 {"asks":[{"said":"…","where":"…","proof":"…"}]}
-An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (\`q1: …\`) is none, nor is another agent's message (\`From <name>:\`, \`Follow this instruction:\`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as \`working on it\`, \`with #N\`, \`with <agent>\` or \`yours: <what only the user can do>\`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, \`with #N\`, until you see that Issue closed.`;
+${ASKS_BODY}`;
+
+export const AGY_CARD_FORMAT = `End your reply with a readable list of what it settled; omit unchanged sections, an empty section (just the heading) clears it:
+Carried
+1. …
+Open
+q1. … — option 1 / option 2
+Draft: …
+Next skills
+- <skill> — <when>
+Carried: ${FACTS}; ${FACTS_CHOICE}
+Open: ${QUESTIONS}
+Draft: ${DRAFT}; "Draft:" alone clears it.
+Next skills: ${STEPS}
+${CITE_CARD}`;
+
+export const AGY_IDEAS_FORMAT = `End your reply with a readable list of the ideas:
+Ideas
+1. <expert>: <idea> — <why> (test: <test>; chosen / dropped)
+Open
+q1. … — option 1 / option 2
+${IDEAS_BODY}`;
+
+export const AGY_ASKS_RULE = `Keep the user's open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
+Asks
+- <said> — <where> (proof: <proof> when done)
+${ASKS_BODY}`;
+
+const SKILL_KEYS = [
+  "hope:intent",
+  "hope:shape",
+  "hope:clarify",
+  "hope:elicit",
+  "hope:draft",
+  "hope:compose",
+];
 
 export const CARD_SKILLS = new Map([
-  ...[
-    "hope:intent",
-    "hope:shape",
-    "hope:clarify",
-    "hope:elicit",
-    "hope:draft",
-    "hope:compose",
-  ].map((k) => [k, CARD_FORMAT] as const),
+  ...SKILL_KEYS.map((k) => [k, CARD_FORMAT] as const),
   ["hope:consult", IDEAS_FORMAT],
+]);
+
+export const AGY_CARD_SKILLS = new Map([
+  ...SKILL_KEYS.map((k) => [k, AGY_CARD_FORMAT] as const),
+  ["hope:consult", AGY_IDEAS_FORMAT],
 ]);
 
 export function stripCards(text: string): string {
@@ -135,6 +181,101 @@ export function latestCard(msgs: Msg[]): Card {
   return card;
 }
 
+const LIST_SECTIONS = new Set(["Carried", "Open", "Asks", "Next skills"]);
+const ITEM_RE = /^(?:[-*]|\d+[.)]|q\d+[.:])\s+(.*)$/;
+
+function parseQuestionLine(body: string): Question {
+  const sep = body.lastIndexOf(" — ");
+  if (sep < 0) return { q: body.trim(), options: [] };
+  const q = body.slice(0, sep).trim();
+  const options = body
+    .slice(sep + 3)
+    .split(" / ")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return { q, options };
+}
+
+function parseAskLine(body: string): Ask {
+  let rest = body.trim();
+  let proof: string | undefined;
+  const proofMatch = rest.match(/^(.*?)\s*\(proof:\s*(.+?)\)\s*$/);
+  if (proofMatch) {
+    rest = proofMatch[1].trim();
+    proof = proofMatch[2].trim();
+  }
+  const sep = rest.lastIndexOf(" — ");
+  if (sep < 0) return cleanAsk({ said: rest, ...(proof ? { proof } : {}) });
+  return cleanAsk({
+    said: rest.slice(0, sep).trim(),
+    where: rest.slice(sep + 3).trim(),
+    ...(proof ? { proof } : {}),
+  });
+}
+
+function parseStepLine(body: string): Step | undefined {
+  const sep = body.indexOf(" — ");
+  if (sep < 0) return undefined;
+  const skill = body.slice(0, sep).trim().replace(/^\//, "");
+  const when = body.slice(sep + 3).trim();
+  return skill && when ? { skill, when } : undefined;
+}
+
+export function parseListCard(text: string): Card {
+  const raw: Record<string, unknown> = {};
+  let section: string | undefined;
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) continue;
+    if (LIST_SECTIONS.has(trimmed)) {
+      section = trimmed;
+      if (section === "Carried") raw.facts = [];
+      else if (section === "Open") raw.questions = [];
+      else if (section === "Asks") raw.asks = [];
+      else if (section === "Next skills") raw.steps = [];
+      continue;
+    }
+    if (trimmed === "Draft:" || trimmed.startsWith("Draft: ")) {
+      section = undefined;
+      raw.draft = trimmed.slice(6).trim();
+      continue;
+    }
+    if (!section) continue;
+    const item = trimmed.match(ITEM_RE);
+    if (!item) {
+      if (trimmed) section = undefined;
+      continue;
+    }
+    const body = item[1].trim();
+    if (section === "Carried") (raw.facts as string[]).push(body);
+    else if (section === "Open")
+      (raw.questions as Question[]).push(parseQuestionLine(body));
+    else if (section === "Asks")
+      (raw.asks as Ask[]).push(parseAskLine(body));
+    else if (section === "Next skills") {
+      const step = parseStepLine(body);
+      if (step) (raw.steps as Step[]).push(step);
+    }
+  }
+  return cleanCard(raw);
+}
+
+export function latestListCard(msgs: Msg[]): Card {
+  const card: Card = {};
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    if (msgs[i].role !== "assistant") continue;
+    const clean = parseListCard(msgs[i].text);
+    for (const k of Object.keys(clean) as (keyof Card)[])
+      if (!(k in card)) (card as any)[k] = clean[k];
+  }
+  return card;
+}
+
 /** Lines of a reply that ask something, outside code and the card: each ends with `?`,
  * list markers dropped. None already in `known`, none twice. */
 export function proseQuestions(text: string, known: string[]): string[] {
@@ -173,8 +314,12 @@ export function swapAnswer(
 
 /** The questions a turn leaves open: its reply's card's when it lists any, since a card lists every
  * open one; else those already open, then the ones it asked in prose, with no options. */
-export function turnQuestions(answer: string, open: Question[]): Question[] {
-  const carded = latestCard([{ role: "assistant", text: answer }]).questions;
+export function turnQuestions(
+  answer: string,
+  open: Question[],
+  parse: (msgs: Msg[]) => Card = latestCard,
+): Question[] {
+  const carded = parse([{ role: "assistant", text: answer }]).questions;
   if (carded?.length) return carded;
   const asked = carded ?? open;
   return [
@@ -223,7 +368,10 @@ export function commandFor(names: string[], name: string): string | undefined {
   return plugins.length === 1 ? plugins[0] : undefined;
 }
 
-export function cardAsk(command: string | undefined): string[] {
-  const format = CARD_SKILLS.get(command ?? "");
+export function cardAsk(
+  command: string | undefined,
+  skills: Map<string, string> = CARD_SKILLS,
+): string[] {
+  const format = skills.get(command ?? "");
   return format ? [format] : [];
 }
