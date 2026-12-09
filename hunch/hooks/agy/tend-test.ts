@@ -3,7 +3,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { ASKS_RULE, CARD_FORMAT } from "../core/tend.ts";
+import {
+  AGY_ASKS_RULE,
+  AGY_CARD_FORMAT,
+  latestListCard,
+  parseListCard,
+} from "../core/tend.ts";
 import type { Input } from "./io.ts";
 import { after, before } from "./tend.ts";
 
@@ -34,19 +39,79 @@ describe("tend agy hooks", () => {
     };
 
     const first = await before(input);
-    assert.deepEqual(first, [ASKS_RULE]);
+    assert.deepEqual(first, [AGY_ASKS_RULE]);
 
     await writeFile(
       transcript,
       JSON.stringify({
-        content: 'Done.\n```card\n{"facts":["one"],"steps":[{"skill":"shape","when":"next"}]}\n```',
+        content: "Done.\nCarried\n1. one\nNext skills\n- shape — next",
       }) + "\n",
     );
     await after({ ...input, hookEventName: "Stop" });
 
     const second = await before(input);
-    assert.ok(second.some((t) => t.includes(CARD_FORMAT)));
+    assert.ok(second.some((t) => t.includes(AGY_CARD_FORMAT)));
     assert.ok(second.some((t) => t.includes("/shape (next)")));
     delete process.env.PLUGIN_DATA;
+  });
+});
+
+describe("parseListCard & latestListCard", () => {
+  it("returns empty object for a reply with no list", () => {
+    assert.deepEqual(parseListCard("Just a normal reply.\nNothing here."), {});
+  });
+
+  it("parses a list with only Asks", () => {
+    const card = parseListCard(
+      "Working on it.\nAsks\n- update the readme — working on it\n- check ci — with #4 (proof: https://example.com)",
+    );
+    assert.deepEqual(card, {
+      asks: [
+        { said: "update the readme", where: "working on it" },
+        { said: "check ci", where: "with #4", proof: "https://example.com" },
+      ],
+    });
+  });
+
+  it("parses Carried, Open, Draft, and Next skills", () => {
+    const card = parseListCard(
+      [
+        "Carried",
+        "1. README tells the marketplace story first",
+        "2. One meta-layer illustration, not two",
+        "Open",
+        "q1. Story before install? — yes / no",
+        "Draft: docs/plan.md",
+        "Next skills",
+        "- shape — next",
+      ].join("\n"),
+    );
+    assert.deepEqual(card, {
+      facts: [
+        "README tells the marketplace story first",
+        "One meta-layer illustration, not two",
+      ],
+      questions: [{ q: "Story before install?", options: ["yes", "no"] }],
+      draft: "docs/plan.md",
+      steps: [{ skill: "shape", when: "next" }],
+    });
+  });
+
+  it("clears a section when its heading is empty or Draft: is alone", () => {
+    const card = latestListCard([
+      {
+        role: "assistant",
+        text: "Carried\n1. old fact\nDraft: docs/old.md\nOpen\nq1. Keep? — yes / no",
+      },
+      {
+        role: "assistant",
+        text: "Carried\nDraft:\nOpen\nq2. New? — a / b",
+      },
+    ]);
+    assert.deepEqual(card, {
+      facts: [],
+      draft: "",
+      questions: [{ q: "New?", options: ["a", "b"] }],
+    });
   });
 });
