@@ -4,7 +4,6 @@ import {
   ADDRESSED,
   FIX_STEM,
   MOVED,
-  addFindings,
   addressed,
   afterTurn,
   appliedNote,
@@ -16,18 +15,21 @@ import {
   REJECTS,
   decide,
   fenced,
-  findingKey,
   fixReport,
   handoff,
   hunk,
-  isRepoBound,
-  parseFindings,
   register,
   newestByKey,
   sortRepeats,
   touchedFiles,
-  verdict,
 } from "./slop.tsx";
+import {
+  addFindings,
+  findingKey,
+  isRepoBound,
+  parseFindings,
+  verdict,
+} from "./core/slop.ts";
 import type { Finding, Slop } from "../slop.d.ts";
 
 // ---- pure ----

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "claude-code/testing";
-import { RULE, register } from "./reach.ts";
+import { RULE } from "./core/reach.ts";
+import { register } from "./reach.ts";
 
 function submit(
   read: { role: string; content: { type: string; text?: string }[] }[],
