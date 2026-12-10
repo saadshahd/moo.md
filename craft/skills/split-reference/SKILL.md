@@ -15,7 +15,7 @@ Tag every part of each reference by the role it plays, named by role, never by s
 
 Assign each role this piece takes to one reference, and drop the noise. Keep the inventory beside the work: role, source, what is taken.
 
-Derive the spec from this brief, the assigned roles as its inputs. Give a number only where a default would be wrong; a number read off a reference is an input, never the spec. Drop the first ideas that arrive before the brief is read; they are the defaults.
+Derive the spec from this brief, the assigned roles as its inputs. Give a number only where a default would be wrong; a number read off a reference is an input, never the spec. Read reference numbers with a tool — picker, ruler, meter — and mark any judged by eye ≈. Drop the first ideas that arrive before the brief is read; they are the defaults.
 
 The reference is an output of this piece that the others must match → use **lock-anchor** skill.
 
