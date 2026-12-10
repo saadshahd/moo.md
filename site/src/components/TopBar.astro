@@ -12,8 +12,8 @@ import { siteMenus } from "../menus";
 
 const here = Astro.url.pathname;
 const allMenus = await siteMenus();
-// Desktop bar keeps Chains and Parts; MoveSidebar covers Start & Moves.
-const barMenus = allMenus.filter((m) => m.id === "chains" || m.id === "parts");
+// Desktop bar keeps Chains; MoveSidebar covers Start & Moves.
+const barMenus = allMenus.filter((m) => m.id === "chains");
 const reference = href("reference");
 const install = href("install");
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -45,12 +45,6 @@ const onReference =
           <div class="menu-body">
             <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
           </div>
-          {m.id === "parts" && (
-            <a class="menu-foot" href={reference}>
-              <span>All skills</span>
-              <span class="menu-foot-arrow" aria-hidden="true">→</span>
-            </a>
-          )}
         </div>
       </>
     ))}

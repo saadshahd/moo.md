@@ -140,7 +140,7 @@ const RUN_CMD = "/compose <your task>";
     background: transparent;
     color: var(--sl-color-gray-2);
     font-size: 0.875rem;
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   .what-runs :global(summary) {
@@ -152,21 +152,39 @@ const RUN_CMD = "/compose <your task>";
 
   .what-runs :global(summary:hover) { color: var(--moo-head, var(--moo-ink)); }
 
+  .what-runs :global(details[open] > summary) {
+    margin-bottom: 1rem;
+    color: var(--moo-head, var(--moo-ink));
+    font-weight: 600;
+  }
+
   .what-runs :global(a) {
     color: var(--moo-accent);
     text-underline-offset: 0.2em;
   }
 
-  .what-runs :global(p) {
-    margin: 0.75rem 0 0.5rem;
+  .what-runs :global(details[open] > :not(summary)) {
+    margin-top: 1rem;
+  }
+
+  .what-runs :global(details[open] p) {
+    margin: 1.25rem 0 0.625rem;
     max-width: 68ch;
+  }
+
+  .what-runs :global(details[open] > p:first-of-type) {
+    margin-top: 0;
+  }
+
+  .what-runs :global(details[open] .expressive-code) {
+    margin: 0.5rem 0 1.25rem;
   }
 
   .what-runs :global(code:not(pre code)) {
     font: 500 0.8125rem / 1.4 var(--sl-font-mono);
     background: var(--moo-band);
-    padding: 1px 5px;
-    border-radius: 2px;
+    padding: 2px 6px;
+    border-radius: 3px;
     color: var(--moo-head, var(--moo-ink));
   }
 
