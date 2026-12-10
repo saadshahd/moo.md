@@ -1,6 +1,7 @@
 ---
 name: Plain
 description: Action first, in plain words.
+force-for-plugin: true
 keep-coding-instructions: true
 ---
 
