@@ -21,7 +21,7 @@ ul.front, .front ul { list-style: none; }
   line-height: 1.5;
   color: var(--sl-color-gray-2);
 }
-.front code {
+.front code:not(.install-v) {
   font-family: var(--__sl-font-mono);
   font-size: 0.875em;
   background: none;

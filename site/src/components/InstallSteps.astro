@@ -55,7 +55,6 @@ const RUN_CMD = "/compose <your task>";
     --is-ease: cubic-bezier(0.23, 1, 0.32, 1);
     display: grid;
     gap: 1.25rem;
-    padding-bottom: var(--front-gap, 4rem);
   }
 
   :global(.band h2 .line-two) {
@@ -80,13 +79,13 @@ const RUN_CMD = "/compose <your task>";
     color: var(--sl-color-gray-3);
   }
 
-  .install-v {
+  code.install-v {
     display: block;
     font: 500 0.875rem / 1.45 var(--sl-font-mono);
     color: var(--moo-ink);
     overflow-x: auto;
     white-space: nowrap;
-    padding: 0.5625rem 0.875rem;
+    padding: 0.625rem 0.95rem;
     background: var(--moo-surface);
     box-shadow: inset 0 0 0 1px var(--moo-line, var(--sl-color-gray-5));
     border-radius: var(--moo-radius);
