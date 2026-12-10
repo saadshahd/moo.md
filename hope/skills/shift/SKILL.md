@@ -9,7 +9,7 @@ Shift only after the home vocabulary has failed more than once.
 2. Restate the problem entirely in that domain's terms.
 3. Test the mapping before delivering anything: if each borrowed term lands one-to-one on a home term, the shift bought nothing. Pick a more distant domain and run the restatement and this test once more. If the second mapping is also one-to-one, the problem resists shifting.
 
-Hand back the restatement entirely in the distant domain's terms, with one line on what the borrowed terms expose that the home terms hid.
+Hand back the restatement entirely in the distant domain's terms, with one line on what the borrowed terms expose that the home terms hid, and one on where the comparison stops holding.
 
 If the recasting ended with the problem resisting shifting, hand back that verdict instead — name the domains tried.
 
