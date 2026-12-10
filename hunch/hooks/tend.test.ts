@@ -1,5 +1,4 @@
 import { describe, expect, mock, test } from "claude-code/testing";
-import { hit, layout, move, navRows, wrap, type Item } from "./band.tsx";
 import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepProject, PROJECTS_KEY, ASKS_KEY, ASKS_RULE, carriedLine, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
 
 // A session that loads no auto-memory index: hunch's dream finds no notes to check.
@@ -101,16 +100,9 @@ test("a chip previews its card with one number", async () => {
   expect(chipLabel("questions", c)).toBe("questions 2");
   expect(chipLabel("suggestions", c)).toBe("suggestions 1");
 });
-test("a fact is a list item; in the pane it wraps under its bullet", async () => {
+test("a fact is a list item", async () => {
   const [[f]] = cardRows({ facts: ["alpha beta gamma delta"] } as any, "facts");
   expect(f.label).toBe("• alpha beta gamma delta");
-  expect(wrap(f.label, 12)).toEqual(["• alpha beta", "  gamma", "  delta"]);
-});
-test("a card line wraps at the measure; chips never wrap", async () => {
-  const body = [[{ id: "probe:fact 1", label: "word ".repeat(40).trim(), kind: "line" as const }]];
-  const lines = layout({ chips: [], body }, 300);
-  expect(lines.length).toBe(3);
-  expect(lines.every((l) => l.cells[0].text.length <= 76)).toBe(true);
 });
 test("a fact reads as its claim, then the rest dim under it, a blank line between facts", async () => {
   expect(factParts("Suno sings. ACE Studio lost because it has no Arabic.")).toEqual(["Suno sings.", "ACE Studio lost because it has no Arabic."]);
@@ -121,36 +113,6 @@ test("a fact reads as its claim, then the rest dim under it, a blank line betwee
     [],
     [["• One claim", "line", 0]],
   ]);
-});
-test("questions are a list, each with its answers as a clickable list under it; long ones wrap, none cut", async () => {
-  const card = { questions: [
-    { q: "In your Suno account, is 8345526f a Voice or a Style Persona?", options: ["Voice", "Style Persona"] },
-    { q: "May each song folder commit its band code?", options: ["Yes, add it to CLAUDE.md", "No, keep it untracked"] },
-  ] };
-  const lines = layout({ chips: [], body: cardRows(card, "questions") }, 40);
-  const text = lines.map((l) => " ".repeat(l.cells[0]?.x ?? 0) + l.cells.map((c) => c.text).join(""));
-  expect(text).toEqual([
-    "• In your Suno account, is 8345526f a",
-    "  Voice or a Style Persona?",
-    "  ◦ Voice",
-    "  ◦ Style Persona",
-    "",
-    "• May each song folder commit its band",
-    "  code?",
-    "  ◦ Yes, add it to CLAUDE.md",
-    "  ◦ No, keep it untracked",
-  ]);
-});
-test("an item that won't fit the rest of its line starts the next one", async () => {
-  const body: Item[][] = [[{ id: "a", label: "x".repeat(30), kind: "line" }, { id: "b", label: "y".repeat(20), kind: "line" }, { id: "c", label: "z", kind: "line" }]];
-  const lines = layout({ chips: [], body }, 40);
-  expect(lines.map((l) => l.cells.map((c) => c.text))).toEqual([["x".repeat(30)], ["y".repeat(20), "z"]]);
-});
-test("in the pane a row's last item runs on below itself, aligned", async () => {
-  const body = [[{ id: "n", label: "facts    ", kind: "note" as const }, { id: "f", label: "• " + "word ".repeat(12).trim(), kind: "line" as const }]];
-  const lines = layout({ chips: [], body }, 40);
-  expect(lines.length).toBeGreaterThan(1);
-  expect(lines.slice(1).every((l) => l.cells[0].x === lines[0].cells[1].x && l.cells[0].text.startsWith("  "))).toBe(true);
 });
 test("a skill name resolves to a real command, or none where it could mean several", async () => {
   const names = ["hope:clarify", "hope:judge", "clear", "sound:review", "other:review"];
@@ -199,64 +161,13 @@ describe("band", () => {
     expect(b.chips[0].open).toBe(true);
     expect(b.body).toEqual([]);
   });
-  test("no undefined anywhere: Client props refuse it", async () => {
-    const b = model({ facts: ["a"], suggestions: ["a"] }, "suggestions");
-    const holes = (v: unknown): boolean =>
-      v === undefined || (typeof v === "object" && v !== null && Object.values(v).some(holes));
-    expect(holes(b)).toBe(false);
-  });
 test("a question's rows: the question, which takes no click, then each answer", async () => {
     const rows = cardRows(
       { questions: [{ q: "a?", options: ["x", "y"] }] },
       "questions",
     );
     expect(rows.map((r) => r.map((i) => i.id))).toEqual([["question:0"], ["answer:0:0"], ["answer:0:1"]]);
-    // A click reaches only what the arrows can stop on.
-    expect(navRows({ chips: [], body: rows }).map((r) => r.map((i) => i.id))).toEqual([["answer:0:0"], ["answer:0:1"]]);
-  });
-});
-
-describe("arrows", () => {
-  // A row of chips over the facts card: the arrows and clicks read any band the same way.
-  const b = {
-    ...model({ questions: [{ q: "q?", options: [] }], suggestions: ["s"] }, "suggestions"),
-    body: cardRows({ facts: ["a", "b"] }, "facts"),
-  };
-  const rows = navRows(b);
-  test("rows as drawn: the chips, then each card line; a blank line is no stop", async () => {
-    expect(rows.map((r) => r.map((i) => i.id))).toEqual([
-      ["chip:questions", "chip:suggestions"],
-      ["probe:fact 1"],
-      ["probe:fact 2"],
-    ]);
-  });
-  test("left/right stay in the row; up/down change rows", async () => {
-    expect(move({ row: 0, col: 0 }, rows, "right")).toEqual({ row: 0, col: 1 });
-    expect(move({ row: 0, col: 1 }, rows, "right")).toEqual({ row: 0, col: 1 });
-    expect(move({ row: 0, col: 1 }, rows, "down")).toEqual({ row: 1, col: 0 });
-    expect(move({ row: 2, col: 0 }, rows, "down")).toEqual({ row: 2, col: 0 });
-    expect(move({ row: 1, col: 0 }, rows, "up")).toEqual({ row: 0, col: 1 }); // back on the open chip
-  });
-  test("a click lands on the item drawn there", async () => {
-    const cells = layout(b, 80);
-    expect(cells.map((l) => l.y)).toEqual([0, 1, 2, 3]);
-    // chips "[ questions 1 ] [ ▴ suggestions 1 ]" at y=0; facts at y=1 and 3 around the blank line
-    expect(hit(cells, 1, 0)?.id).toBe("chip:questions");
-    expect(hit(cells, 18, 0)?.id).toBe("chip:suggestions");
-    expect(hit(cells, 0, 1)?.id).toBe("probe:fact 1");
-    expect(hit(cells, 0, 2)).toBeUndefined();
-    expect(hit(cells, 0, 3)?.id).toBe("probe:fact 2");
-    expect(hit(cells, 40, 1)).toBeUndefined();
-  });
-  test("a word wider than the line is the one thing clipped", async () => {
-    const wide = { chips: [], body: cardRows({ facts: ["x".repeat(100)] }, "facts") };
-    const cell = layout(wide, 40).flatMap((l) => l.cells).find((c) => c.item.id === "probe:fact 1")!;
-    expect(cell.x + cell.text.length).toBeLessThanOrEqual(40);
-    expect(cell.text.endsWith("…")).toBe(true);
-  });
-  test("notes are read, never focused", async () => {
-    const body = cardRows({ facts: ["Claim. What lost."] }, "facts");
-    expect(navRows({ chips: [], body }).map((r) => r.map((i) => i.id))).toEqual([["probe:fact 1"]]);
+    expect(rows.flat().map((i) => i.kind)).toEqual(["title", "line", "line"]);
   });
 });
 
@@ -523,7 +434,7 @@ test("a full store leaves the band its card and a card skill its ask; the refusa
   on("session.append", (_, e, next) => next(e));
   on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
   const band = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AbovePrompt", props: { bodyColumns: 80 } as any });
-  const chips = (((await band.find({ type: "Client" }))?.props.props as any)?.chips ?? []).map((c: any) => c.id);
+  const chips = (await band.findAll({ type: "Button" })).map((b) => b.key);
   expect(chips).toEqual(["chip:questions", "chip:suggestions"]);
   expect(await loaded($, "/plugins/cache/moo-md/hope/13.11.0/skills/intent")).toContain(CARD_FORMAT);
   const prompt = await $.prompt.submit({ text: "/hope:intent tidy it", origin: { kind: "composer" } } as any);
@@ -586,7 +497,6 @@ test("clicking answers to two questions: each fills its own line once, a changed
   on("session.surfaces", () => ({ value: ["terminal"] }));
   const qs = [{ q: "Ship?", options: ["yes", "no"] }, { q: "Where?", options: ["main", "branch"] }];
   on("session.messages", () => ({ value: [said(block(JSON.stringify({ questions: qs })))] }));
-  on("ui.invalidate", () => ({ value: undefined }));
   on("turn.complete", (_, e) => ({ text: e.answer }));
   let box = "";
   on("prompt.read", () => ({ value: { text: box, cursor: box.length } }));
@@ -594,11 +504,15 @@ test("clicking answers to two questions: each fills its own line once, a changed
     box = e.mode === "replace" ? e.text : box + e.text;
     return { isFilled: true };
   });
+  // No pane is placed, so a chip unfolds its card in the band.
+  on("ui.open", () => ({ value: { isPlaced: false, reason: "no panes here" } }) as any);
+  on("ui.close", () => ({ value: undefined }));
   await $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
   for (const surface of ["terminal", "desktop"] as const) {
     box = "";
     const band = await $.ui.mount({ plugin: "hunch", surface, component: "AbovePrompt", props: { bodyColumns: 80 } as any });
-    const click = (act: string) => band.post({ act });
+    const click = (key: string) => band.press({ key });
+    await click("chip:questions");
     await click("answer:0:0");
     expect(box).toBe("q1: yes ");
     await click("answer:1:0");
@@ -609,11 +523,12 @@ test("clicking answers to two questions: each fills its own line once, a changed
     expect(box).toBe("q1: no \nq2: branch ");
     await click("answer:1:1");
     expect(box).toBe("q1: no \nq2: branch ");
+    await click("chip:questions");
   }
 });
 
-// Claude Code counts a click in a Client as nobody's press, and places a pane opened so only
-// from 144 columns: roundup's Terminal had 142, and the click drew nothing but a toast.
+// Claude Code places a pane it counts as unasked only from 144 columns: roundup's Terminal had
+// 142, and the click drew nothing but a toast.
 describe("a pane Claude Code won't place", () => {
   const qs = [{ q: "Ship?", options: ["yes", "no"] }];
   const CARD = ["question:0", "answer:0:0", "answer:0:1"];
@@ -639,8 +554,12 @@ describe("a pane Claude Code won't place", () => {
     return { open, toasts };
   };
   const drawn = async (band: any) => {
-    const props = (await band.find({ type: "Client" }))?.props.props as any;
-    return { chips: props.chips.map((c: any) => [c.id, !!c.open]), card: props.body.flat().map((i: any) => i.id) };
+    const keyed: { key?: string; type: string; text: string }[] = await band.findAll({});
+    const chips = keyed.filter((k) => k.type === "Button" && k.key?.startsWith("chip:"));
+    return {
+      chips: await Promise.all(chips.map(async (c) => [c.key, !!(await band.find({ type: "Text", text: c.text }))?.props.bold])),
+      card: keyed.filter((k) => /^(question|answer):/.test(k.key ?? "")).map((k) => k.key),
+    };
   };
   const turn = ($: any) => $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
 
@@ -648,29 +567,14 @@ describe("a pane Claude Code won't place", () => {
     const { open, toasts } = narrow(on, () => false);
     await turn($);
     const band = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AbovePrompt", props: { bodyColumns: 142 } as any });
-    await band.post({ act: "chip:questions" });
+    await band.press({ key: "chip:questions" });
     expect(await drawn(band)).toEqual({ chips: [["chip:questions", true]], card: CARD });
     expect(toasts).toEqual([]);
     expect([...open]).toEqual([]);
-    await band.post({ act: "chip:questions" });
+    await band.press({ key: "chip:questions" });
     expect(await drawn(band)).toEqual({ chips: [["chip:questions", false]], card: [] });
   });
 
-  test("an answer picked in a placed pane whose reopen is refused keeps its card, in the band", async ($, on) => {
-    let wide = true;
-    const { open, toasts } = narrow(on, () => wide);
-    await turn($);
-    const band = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AbovePrompt", props: { bodyColumns: 142 } as any });
-    await band.post({ act: "chip:questions" });
-    expect([...open]).toEqual(["tend"]);
-    expect((await drawn(band)).card).toEqual([]);
-    wide = false;
-    const pane = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "Pane", requestId: "tend", props: { bodyColumns: 72, placement: "inline" } as any });
-    await pane.post({ act: "answer:0:0" });
-    expect(await drawn(band)).toEqual({ chips: [["chip:questions", true]], card: CARD });
-    expect([...open]).toEqual([]);
-    expect(toasts).toEqual([]);
-  });
 });
 
 describe("ideas", () => {
@@ -687,12 +591,9 @@ describe("ideas", () => {
   });
   test("the names are one column; only the ideas take a click; the why and test sit under the idea", async () => {
     const body = cardRows({ ideas }, "ideas");
-    expect(navRows({ chips: [], body }).map((r) => r.map((i) => i.id))).toEqual([["probe:idea 1"], ["probe:idea 2"]]);
-    const lines = layout({ chips: [], body }, 72);
-    const x = (id: string) => lines.flatMap((l) => l.cells).find((c) => c.item.id === id)!.x;
-    expect(x("probe:idea 1")).toBe(x("probe:idea 2"));
-    expect(x("idea-note:0:0")).toBe(x("probe:idea 1"));
-    expect(x("idea-note:0:1")).toBe(x("probe:idea 1"));
+    expect(body.flat().filter((i) => i.kind === "line").map((i) => i.id)).toEqual(["probe:idea 1", "probe:idea 2"]);
+    // Each row leads with the names' column, so the ideas and the notes under them line up.
+    expect(body.filter((r) => r.length).every((r) => r[0].column)).toBe(true);
   });
   test("consult is asked for its ideas as a card; another card skill for the session's", async ($, on) => {
     mock.store(on);
@@ -729,9 +630,9 @@ describe("ideas", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
-    // A question keeps the band drawn, so a click has a Client to come from.
-    on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas, questions: [{ q: "q?", options: [] }] })))] }));
+    on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas })))] }));
     on("ui.invalidate", () => ({ value: undefined }));
+    on("ui.open", () => ({ value: { isPlaced: true } }) as any);
     on("turn.complete", (_, e) => ({ text: e.answer }));
     let box = "";
     on("prompt.read", () => ({ value: { text: box, cursor: box.length } }));
@@ -740,10 +641,11 @@ describe("ideas", () => {
       return { isFilled: true };
     });
     await $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+    await $.command.run({ command: "ideas", args: "" } as any);
     for (const surface of ["terminal", "desktop"] as const) {
       box = "";
-      const band = await $.ui.mount({ plugin: "hunch", surface, component: "AbovePrompt", props: { bodyColumns: 80 } as any });
-      await band.post({ act: "probe:idea 2" });
+      const pane = await $.ui.mount({ plugin: "hunch", surface, component: "Pane", requestId: "tend", props: { bodyColumns: 80 } as any });
+      await pane.press({ key: "probe:idea 2" });
       expect(box).toBe("idea 2: ");
     }
   });

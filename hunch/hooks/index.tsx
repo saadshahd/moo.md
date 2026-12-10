@@ -13,7 +13,6 @@ import {
   tendClose,
   tendCompact,
   tendLong,
-  tendMessage,
   tendOnDemand,
   tendPane,
   tendPromptSubmit,
@@ -97,6 +96,5 @@ export const register: Register = (on, options) => {
   on("session.append", { door: "tool-message" }, tendSkillRow);
   on("ui.close", tendClose);
   on("ui.render", { component: "AssistantMessage" }, tendReply);
-  on("ui.message", tendMessage);
   on("ui.render", { component: "Pane" }, tendPane);
 };

@@ -49,6 +49,13 @@ In control, 1–7, per round: first-timer 3 → 3 → 4, expert 3 → 4 → 5. R
 - Cut: the intent, shape, watch, agents, smooth and skills chips (the user almost never used them), and with them the agent cards, the agent-return ask, the file pane and the next-skill Tab hint. smooth still runs nightly; its fixes read as `smooth/<date>` branches.
 - Facts and ideas leave the band: Claude still writes them in the card, and `/facts` and `/ideas` open them in the pane.
 
+### 2026-12-10 — plain Buttons, no surface module
+
+- A cloud session's page (claude.ai/code) loads no surface module, so the band's `Client` showed a load error there. The band and the pane are now plain Buttons on every surface: no brackets, Claude Code's own focus ring.
+- Cut: the arrows' row-and-column grid, click hit-testing and typing through to the prompt; only the `Client` needed them.
+- Measured in a terminal under tmux: ctrl+x tab reaches the band, again the pane; Enter on an answer fills `q1: yes ` and the next keys land in the prompt. A press is the person's, so the pane opened at 120 columns.
+- Not measured: a mouse click (tmux-sent clicks pressed nothing, a bare probe Button's neither), and a live cloud session.
+
 ### 2026-12-05 — the card's `draft` key and facts that quote the user, replayed on real turns
 
 - Cases: 542 turns in 371 sessions had a fact-card skill asked for a card and answered with a card that held facts. `skills/tend/eval.ts` sampled each session's first case, 40 sessions in a fixed hash order, and replayed each case twice in a clean-room `claude -p` run on `claude-opus-5-5` (the machine's default, not the model that wrote the originals): once with the ask as it stood (492 characters), once with the new one (652, 160 more). The run got the session's user turns and the ask, no skills and never the original reply. I stopped it at 32 of the 40 cases with both runs, because the runs were slow and spent the user's quota.

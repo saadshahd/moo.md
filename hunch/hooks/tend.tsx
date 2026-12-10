@@ -1,5 +1,5 @@
 import type { Args, RenderInput } from "claude-code";
-import { MEASURE, layout, type Band, type Item } from "./band.tsx";
+import { MEASURE, drawBand, type Band, type Item } from "./band.tsx";
 
 import {
   ASKS_RULE,
@@ -539,7 +539,7 @@ export function chipLabel(name: (typeof CHIPS)[number], card: Card): string {
   return `${name} ${card[name]?.length ?? 0}`;
 }
 
-/** A card's lines; each inner list is one row the arrows move along. */
+/** A card's lines; each inner list is one row. */
 export function cardRows(c: Card, name: string): Item[][] {
   if (name === "facts") return factRows(c.facts ?? []);
   if (name === "suggestions")
@@ -648,7 +648,6 @@ export function bandModel(card: Card, shown: Shown | null): Band {
       id: `chip:${n}`,
       label: chipLabel(n, card),
       kind: "chip",
-      // Client props refuse undefined, so an unmarked chip has no key at all.
       ...(shown?.item === `card:${n}` ? { open: true as const } : {}),
     })),
     // A blank line parts the card from the chips above it.
@@ -670,12 +669,8 @@ let shown: Shown | null = null;
 let lastPane: Pick<Shown, "item" | "earlier"> | null = null;
 let started = false;
 let sessionId = "";
-// Bumped to hand the keys back to the prompt: the Client redraws under a new key.
-let fills = 0;
 // The stem last put in the box, to swap while it stands bare.
 let lastStem = "";
-// How much of each Client's typed text has reached the prompt, by the Client's key.
-const typedFrom = new Map<string, number>();
 // Each long reply's short form, by textKey of the long one; `/long` shows the long ones again.
 const short = new Map<string, string>();
 // What the label called missing in each short form, by the same key: kept for a later measure, never shown.
@@ -964,9 +959,9 @@ async function showPane($: any, item: string, earlier?: KeptCard) {
   $.ui.invalidate("ui.render");
   const r = await $.ui.open({ id: PANE, title: "tend", closeOnEscape: true });
   if (r.isPlaced) return;
-  // Claude Code places a pane nobody asked for (a click in a Client is nobody's press) only on a
-  // wide terminal. The card unfolds under the chips instead; the pane, left open and undrawn,
-  // would show it a second time once the terminal widens.
+  // Where Claude Code won't place the pane (an unasked one on a narrow terminal, a surface with
+  // no panes), the card unfolds under the chips instead; the pane, left open and undrawn, would
+  // show it a second time once it is placed.
   await $.ui.close({ id: PANE });
   shown = { item, where: "band", ...(earlier && { earlier }) };
   $.ui.invalidate("ui.render");
@@ -985,12 +980,6 @@ async function commandNames($: any): Promise<string[]> {
 /** The card a command's skill is asked for. */
 
 // A stem the user finishes and sends as their own words.
-async function typeThrough($: any, ch: string) {
-  const f = await $.prompt.fill({ text: ch, mode: "insert" });
-  if (f.isFilled) fills++;
-  $.ui.invalidate("ui.render");
-}
-
 async function fill($: any, text: string) {
   const box: string = (await $.prompt.read()).text;
   // A second press of the same line leaves the box as it is.
@@ -1005,8 +994,7 @@ async function fill($: any, text: string) {
       ? await $.prompt.fill({ text, mode: "insert" })
       : await $.prompt.fill({ text: bare + text, mode: "replace" });
   lastStem = text;
-  if (f.isFilled) fills++;
-  else await $.prompt.suggest({ text });
+  if (!f.isFilled) await $.prompt.suggest({ text });
 }
 
 // A second answer to a question takes the first one's place; the first starts its own line in
@@ -1016,11 +1004,7 @@ async function setAnswer($: any, n: number, options: string[], pick: string) {
   const swapped = swapAnswer(box, n, options, pick);
   const own = box.trim() && !box.endsWith("\n") ? "\n" : "";
   if (swapped === undefined) await fill($, `${own}q${n}: ${pick} `);
-  else if (
-    swapped !== box &&
-    (await $.prompt.fill({ text: swapped, mode: "replace" })).isFilled
-  )
-    fills++;
+  else if (swapped !== box) await $.prompt.fill({ text: swapped, mode: "replace" });
   lastStem = "";
 }
 
@@ -1030,7 +1014,6 @@ function reset() {
   unheard = [];
   shown = null;
   lastPane = null;
-  typedFrom.clear();
   short.clear();
   flagged.clear();
   lastStem = "";
@@ -1271,26 +1254,14 @@ export async function tendReply(
   const replay = replayRows(e.props.text);
   // The card Claude carries past a compaction shows under its line, as the band draws it, without its clicks.
   if (replay.length) {
-    const { Box, Text } = $.ui.resolve(e);
-    const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE) - GUTTER;
+    const els = $.ui.resolve(e);
+    const { Box } = els;
+    const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE);
     return (
       <Box flexDirection="column">
         {await next({ ...e, props: { ...e.props, text: stripped } })}
-        <Box flexDirection="column" paddingLeft={GUTTER}>
-          {layout({ chips: [], body: replay }, width).map((l) => (
-            <Box key={`l${l.y}`} height={1}>
-              {l.cells.map((c, k) => (
-                <Box
-                  key={`c${k}`}
-                  marginLeft={c.x - (k ? l.cells[k - 1].x + l.cells[k - 1].text.length : 0)}
-                >
-                  <Text bold={c.item.kind === "title" || !!c.item.strong} dimColor={c.item.kind === "note"}>
-                    {c.text}
-                  </Text>
-                </Box>
-              ))}
-            </Box>
-          ))}
+        <Box width={width} paddingLeft={GUTTER}>
+          {drawBand({ chips: [], body: replay }, els)}
         </Box>
       </Box>
     );
@@ -1330,6 +1301,14 @@ export async function tendReply(
   );
 }
 
+/** What a press on a band or pane item runs: its act, a failure shown. */
+function pressFor($: any) {
+  return (id: string) =>
+    act($, id).catch((err: unknown) =>
+      $.ui.toast(`tend: ${err instanceof Error ? err.message : String(err)}`),
+    );
+}
+
 /** tend's row of the band: its chips, and under them a card the pane couldn't show. */
 export function tendBand($: any, e: RenderInput<"AbovePrompt">, next: any) {
   if (e.props.hasSurvey) return next(e);
@@ -1345,62 +1324,25 @@ export function tendBand($: any, e: RenderInput<"AbovePrompt">, next: any) {
     );
   }
   const els = $.ui.resolve(e);
-  // Surfaces with no Client (mobile, the editor's panel) keep their own band.
-  if (!("Client" in els)) return next(e);
-  const { Box, Client } = els;
   const band = bandModel(withUnheard(card, unheard), shown);
-  if (!band.chips.length && !band.body.length) return <Box />;
+  if (!band.chips.length && !band.body.length) return <els.Box />;
   // A blank line parts the band from the reply above it, so the chips read as controls, not its last line.
   return (
-    <Box marginTop={1}>
-      <Client
-        key={`band-${fills}`}
-        module="./band.tsx"
-        props={band}
-        width={e.props.bodyColumns}
-      />
-    </Box>
+    <els.Box marginTop={1} width={e.props.bodyColumns}>
+      {drawBand(band, els, pressFor($))}
+    </els.Box>
   );
-}
-
-export async function tendMessage($: any, e: Args<"ui.message">, next: any) {
-  const data = e.data as
-    { act?: unknown; type?: unknown; release?: unknown } | undefined;
-  const before = fills;
-  // A failed act is shown; the message still passes on (hooks fail open).
-  if (typeof data?.act === "string")
-    await act($, data.act).catch((err) =>
-      $.ui.toast(`tend: ${err?.message ?? err}`),
-    );
-  if (typeof data?.type === "string") {
-    const done = typedFrom.get(e.element) ?? 0;
-    typedFrom.set(e.element, data.type.length);
-    if (data.type.length > done) await typeThrough($, data.type.slice(done));
-  }
-  if (data?.release === true) fills++;
-  // A pane keeps the keys past its Client's redraw; reopening it hands them to the prompt.
-  if (fills !== before && e.component === "Pane" && shown?.where === "pane") {
-    const { item, earlier } = shown;
-    await $.ui.close({ id: PANE });
-    await showPane($, item, earlier);
-  }
-  $.ui.invalidate("ui.render");
-  return next(e);
 }
 
 export function tendPane($: any, e: RenderInput<"Pane">, next: any) {
   if (e.requestId !== PANE) return next(e);
   const els = $.ui.resolve(e);
-  if (!("Client" in els)) return next(e);
-  const { Box, Client } = els;
-  const name = nameOf(shown?.item ?? "");
   const width = Math.min(e.props.bodyColumns, MEASURE);
-  // The whole pane is one Client: clicks and keys reach it, typing goes on to the prompt.
   const pane: Band = {
     chips: [],
     body: [
       [
-        { id: "title", label: name, kind: "title" },
+        { id: "title", label: nameOf(shown?.item ?? ""), kind: "title" },
         { id: "close", label: "close", kind: "line" },
       ],
       [],
@@ -1408,13 +1350,8 @@ export function tendPane($: any, e: RenderInput<"Pane">, next: any) {
     ],
   };
   return (
-    <Box width={width} paddingX={PAD} paddingY={1}>
-      <Client
-        key={`pane-${fills}`}
-        module="./band.tsx"
-        width={width - 2 * PAD}
-        props={pane}
-      />
-    </Box>
+    <els.Box width={width} paddingX={PAD} paddingY={1}>
+      {drawBand(pane, els, pressFor($))}
+    </els.Box>
   );
 }
