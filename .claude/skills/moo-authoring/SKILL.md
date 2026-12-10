@@ -33,6 +33,8 @@ Version lives in `plugin.json` only. Claude Code spec does not allow `version` i
 
 Phrase design decisions as "X over Y: reason". A Y that bans a habit quotes the exact words the habit produces, such as `Proposed:` form fields.
 
+A rule that blocks — `never`, `don't stop until` — also names what ends the block and who acts. A wait that can loop names its tie-break.
+
 **Unit choice** — behavior inlines at build, data references at runtime; a skill's firing is probabilistic, so behavior that must run every time is a hook:
 
 | The new thing is...                                  | Unit                                               |
@@ -45,6 +47,8 @@ Phrase design decisions as "X over Y: reason". A Y that bans a habit quotes the 
 | Doctrine for this repo's own surfaces                | Repo-local skill in `.claude/skills/`; never ships |
 
 Before building any unit, count how often its target situation occurs in real session transcripts, and weigh each case by what the miss cost. A rare, cheap situation caps the value whatever the build's accuracy; a planted test prompt proves the mechanism, never the value.
+
+An eval pairs each variant with an unchanged control. An edit that could fire where it should not gets a case where it must stay silent. The judge runs twice with A and B swapped; a verdict that flips counts as a tie.
 
 **Composition — name-calls, never imports:**
 
