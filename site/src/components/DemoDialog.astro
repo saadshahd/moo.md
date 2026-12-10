@@ -13,6 +13,7 @@ type Props = {
   note?: string;
   variant?: "inline" | "card";
   triggerId?: string;
+  moves?: string[];
 };
 
 const {
@@ -23,6 +24,7 @@ const {
   note = "Side-by-side Claude Code recording: moo off vs moo on.",
   variant = "inline",
   triggerId,
+  moves,
 } = Astro.props;
 const { entry } = Astro.locals.starlightRoute;
 const modalTitle = heading ?? `${entry.data.title} · recorded session`;
@@ -92,7 +94,7 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
       </button>
     </div>
     <div class="demo-dialog-stage">
-      <Demo scene={scene} summary={summary} modal />
+      <Demo scene={scene} summary={summary} modal moves={moves} />
     </div>
   </dialog>
 </div>

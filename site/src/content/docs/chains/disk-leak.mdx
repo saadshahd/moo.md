@@ -1,0 +1,9 @@
+---
+title: Fix the leak, not just the full disk
+description: "It names the leak behind the full disk and asks which job you want."
+tableOfContents: false
+---
+import ChainPage from "../../../components/ChainPage.astro";
+import { chainBySlug } from "../../../data/chains";
+
+<ChainPage chain={chainBySlug("disk-leak")} />

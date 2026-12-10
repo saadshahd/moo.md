@@ -3,6 +3,7 @@
 // Double charge pair, so it adds no page here.
 import { readdirSync, readFileSync } from "node:fs";
 import * as S from "../src/demo/scenes.ts";
+import { chains } from "../src/data/chains.ts";
 import type { Pair } from "../src/demo/types.ts";
 
 const DOCS = new URL("../src/content/docs/", import.meta.url);
@@ -12,6 +13,8 @@ export type Page = {
   slug: string;
   /** The page's folder: "moves", "start" or "chains". */
   group: string;
+  /** On a chain page, the command that opens its run, from the chain catalog. */
+  entry?: string;
   line: string;
   pair: Pair;
 };
@@ -22,21 +25,23 @@ export function pages(): Page[] {
     .sort()
     .flatMap((f): Page[] => {
       const text = readFileSync(new URL(f, DOCS), "utf8");
+      const [group, file] = f.split("/");
+      const slug = file.replace(/\.mdx$/, "");
+      const chain = group === "chains" ? chains.find((c) => c.slug === slug) : undefined;
       const name = /scene=\{(\w+)\}/.exec(text)?.[1];
-      if (!name) return [];
-      const pair = (S as Record<string, Pair>)[name];
+      if (!chain && !name) return [];
+      const pair = chain?.scene ?? (S as Record<string, Pair>)[name!];
       if (!pair) throw new Error(`${f}: plays ${name}, which scenes.ts does not export`);
       const line = /^description: "(.*)"$/m.exec(text)?.[1];
       if (!line) throw new Error(`${f}: a demo page with no description line`);
-      const [group, file] = f.split("/");
-      return [{ slug: file.replace(/\.mdx$/, ""), group, line, pair }];
+      return [{ slug, group, entry: chain?.entry, line, pair }];
     });
 }
 
 /** The prompt the moo-on pane must type, by rule 2 of the plan: the moo-off
- * words with only `/hope:<move> ` in front, and `/hope:compose ` on a chain page. */
-export const onPrompt = (page: Page, off: string) =>
-  `/hope:${page.group === "chains" ? "compose" : page.slug} ${off}`;
+ * words with only `/hope:<move> ` in front, the move being the one a chain
+ * page's entry chip names. */
+export const onPrompt = (page: Page, off: string) => `/hope:${page.entry ?? page.slug} ${off}`;
 
 /** Whether the page's two first prompts match by rule 2, and why not. */
 export function promptMatch(page: Page): { ok: boolean; why?: string } {

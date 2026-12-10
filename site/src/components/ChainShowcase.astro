@@ -1,0 +1,595 @@
+---
+import { chains, entryTo, type Chain } from "../data/chains";
+import { href } from "../link";
+
+type Props = { heading?: string };
+const { heading } = Astro.props;
+const id = (slug: string, part: "tab" | "panel") => `chain-${slug}-${part}`;
+
+type RailNode = {
+  kind: "prompt" | "skill" | "fork" | "result";
+  label: string;
+  sub: string;
+};
+
+function forkChip(c: Chain): string {
+  if (c.forks.length === 1) {
+    const f = c.forks[0];
+    return f.kind === "pick" ? f.header : "Sign-off";
+  }
+  if (c.forks.every((f) => f.kind === "pick")) return `${c.forks.length} picks`;
+  return c.forks[0].kind === "pick" ? c.forks[0].header : `${c.forks.length} calls`;
+}
+
+function railNodes(c: Chain): RailNode[] {
+  return [
+    { kind: "prompt", label: `/${c.entry}`, sub: "Prompt" },
+    ...c.steps.map((s) => ({
+      kind: "skill" as const,
+      label: `/${s.skill}`,
+      sub: "Skill",
+    })),
+    {
+      kind: "fork",
+      label: "Your call",
+      sub: forkChip(c),
+    },
+    {
+      kind: "result",
+      label: "Result",
+      sub: "Verified",
+    },
+  ];
+}
+---
+
+<section class="chain-showcase not-content" data-chain-showcase aria-label="Real runs, with moo.md off and on">
+  {heading && <h2 class="cs-heading">{heading}</h2>}
+
+  <div class="cs-tabs" role="tablist" aria-label="Real runs">
+    {
+      chains.map((c, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={id(c.slug, "tab")}
+          class="cs-tab"
+          aria-selected={i === 0 ? "true" : "false"}
+          aria-controls={id(c.slug, "panel")}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {c.tab}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    chains.map((c, i) => {
+      const nodes = railNodes(c);
+      const forkIdx = nodes.findIndex((n) => n.kind === "fork");
+      const initFrac = forkIdx / (nodes.length - 1);
+
+      return (
+        <div
+          role="tabpanel"
+          id={id(c.slug, "panel")}
+          class="cs-panel"
+          aria-labelledby={id(c.slug, "tab")}
+          tabindex="0"
+          hidden={i !== 0}
+          data-rail-panel
+          data-fork-idx={forkIdx}
+          data-count={nodes.length}
+        >
+          <div class="cs-prompt-bar">
+            <a class="cs-cmd-pill" href={href(entryTo(c.entry))}>/{c.entry}</a>
+            <p class="cs-prompt-text" title={c.prompt}>{c.prompt}</p>
+          </div>
+
+          <div class="rail-wrap">
+            <div
+              class="rail-desktop"
+              style={`--p: ${initFrac.toFixed(4)}`}
+              data-rail-desktop
+              aria-label={`${c.tab} execution path`}
+            >
+              <div class="rail-track" aria-hidden="true">
+                <span class="rail-fill"></span>
+                <span class="rail-pulse"></span>
+              </div>
+
+              {nodes.map((n, idx) => {
+                const t = idx / (nodes.length - 1);
+                const isFirst = idx === 0;
+                const isLast = idx === nodes.length - 1;
+                const isFork = n.kind === "fork";
+                const isEnd = n.kind === "result";
+
+                return (
+                  <button
+                    type="button"
+                    class:list={[
+                      "rail-node",
+                      isFirst && "is-first",
+                      isLast && "is-last",
+                      isFork && "is-fork",
+                      isEnd && "is-end",
+                      idx <= forkIdx && "is-reached",
+                      idx === forkIdx && "is-current",
+                    ]}
+                    style={`--t: ${t.toFixed(6)}`}
+                    data-ridx={idx}
+                    aria-label={`${n.label} (${n.sub})`}
+                  >
+                    <span class="rn-mark" aria-hidden="true">
+                      {isFork ? (
+                        <span class="rn-diamond">
+                          <span class="rn-diamond-core"></span>
+                        </span>
+                      ) : (
+                        <span class="rn-dot"></span>
+                      )}
+                    </span>
+                    <span class="rn-text">
+                      <span class="rail-lbl">{n.label}</span>
+                      <span class="rail-sub">{n.sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div class="rail-mobile">
+              {nodes.map((n, idx) => (
+                <button
+                  type="button"
+                  class:list={["rail-m-node", n.kind === "fork" && "is-fork", idx === forkIdx && "is-current"]}
+                  data-rmidx={idx}
+                >
+                  <span>{n.label}</span>
+                  <span class="rail-m-sub">{n.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    })
+  }
+</section>
+
+<script>
+  import { tablist } from "../tabs";
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-chain-showcase]")) {
+    tablist(root);
+
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-rail-panel]")];
+    let activeTimer = 0;
+
+    const wirePanel = (panel: HTMLElement) => {
+      const forkIdx = Number(panel.dataset.forkIdx ?? 0);
+      const count = Number(panel.dataset.count ?? 0);
+      const rail = panel.querySelector<HTMLElement>("[data-rail-desktop]");
+      const nodes = [...panel.querySelectorAll<HTMLButtonElement>(".rail-node")];
+      const mobileNodes = [...panel.querySelectorAll<HTMLButtonElement>(".rail-m-node")];
+      if (!rail || count < 2 || !nodes.length) return () => {};
+
+      const setStep = (idx: number) => {
+        const frac = idx / (count - 1);
+        rail.style.setProperty("--p", frac.toFixed(4));
+        nodes.forEach((n, j) => {
+          n.classList.toggle("is-reached", j <= idx);
+          n.classList.toggle("is-current", j === idx);
+        });
+        mobileNodes.forEach((m, j) => m.classList.toggle("is-current", j === idx));
+      };
+
+      const stop = () => {
+        if (activeTimer) {
+          window.clearInterval(activeTimer);
+          activeTimer = 0;
+        }
+      };
+
+      for (const node of nodes) {
+        node.addEventListener("click", () => {
+          stop();
+          setStep(Number(node.dataset.ridx));
+        });
+      }
+
+      for (const mNode of mobileNodes) {
+        mNode.addEventListener("click", () => {
+          stop();
+          setStep(Number(mNode.dataset.rmidx));
+        });
+      }
+
+      return () => {
+        stop();
+        setStep(forkIdx);
+        if (reduced.matches) return;
+
+        const seq: number[] = [];
+        for (let k = 0; k < nodes.length; k++) {
+          seq.push(k);
+          if (k === forkIdx) seq.push(k, k);
+        }
+        seq.push(nodes.length - 1);
+        let pos = seq.indexOf(forkIdx);
+        activeTimer = window.setInterval(() => {
+          if (panel.hidden) {
+            stop();
+            return;
+          }
+          pos = (pos + 1) % seq.length;
+          setStep(seq[pos]);
+        }, 1450);
+      };
+    };
+
+    const starters = new Map<HTMLElement, () => void>();
+    for (const panel of panels) starters.set(panel, wirePanel(panel));
+
+    const startVisible = () => {
+      const shown = panels.find((p) => !p.hidden);
+      if (shown) starters.get(shown)?.();
+    };
+
+    for (const tab of root.querySelectorAll<HTMLButtonElement>('[role="tab"]')) {
+      tab.addEventListener("click", startVisible);
+      tab.addEventListener("keydown", () => window.requestAnimationFrame(startVisible));
+    }
+
+    startVisible();
+  }
+</script>
+
+<style>
+  .chain-showcase {
+    --cs-accent-soft: color-mix(in srgb, var(--moo-accent) 12%, transparent);
+    --cs-accent-mid: color-mix(in srgb, var(--moo-accent) 34%, transparent);
+    --cs-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+    display: grid;
+    gap: 1.5rem;
+    color: var(--moo-ink);
+  }
+
+  .cs-heading {
+    margin: 0;
+    font-family: var(--moo-heading);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+    letter-spacing: -0.02em;
+    color: var(--moo-head);
+  }
+
+  .cs-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 1.5rem;
+    box-shadow: inset 0 -1px 0 var(--moo-line);
+  }
+
+  .cs-tabs::-webkit-scrollbar { display: none; }
+
+  .cs-tab {
+    flex: none;
+    white-space: nowrap;
+    border: 0;
+    background: transparent;
+    font: 500 0.875rem / 1.3 var(--sl-font);
+    color: var(--sl-color-gray-3);
+    padding: 0.625rem 0 0.75rem;
+    position: relative;
+    cursor: pointer;
+    transition: color 150ms var(--cs-ease), transform 140ms var(--cs-ease);
+  }
+
+  .cs-tab:active { transform: scale(0.97); }
+  .cs-tab[aria-selected="true"] {
+    color: var(--moo-head);
+    font-weight: 600;
+  }
+
+  .cs-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--moo-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cs-tab:hover { color: var(--moo-head); }
+  }
+
+  .cs-tab:focus-visible,
+  .cs-panel:focus-visible,
+  .cs-cmd-pill:focus-visible,
+  .rail-node:focus-visible {
+    outline: 2px solid var(--moo-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  .cs-panel {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .cs-panel[hidden] { display: none; }
+
+  .cs-prompt-bar {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.625rem 1rem;
+    align-items: baseline;
+  }
+
+  .cs-cmd-pill {
+    font: 600 0.8125rem / 1.2 var(--sl-font-mono);
+    color: var(--moo-accent);
+    background: var(--cs-accent-soft);
+    padding: 0.25rem 0.625rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    justify-self: start;
+    text-decoration: none;
+    transition: background-color 140ms var(--cs-ease), color 140ms var(--cs-ease);
+  }
+
+  .cs-cmd-pill:hover {
+    background: var(--moo-accent);
+    color: var(--moo-on-accent);
+  }
+
+  .cs-prompt-text {
+    margin: 0;
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--moo-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rail-wrap {
+    display: grid;
+  }
+
+  .rail-desktop {
+    --r: 8px;
+    --y: 22px;
+    position: relative;
+    height: 6.25rem;
+  }
+
+  .rail-track {
+    position: absolute;
+    top: var(--y);
+    left: var(--r);
+    right: var(--r);
+    height: 2px;
+    background: var(--moo-line-strong);
+    transform: translateY(-50%);
+  }
+
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--moo-accent);
+    transform-origin: left center;
+    transform: scaleX(var(--p, 0));
+    transition: transform 320ms var(--cs-ease);
+  }
+
+  .rail-pulse {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--p, 0) * 100%);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--moo-accent);
+    transform: translate(-50%, -50%);
+    transition: left 320ms var(--cs-ease);
+    z-index: 3;
+  }
+
+  .rail-node {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    text-align: inherit;
+  }
+
+  .rn-mark {
+    position: absolute;
+    top: var(--y);
+    left: calc(var(--r) + (100% - 2 * var(--r)) * var(--t));
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .rn-dot {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--moo-paper);
+    border: 2px solid var(--moo-line-strong);
+    transition: border-color 200ms var(--cs-ease), background-color 200ms var(--cs-ease);
+  }
+
+  .rail-node.is-reached .rn-dot {
+    border-color: var(--moo-accent);
+  }
+
+  .rail-node.is-end .rn-dot {
+    width: 16px;
+    height: 16px;
+    background: var(--moo-accent);
+    border: 2px solid var(--moo-paper);
+    box-shadow: 0 0 0 1.5px var(--moo-accent);
+  }
+
+  .rn-diamond {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    transform: rotate(45deg);
+    background: var(--cs-accent-soft);
+    border: 1.5px solid color-mix(in srgb, var(--moo-accent) 72%, transparent);
+  }
+
+  .rn-diamond-core {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    background: var(--moo-paper);
+    border: 2px solid var(--moo-accent);
+  }
+
+  .rn-diamond-core::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--moo-accent);
+  }
+
+  .rn-text {
+    position: absolute;
+    top: 3.125rem;
+    left: calc(var(--r) + (100% - 2 * var(--r)) * var(--t));
+    transform: translateX(-50%);
+    display: grid;
+    gap: 0.15rem;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .rail-node.is-first .rn-text {
+    left: 0;
+    transform: none;
+    text-align: left;
+  }
+
+  .rail-node.is-last .rn-text {
+    left: auto;
+    right: 0;
+    transform: none;
+    text-align: right;
+  }
+
+  .rail-lbl {
+    font: 500 0.875rem / 1.3 var(--sl-font-mono);
+    color: var(--moo-head);
+  }
+
+  .rail-node.is-fork .rail-lbl {
+    color: var(--moo-accent);
+    font-weight: 600;
+  }
+
+  .rail-node.is-end .rail-lbl {
+    font-weight: 600;
+  }
+
+  .rail-sub {
+    font: 400 0.8125rem / 1.3 var(--sl-font-mono);
+    color: var(--sl-color-gray-3);
+  }
+
+  .rail-mobile { display: none; }
+
+  @media (max-width: 48rem) {
+    .cs-prompt-bar {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .rail-desktop { display: none; }
+
+    .rail-mobile {
+      display: grid;
+      gap: 0;
+      margin-bottom: 0.25rem;
+    }
+
+    .rail-m-node {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.5rem 0;
+      border: 0;
+      box-shadow: inset 0 -1px 0 var(--moo-line);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      font: 500 0.875rem / 1.35 var(--sl-font-mono);
+      color: var(--moo-ink);
+    }
+
+    .rail-m-node:last-child {
+      box-shadow: none;
+    }
+
+    .rail-m-node.is-fork,
+    .rail-m-node.is-current {
+      color: var(--moo-accent);
+      font-weight: 600;
+    }
+
+    .rail-m-sub {
+      font-size: 0.8125rem;
+      color: var(--sl-color-gray-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-panel:not([hidden]) {
+      animation: cs-in 170ms var(--cs-ease);
+    }
+  }
+
+  @keyframes cs-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-fill,
+    .rail-pulse,
+    .cs-tab {
+      transition: none;
+    }
+  }
+</style>

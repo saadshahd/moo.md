@@ -15,6 +15,7 @@ const allMenus = await siteMenus();
 // Desktop bar keeps Chains; MoveSidebar covers Start & Moves.
 const barMenus = allMenus.filter((m) => m.id === "chains");
 const reference = href("reference");
+const chainsIndex = href("chains");
 const install = href("install");
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const home = `${base}/`;
@@ -30,12 +31,9 @@ const onReference =
   <span class="bar-div wide" aria-hidden="true"></span>
 
   <nav aria-label="Site">
-    <a class="wide menu-btn nav-link" href={reference} aria-current={onReference ? "page" : undefined}>
-      Reference
-    </a>
     {barMenus.map((m) => (
       <>
-        <button type="button" class="wide menu-btn has-menu" popovertarget={`menu-${m.id}`} aria-current={m.items.some((i) => i.href === here) ? "true" : undefined}>
+        <button type="button" class="wide menu-btn has-menu" popovertarget={`menu-${m.id}`} aria-current={here === chainsIndex || m.items.some((i) => i.href === here) ? "true" : undefined}>
           <span>{m.label}</span>
           <svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
             <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -45,9 +43,18 @@ const onReference =
           <div class="menu-body">
             <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
           </div>
+          {m.id === "chains" && (
+            <a class="menu-foot" href={chainsIndex}>
+              <span>All {m.items.length} chains</span>
+              <span class="menu-foot-arrow" aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
       </>
     ))}
+    <a class="wide menu-btn nav-link" href={reference} aria-current={onReference ? "page" : undefined}>
+      Reference
+    </a>
   </nav>
 
   <div class="end">
@@ -68,17 +75,17 @@ const onReference =
 
   <div id="menu-sheet" class="sheet" popover>
     <nav aria-label="Site">
-      <section>
-        <a class="sheet-ref" href={reference} aria-current={reference === here ? "page" : undefined}>
-          All skills: filterable reference
-        </a>
-      </section>
       {barMenus.map((m) => (
         <section>
           <h2>{m.label}</h2>
           <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} stack at="sheet" />
         </section>
       ))}
+      <section>
+        <a class="sheet-ref" href={reference} aria-current={reference === here ? "page" : undefined}>
+          All skills: filterable reference
+        </a>
+      </section>
       <a class="sheet-gh" href={github}>moo.md on GitHub</a>
     </nav>
   </div>

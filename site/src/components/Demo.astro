@@ -21,10 +21,10 @@ import "@fontsource/fira-code/latin-400.css";
 import "@fontsource/fira-code/latin-700.css";
 import "@fontsource/fira-code/symbols2-400.css";
 
-type Props = { scene: Pair; summary: string; modal?: boolean };
-const { scene: pair, summary, modal = false } = Astro.props;
+type Props = { scene: Pair; summary: string; modal?: boolean; moves?: string[] };
+const { scene: pair, summary, modal = false, moves } = Astro.props;
 const { entry } = Astro.locals.starlightRoute;
-const names = demoMoves(entry);
+const names = moves ?? demoMoves(entry);
 const fail = (why: string): never => {
   throw new Error(`${entry.id}: ${why}`);
 };

@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { chainBySlug, chainMoves } from "./data/chains";
 import { href } from "./link";
 import { MOVE_GROUPS, START_GROUP, type MoveGroup } from "./move-groups";
 
@@ -34,7 +35,7 @@ export const siteMenus = async () => {
         href: href(e.id),
         label: e.data.title,
         note: id === "chains" ? e.data.description : id === "moves" ? undefined : e.data.move,
-        moves: id === "chains" ? e.data.moves : undefined,
+        moves: id === "chains" ? chainMoves(chainBySlug(pageName(id, e.id))) : undefined,
         badge: id === "parts" ? PART_BADGE[pageName(id, e.id)] : undefined,
       })),
     })),

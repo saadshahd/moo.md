@@ -244,13 +244,14 @@ ul.front, .front ul { list-style: none; }
   .domain-card:first-child { border-top: 0; }
 }
 
-/* Seed -> grow visual split */
+/* Seed -> grow visual split (art left, copy right for zigzag rhythm under Hero) */
 .front.split-visual {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
   gap: 2rem 3rem;
   align-items: center;
 }
+.front.split-visual .split-copy { order: 2; }
 .front .split-links {
   margin-top: 1.75rem;
   display: flex;
@@ -283,6 +284,7 @@ ul.front, .front ul { list-style: none; }
 .split-link:hover span { transform: translateX(3px); }
 @media (max-width: 62rem) {
   .front.split-visual { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .front.split-visual .split-copy { order: 0; }
 }
 
 /* Marketplace: Swiss-editorial 4-column hairline index (zero floating boxes) */

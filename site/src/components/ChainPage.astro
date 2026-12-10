@@ -1,0 +1,75 @@
+---
+// One chain's walkthrough page body, laid out from data/chains.ts.
+import DemoDialog from "./DemoDialog.astro";
+import { entryTo, type Chain } from "../data/chains";
+import { href } from "../link";
+
+type Props = { chain: Chain };
+const { chain } = Astro.props;
+const entry = href(entryTo(chain.entry));
+---
+
+<div class="chain-prompt not-content">
+  <div class="chain-prompt-row">
+    <span class="chain-tag">Prompt</span>
+    <p class="chain-quote">“{chain.prompt}”</p>
+  </div>
+  <div class="chain-flow">
+    <span class="chain-tag">Chain</span>
+    <a class="chain-step is-entry" href={entry}>/{chain.entry}</a>
+    {
+      chain.steps.map((s) => (
+        <>
+          <span class="chain-arr" aria-hidden="true">→</span>
+          {s.to ? <a class="chain-step" href={href(s.to)}>{s.skill}</a> : <span class="chain-step is-ext">{s.skill}</span>}
+        </>
+      ))
+    }
+  </div>
+</div>
+
+<DemoDialog
+  variant="card"
+  scene={chain.scene}
+  label="Watch session"
+  heading={`${chain.title}: recorded session`}
+  note="Dual-terminal Claude Code recording of the same prompt."
+  summary={chain.summary}
+/>
+
+<h2 id="how-the-chain-unfolds">How the chain unfolds</h2>
+
+<table>
+  <thead>
+    <tr><th>Step</th><th>What ran</th><th>What happens</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>01</td>
+      <td><a href={entry}><code>/{chain.entry}</code></a></td>
+      <td>Opens the run and calls each skill as its turn comes.</td>
+    </tr>
+    {
+      chain.steps.map((s, i) => (
+        <tr>
+          <td>{String(i + 2).padStart(2, "0")}</td>
+          <td>{s.to ? <a href={href(s.to)}><code>{s.skill}</code></a> : <code>{s.skill}</code>}</td>
+          <td>{s.does}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<h2 id="what-changes-vs-moo-off">What changes vs. moo off</h2>
+
+<div class="diff-grid not-content">
+  <div class="diff-col is-off">
+    <span class="diff-head"><i aria-hidden="true"></i>moo off</span>
+    <ul>{chain.off.map((line) => <li>{line}</li>)}</ul>
+  </div>
+  <div class="diff-col is-on">
+    <span class="diff-head"><i aria-hidden="true"></i>moo on</span>
+    <ul>{chain.on.map((line) => <li>{line}</li>)}</ul>
+  </div>
+</div>

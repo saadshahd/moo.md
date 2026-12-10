@@ -481,13 +481,14 @@ const metaJson = JSON.stringify(
 
   .press-grid {
     display: grid;
-    grid-template-columns: minmax(18rem, 0.44fr) minmax(0, 0.56fr);
+    grid-template-columns: minmax(0, 0.56fr) minmax(18rem, 0.44fr);
     gap: clamp(2.5rem, 4vw, 4.5rem);
     align-items: center;
     padding-top: 0.5rem;
   }
 
   .iso-plate {
+    order: 2;
     margin: 0 auto;
     width: min(100%, 21.5rem);
   }
@@ -801,6 +802,10 @@ const metaJson = JSON.stringify(
     .press-grid {
       grid-template-columns: 1fr;
       gap: 2rem;
+    }
+
+    .iso-plate {
+      order: 0;
     }
 
     .reply-col {
