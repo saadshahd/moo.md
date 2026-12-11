@@ -78,7 +78,6 @@ for (const m of MOVES) {
                     </span>
                     <span class="idx-col-meta">
                       {m.hasDemo && <span class="idx-tag demo">▶ demo</span>}
-                      {m.trigger === "user-only" && <span class="idx-tag user-only">user</span>}
                       <code class="idx-cmd">{m.claudeInvoke}</code>
                     </span>
                   </a>
@@ -303,10 +302,6 @@ for (const m of MOVES) {
   .idx-tag.demo {
     background: var(--sl-color-accent-low);
     color: var(--sl-color-accent-high);
-  }
-  .idx-tag.user-only {
-    background: var(--moo-band);
-    color: var(--sl-color-gray-2);
   }
   .idx-cmd {
     font: 400 0.76rem / 1 var(--__sl-font-mono);

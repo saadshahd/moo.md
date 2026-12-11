@@ -120,7 +120,6 @@ describe("after a turn that states a work order", () => {
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: surfaces }));
     on("session.cwd", () => ({ value: "/p" }));
-    // A session that loads no auto-memory index: hunch's dream finds no notes to check.
     on("session.usage", () => ({
       value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] },
     }));

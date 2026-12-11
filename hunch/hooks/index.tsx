@@ -1,5 +1,4 @@
 import type { Register } from "claude-code";
-import { dreamButton, dreamCheck } from "./dream.tsx";
 import {
   namedClear,
   namedCompact,
@@ -47,11 +46,10 @@ async function runPart<T>(
   }
 }
 
-export const register: Register = (on, options) => {
+export const register: Register = (on) => {
   on("session.start", async ($, e, next) => {
     const r = await next(e);
     await runPart($, "tend", tendSessionStart($));
-    runPart($, "dream", dreamCheck($, options));
     return r;
   });
   on("turn.complete", async ($, e, next) => {
@@ -59,8 +57,6 @@ export const register: Register = (on, options) => {
     await runPart($, "tend", tendTurnEnd($, e));
     await runPart($, "unsaid", unsaidTurnEnd($, e));
     await runPart($, "named skills", namedTurnEnd($, e));
-    // The check reads files alone, and runs past the turn's end rather than holding it.
-    if (!e.agentId) runPart($, "dream", dreamCheck($, options));
     return r;
   });
   on("prompt.submit", async ($, e, next) => {
@@ -77,16 +73,7 @@ export const register: Register = (on, options) => {
     return tendSessionEnd($, e, next);
   });
   on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
-    const band = await tendBand($, e, next);
-    const dream = await dreamButton($, e, options);
-    if (!dream) return band;
-    const { Box } = $.ui.resolve(e);
-    return (
-      <Box flexDirection="column">
-        {band}
-        {dream}
-      </Box>
-    );
+    return tendBand($, e, next);
   });
 
   on("command.run", { command: "long" }, ($) => tendLong($));
