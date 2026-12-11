@@ -35,7 +35,7 @@ Three domain-agnostic plugins, plus optional code taste (`sound`) and craft move
 | Plugin | Does |
 | --- | --- |
 | **hope** | Decide & compose (`compose`, `intent`, `shape`, `consult`, `freeze`, `router`, …) |
-| **hold** | Own it at your pace (`learn`, `grasp`, `toy`, `land`) + `hold:Plain` short replies |
+| **hold** | Own it at your pace (`learn`, `grasp`, `toy`, `land`, `say`) + `hold:Plain` short replies |
 | **hunch** | Experimental moves & guards (`pin`, `statechart`, `tend`, …). Graduates or dies. |
 | **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
 | **craft** | *(optional, film, 3D, music, motion)* Composable craft moves, no packed style (`make`, `name-moves`, `split-reference`, `find-causes`, `ban-fakes`, `lock-anchor`, `one-clock`, `cause-each-cut`, `beat-budget`, `own-band`, `build-from-causes`, `detail-where-seen`, `code-owns-exact`, `preview-ladder`, `inspect-off-default`, `measure-delivered`, `critique-rounds`) |
