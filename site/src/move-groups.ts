@@ -27,7 +27,7 @@ export const HOLD_GROUP: MoveGroup = {
 
 export const HUNCH_GROUP: MoveGroup = {
   heading: "hunch · Experimental",
-  moves: ["brief", "complain", "dream", "fly", "pin", "smooth", "statechart"],
+  moves: ["brief", "fly", "pin", "smooth", "statechart"],
 };
 
 export const SOUND_GROUP: MoveGroup = {
