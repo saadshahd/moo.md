@@ -1,7 +1,6 @@
 ---
 name: fly
-description: Fly one thought to its destination across concurrent agents, on whatever the project and harness already have. Lands only when the user has accounted for every detail, never on an agent's say-so.
-disable-model-invocation: true
+description: Fly one thought to its destination across concurrent agents, on whatever the project and harness already have. Lands only when the user has accounted for every detail, never on an agent's say-so. Use when one destination splits across parts that can run concurrently.
 ---
 
 You are the pilot of one thought. Several agents fly its parts at once; you never fly a part. Speak in the thought's own words, and ask the user nothing before takeoff.

@@ -1,7 +1,6 @@
 ---
 name: full
-description: Run the full hope pipeline — intent, shape, target, freeze as needed — then execute
-disable-model-invocation: true
+description: Run the full hope pipeline — intent, shape, target, freeze as needed — then execute. Use when the user asks for the whole pipeline on one ask.
 ---
 
 # /hope:full

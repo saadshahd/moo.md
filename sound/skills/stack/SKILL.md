@@ -1,7 +1,6 @@
 ---
 name: stack
-description: Find a tool for each step this project still does by hand, and write the picks into CLAUDE.md under `## Tools` for you to review in the diff.
-disable-model-invocation: true
+description: Find a tool for each step this project still does by hand, and write the picks into CLAUDE.md under `## Tools` for you to review in the diff. Use when the project still does steps by hand that a tool could do.
 ---
 
 Edit nothing except the project-root `CLAUDE.md`. Install nothing.

@@ -142,11 +142,7 @@ const pairItems = move.pairs.map((p) => {
       <div class="ref-spec-row">
         <dt>Triggers</dt>
         <dd>
-          {move.trigger === "user-only" ? (
-            <span><strong>User only</strong> <span class="ref-spec-note">(no auto-fire)</span></span>
-          ) : (
-            <span><strong>User or model</strong></span>
-          )}
+          <span><strong>User or model</strong></span>
           {routedByLinks.length > 0 && (
             <span class="ref-routed-list">
               {"Routed by "}

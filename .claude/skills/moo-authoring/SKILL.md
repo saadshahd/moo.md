@@ -41,7 +41,6 @@ A rule that blocks — `never`, `don't stop until` — also names what ends the 
 | ---------------------------------------------------- | -------------------------------------------------- |
 | Data selected per use (catalog, profile, corpus)     | Runtime file                                       |
 | A trigger + procedure that stands alone              | Skill                                              |
-| A trigger only the human perceives                   | Skill with `disable-model-invocation: true`        |
 | Behavior that must run every time, deterministically | Function hook aka claude code mods                 |
 | An unproven idea                                     | hunch skill + `HYPOTHESIS.md`; graduates or dies   |
 | Doctrine for this repo's own surfaces                | Repo-local skill in `.claude/skills/`; never ships |
