@@ -24,14 +24,6 @@ export type Mark =
   | { kind: "edit"; note: string }
   | { kind: "reject" };
 
-/** A finding kept from the person because it repeats one they rejected in that file: by its rule,
- * or by the model's pick among that file's rejects. */
-export type Hidden = {
-  finding: Finding;
-  repeats: Finding;
-  by: "rule" | "pick";
-};
-
 /** A finding for Claude to fix, with the person's words when they edited it. */
 export type Chosen = { finding: Finding; note?: string };
 
@@ -57,8 +49,9 @@ export type Slop = {
   offset: number;
   /** Files whose judge did not run; the next run judges them with its own. */
   unjudged: string[];
-  /** This session's findings that repeat a reject, once per key. */
-  hidden: Hidden[];
+  /** This session's findings that repeat a reject, once per key: kept from the person, and never
+   * checked again this session. */
+  hidden: Finding[];
 };
 
 declare module "claude-code" {

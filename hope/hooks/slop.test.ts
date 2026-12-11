@@ -562,15 +562,13 @@ const REJECTED: Finding = {
 const REJECTS_HERE = "slop:rejects:/r/.git";
 
 describe("rejects from earlier sessions", () => {
-  test("a finding with a stored reject's file and rule stays hidden, and counts as hidden", async () => {
+  test("a finding with a stored reject's file and rule stays hidden", async () => {
     const h = harness(FOUND, { [REJECTS_HERE]: [REJECTED] });
     h.editTurn("/r/a.ts");
     await afterTurn(h.$);
     const s = await h.slop();
     expect(s?.findings).toEqual([]);
-    expect(s?.hidden.map((x) => [x.finding.file, x.repeats, x.by])).toEqual([
-      ["/r/a.ts", REJECTED, "rule"],
-    ]);
+    expect(s?.hidden.map((f) => f.file)).toEqual(["/r/a.ts"]);
     expect(h.picks).toEqual([]);
   });
 
@@ -584,9 +582,7 @@ describe("rejects from earlier sessions", () => {
     await afterTurn(h.$);
     const s = await h.slop();
     expect(s?.findings).toEqual([]);
-    expect(s?.hidden.map((x) => [x.repeats, x.by])).toEqual([
-      [REJECTED, "pick"],
-    ]);
+    expect(s?.hidden.map((f) => f.rule)).toEqual(["other wording"]);
     expect(h.picks.length).toBe(1);
   });
   test("it shows when the model picks none", async () => {
@@ -971,12 +967,11 @@ test("the review: a reject the store refuses shows once and keeps the review goi
   );
 });
 
-test("the row: hidden repeats wait behind a count, and its pane lists each with the reject it repeats", async ($, on) => {
-  const repeats = F({ rule: "no var", claim: "var again." });
+test("the row: hidden repeats draw nothing above the prompt", async ($, on) => {
   slopState(on, {
     ...waiting([]),
     reviewing: false,
-    hidden: [{ finding: F({ claim: "uses var." }), repeats, by: "pick" }],
+    hidden: [F({ claim: "uses var." })],
   } as Slop);
   const row = await $.ui.mount({
     plugin: "hope",
@@ -984,23 +979,7 @@ test("the row: hidden repeats wait behind a count, and its pane lists each with 
     component: "AbovePrompt",
     props: { hasSurvey: false } as any,
   });
-  expect(await row.find({ type: "Button", key: "slop-open" })).toBeUndefined();
-  expect(
-    (await row.find({ type: "Button", key: "slop-hidden" }))?.props.label,
-  ).toBe("1 hidden");
-  const pane = await $.ui.mount({
-    plugin: "hope",
-    surface: "terminal",
-    component: "Pane",
-    props: {} as any,
-    requestId: "slop-hidden",
-  });
-  expect(
-    await pane.find({
-      type: "Text",
-      text: "the model matched it to your reject: no var — var again.",
-    }),
-  ).toBeDefined();
+  expect(await row.find({ type: "Button" })).toBeUndefined();
 });
 
 test("/forget-slop-rejects forgets the repo's rejects and this session's, keeping what still waits", async ($, on) => {
@@ -1009,7 +988,7 @@ test("/forget-slop-rejects forgets the repo's rejects and this session's, keepin
     ...waiting([F(), waits]),
     cursor: 1,
     marks: [{ kind: "reject" }],
-    hidden: [{ finding: F(), repeats: F(), by: "rule" }],
+    hidden: [F()],
     seen: [findingKey(F())!, findingKey(waits)!, "error|x"],
   } as Slop);
   fileSystem(on, {});

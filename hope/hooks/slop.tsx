@@ -1,6 +1,6 @@
 import type { Register } from "claude-code";
 import { update } from "claude-code";
-import type { Chosen, Finding, Hidden, Mark, Slop } from "../slop.d.ts";
+import type { Chosen, Finding, Mark, Slop } from "../slop.d.ts";
 import {
   EMPTY,
   addFindings,
@@ -12,7 +12,7 @@ import {
 import type { Verdict } from "./core/slop.ts";
 
 /** After a main-thread turn that edited repo-bound files, judge.sh judges them off the turn.
- * A finding that repeats one the person rejected in that file, in any session, stays hidden.
+ * A finding that repeats one the person rejected in that file, in any session, never shows.
  * A `slop N` button waits above the prompt. It opens a pane showing one finding at a time as the
  * diff that fixes it, and the row turns into the accept, edit or reject choice for that finding: the
  * row already holds the keys, which a pane opened from it would not get. /fix-slops accepts every
@@ -20,7 +20,6 @@ import type { Verdict } from "./core/slop.ts";
 
 const SLOP = { plugin: "hope", key: "slop" } as const;
 const PANE = "slop";
-const HIDDEN_PANE = "slop-hidden";
 
 const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
@@ -81,7 +80,7 @@ export function inRepo(f: Finding, repo: Repo): Finding {
 
 export type Sorted =
   | { kind: "show"; finding: Finding }
-  | { kind: "hide"; hidden: Hidden }
+  | { kind: "hide"; finding: Finding }
   | { kind: "ask"; finding: Finding; rejects: Finding[] };
 
 /** Each finding a run found against the repo's rejects. One this session showed already goes on to
@@ -93,21 +92,18 @@ export function sortRepeats(
   s: Slop,
   repo: Repo,
 ): Sorted[] {
-  const rejected = new Map(rejects.map((r) => [findingKey(r), r]));
-  const earlier = new Map(s.hidden.map((h) => [findingKey(h.finding), h]));
+  const rejected = new Set(rejects.map(findingKey));
+  const earlier = new Set(s.hidden.map(findingKey));
   const shown = new Set(s.seen);
   return found.map((f): Sorted => {
     const k = findingKey(f);
     const stored = inRepo(f, repo);
-    const repeats = rejected.get(findingKey(stored));
-    const before = earlier.get(k);
     const inFile = rejects
       .filter((r) => r.file === stored.file)
       .slice(-PICK_REJECTS);
     if (k === undefined || shown.has(k)) return { kind: "show", finding: f };
-    if (repeats)
-      return { kind: "hide", hidden: { finding: f, repeats, by: "rule" } };
-    if (before) return { kind: "hide", hidden: { ...before, finding: f } };
+    if (rejected.has(findingKey(stored)) || earlier.has(k))
+      return { kind: "hide", finding: f };
     return inFile.length
       ? { kind: "ask", finding: f, rejects: inFile }
       : { kind: "show", finding: f };
@@ -358,7 +354,7 @@ async function pick(
 async function withoutRepeats(
   $: any,
   found: Finding[],
-): Promise<{ shown: Finding[]; hidden: Hidden[]; failed?: string }> {
+): Promise<{ shown: Finding[]; hidden: Finding[]; failed?: string }> {
   const repo = await repoOf($);
   const [rejects, s] = await Promise.all([readRejects($, repo), readSlop($)]);
   const sorted = sortRepeats(found, rejects, s, repo);
@@ -366,13 +362,10 @@ async function withoutRepeats(
     sorted.map(async (x): Promise<Sorted & { failed?: string }> => {
       if (x.kind !== "ask") return x;
       try {
-        const repeats = await pick($, x.finding, x.rejects);
-        return repeats
-          ? {
-              kind: "hide",
-              hidden: { finding: x.finding, repeats, by: "pick" },
-            }
-          : { kind: "show", finding: x.finding };
+        return {
+          kind: (await pick($, x.finding, x.rejects)) ? "hide" : "show",
+          finding: x.finding,
+        };
       } catch (err: any) {
         return {
           kind: "show",
@@ -384,7 +377,7 @@ async function withoutRepeats(
   );
   return {
     shown: checked.flatMap((x) => (x.kind === "show" ? [x.finding] : [])),
-    hidden: checked.flatMap((x) => (x.kind === "hide" ? [x.hidden] : [])),
+    hidden: checked.flatMap((x) => (x.kind === "hide" ? [x.finding] : [])),
     failed: checked.find((x) => x.failed)?.failed,
   };
 }
@@ -423,9 +416,7 @@ async function judge($: any, files: string[]): Promise<void> {
       {
         ...s,
         unjudged: s.unjudged.filter((f) => !files.includes(f)),
-        hidden: newestByKey([...s.hidden, ...hidden], (h) =>
-          findingKey(h.finding),
-        ),
+        hidden: newestByKey([...s.hidden, ...hidden], findingKey),
       },
       shown,
     ),
@@ -456,15 +447,6 @@ async function openReview($: any): Promise<void> {
   }
 }
 
-async function openHidden($: any): Promise<void> {
-  const r = await $.ui.open({
-    id: HIDDEN_PANE,
-    title: "slop: hidden repeats",
-    closeOnEscape: true,
-  });
-  if (!r.isPlaced) $.ui.toast(`hope slop: ${r.reason}`);
-}
-
 /** A rejected finding is stored for its repo after the review moves on, so a failed store write
  * leaves the review whole; this session keeps it quiet either way. */
 async function choose($: any, mark: Mark): Promise<void> {
@@ -485,7 +467,6 @@ async function forgetRejects($: any): Promise<string> {
   const repo = await repoOf($);
   const rejects = await readRejects($, repo);
   await $.store.delete(REJECTS + repo.id);
-  await $.ui.close({ id: HIDDEN_PANE });
   await change($, (s) => {
     const waiting = new Set(s.findings.slice(s.cursor).map(findingKey));
     return {
@@ -554,30 +535,6 @@ async function fixAll($: any): Promise<string> {
   );
   await endReview($);
   return fixReport(taken);
-}
-
-const HIDDEN_BY: Record<Hidden["by"], string> = {
-  rule: "same file and rule as your reject",
-  pick: "the model matched it to your reject",
-};
-
-async function hiddenList($: any, e: any) {
-  const { hidden } = await readSlop($);
-  const { Box, Text } = $.ui.resolve(e);
-  return (
-    <Box flexDirection="column" paddingX={1} gap={1}>
-      {hidden.map(({ finding: f, repeats, by }) => (
-        <Box key={findingKey(f)} flexDirection="column">
-          <Text bold wrap="wrap">{`${f.file}:${f.line}`}</Text>
-          <Text wrap="wrap">{said(f)}</Text>
-          <Text
-            dimColor
-            wrap="wrap"
-          >{`${HIDDEN_BY[by]}: ${said(repeats)}`}</Text>
-        </Box>
-      ))}
-    </Box>
-  );
 }
 
 // A failure shows as a toast; the session goes on (hooks fail open).
@@ -655,7 +612,7 @@ export const register: Register = (on) => {
     const below = await next(e);
     if (e.props.hasSurvey) return below;
     const s = await readSlop($);
-    if (s.findings.length === 0 && s.hidden.length === 0) return below;
+    if (s.findings.length === 0) return below;
     const els = $.ui.resolve(e);
     const { Box, Text, Button } = els;
     // The mobile app draws no field, so there a finding offers no edit.
@@ -712,22 +669,11 @@ export const register: Register = (on) => {
             />
           </Box>
         ) : (
-          <Box gap={1}>
-            {s.findings.length ? (
-              <Button
-                key="slop-open"
-                label={`slop ${s.findings.length}`}
-                onPress={() => loud($, openReview($))}
-              />
-            ) : null}
-            {s.hidden.length ? (
-              <Button
-                key="slop-hidden"
-                label={`${s.hidden.length} hidden`}
-                onPress={() => loud($, openHidden($))}
-              />
-            ) : null}
-          </Box>
+          <Button
+            key="slop-open"
+            label={`slop ${s.findings.length}`}
+            onPress={() => loud($, openReview($))}
+          />
         )}
         {below}
       </Box>
@@ -743,10 +689,8 @@ export const register: Register = (on) => {
   });
 
   // The review's pane holds the finding under the cursor, whole: where it is, what is wrong, and the
-  // diff that fixes it, or that the file moved under that diff since the judge read it. The hidden
-  // pane lists each hidden repeat with the reject it repeats.
+  // diff that fixes it, or that the file moved under that diff since the judge read it.
   on("ui.render", { component: "Pane" }, async ($, e, next) => {
-    if (e.requestId === HIDDEN_PANE) return hiddenList($, e);
     if (e.requestId !== PANE) return next(e);
     const s = await readSlop($);
     const f = s.findings[s.cursor];
