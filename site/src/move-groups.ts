@@ -14,7 +14,7 @@ export const MOVE_GROUPS: MoveGroup[] = [
   { heading: "The bar", moves: ["deepen", "widen", "draft"] },
   { heading: "Rewrite", moves: ["reframe", "anchor", "reduce"] },
   { heading: "Angles", moves: ["inversion", "shift", "interrogate", "dissolve", "dig"] },
-  { heading: "Hand off", moves: ["router", "target", "readback"] },
+  { heading: "Hand off", moves: ["router", "target", "readback", "brief"] },
   { heading: "Evidence", moves: ["freeze", "judge"] },
 ];
 
@@ -27,7 +27,7 @@ export const HOLD_GROUP: MoveGroup = {
 
 export const HUNCH_GROUP: MoveGroup = {
   heading: "hunch · Experimental",
-  moves: ["brief", "fly", "pin", "smooth", "statechart"],
+  moves: ["fly", "pin", "smooth", "statechart"],
 };
 
 export const SOUND_GROUP: MoveGroup = {

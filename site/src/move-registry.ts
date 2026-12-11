@@ -525,6 +525,25 @@ export const MOVES: MoveMeta[] = [
       { id: "moves/reduce", why: "shrink verified text without losing coverage" },
     ],
   },
+  {
+    id: "moves/brief",
+    slug: "brief",
+    plugin: "hope",
+    group: "Hand off",
+    signature: "finished work -> ten-second decision brief",
+    claudeInvoke: "/hope:brief",
+    fileCopyInvoke: "brief",
+    trigger: "user-or-model",
+    routedBy: [],
+    scope: "domain-agnostic",
+    summary: "Summarize finished work directly from its artifacts so a decider sees change, size, confidence, and risk fast.",
+    whenShort: "PR summary, review brief, decision summary, blast radius, merge decision",
+    hasDemo: false,
+    pairs: [
+      { id: "hold/grasp", why: "the reader must understand deeply, not just decide" },
+      { id: "moves/judge", why: "the reader wants a committed verdict on soundness" },
+    ],
+  },
 
   // ── hope · Evidence ───────────────────────────────────────────────────────
   {
@@ -556,7 +575,7 @@ export const MOVES: MoveMeta[] = [
     claudeInvoke: "/hope:judge",
     fileCopyInvoke: "judge",
     trigger: "user-or-model",
-    routedBy: ["shape", "consult", "draft", "reframe", "interrogate", "target", "freeze", "hunch/brief"],
+    routedBy: ["shape", "consult", "draft", "reframe", "interrogate", "target", "freeze", "brief"],
     scope: "domain-agnostic",
     summary: "Inspect the real artifact in place and commit to one verdict backed by one or two deciding facts.",
     whenShort: "evaluate claim, verdict, audit, fact-check, no it-depends, run real code",
@@ -599,7 +618,7 @@ export const MOVES: MoveMeta[] = [
     claudeInvoke: "/hold:grasp",
     fileCopyInvoke: "grasp",
     trigger: "user-or-model",
-    routedBy: ["hold/learn", "hold/toy", "hold/land", "hunch/brief"],
+    routedBy: ["hold/learn", "hold/toy", "hold/land", "moves/brief"],
     scope: "domain-agnostic",
     summary: "Build a self-contained HTML walkthrough in conceptual order with an interactive quiz.",
     whenShort: "study PR, learn paper, quiz myself, deep comprehension, literate guide",
@@ -652,25 +671,6 @@ export const MOVES: MoveMeta[] = [
 
   // ── hunch · Experimental ──────────────────────────────────────────────────
   {
-    id: "hunch/brief",
-    slug: "brief",
-    plugin: "hunch",
-    group: "Experimental",
-    signature: "finished work -> ten-second decision brief",
-    claudeInvoke: "/hunch:brief",
-    fileCopyInvoke: "brief",
-    trigger: "user-or-model",
-    routedBy: [],
-    scope: "domain-agnostic",
-    summary: "Summarize finished work directly from its artifacts so a decider sees change, size, confidence, and risk fast.",
-    whenShort: "PR summary, review brief, decision summary, blast radius, merge decision",
-    hasDemo: false,
-    pairs: [
-      { id: "hold/grasp", why: "the reader must understand deeply, not just decide" },
-      { id: "moves/judge", why: "the reader wants a committed verdict on soundness" },
-    ],
-  },
-  {
     id: "hunch/fly",
     slug: "fly",
     plugin: "hunch",
@@ -686,7 +686,7 @@ export const MOVES: MoveMeta[] = [
     hasDemo: false,
     pairs: [
       { id: "moves/router", why: "dispatch and verify pieces turn by turn in chat" },
-      { id: "hunch/brief", why: "brief the merged result for a decider" },
+      { id: "moves/brief", why: "brief the merged result for a decider" },
     ],
   },
   {
