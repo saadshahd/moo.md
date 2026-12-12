@@ -1654,22 +1654,6 @@ export const MOVES: MoveMeta[] = [
     pairs: [],
   },
   {
-    id: "design/iterate",
-    slug: "iterate",
-    plugin: "design",
-    group: "Entry",
-    signature:
-      "design that exists -> another round of directions, winner picked",
-    claudeInvoke: "/iterate",
-    fileCopyInvoke: "iterate",
-    routedBy: [],
-    summary:
-      "Run another round of directions on an existing design and pick by pairs.",
-    whenShort: "a design that exists with directions open, typed /iterate",
-    hasDemo: false,
-    pairs: [],
-  },
-  {
     id: "design/improve",
     slug: "improve",
     plugin: "design",
