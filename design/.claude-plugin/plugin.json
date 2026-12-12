@@ -1,0 +1,16 @@
+{
+  "name": "design",
+  "version": "0.1.0",
+  "description": "Design moves for interfaces, motion, icons and design systems, each alone and composable. Each fires on its own trigger and ends on a check an agent can read back. No style, preset or palette ships inside.",
+  "keywords": [
+    "design",
+    "ui",
+    "motion",
+    "icons",
+    "moves"
+  ],
+  "author": {
+    "name": "Saad Shahd",
+    "url": "https://saadshahd.github.io"
+  }
+}

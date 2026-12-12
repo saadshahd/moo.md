@@ -1,0 +1,53 @@
+---
+title: /step-motion
+move: steps motion frame by frame and interrupts it
+description: "Replays an animation frame by frame, interrupts it midway, and names the first broken frame."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/step-motion">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Motion flashes, jumps, ghosts, clips or stalls, or can be re-triggered while it runs.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Pick one target.** One interaction, one element to follow.
+2. **Record by frame.** Capture it or log per-frame values at the display rate; replay slowly.
+3. **Interrupt.** Trigger the opposite or repeat action at an early and a late point; record each.
+4. **Find the first broken frame.** The earliest frame where continuity breaks, named by number and time.
+5. **Tie it to a cause.** Name the state flip, drawing layer, layout recalculation or timing setting behind it.
+6. **Fix and replay.** Repeat the takes, aligned at the trigger; check each interrupt point shows no jump.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>Any animated open or close on a surface of the site/ pages, such as a disclosure or menu.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would record the open and close, interrupt each early and late, name the first frame that jumps, and replay after the fix.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the move has not been run on this case.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

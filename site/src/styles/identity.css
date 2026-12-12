@@ -113,6 +113,9 @@
   --moo-craft: #ff8fa3;
   --moo-craft-low: #3a1820;
   --moo-craft-ink: #ffc2cd;
+  --moo-design: #5fd3c4;
+  --moo-design-low: #12302c;
+  --moo-design-ink: #a6ece2;
   --moo-mascot-body: #ececec;
   --moo-mascot-eye: #141414;
   --moo-mascot-rim: #ffffff;
@@ -162,6 +165,9 @@
   --moo-craft: #9c3d54;
   --moo-craft-low: #f6e3e7;
   --moo-craft-ink: #6e2438;
+  --moo-design: #1f7a6e;
+  --moo-design-low: #e0f2ef;
+  --moo-design-ink: #124a42;
   --moo-mascot-body: #221d18;
   --moo-mascot-eye: #fffdf9;
   --moo-mascot-rim: #ffffff;
@@ -207,3 +213,4 @@ script, style { display: none !important; }
 .p-sound { --plugin: var(--moo-sound); --plugin-low: var(--moo-sound-low); --plugin-ink: var(--moo-sound-ink); }
 .p-structure { --plugin: var(--moo-structure); --plugin-low: var(--moo-structure-low); --plugin-ink: var(--moo-structure-ink); }
 .p-craft { --plugin: var(--moo-craft); --plugin-low: var(--moo-craft-low); --plugin-ink: var(--moo-craft-ink); }
+.p-design { --plugin: var(--moo-design); --plugin-low: var(--moo-design-low); --plugin-ink: var(--moo-design-ink); }

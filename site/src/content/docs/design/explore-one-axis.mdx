@@ -1,0 +1,54 @@
+---
+title: /explore-one-axis
+move: varies one axis per round, picks by pairs
+description: "Explores design variants that differ on one named axis, made apart from each other, then picked by pairs."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/explore-one-axis">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A design has several workable directions and the person has not chosen one.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the axis.** Pick one unsettled dimension; lock the rest with real data and existing tokens.
+2. **Write a card per variant.** Each card holds only its value on the axis, far from the others.
+3. **Generate apart.** Each variant is made in its own subagent or fresh session that sees only its card and the locked inputs.
+4. **Test the spread.** A reader who sees outputs without cards describes each; regenerate any two that read alike.
+5. **Ask for a pair.** Show them side by side and ask for winner and worst, reason first.
+6. **Record and lock.** Write one ledger row in the notes or a file the person names; the winner locks the axis; the next round takes the next axis.
+7. **Check.** Inputs differ only on the axis; blind descriptions differ; the ledger row exists.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The hero canvas of the site, site/src/components/HeroCanvas.astro, with its layout still open.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would fix the copy and theme, vary only layout across separate contexts, and ask which layout wins and which is worst.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the move has not been run on this case.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

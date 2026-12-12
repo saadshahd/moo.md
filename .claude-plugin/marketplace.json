@@ -82,6 +82,19 @@
         "craft",
         "moves"
       ]
+    },
+    {
+      "name": "design",
+      "source": "./design",
+      "description": "Design moves for interfaces, motion, icons and design systems, each alone and composable. Each fires on its own trigger and ends on a check an agent can read back. No style, preset or palette ships inside.",
+      "category": "design",
+      "keywords": [
+        "design",
+        "ui",
+        "motion",
+        "icons",
+        "moves"
+      ]
     }
   ]
 }
