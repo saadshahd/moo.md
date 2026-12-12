@@ -42,7 +42,7 @@ A rule that blocks — `never`, `don't stop until` — also names what ends the 
 | Data selected per use (catalog, profile, corpus)     | Runtime file                                       |
 | A trigger + procedure that stands alone              | Skill                                              |
 | Behavior that must run every time, deterministically | Function hook aka claude code mods                 |
-| An unproven idea                                     | hunch skill + `HYPOTHESIS.md`; graduates or dies   |
+| An unproven idea                                     | hunch skill; graduates or dies                     |
 | Doctrine for this repo's own surfaces                | Repo-local skill in `.claude/skills/`; never ships |
 
 Before building any unit, count how often its target situation occurs in real session transcripts, and weigh each case by what the miss cost. A rare, cheap situation caps the value whatever the build's accuracy; a planted test prompt proves the mechanism, never the value.
