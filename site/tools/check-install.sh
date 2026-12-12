@@ -40,6 +40,12 @@ page_line() {
   sed -n 's/.*"\(curl [^"]* | sh\)".*/\1/p' "$SOURCE"
 }
 
+settings_written() {
+  jq -e --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" \
+    '.outputStyle == $style and (.extraKnownMarketplaces[$name] | .autoUpdate == true and .source != null)' \
+    "$1/.claude/settings.json" >/dev/null
+}
+
 in_room() {
   env -i HOME="$room" PATH="$PATH" "$@"
 }
@@ -98,11 +104,7 @@ verify_clean_room_state() {
     done
   done
 
-  jq -e --arg style "$OUTPUT_STYLE" '.outputStyle == $style' "$room/.claude/settings.json" >/dev/null ||
-    fail "outputStyle is not $OUTPUT_STYLE"
-
-  jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name] | .autoUpdate == true and .source != null' "$room/.claude/settings.json" >/dev/null ||
-    fail "auto-update is not on for $MARKETPLACE_NAME, or its settings entry has no source"
+  settings_written "$room" || fail "outputStyle is not $OUTPUT_STYLE, or auto-update is off for $MARKETPLACE_NAME"
 
   [ ! -e "$room/.claude/skills" ] || fail "skill files landed in Claude's folder: $room/.claude/skills"
 
@@ -185,10 +187,7 @@ EOF
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
       fail "fallback did not update $plugin@$MARKETPLACE_NAME"
   done
-  jq -e --arg style "$OUTPUT_STYLE" '.outputStyle == $style' "$mock_home/.claude/settings.json" >/dev/null ||
-    fail "fallback did not set outputStyle"
-  jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name] | .autoUpdate == true and .source != null' "$mock_home/.claude/settings.json" >/dev/null ||
-    fail "fallback did not set autoUpdate"
+  settings_written "$mock_home" || fail "fallback did not set outputStyle or autoUpdate"
 }
 
 check_nonblocking_claude_marketplace_failure() {
@@ -314,10 +313,7 @@ EOF
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
       fail "independent plugin $plugin was not updated after hope failed"
   done
-  jq -e --arg style "$OUTPUT_STYLE" '.outputStyle == $style' "$mock_home/.claude/settings.json" >/dev/null ||
-    fail "settings outputStyle was not written after single-plugin failure"
-  jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name] | .autoUpdate == true and .source != null' "$mock_home/.claude/settings.json" >/dev/null ||
-    fail "settings autoUpdate was not written after single-plugin failure"
+  settings_written "$mock_home" || fail "settings outputStyle or autoUpdate was not written after single-plugin failure"
   grep -Fq "Succeeded:" "$out" || fail "partial failure summary missing Succeeded section"
   grep -Fq "Skipped:" "$out" || fail "partial failure summary missing Skipped section"
   grep -Fq "Failed:" "$out" || fail "partial failure summary missing Failed section"
