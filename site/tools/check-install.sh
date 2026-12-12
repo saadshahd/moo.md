@@ -46,6 +46,12 @@ settings_written() {
     "$1/.claude/settings.json" >/dev/null
 }
 
+summary_has_sections() {
+  for section in Succeeded Skipped Failed; do
+    grep -Fq "$section:" "$1" || fail "install summary has no $section section"
+  done
+}
+
 in_room() {
   env -i HOME="$room" PATH="$PATH" "$@"
 }
@@ -247,9 +253,7 @@ EOF
     jq -e --arg name "sample-$plugin" '.exclude | index($name) != null' "$mock_home/.gemini/config/skills.json" >/dev/null ||
       fail "agy skills.json did not exclude sample-$plugin after Claude failure"
   done
-  grep -Fq "Succeeded:" "$out" || fail "summary missing Succeeded section"
-  grep -Fq "Skipped:" "$out" || fail "summary missing Skipped section"
-  grep -Fq "Failed:" "$out" || fail "summary missing Failed section"
+  summary_has_sections "$out"
 }
 
 check_nonblocking_single_plugin_failure() {
@@ -314,9 +318,7 @@ EOF
       fail "independent plugin $plugin was not updated after hope failed"
   done
   settings_written "$mock_home" || fail "settings outputStyle or autoUpdate was not written after single-plugin failure"
-  grep -Fq "Succeeded:" "$out" || fail "partial failure summary missing Succeeded section"
-  grep -Fq "Skipped:" "$out" || fail "partial failure summary missing Skipped section"
-  grep -Fq "Failed:" "$out" || fail "partial failure summary missing Failed section"
+  summary_has_sections "$out"
 }
 
 line=$(page_line)
