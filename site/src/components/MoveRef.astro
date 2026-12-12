@@ -57,10 +57,11 @@ if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
 
     <div class="ref-prose" data-ref-prose>
       <slot />
-      <h2 id="how-it-works">How it works</h2>
-      <MoveSketch input={sigIn} output={sigOut} steps={page.steps} />
       <h2 id="example">Example</h2>
       <MoveExample example={page.example} output={sigOut} />
+      <h2 id="how-it-works">How it works</h2>
+      <p class="ref-inside">The agent runs these steps for you. You only type <code>/{move.slug}</code>.</p>
+      <MoveSketch input={sigIn} output={sigOut} steps={page.steps} />
     </div>
 
     <MoveLinks move={move} output={sigOut} />
@@ -424,6 +425,11 @@ if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
     letter-spacing: -0.02em;
     color: var(--moo-ink);
     scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+  }
+  .ref-prose .ref-inside {
+    margin: -0.6rem 0 1rem;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
   }
   .ref-prose :global(h2:first-child) {
     margin-top: 0;

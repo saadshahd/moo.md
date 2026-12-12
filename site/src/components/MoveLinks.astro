@@ -74,8 +74,11 @@ const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m)
     padding-top: 1.5rem;
     border-top: 1px solid var(--moo-band);
     display: grid;
-    gap: 1.25rem;
+    grid-template-columns: repeat(4, max-content) minmax(0, 1fr);
+    column-gap: 0.4rem;
+    row-gap: 1.25rem;
   }
+  .links > *, .links-group > *, .links-row > * { grid-column: 1 / -1; }
   .links h2 {
     margin: 0;
     font: 600 1.15rem / 1.25 var(--moo-heading);
@@ -83,7 +86,8 @@ const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m)
     color: var(--moo-ink);
     scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
   }
-  .links-group { display: grid; gap: 0.15rem; }
+  .links-group, .links-row { display: grid; grid-template-columns: subgrid; }
+  .links-group { row-gap: 0.15rem; }
   .links-head {
     margin: 0 0 0.3rem;
     font: 600 0.68rem / 1.2 var(--__sl-font-mono);
@@ -92,8 +96,7 @@ const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m)
     color: var(--sl-color-gray-3);
   }
   .links-row {
-    display: grid;
-    gap: 0.2rem;
+    row-gap: 0.2rem;
     padding: 0.5rem 0.5rem;
     margin-inline: -0.5rem;
     border-radius: 0.4rem;
@@ -103,7 +106,8 @@ const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m)
   }
   .links-row:hover { background: var(--moo-band); }
   .links-row:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
-  .links-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .links-chain { display: contents; }
+  .links-chain > * { grid-column: auto; align-self: center; justify-self: start; }
   .tok {
     padding: 0.18rem 0.5rem;
     border-radius: 0.38rem;
@@ -115,5 +119,8 @@ const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m)
   .arrow { color: var(--sl-color-gray-4); font-size: 0.8rem; }
   .links-name { font: 600 0.92rem / 1.3 var(--__sl-font-mono); color: var(--sl-color-text-accent); }
   .links-row:hover .links-name { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 24rem) {
+    .links-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; grid-column: 1 / -1; }
+  }
   .links-why { font: 400 0.84rem / 1.4 var(--__sl-font); color: var(--sl-color-gray-2); }
 </style>
