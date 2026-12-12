@@ -5,16 +5,16 @@
 import { MOVES, signatureTypes } from "../move-registry";
 
 const MEANING: Record<string, string> = {
-  skill: "One named procedure that does one thing; you run it with a slash command.",
-  seed: "Your raw words, notes or idea, before anything is settled.",
-  "work order": "An ask plus its goal, done test and limits.",
-  facts: "Things settled as true, each with its source.",
-  rule: "A statement that decides many cases, such as how code in your repo should look.",
-  problem: "The question you are stuck on, a trade-off included.",
-  path: "The approach or plan you commit to build.",
+  skill: "One procedure, run as /name.",
+  seed: "Your rough words or idea.",
+  "work order": "The ask, goal, done test and limits.",
+  path: "The plan you commit to build.",
   work: "The built result.",
-  verdict: "One ruling on something, with its reason: pass or fail, keep or cut.",
-  screen: "The interface under work: a page, form, list or component.",
+  verdict: "A ruling with its reason.",
+  problem: "The question you're stuck on.",
+  rule: "Decides many cases at once.",
+  facts: "Things settled as true, with sources.",
+  screen: "A page, form, list or component.",
 };
 const ALWAYS = ["skill", "seed", "work order"];
 
@@ -54,15 +54,16 @@ if (stale.length) throw new Error(`WordsYoullSee.astro: no longer shared: ${stal
   }
   dl {
     margin: 0.7rem 0 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem 2rem;
+    columns: 2;
+    column-gap: 2.5rem;
   }
   dl > div {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: 0.75rem;
     align-items: baseline;
+    padding: 0.3rem 0;
+    break-inside: avoid;
   }
   dt {
     font: 600 0.8125rem / 1.35 var(--__sl-font-mono);
@@ -74,6 +75,6 @@ if (stale.length) throw new Error(`WordsYoullSee.astro: no longer shared: ${stal
     color: var(--sl-color-gray-2);
   }
   @media (max-width: 50rem) {
-    dl { grid-template-columns: minmax(0, 1fr); }
+    dl { columns: 1; }
   }
 </style>
