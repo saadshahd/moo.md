@@ -1,0 +1,55 @@
+---
+title: /read-host-system
+move: reads the host set, binds new work
+description: "Reads the existing system and its history, then binds new work to it by role."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/read-host-system">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You add to a set that already exists, such as an icon to a family, a component to a library or a value to a stylesheet or token file.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the host.** Say which set, library or token file the new piece joins.
+2. **Sample it.** Read enough members to see what they share; more when they vary more.
+3. **Record the values.** Write down dimensions, spacing, radii, naming and values before making anything.
+4. **Check the history.** A close split between two habits may show the set is changing course.
+5. **Bind by role.** Use the host's own name for each role, not a value that merely resembles another.
+6. **List the drift.** Write each place the host departs from its own rule or majority, before changing anything.
+7. **Log gaps.** A role the host lacks becomes a gap with a reason, not a local substitute.
+8. **Check.** The sample, values and history finding exist before the first new piece; each new value names its host role.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The colour values that a new component of the moo.md site would add to site/src/styles/identity.css.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would sample the colour values already in that file, check its history for a migration, bind each new value to the role of an existing variable, and list drift before touching it.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: this move has not been run on that file.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

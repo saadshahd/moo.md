@@ -1,0 +1,52 @@
+---
+title: /fix-design
+move: finds faults with evidence, then fixes them
+description: "Finds what is wrong with a design from measured evidence, then repairs it in order."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/fix-design">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You type <code>/fix-design</code> followed by a design and what feels wrong with it.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name what it is judged against.** Use the person's complaint or the rules of the host system.
+2. **Find.** Write each finding with its location, measure and reason; measure on the render, the frames, or the states.
+3. **Fix in order.** Repair the kinds of fault in an order that does not undo itself, one whole-screen pass at a time.
+4. **Measure again.** Take each finding's measure the way it was first taken.
+5. **Check.** Each step ends when its moves' Check holds. The result ends with what was left out and what was not checked.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>A pricing page that reads cramped, with contrast and spacing both suspected.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Writes each finding with a measure from the render, then repairs the kind that changes how the others read first.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the move has not been run on this case.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

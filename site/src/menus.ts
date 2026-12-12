@@ -24,6 +24,7 @@ const PART_BADGE: Record<string, string> = {
   sound: "optional",
   structure: "optional",
   craft: "optional",
+  design: "optional",
 };
 
 export const siteMenus = async () => {

@@ -1,5 +1,5 @@
 export type PluginId =
-  "hope" | "hold" | "hunch" | "sound" | "structure" | "craft";
+  "hope" | "hold" | "hunch" | "sound" | "structure" | "craft" | "design";
 
 export type RelatedMove = {
   /** Doc entry id, e.g. "moves/clarify", "start/intent", "hold/grasp". */
@@ -74,6 +74,12 @@ export const PLUGIN_INFO: Record<
     tagline: "Optional craft moves for film, 3D, music and motion.",
     badge: "optional · film, 3D, music, motion",
     partHref: "parts/craft",
+  },
+  design: {
+    name: "design",
+    tagline: "Optional design moves for interfaces, motion and systems.",
+    badge: "optional · interface design",
+    partHref: "parts/design",
   },
 };
 
@@ -1425,6 +1431,243 @@ export const MOVES: MoveMeta[] = [
         why: "the fault has no planned number to measure",
       },
     ],
+  },
+  // ── design · Interfaces, motion, systems (optional) ───────────────────────
+  {
+    id: "design/gate-motion",
+    slug: "gate-motion",
+    plugin: "design",
+    group: "Motion",
+    signature:
+      "interactions to animate -> per interaction: none, or one purpose sentence",
+    claudeInvoke: "/design:gate-motion",
+    fileCopyInvoke: "gate-motion",
+    routedBy: ["design/step-motion"],
+    summary:
+      "Decide whether an element animates at all, from how often it fires and what the motion is for.",
+    whenShort: "a transition, keyframe or animation about to be added",
+    hasDemo: false,
+    pairs: [
+      {
+        id: "design/step-motion",
+        why: "an animation exists and misbehaves",
+      },
+    ],
+  },
+  {
+    id: "design/step-motion",
+    slug: "step-motion",
+    plugin: "design",
+    group: "Motion",
+    signature:
+      "animation that misbehaves -> first broken frame named, cause, fix, replay",
+    claudeInvoke: "/design:step-motion",
+    fileCopyInvoke: "step-motion",
+    routedBy: ["design/gate-motion"],
+    summary:
+      "Replay an animation frame by frame, interrupt it midway, and name the first broken frame.",
+    whenShort:
+      "motion that flashes, jumps, ghosts, clips, stalls or can be re-triggered mid-run",
+    hasDemo: false,
+    pairs: [
+      {
+        id: "design/gate-motion",
+        why: "the question is whether the motion should exist",
+      },
+    ],
+  },
+  {
+    id: "design/decide-states",
+    slug: "decide-states",
+    plugin: "design",
+    group: "Judge",
+    signature:
+      "screen -> state list with verdicts, each state rendered on worst-case data",
+    claudeInvoke: "/design:decide-states",
+    fileCopyInvoke: "decide-states",
+    routedBy: [],
+    summary:
+      "Decide every state a screen can be in before styling it, and see each one with worst-case data.",
+    whenShort:
+      "screen, form, list or data view; empty, loading, error, long text",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/judge-at-size",
+    slug: "judge-at-size",
+    plugin: "design",
+    group: "Judge",
+    signature: "output -> measured values at use size, verdict per value",
+    claudeInvoke: "/design:judge-at-size",
+    fileCopyInvoke: "judge-at-size",
+    routedBy: [],
+    summary:
+      "Judge an output on the render people see, at the size they see it, never on its source.",
+    whenShort: "icon, contrast, color, spacing, hierarchy, scaled assets",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/test-sameness",
+    slug: "test-sameness",
+    plugin: "design",
+    group: "Judge",
+    signature:
+      "rendered screen -> parts marked product-specific or generic, replacements from facts",
+    claudeInvoke: "/design:test-sameness",
+    fileCopyInvoke: "test-sameness",
+    routedBy: [],
+    summary:
+      "Test whether an interface could belong to any product, by swapping its identity and by reducing it to its outline.",
+    whenShort:
+      "generic page, could be any product, template look, replaced default look",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/cut-until-break",
+    slug: "cut-until-break",
+    plugin: "design",
+    group: "Judge",
+    signature:
+      "screen or motion, tasks -> items cut or kept, each kept item tied to a task",
+    claudeInvoke: "/design:cut-until-break",
+    fileCopyInvoke: "cut-until-break",
+    routedBy: [],
+    summary:
+      "Remove each element or moving part in turn and keep it only if a task breaks without it.",
+    whenShort:
+      "crowded screen, too many elements, busy animation, before adding",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/cite-evidence",
+    slug: "cite-evidence",
+    plugin: "design",
+    group: "Judge",
+    signature:
+      "interface under review -> findings with location, measured value, reason, grade",
+    claudeInvoke: "/design:cite-evidence",
+    fileCopyInvoke: "cite-evidence",
+    routedBy: ["design/fix-in-order"],
+    summary:
+      "Write each design review finding with where it is, the measured value and the reason, and drop any that rest on taste alone.",
+    whenShort: "design review, audit, report faults, findings list",
+    hasDemo: false,
+    pairs: [
+      {
+        id: "design/fix-in-order",
+        why: "the findings are written and the screen must be repaired",
+      },
+    ],
+  },
+  {
+    id: "design/fix-in-order",
+    slug: "fix-in-order",
+    plugin: "design",
+    group: "Repair",
+    signature:
+      "screen with several fault kinds -> ordered passes, each re-measured",
+    claudeInvoke: "/design:fix-in-order",
+    fileCopyInvoke: "fix-in-order",
+    routedBy: ["design/cite-evidence"],
+    summary:
+      "Repair a screen in passes ordered so that each pass does not undo the next.",
+    whenShort:
+      "many faults, repair a screen, restyle, spacing and color both wrong",
+    hasDemo: false,
+    pairs: [
+      {
+        id: "design/cite-evidence",
+        why: "the faults are not yet written down with evidence",
+      },
+    ],
+  },
+  {
+    id: "design/explore-one-axis",
+    slug: "explore-one-axis",
+    plugin: "design",
+    group: "Explore",
+    signature:
+      "design question -> variants on one axis, winner and worst picked",
+    claudeInvoke: "/design:explore-one-axis",
+    fileCopyInvoke: "explore-one-axis",
+    routedBy: [],
+    summary:
+      "Vary one named axis per round, make each variant apart, and pick winner and worst by pairs.",
+    whenShort: "several directions, mockups, layout options, pick one",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/read-host-system",
+    slug: "read-host-system",
+    plugin: "design",
+    group: "System",
+    signature:
+      "a set to add to -> sampled values, drift list, role-bound additions",
+    claudeInvoke: "/design:read-host-system",
+    fileCopyInvoke: "read-host-system",
+    routedBy: ["design/ratchet-count"],
+    summary:
+      "Read the existing system and its history, then bind new work to it by role.",
+    whenShort:
+      "an icon to a family, a component to a library, a value to a token file",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/ratchet-count",
+    slug: "ratchet-count",
+    plugin: "design",
+    group: "System",
+    signature: "a widespread fault -> per-area baseline and a failing check",
+    claudeInvoke: "/design:ratchet-count",
+    fileCopyInvoke: "ratchet-count",
+    routedBy: [],
+    summary:
+      "Count one kind of fault, freeze the count as a baseline, and fail any change that raises it.",
+    whenShort:
+      "adopting or migrating a design system, hard-coded values too many to fix at once",
+    hasDemo: false,
+    pairs: [
+      {
+        id: "design/read-host-system",
+        why: "no written rule says what counts as a fault",
+      },
+    ],
+  },
+  {
+    id: "design/design",
+    slug: "design",
+    plugin: "design",
+    group: "Entry",
+    signature: "brief -> the surface, each design move run at its stage",
+    claudeInvoke: "/design",
+    fileCopyInvoke: "design",
+    routedBy: [],
+    summary: "Plan and run the design moves a new interface surface needs.",
+    whenShort: "a new screen or component, typed /design with a brief",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/fix-design",
+    slug: "fix-design",
+    plugin: "design",
+    group: "Entry",
+    signature:
+      "design with faults -> findings with measures, then ordered fixes",
+    claudeInvoke: "/fix-design",
+    fileCopyInvoke: "fix-design",
+    routedBy: [],
+    summary:
+      "Find what is wrong with a design from evidence, then fix it in order.",
+    whenShort: "a design that feels wrong, typed /fix-design",
+    hasDemo: false,
+    pairs: [],
   },
 ];
 

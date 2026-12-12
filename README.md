@@ -30,7 +30,7 @@ Start with a raw `<seed>`. Divide thinking into small moves, plug only what fits
 
 ## The marketplace
 
-Three domain-agnostic plugins, plus optional code taste (`sound`) and craft moves for film, 3D and music (`craft`).
+Three domain-agnostic plugins, plus optional code taste (`sound`), craft moves for film, 3D and music (`craft`) and design moves for interfaces (`design`).
 
 | Plugin | Does |
 | --- | --- |
@@ -40,6 +40,7 @@ Three domain-agnostic plugins, plus optional code taste (`sound`) and craft move
 | **structure** | *(optional, communication)* Say it so a listener gets it (`say`) + a Pad sketch when a drawing lands it faster (`sketch`) |
 | **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
 | **craft** | *(optional, film, 3D, music, motion)* Composable craft moves, no packed style (`make`, `split-reference`, `lock-anchor`, `preview-ladder`, `measure-delivered`, …) |
+| **design** | *(optional, interfaces, motion, systems)* Composable design moves, no packed style (`design`, `fix-design`, `gate-motion`, `decide-states`, …) |
 
 Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/moo.md/) · [Bring your own skills](https://saadshahd.github.io/moo.md/chains/bring-your-own-skills/)
 
