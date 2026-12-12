@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 // No package.json above hunch's hooks names them modules, so tsx loads them as
 // CommonJS: their exports come as one default object.
 import tend from "../../hunch/hooks/tend.tsx";
-import type { Band } from "../../hunch/hooks/band.tsx";
+import type { Band } from "../../hunch/hooks/core/band.ts";
 import type { Card, Question } from "../../hunch/hooks/tend.tsx";
 
 type In = { tend: boolean; composer: boolean; texts: string[]; answer: string };
