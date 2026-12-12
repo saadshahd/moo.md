@@ -26,7 +26,7 @@ CHECKOUT_SCRIPT="$(dirname "$0")/../public/install.sh"
 DEPLOY_POLL_SECONDS=15
 DEPLOY_TIMEOUT_SECONDS=600
 MARKETPLACE_NAME="moo.md"
-PLUGINS="hope hold hunch"
+PLUGINS="hope hold hunch craft structure design"
 OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOME=".codex"
 PINNED_REF="57a9814c1b07c2248c2a30967e3cfef8b5c9a70e"
@@ -308,7 +308,7 @@ EOF
   if grep -Fq "claude plugin update hope@$MARKETPLACE_NAME" "$trace"; then
     fail "dependent hope update ran after hope install failed"
   fi
-  for plugin in hold hunch; do
+  for plugin in hold hunch craft structure design; do
     grep -Fq "claude plugin install $plugin@$MARKETPLACE_NAME --scope user" "$trace" ||
       fail "independent plugin $plugin was not installed after hope failed"
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
