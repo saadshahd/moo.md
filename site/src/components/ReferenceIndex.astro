@@ -222,6 +222,7 @@ const groups = MOVE_GROUPS;
   }
 
   /* Strict 3-column grid: zero x-jitter across all rows. */
+  .idx-row[hidden] { display: none; }
   .idx-row {
     display: grid;
     grid-template-columns: 9.5rem minmax(0, 1fr) 13.5rem;
