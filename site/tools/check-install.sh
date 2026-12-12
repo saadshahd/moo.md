@@ -52,6 +52,15 @@ summary_has_sections() {
   done
 }
 
+trace_stub() {
+  cat >"$1/$3" <<EOF
+#!/bin/sh
+printf '$3 %s\n' "\$*" >>"$2"
+exit 0
+EOF
+  chmod +x "$1/$3"
+}
+
 in_room() {
   env -i HOME="$room" PATH="$PATH" "$@"
 }
@@ -169,17 +178,9 @@ case "\$*" in
 esac
 exit 1
 EOF
-  cat >"$mock_bin/agy" <<EOF
-#!/bin/sh
-printf 'agy %s\n' "\$*" >>"$trace"
-exit 0
-EOF
-  cat >"$mock_bin/npx" <<EOF
-#!/bin/sh
-printf 'npx %s\n' "\$*" >>"$trace"
-exit 0
-EOF
-  chmod +x "$mock_bin/claude" "$mock_bin/agy" "$mock_bin/npx"
+  trace_stub "$mock_bin" "$trace" agy
+  trace_stub "$mock_bin" "$trace" npx
+  chmod +x "$mock_bin/claude"
 
   printf 'install check, existing pinned-marketplace fallback\n'
   env -i HOME="$mock_home" PATH="$mock_bin:$PATH" sh "$script_file" ||
@@ -227,12 +228,8 @@ plugin=\$(basename "\$3")
 mkdir -p "\$HOME/.gemini/config/plugins/\$plugin/skills/sample-\$plugin"
 exit 0
 EOF
-  cat >"$mock_bin/npx" <<EOF
-#!/bin/sh
-printf 'npx %s\n' "\$*" >>"$trace"
-exit 0
-EOF
-  chmod +x "$mock_bin/claude" "$mock_bin/agy" "$mock_bin/npx"
+  trace_stub "$mock_bin" "$trace" npx
+  chmod +x "$mock_bin/claude" "$mock_bin/agy"
 
   printf 'install check, non-blocking Claude marketplace failure\n'
   rc=0
@@ -291,17 +288,9 @@ case "\$*" in
 esac
 exit 1
 EOF
-  cat >"$mock_bin/agy" <<EOF
-#!/bin/sh
-printf 'agy %s\n' "\$*" >>"$trace"
-exit 0
-EOF
-  cat >"$mock_bin/npx" <<EOF
-#!/bin/sh
-printf 'npx %s\n' "\$*" >>"$trace"
-exit 0
-EOF
-  chmod +x "$mock_bin/claude" "$mock_bin/agy" "$mock_bin/npx"
+  trace_stub "$mock_bin" "$trace" agy
+  trace_stub "$mock_bin" "$trace" npx
+  chmod +x "$mock_bin/claude"
 
   printf 'install check, non-blocking single-plugin failure\n'
   rc=0
