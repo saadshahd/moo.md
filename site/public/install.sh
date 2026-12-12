@@ -19,7 +19,7 @@ set -eu
 
 MARKETPLACE_SOURCE="saadshahd/moo.md"
 MARKETPLACE_NAME="moo.md"
-PLUGINS="hope hold hunch craft structure design"
+PLUGINS="hope hold hunch craft structure design sound"
 OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini .config/opencode"
 SKILLS_CLI="skills@latest"
