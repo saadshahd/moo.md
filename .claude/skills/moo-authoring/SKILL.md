@@ -51,10 +51,15 @@ An eval pairs each variant with an unchanged control. An edit that could fire wh
 
 **Composition — name-calls, never imports:**
 
-- Skills compose by name: a composer names a move and invokes it with the Skill tool; a body never inlines another body.
+- Skills compose by name: a composer names a move and invokes it by name; a body never inlines another body.
+- A skill in a plugin above hope states only what its field adds. An act a hope move already names is called by name (`use **compose** skill`), never restated; neither does it restate a sibling move's own description.
+- An entry (a typed skill that runs its plugin's moves) is one line handing **compose** its input, then one line per move, `- **<skill-name>** — <when it is called>`, plus an order line only where one move needs another's output. A label such as "the craft moves" names no skill and composes nothing.
+- A step restates a skill X when X's own body, plus a kept detail, still meets this skill's Check; then the step names X and keeps only that detail. When X cannot give an outcome the Check needs, the step stays.
+- A skill body names no harness and no harness's tool for invoking skills or asking: say `invoke X` or `use **X** skill`. A fact no harness can work out stays, without the harness's name. Hook code handles each harness.
+- Every plugin but hope lists `"dependencies": ["hope"]` in `.claude-plugin/plugin.json` only; agy ignores the field.
 - New skill when the cognitive mode changes (clarify WHAT ≠ decide HOW ≠ judge unsupervised work; find ≠ fix). One skill = one mode + one gate.
 - Two skills over one when triggers differ; a shared explanation the pair needs lives in this file, which owns skill-design reasoning, not in either skill.
-- A body names a sibling in exactly two places: a refusal, and a route — wherever in the body those sit. There the name _is_ the refusal's or the route's content, and a reader without it is stranded.
+- A body names a sibling in three places: a refusal, a route, and a call to the sibling whose act it would otherwise restate — wherever in the body those sit. There the name _is_ the refusal's or the route's content, and a reader without it is stranded.
 - Ending over hand-off: a finished run states what is now settled and what is still open, in its own words. Naming who handles it next hardcodes the graph n², so one trigger change edits every sibling.
 
 **Turning to the user — information decides who is asked, never the skill's habit.** `hope/hooks/reach.ts` adds the rule to every session, skill or none, so no skill restates it. A skill's own "ask" beats that rule where the two meet, so each ask a skill states covers only what sources in reach leave open. What stays the user's:

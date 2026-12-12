@@ -33,7 +33,7 @@ import { routerScene } from "../../../demo/scenes";
 
 1. **Hold routing stance.** Sends file, shell, and web work to subagents so the main thread stays clean.
 2. **Write self-contained briefs.** Packs rules, scope, and pass bars into each prompt, checked with `readback`.
-3. **Verify at source.** Checks real diffs, file lines, and tests directly instead of trusting agent summaries.
+3. **Verify at source.** Runs `judge` on each claim a return rests on, at its cited diff, line or test, never an agent summary.
 4. **Report honest status.** Marks every returned piece explicitly as `verified` and settled or `unverified` and open.
 
 ## Example

@@ -9,12 +9,10 @@ Edit nothing except the project-root `CLAUDE.md`. Install nothing.
 
 Read the manifests, scripts, CI, README hand-steps, and the goals in the instruction files. List each step a human still does by hand.
 
-A step whose doing is a decision, or builds the user's understanding, is kept by the user: it gets no tool.
-
 ## Picks
 
 1. Write your own pick for each gap from memory, one line each, before any search.
-2. Run `sound:find` once per gap, one subagent per gap, all in one message so they run in parallel. Each gets the gap as its need, the project's current tool, and your memory pick.
+2. Use **router** skill to run **find** on every gap, each agent given the gap as its need, the project's current tool, and your memory pick.
 
 ## Write
 
@@ -26,16 +24,10 @@ Put one line per gap under `## Tools` in the project-root `CLAUDE.md`, in the wo
 
 A gap where `sound:find` names no tool gets no line.
 
-The first command is read-only (help, version, skills listing) and runs the installed binary, never `npx` or `curl | sh`: later sessions run it unasked, and a tool not yet installed then fails loudly.
+The first command is the Run line **find** returned.
 
 ## Chat
 
-Everything else goes in chat only:
-
-- install commands
-- evidence per pick: memory pick against found, find's Simple, Correct and Secure lines, license, the latest version's age
-- rejected tools, each with its reason
-- steps kept by the user
-- substrate changes
+Everything else goes in chat only: the output **find** returned for each gap.
 
 End on what is now settled and what is still open.

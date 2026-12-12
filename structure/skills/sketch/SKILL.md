@@ -21,4 +21,4 @@ Otherwise draw, in a Pad:
 10. One border around parts that share a home.
 11. Groups by space. A box only where space leaves doubt.
 
-Render three layouts that differ in kind. Look at the pictures. Keep the one a fresh reader, shown only the picture, names the point from. All three miss: send the sentence.
+Render three layouts that differ in kind. Look at the pictures. Use **readback** skill on each, passing the picture alone; keep the layout whose restatement names the point. All three miss: send the sentence.

@@ -26,7 +26,7 @@ import MoveRef from "../../../components/MoveRef.astro";
 
 1. **Select the scope.** Audit staged diffs by default, a commit range, or a test/comment path sweep.
 2. **Run mechanical checks.** Execute installed linter hits and complexity checks first before manual rule inspection.
-3. **Apply rules verbatim.** Check `Detect:` and `Not-when:` literally, dropping findings disproved by existing guards or tests.
+3. **Apply rules verbatim.** Check `Detect:` and `Not-when:` literally, using the judge move on each finding and dropping those disproved by existing guards or tests.
 4. **Hunt sibling faults.** When a diff fixes a bug, search the repo for unfixed sibling sites.
 5. **Issue sharp verdicts.** Rank findings by consequence (or `CLEAN`), and give every swept item one verdict.
 

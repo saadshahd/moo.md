@@ -3,9 +3,9 @@ name: learn
 description: Help the user understand something well enough to explain it. Use when the user needs to understand something and it is not yet clear what kind of understanding they need.
 ---
 
-Identify who must hold it and what they lack, from the conversation and sources in reach; clarify with the user only what neither holds.
+Identify who must hold it and what they lack.
 
-Route by what they lack, invoking the named skill with the Skill tool (on agy, read its `SKILL.md`):
+Route by what they lack, invoking the named skill:
 
 - Something they must understand deeply and be quizzed on → use **grasp** skill.
 - How something behaves, and reading has not made it intuitive → use **toy** skill.

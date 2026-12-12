@@ -1,6 +1,7 @@
 {
   "name": "structure",
-  "version": "0.0.2",
+  "version": "0.1.0",
+  "dependencies": ["hope"],
   "description": "Say it so a listener gets it. Find the point and shape, split what happened from your story, hand back sentences that land; sketch a point in a Pad when a drawing lands it faster.",
   "keywords": ["say", "sketch", "structure", "feedback", "communication"],
   "author": {

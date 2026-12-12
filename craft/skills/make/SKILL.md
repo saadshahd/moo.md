@@ -3,14 +3,24 @@ name: make
 description: Plan and run the craft moves a film, 3D, music or motion piece needs, typed as /craft:make followed by the brief.
 ---
 
-## Plan
+Use **compose** skill on the piece, from brief to delivery, with these moves, each on its condition:
 
-Name the piece: medium, length, what ships, who calls it done. Lay out its stages from brief to delivery. For each craft move the piece needs, name the stage and the condition in this piece that calls it; one move can serve several stages.
+- **intent** — the brief leaves out the medium, length, what ships or who calls it done
+- **split-reference** — references, examples or a style to reuse arrive with the work
+- **name-moves** — a camera, an edit or an arrangement is directed change by change
+- **beat-budget** — events over time are ordered before their parts are made
+- **cause-each-cut** — a cut, transition or section change joins two parts
+- **lock-anchor** — several outputs of one piece must agree with each other
+- **code-owns-exact** — a generative model and code can share a job that holds exact text, numbers, sizes or timing
+- **one-clock** — parts that play over time must stay in step, or a render must repeat exactly
+- **build-from-causes** — the work makes a condition, such as night, distance or a room's sound, that a filter could fake
+- **ban-fakes** — a quality the work needs has a lazy imitation that reads as done at a glance
+- **detail-where-seen** — the detail, resolution or effort a part gets is being decided
+- **own-band** — layers share one space and blur together
+- **preview-ladder** — the full render is slow or costly and its look is not approved
+- **inspect-off-default** — the made thing is checked before it is called right
+- **find-causes** — the owner reacts with a feeling word instead of a cause
+- **critique-rounds** — the made thing is refined over several passes
+- **measure-delivered** — a media file is exported or encoded for delivery
 
-## Run
-
-Make the piece stage by stage. When a planned move's condition arrives, invoke it with the Skill tool (on agy, read its `SKILL.md`) and work it on the piece. A stage ends when each of its moves' Check holds; on a failed check, fix the work, never the check. A condition no planned move covers → add to the plan the craft move whose trigger fits it.
-
-## Result
-
-The piece, and nothing about the moves that made it. Where the owner stops the work, name what is undone, in the piece's terms.
+**intent** before any other move.
