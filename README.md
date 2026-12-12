@@ -50,14 +50,14 @@ Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/m
 curl -fsSL https://saadshahd.github.io/moo.md/install.sh | sh
 ```
 
-Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs `hope`, `hold`, and `hunch`. Re-run to update.
+Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs `hope`, `hold`, `hunch`, `craft`, `structure`, and `design`. Re-run to update.
 
 <details>
 <summary><strong>What this runs (per agent)</strong></summary>
 
 #### Claude Code
 
-Installs `hope`, `hold`, and `hunch` [plugins](https://code.claude.com/docs/en/plugins) + `hold:Plain`. Open sessions need `/reload-plugins`.
+Installs `hope`, `hold`, `hunch`, `craft`, `structure`, and `design` [plugins](https://code.claude.com/docs/en/plugins) + `hold:Plain`. Open sessions need `/reload-plugins`.
 
 ```bash
 claude plugin install hope --marketplace saadshahd/moo.md --scope user
