@@ -51,7 +51,10 @@ An eval pairs each variant with an unchanged control. An edit that could fire wh
 
 **Composition — name-calls, never imports:**
 
-- Skills compose by name: a composer names a move and invokes it with the Skill tool; a body never inlines another body.
+- Skills compose by name: a composer names a move and invokes it by name; a body never inlines another body.
+- A skill in a plugin above hope states only what its field adds. An act a hope move already names is called by name (`use **compose** skill`), never restated; neither does it restate a sibling move's own description.
+- A skill body names no harness and no harness's tool for invoking skills or asking: say `invoke X` or `use **X** skill`. A fact no harness can work out stays, without the harness's name. Hook code handles each harness.
+- Every plugin but hope lists `"dependencies": ["hope"]` in `.claude-plugin/plugin.json` only; agy ignores the field.
 - New skill when the cognitive mode changes (clarify WHAT ≠ decide HOW ≠ judge unsupervised work; find ≠ fix). One skill = one mode + one gate.
 - Two skills over one when triggers differ; a shared explanation the pair needs lives in this file, which owns skill-design reasoning, not in either skill.
 - A body names a sibling in exactly two places: a refusal, and a route — wherever in the body those sit. There the name _is_ the refusal's or the route's content, and a reader without it is stranded.
