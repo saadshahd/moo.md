@@ -1,4 +1,4 @@
-structure:sketch draws one hand-placed sketch in a Pad when a drawing lands a point faster than text, and sends one sentence when a sentence does. The user built it on 2026-12-12 from their own real cases and kept all 12 moves after seeing each case drawn with and without the move.
+structure:sketch draws one hand-placed sketch in a Pad when a drawing lands a point faster than text, and sends one sentence when a sentence does. The user built it on 2026-12-12 from their own real cases and kept every move after seeing each case drawn with and without the move.
 
 Keep it when a reader shown only the picture names the point 3 times in a row. Delete it after two weeks of use with none.
 
