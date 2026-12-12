@@ -25,9 +25,13 @@ SOURCE="$(dirname "$0")/../src/install.ts"
 CHECKOUT_SCRIPT="$(dirname "$0")/../public/install.sh"
 DEPLOY_POLL_SECONDS=15
 DEPLOY_TIMEOUT_SECONDS=900
-MARKETPLACE_NAME="moo.md"
-PLUGINS=$(sed -n 's/^PLUGINS="\(.*\)"$/\1/p' "$CHECKOUT_SCRIPT")
-OUTPUT_STYLE="hold:Plain"
+script_value() {
+  sed -n "s/^$1=\"\(.*\)\"$/\1/p" "$CHECKOUT_SCRIPT"
+}
+MARKETPLACE_SOURCE=$(script_value MARKETPLACE_SOURCE)
+MARKETPLACE_NAME=$(script_value MARKETPLACE_NAME)
+PLUGINS=$(script_value PLUGINS)
+OUTPUT_STYLE=$(script_value OUTPUT_STYLE)
 OTHER_AGENT_HOME=".codex"
 PINNED_REF="57a9814c1b07c2248c2a30967e3cfef8b5c9a70e"
 
@@ -148,7 +152,7 @@ check_existing_pinned_marketplace_fallback() {
   "$MARKETPLACE_NAME": {
     "source": {
       "source": "github",
-      "repo": "saadshahd/moo.md",
+      "repo": "$MARKETPLACE_SOURCE",
       "ref": "$PINNED_REF"
     }
   }
@@ -165,11 +169,11 @@ case "\$*" in
     exit 99
     ;;
   "plugin marketplace add "*)
-    printf '✘ Failed to add marketplace: Marketplace "%s" is already added from a different source (github:saadshahd/moo.md@%s).\n' "$MARKETPLACE_NAME" "$PINNED_REF" >&2
+    printf '✘ Failed to add marketplace: Marketplace "%s" is already added from a different source (github:$MARKETPLACE_SOURCE@%s).\n' "$MARKETPLACE_NAME" "$PINNED_REF" >&2
     exit 1
     ;;
   "plugin marketplace list --json")
-    printf '[{"name":"%s","source":"github","repo":"saadshahd/moo.md","ref":"%s"}]\n' "$MARKETPLACE_NAME" "$PINNED_REF"
+    printf '[{"name":"%s","source":"github","repo":"$MARKETPLACE_SOURCE","ref":"%s"}]\n' "$MARKETPLACE_NAME" "$PINNED_REF"
     exit 0
     ;;
   "plugin marketplace update $MARKETPLACE_NAME"|"plugin install "*| "plugin update "*)
@@ -243,9 +247,9 @@ EOF
     fail "dependent Claude marketplace update ran after marketplace failure"
   fi
   for plugin in $PLUGINS; do
-    grep -Fq "agy plugin install https://github.com/saadshahd/moo.md/tree/main/$plugin" "$trace" ||
+    grep -Fq "agy plugin install https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin" "$trace" ||
       fail "agy install did not continue for $plugin after Claude failure"
-    grep -Fq "npx --yes skills@latest add saadshahd/moo.md/$plugin" "$trace" ||
+    grep -Fq "npx --yes skills@latest add $MARKETPLACE_SOURCE/$plugin" "$trace" ||
       fail "other-agent skill copy did not continue for $plugin after Claude failure"
     jq -e --arg name "sample-$plugin" '.exclude | index($name) != null' "$mock_home/.gemini/config/skills.json" >/dev/null ||
       fail "agy skills.json did not exclude sample-$plugin after Claude failure"
@@ -267,7 +271,7 @@ check_nonblocking_single_plugin_failure() {
   "$MARKETPLACE_NAME": {
     "source": {
       "source": "github",
-      "repo": "saadshahd/moo.md"
+      "repo": "$MARKETPLACE_SOURCE"
     }
   }
 }
