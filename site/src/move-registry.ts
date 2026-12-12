@@ -637,24 +637,6 @@ export const MOVES: MoveMeta[] = [
       { id: "moves/explain", why: "one diagram in chat makes the point" },
     ],
   },
-  {
-    id: "hold/say",
-    slug: "say",
-    plugin: "hold",
-    group: "Comprehension",
-    signature: "spoken take -> what a listener heard + sentences to say",
-    claudeInvoke: "/hold:say",
-    fileCopyInvoke: "say",
-    routedBy: [],
-    scope: "domain-agnostic",
-    summary: "Show what a listener heard from your spoken take and hand back sentences to say so the point lands in your voice.",
-    whenShort: "interview answer, rehearse, explain out loud, pitch, hard to follow, recording",
-    hasDemo: false,
-    pairs: [
-      { id: "hold/learn", why: "you cannot say it yet because you do not understand it" },
-      { id: "hold/land", why: "the audience should see slides, not hear you" },
-    ],
-  },
 
   // ── hunch · Experimental ──────────────────────────────────────────────────
   {

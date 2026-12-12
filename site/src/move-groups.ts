@@ -22,7 +22,7 @@ export const MOVE_GROUPS: MoveGroup[] = [
  * sound/<name>.mdx), in the order readers meet them. */
 export const HOLD_GROUP: MoveGroup = {
   heading: "hold · Comprehension",
-  moves: ["learn", "grasp", "toy", "land", "say"],
+  moves: ["learn", "grasp", "toy", "land"],
 };
 
 export const HUNCH_GROUP: MoveGroup = {
