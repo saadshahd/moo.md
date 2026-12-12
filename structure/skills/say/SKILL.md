@@ -3,8 +3,7 @@ name: say
 description: Find the point and shape of what the user will say or send, split what happened from their story, and hand back full sentences that land. Use when the user has notes, a draft, or words they said plus the listener's reaction, and a listener must understand them or act on them.
 ---
 
-Work from the user's words as said or drafted, word for word, and the listener's reaction if there was one. No words yet → ask for them, typed as the user would say them. No reaction → read the words as the listener would.
-
+Work from the user's words as said or drafted, word for word, and the listener's reaction if there was one. No words yet → ask for them, typed as the user would say them.
 Name the shape used in the reply.
 
 **1. Find the point and the shape.** Write the point as one sentence, and the one next step the listener takes. Group the rest under two or three named groups. Pick the shape by what kind of thought it is, the first row that fits:
@@ -18,7 +17,7 @@ Name the shape used in the reply.
 | a choice | Choose | Options (3 at most) → Pick → Why |
 | a change wanted | Change | Is now → Will be → First step |
 
-**2. Split what happened from the story.** Sort each claim into what a camera would have recorded and what the user made of it. Say the first plainly, label the second as theirs, then say what they want. Naming the feeling is not the end: go on to what happened, the story and the want. Read the words as the listener they are for, over a reader who never saw the chat. Name first what already landed, so the next take keeps it. Then show each place the listener got something else: the user's words, then what the listener takes from them — "it's very straightforward" → "your question is easy". Mark what came out of order, and what the point needs that the take skipped or rushed past.
+**2. Split what happened from the story.** Sort each claim into what a camera would have recorded and what the user made of it. Say the first plainly, label the second as theirs, then say what they want. Naming the feeling is not the end: go on to what happened, the story and the want. With no reaction, use **readback** skill on the words: what its reader misread is the listener's take, and the fixes wait for step 3. Name first what already landed, so the next take keeps it. Then show each place the listener got something else: the user's words, then what the listener takes from them — "it's very straightforward" → "your question is easy". Mark what came out of order, and what the point needs that the take skipped or rushed past.
 
 **3. Make it land.** For each place, the user's sentence, then the sentence to say or send instead. Rules every run keeps:
 

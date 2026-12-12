@@ -7,7 +7,7 @@ The reader is the person who decides whether the behavior is right.
 
 ## Pick the target
 
-Pick the promise whose break harms users most and that tests rarely reach. Read the code for it; ask the user only what the code cannot show.
+Pick the promise whose break harms users most and that tests rarely reach. Read the code for it.
 
 Name the question before the tool:
 

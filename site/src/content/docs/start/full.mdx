@@ -27,7 +27,7 @@ import MoveRef from "../../../components/MoveRef.astro";
 1. **Enter first open hop.** Starts at `intent`, `shape`, or straight at `execute` if settled.
 2. **Progress through stages.** Routes `intent` to `shape`, then `execute` when watched or `target` when unwatched.
 3. **Side-hop to freeze.** Pins moving external state at any stage, then resumes right where it stopped.
-4. **Loop on breaks.** Returns to `intent` if scope opens, or `shape` if a check fails.
+4. **Loop on breaks.** Returns to `shape` if a check fails.
 5. **Stop cleanly.** Reports a one-line hop status at each turn until `done` or `stopped`.
 
 ## Example

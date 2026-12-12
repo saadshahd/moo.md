@@ -35,7 +35,7 @@ import { clarifyScene } from "../../../demo/scenes";
 2. **Prune with sources.** Drops any reading the repo, logs, or docs already rule out.
 3. **Ask once.** Lets you pick in one turn, or proceeds directly if one survives.
 4. **Stop if stuck.** Exits cleanly instead of looping when you still cannot pick.
-5. **Restate tight.** Hands back your pick in the shortest wording that loses nothing.
+5. **Restate tight.** Runs `reduce` on your pick so the ask keeps everything in the fewest words.
 
 ## Example
 
