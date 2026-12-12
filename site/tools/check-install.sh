@@ -26,7 +26,7 @@ CHECKOUT_SCRIPT="$(dirname "$0")/../public/install.sh"
 DEPLOY_POLL_SECONDS=15
 DEPLOY_TIMEOUT_SECONDS=900
 MARKETPLACE_NAME="moo.md"
-PLUGINS="hope hold hunch craft structure design sound"
+PLUGINS=$(sed -n 's/^PLUGINS="\(.*\)"$/\1/p' "$CHECKOUT_SCRIPT")
 OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOME=".codex"
 PINNED_REF="57a9814c1b07c2248c2a30967e3cfef8b5c9a70e"
