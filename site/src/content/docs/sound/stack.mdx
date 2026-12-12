@@ -24,10 +24,10 @@ import MoveRef from "../../../components/MoveRef.astro";
 
 ## How it works
 
-1. **Find manual gaps.** Scan manifests, scripts, CI, and docs for manual steps; leave judgment human.
-2. **Search in parallel.** Log a memory pick per gap, then dispatch one `sound:find` agent per gap.
-3. **Write lean lines.** Merge one binary-first line per covered gap into `CLAUDE.md` without installing anything automatically.
-4. **Keep evidence in chat.** Print install commands, provenance checks, and rejected candidates in chat for review.
+1. **Find manual gaps.** Scan manifests, scripts, CI, and docs for manual steps.
+2. **Search in parallel.** Log a memory pick per gap, then use the router move to run `sound:find` on every gap.
+3. **Write lean lines.** Merge one line per covered gap into `CLAUDE.md`, with the Run line `sound:find` returned as its first command, without installing anything automatically.
+4. **Keep evidence in chat.** Print what `sound:find` returned for each gap in chat for review.
 
 ## Example
 

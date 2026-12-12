@@ -36,7 +36,7 @@ A fired tag earns NOTHING by itself — each rule's OWN Detect question must be 
 - Test-scoped rule: its subject is the CODE UNDER TEST, never test-file presence — a zero-test repo with testable logic still earns the general testing rules (cite the testable code). Test rules with a more specific shape (roundtrip laws need encode/decode pairs; property generators need domain invariants) still need THAT shape cited.
 - Every rejected candidate gets a one-line reason, surfaced at Confirm.
 
-Method — DEEP by design; spend the tokens. Every candidate rule is judged against its own full text and the real repo, returning per-rule `install + citation` or `skip + reason`. Batching rules that look at the same code across subagents buys parallelism on a large repo; a narrow surface is better served inline.
+Method — DEEP by design; spend the tokens. Use **judge** skill on each candidate rule, against its own full text and the real repo, returning `install + citation` or `skip + reason`. On a large repo, use **router** skill to batch rules that look at the same code across agents; a narrow surface stays inline.
 
 ## Phase 3 — Confirm
 
