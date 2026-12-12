@@ -339,8 +339,8 @@ printf 'install check, first run: %s\n' "$line"
 in_room sh -c "$line" || fail "the first run exited with an error"
 drop_marketplace_entry
 
-printf 'install check, again run: %s\n' "$line"
-in_room sh -c "$line" || fail "the again run exited with an error"
+printf 'install check, re-run: %s\n' "$line"
+in_room sh -c "$line" || fail "the re-run exited with an error"
 verify_clean_room_state
 
 pin_marketplace_ref
