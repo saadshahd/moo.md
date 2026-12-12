@@ -2,7 +2,8 @@ import { readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { missLine, namedSkills, runLine } from "../core/named.ts";
-import { readJson, stateDir, transcriptTexts, writeJson } from "./io.ts";
+import { readJson, writeJson } from "../core/hook-io.ts";
+import { stateDir, transcriptTexts } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
 type NamedState = { asked: string[]; missed: string[] };

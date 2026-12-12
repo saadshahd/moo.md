@@ -347,11 +347,11 @@ export function turnQuestions(
   ];
 }
 
-/** The card with the questions still open in place of its blocks' own; `undefined` (a session from
- * before open questions were kept) leaves the blocks' own. */
+export const SKILL_TOOL = "with the Skill tool";
 
-export function owedLine(steps: Step[]): string {
-  return `The card still owes ${steps.map((s) => `/${s.skill} (${s.when})`).join(", then ")}; run each with the Skill tool when its condition holds, and drop from the card's steps any step that no longer applies.`;
+/** `run` says how this host runs a skill. */
+export function owedLine(steps: Step[], run = SKILL_TOOL): string {
+  return `The card still owes ${steps.map((s) => `/${s.skill} (${s.when})`).join(", then ")}; run each ${run} when its condition holds, and drop from the card's steps any step that no longer applies.`;
 }
 
 export function answeredContext(
@@ -409,11 +409,12 @@ export const LIST_TEND_EMPTY: ListTend = {
 };
 
 /** What a turn's model reads beside the prompt on a host that shows no card, given the replies so
- * far, and the state the turn starts from. */
+ * far, and the state the turn starts from. `run` says how this host runs a skill. */
 export function listTurnStart(
   state: ListTend,
   prompt: string,
   replies: string[],
+  run = SKILL_TOOL,
 ): { state: ListTend; texts: string[] } {
   const hasCard = replies.some((t) => Object.keys(parseListCard(t)).length > 0);
   const name = slashName(prompt);
@@ -425,7 +426,9 @@ export function listTurnStart(
     state.card.questions?.length ?? 0,
     state.unheard,
   );
-  const owed = state.card.steps?.length ? [owedLine(state.card.steps)] : [];
+  const owed = state.card.steps?.length
+    ? [owedLine(state.card.steps, run)]
+    : [];
   const cardAsks = new Set((state.card.asks ?? []).map((a) => a.said));
   const missingAsks = openAsks(state.asks).filter((a) => !cardAsks.has(a.said));
   const cardPrompt =

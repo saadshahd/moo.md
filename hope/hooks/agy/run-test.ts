@@ -4,10 +4,11 @@ import { chmod, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { RULE } from "../core/reach.ts";
-import { JUDGING } from "./io.ts";
+import { JUDGING } from "../core/judge.ts";
 
-const RUN = new URL("./run.sh", import.meta.url).pathname;
+const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
 
 function hook(input: object, env: Record<string, string> = {}) {
   return new Promise<string>((done) => {
@@ -60,7 +61,11 @@ test("reach and memory are not injected again once the transcript holds them", a
   await writeFile(
     input.transcriptPath,
     initial
-      .map((t) => JSON.stringify({ content: `<SYSTEM_MESSAGE>\n${t}\n</SYSTEM_MESSAGE>` }))
+      .map((t) =>
+        JSON.stringify({
+          content: `<SYSTEM_MESSAGE>\n${t}\n</SYSTEM_MESSAGE>`,
+        }),
+      )
       .join("\n"),
   );
   assert.equal(await hook(input, env), "{}");

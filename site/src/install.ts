@@ -34,6 +34,13 @@ export const pluginInstallFromMarketplace = (plugin: string) =>
   `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
 export const agyPluginInstall = (plugin: string) =>
   `agy plugin install https://github.com/${MARKETPLACE_SOURCE}/tree/main/${plugin}`;
+const CODEX_MARKETPLACE_NAME = value("CODEX_MARKETPLACE_NAME");
+export const CODEX_MARKETPLACE_ADD = `codex plugin marketplace add ${MARKETPLACE_SOURCE}`;
+export const CODEX_MARKETPLACE_UPGRADE = `codex plugin marketplace upgrade ${CODEX_MARKETPLACE_NAME}`;
+export const codexPluginInstall = (plugin: string) =>
+  `codex plugin add ${plugin}@${CODEX_MARKETPLACE_NAME}`;
+export const CODEX_SKILL_DESCRIPTIONS =
+  "codex features disable omit_skill_descriptions";
 export const pluginUpdate = (plugin: string) =>
   `claude plugin update ${plugin}@${MARKETPLACE_NAME}`;
 

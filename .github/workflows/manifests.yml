@@ -18,4 +18,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash site/tools/check-manifests.sh
       - run: bash site/tools/sync-agy-agents.sh --check
+      - run: bash site/tools/sync-codex-agents.sh --check
       - run: bash site/tools/check-skill-pages.sh

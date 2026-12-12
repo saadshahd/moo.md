@@ -1,6 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { holds } from "../core/holds.ts";
+import { failure, handlerTexts, readStdin } from "../core/hook-io.ts";
+import { JUDGING } from "../core/judge.ts";
 
 /** agy's side of a hook: what it sends on stdin and what it accepts on stdout. Plain Node, so a
  * work machine needs only `node`. agy voids a whole reply that holds one unknown key. */
@@ -17,8 +19,6 @@ export type Input = {
 
 /** What one hook has to say: texts for the chat, each landing as a system message. */
 export type Handler = (input: Input) => Promise<string[]>;
-
-export const JUDGING = "HOPE_JUDGING";
 
 export const reply = (texts: string[]): string =>
   JSON.stringify(
@@ -63,38 +63,21 @@ export async function stateDir(input: Input): Promise<string> {
   return dir;
 }
 
-export async function readJson<T>(path: string, empty: T): Promise<T> {
-  return readFile(path, "utf8").then(JSON.parse, () => empty);
-}
-
-export const writeJson = (path: string, value: unknown) =>
-  writeFile(path, JSON.stringify(value));
-
-const failure = (name: string, err: unknown) =>
-  `hope ${name} hook failed, so it is off for this event: ${err instanceof Error ? err.message : err}`;
-
 /** Runs each handler the table names for the hook's event on its stdin and writes agy's reply. Each
- * text shows once. A hook fails open: a handler that throws costs only its own texts, and its failure
- * shows once. A judge's own session is inert. */
+ * text shows once. A hook fails open: a handler that throws costs only its own texts, any other
+ * error passes the event on, and the failure shows. A judge's own session is inert. */
 export async function run(
   table: Record<string, Record<string, Handler>>,
 ): Promise<void> {
-  const input: Input = JSON.parse(await readStdin());
-  const handlers = process.env[JUDGING]
-    ? {}
-    : (table[input.hookEventName] ?? {});
-  const results = await Promise.allSettled(
-    Object.values(handlers).map((h) => h(input)),
-  );
-  const names = Object.keys(handlers);
-  const texts = results.flatMap((r, i) =>
-    r.status === "fulfilled" ? r.value : [failure(names[i]!, r.reason)],
-  );
-  process.stdout.write(reply(await unheld(input, texts).catch(() => texts)));
-}
-
-async function readStdin(): Promise<string> {
-  const chunks: Buffer[] = [];
-  for await (const c of process.stdin) chunks.push(c);
-  return Buffer.concat(chunks).toString("utf8");
+  const raw = await readStdin();
+  try {
+    const input: Input = JSON.parse(raw);
+    const handlers = process.env[JUDGING]
+      ? {}
+      : (table[input.hookEventName] ?? {});
+    const texts = await handlerTexts("hope", handlers, (h) => h(input));
+    process.stdout.write(reply(await unheld(input, texts).catch(() => texts)));
+  } catch (err) {
+    process.stdout.write(reply([failure("hope hooks", err)]));
+  }
 }
