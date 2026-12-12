@@ -708,7 +708,7 @@ async function registerCommands($: any) {
 export const SHORT_CAP = 16_000;
 
 /** Whether the covered/missing label decides which pass shows. It gates only once its rate on real
- * redraws meets its bar (skills/short-replies/HYPOTHESIS.md); below the bar it only reports. */
+ * redraws meets its bar; below the bar it only reports. */
 const LABEL_GATES = false;
 
 /** The models the redraw was measured on; a change of either is a new measurement. */
