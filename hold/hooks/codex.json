@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/codex/plain.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,10 +1,15 @@
 import { spawn } from "node:child_process";
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verdict } from "./slop.ts";
-import type { Verdict } from "./slop.ts";
+import type { Judged, Verdict } from "./slop.ts";
 
 /** The CLI that judges, as judge.sh names it in HOPE_RUNTIME. */
-export type Runtime = "agy" | "opencode";
+export type Runtime = "agy" | "opencode" | "codex";
+
+/** Set inside a judge's run, so the host's own hope hooks stay inert there. */
+export const JUDGING = "HOPE_JUDGING";
 
 type Event = { type?: string; part?: { messageID?: string; text?: string } };
 
@@ -30,6 +35,7 @@ export function lastReply(events: string): string {
 const REPLY: Record<Runtime, (stdout: string) => string> = {
   agy: (stdout) => stdout,
   opencode: lastReply,
+  codex: (stdout) => stdout,
 };
 
 const JUDGE_SH = fileURLToPath(new URL("../judge.sh", import.meta.url));
@@ -66,5 +72,20 @@ export function judge(
     );
     child.stdin.on("error", () => {});
     child.stdin.end(files.join("\n") + "\n");
+  });
+}
+
+/** Writes the run whole, so a reader never sees half of it. */
+export async function keep(path: string, judged: Judged): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(`${path}.tmp`, JSON.stringify(judged));
+  await rename(`${path}.tmp`, path);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [path, runtime, root, ...files] = process.argv.slice(2);
+  await keep(path!, {
+    files,
+    verdict: await judge(files, root!, runtime as Runtime),
   });
 }

@@ -83,6 +83,20 @@ agy plugin install https://github.com/saadshahd/moo.md/tree/main/hunch
 
 If `~/.agents/skills` copies also land on the same machine, adds their names to `exclude` in `~/.gemini/config/skills.json` so each skill lists once (keeping other keys). Watch for collisions if you own a skill with the same folder name.
 
+#### Codex
+
+Installs the same plugins natively from the repo's `moo-md` marketplace, with `fresh-reader` copied to `~/.codex/agents` and skill descriptions turned on (Codex omits them by default, and moo's skills are picked by them). Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
+
+```bash
+codex plugin marketplace add saadshahd/moo.md
+codex plugin add hope@moo-md
+codex plugin add hold@moo-md
+codex plugin add hunch@moo-md
+codex features disable omit_skill_descriptions
+```
+
+Skills are called `$hope:intent`; Codex does not resolve a bare `$intent`. If `~/.agents/skills` copies also land, adds a disabled `[[skills.config]]` entry per copy to `~/.codex/config.toml` so each skill lists once.
+
 #### opencode
 
 Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.

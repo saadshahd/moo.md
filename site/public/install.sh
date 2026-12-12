@@ -8,6 +8,8 @@
 # Antigravity found: installs the same plugins natively. It reads the shared
 # .agents folder too, so its skills.json hides the file copies from it alone.
 # opencode found: installs the same plugins natively, as one opencode plugin.
+# Codex found: installs the same plugins natively, after the file copies, so
+# its config hides them from Codex alone.
 # Run it again to update them all.
 #
 # Independent steps isolate failures: a non-blocking step that fails is recorded
@@ -26,6 +28,7 @@ OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini"
 SKILLS_CLI="skills@latest"
 SKILLS_AGENT="universal"
 AGY_CONFIG="$HOME/.gemini/config"
+CODEX_MARKETPLACE_NAME="moo-md"
 
 SUCCEEDED=""
 FAILED=""
@@ -82,6 +85,10 @@ has_claude_code() {
 
 has_agy() {
   has_command agy
+}
+
+has_codex() {
+  has_command codex
 }
 
 has_other_agent() {
@@ -346,6 +353,61 @@ hide_skill_files_from_agy() {
   fi
 }
 
+codex_home() {
+  printf '%s\n' "${CODEX_HOME:-$HOME/.codex}"
+}
+
+# Codex lists a skill file copy in ~/.agents/skills beside its plugin's own
+# skill. A disabled [[skills.config]] entry for the copy's path hides it alone.
+hide_skill_files_from_codex() {
+  config="$(codex_home)/config.toml"
+  for skill in "$1"/skills/*/; do
+    [ -d "$skill" ] || continue
+    copy="$HOME/.agents/skills/$(basename "$skill")/SKILL.md"
+    [ -f "$copy" ] || continue
+    grep -Fqs "path = \"$copy\"" "$config" && continue
+    printf '\n[[skills.config]]\npath = "%s"\nenabled = false\n' "$copy" >>"$config" || return 1
+  done
+}
+
+# Codex installs plugins natively from the repo's .agents/plugins marketplace,
+# named moo-md since Codex rejects a dot. A plugin cannot ship an agent, so
+# fresh-reader is copied to Codex's agents folder. Codex omits skill
+# descriptions by default, and moo's skills are picked by them.
+install_codex_plugins() {
+  if ! try_run codex plugin marketplace add "$MARKETPLACE_SOURCE"; then
+    record_failure "Codex marketplace: codex plugin marketplace add $MARKETPLACE_SOURCE"
+    record_skip "Codex plugins ($PLUGINS): skipped because marketplace $CODEX_MARKETPLACE_NAME is not configured"
+    return 1
+  fi
+  if ! try_run codex plugin marketplace upgrade "$CODEX_MARKETPLACE_NAME"; then
+    record_failure "Codex marketplace upgrade: codex plugin marketplace upgrade $CODEX_MARKETPLACE_NAME"
+  fi
+  codex_ok=""
+  for plugin in $PLUGINS; do
+    installed=$(codex plugin add "$plugin@$CODEX_MARKETPLACE_NAME" --json </dev/null) || {
+      record_failure "Codex plugin install: codex plugin add $plugin@$CODEX_MARKETPLACE_NAME"
+      continue
+    }
+    codex_ok="${codex_ok:+$codex_ok }$plugin"
+    path=$(printf '%s\n' "$installed" | sed -n 's/.*"installedPath": *"\([^"]*\)".*/\1/p')
+    if ! hide_skill_files_from_codex "$path"; then
+      record_failure "Codex skill-file hiding: could not hide $plugin's file copies in $(codex_home)/config.toml"
+    fi
+    if [ "$plugin" = hope ] && ! { mkdir -p "$(codex_home)/agents" &&
+      cp "$path/codex/agents/fresh-reader.toml" "$(codex_home)/agents/"; }; then
+      record_failure "Codex agent: could not copy fresh-reader to $(codex_home)/agents"
+    fi
+  done
+  if ! try_run codex features disable omit_skill_descriptions; then
+    record_failure "Codex skill descriptions: codex features disable omit_skill_descriptions"
+  fi
+  if [ -n "$codex_ok" ]; then
+    say "Codex: $codex_ok installed. Open /hooks in Codex once to trust the hope, hold and hunch hooks."
+    record_success "Codex: $codex_ok installed"
+  fi
+}
+
 install_other_agents() {
   if ! has_command npx; then
     record_failure "Other agents: found another agent but no npx (install Node.js, then run this again)"
@@ -398,8 +460,8 @@ install_opencode_plugin() {
 }
 
 main() {
-  if ! has_claude_code && ! has_agy && ! has_opencode && ! has_other_agent; then
-    die "found no Claude Code, no agy, no opencode and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
+  if ! has_claude_code && ! has_agy && ! has_opencode && ! has_codex && ! has_other_agent; then
+    die "found no Claude Code, no agy, no opencode, no codex and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
   fi
   if has_claude_code; then
     install_claude_code || true
@@ -412,6 +474,9 @@ main() {
   fi
   if has_opencode; then
     install_opencode_plugin || true
+  fi
+  if has_codex; then
+    install_codex_plugins || true
   fi
   if [ -n "$FAILED" ]; then
     printf '\nmoo.md install finished with errors:\n' >&2

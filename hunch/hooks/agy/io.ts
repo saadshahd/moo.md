@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { holds } from "../core/holds.ts";
+import { CHECKING } from "../core/unsaid-check.ts";
 
 export type Input = {
   conversationId: string;
@@ -14,8 +15,6 @@ export type Input = {
 };
 
 export type Handler = (input: Input) => Promise<string[]>;
-
-export const CHECKING = "HUNCH_CHECKING";
 
 export const reply = (texts: string[]): string =>
   JSON.stringify(

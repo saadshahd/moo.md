@@ -8,6 +8,10 @@ import {
   PLUGINS,
   SKILL_PICKER,
   agyPluginInstall,
+  CODEX_MARKETPLACE_ADD,
+  CODEX_MARKETPLACE_UPGRADE,
+  CODEX_SKILL_DESCRIPTIONS,
+  codexPluginInstall,
   pluginInstallFromMarketplace,
   pluginUpdate,
   skillFiles,
@@ -31,6 +35,12 @@ When the `agy` command is on your machine:
 <Code lang="sh" code={PLUGINS.map(agyPluginInstall).join("\n")} />
 
 Antigravity reads `~/.agents/skills` too. When that folder gets the files below, the line also lists their names under `exclude` in `~/.gemini/config/skills.json`, so each skill shows once, with its plugin prefix.
+
+When the `codex` command is on your machine, after the files below land:
+
+<Code lang="sh" code={[CODEX_MARKETPLACE_ADD, CODEX_MARKETPLACE_UPGRADE, ...PLUGINS.map(codexPluginInstall), CODEX_SKILL_DESCRIPTIONS].join("\n")} />
+
+It copies `fresh-reader` to `~/.codex/agents`, which a plugin cannot fill, and adds a disabled `[[skills.config]]` entry to `~/.codex/config.toml` for each file copy, so each skill shows once, with its plugin prefix. Codex omits skill descriptions unless that feature is off, and moo's skills are picked by them. Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
 
 When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
 

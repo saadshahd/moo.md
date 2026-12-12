@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { holds } from "../core/holds.ts";
+import { JUDGING } from "../core/judge.ts";
 
 /** agy's side of a hook: what it sends on stdin and what it accepts on stdout. Plain Node, so a
  * work machine needs only `node`. agy voids a whole reply that holds one unknown key. */
@@ -17,8 +18,6 @@ export type Input = {
 
 /** What one hook has to say: texts for the chat, each landing as a system message. */
 export type Handler = (input: Input) => Promise<string[]>;
-
-export const JUDGING = "HOPE_JUDGING";
 
 export const reply = (texts: string[]): string =>
   JSON.stringify(
