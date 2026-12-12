@@ -114,6 +114,7 @@ codex plugin list
 | No `@[...]` include | `hold/rules/AGENTS.md` is not read as a rule; Codex reads `AGENTS.md` from `~/.codex` and the repo only [agents-md] | Drop the file for Codex |
 | `command.run`, `session.append` | `/fix-slops`, `/long`, `/cards` and the door tool-message have no hook | Skills replace commands; drop `session.append` |
 | `turn.complete` | Nearest event is `Stop`; it also fires for chat-only turns | Gate on files git lists as changed since the prompt |
+| No bare skill name | `$hope:intent` injects the skill's body; `$intent` does not, alone or mid-sentence (**probe**, 0.177.3). The `~/.agents/skills` copies would answer to bare names, but list every skill twice, so the installer hides them | Keep Codex's prefix (user's pick) |
 | No subagent mark | A hook payload does not say whether a subagent sent it, so `memory` cannot skip subagents as agy does | Accept |
 | Work order in a non-final message | `unsaid` reads `last_assistant_message`; a model that writes the order in an earlier message of the turn goes unchecked (**probe**, once) | Accept |
 | Model-judgment checks | `slop`, `unsaid` and `named` lean on a model; a small Codex model has no measured pass rate | Measure on a labeled set before shipping, per CLAUDE.md |
