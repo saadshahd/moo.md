@@ -308,7 +308,7 @@ EOF
   if grep -Fq "claude plugin update hope@$MARKETPLACE_NAME" "$trace"; then
     fail "dependent hope update ran after hope install failed"
   fi
-  for plugin in hold hunch craft structure design sound; do
+  for plugin in ${PLUGINS#hope }; do
     grep -Fq "claude plugin install $plugin@$MARKETPLACE_NAME --scope user" "$trace" ||
       fail "independent plugin $plugin was not installed after hope failed"
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
