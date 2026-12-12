@@ -20,3 +20,10 @@ Log each fire by kind: on its own, or through a route.
 - Dropped from the rows' checks: the source thresholds (uses per day, interrupt points, ms limits, the 80% sameness line) and the source orders (value before hue, spacing before color). Each enters as an input from the work, or the agent names the order with a reason per position.
 - Routes added only between moves whose triggers overlap: the three pairs above.
 - Base rate unmeasured, as above. Each skill's fresh-reader pass (Sonnet) changed wording only.
+
+### 2026-12-12 — typed entries added at the owner's ask
+
+- The owner's words: "what should we name it? design make? I don't want skill names that overlaps espciall that design: etc doesn't apply and people prefer to use direct / compose without the namespace and it works. also is it a single entry point? also where is design, iterate on design, make it better , you know these easy entry points like but moo style and essence factual".
+- Added `design` (a new surface from a brief), `iterate` (another round of directions on a design that exists) and `improve` (find faults with evidence, then fix them in order). Each composes the moves by name and is typed, not selected, as craft's `make` is; the names overlap no skill on disk, so each types bare.
+- A fire of an entry counts as named by the owner. The moves' own fires stay the graduation count.
+- Not measured: how often an entry is typed, or whether a model ever selects one.

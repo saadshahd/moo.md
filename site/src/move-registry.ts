@@ -1639,6 +1639,52 @@ export const MOVES: MoveMeta[] = [
       },
     ],
   },
+  {
+    id: "design/design",
+    slug: "design",
+    plugin: "design",
+    group: "Entry",
+    signature: "brief -> the surface, each design move run at its stage",
+    claudeInvoke: "/design",
+    fileCopyInvoke: "design",
+    routedBy: [],
+    summary: "Plan and run the design moves a new interface surface needs.",
+    whenShort: "a new screen or component, typed /design with a brief",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/iterate",
+    slug: "iterate",
+    plugin: "design",
+    group: "Entry",
+    signature:
+      "design that exists -> another round of directions, winner picked",
+    claudeInvoke: "/iterate",
+    fileCopyInvoke: "iterate",
+    routedBy: [],
+    summary:
+      "Run another round of directions on an existing design and pick by pairs.",
+    whenShort: "a design that exists with directions open, typed /iterate",
+    hasDemo: false,
+    pairs: [],
+  },
+  {
+    id: "design/improve",
+    slug: "improve",
+    plugin: "design",
+    group: "Entry",
+    signature:
+      "design with faults -> findings with measures, then ordered fixes",
+    claudeInvoke: "/improve",
+    fileCopyInvoke: "improve",
+    routedBy: [],
+    summary:
+      "Find what is wrong with a design from evidence, then fix it in order.",
+    whenShort: "a design that feels wrong, typed /improve",
+    hasDemo: false,
+    pairs: [],
+  },
 ];
 
 export const MOVES_BY_ID = new Map<string, MoveMeta>(

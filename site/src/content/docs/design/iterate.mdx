@@ -1,0 +1,52 @@
+---
+title: /iterate
+move: runs another round of directions on a design
+description: "Runs one more round of directions on an existing design and picks the winner by pairs."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/iterate">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You type <code>/iterate</code> followed by a design that exists and the question still open on it.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the open question.** Read what earlier rounds settled from the ledger.
+2. **Plan the moves.** Write the moves the round needs and the condition in this design that calls each.
+3. **Lock from the design.** Read the host system so settled axes hold the design's real values.
+4. **Explore one axis.** Make the variants apart and pick winner and worst by pairs.
+5. **Check.** Each step ends when its moves' Check holds. The result is the round's ledger row, and each claim carries a measure or is marked unmeasured.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The dashboard header of an existing app, with its layout open and its tokens settled.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Locks the tokens and copy from the design, varies only layout, and asks which layout wins and which is worst.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the move has not been run on this case.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

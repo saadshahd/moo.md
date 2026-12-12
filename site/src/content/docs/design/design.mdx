@@ -1,0 +1,52 @@
+---
+title: /design
+move: builds a new surface from a brief
+description: "Plans the design moves a new surface needs from its brief, then runs them stage by stage."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="design/design">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You type <code>/design</code> followed by the brief for a new screen, component or other interface surface.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the surface.** State who uses it, what it does for them, what ships, and who calls it done.
+2. **Plan the moves.** For each design move, write whether the surface holds its condition and at which stage.
+3. **Run stage by stage.** When a move's condition arrives, invoke it and work it on the surface.
+4. **Add what the plan missed.** A condition no planned move covers adds the move whose trigger fits it.
+5. **Check.** A stage ends when each of its moves' Check holds; on a failed check, fix the work, never the check. Each claim in the result carries a measure or is marked unmeasured.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>A brief for a new settings screen in an app that already has a token file.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Names the surface, then plans the host system read first, the states before styling, and a motion gate if any transition is proposed.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the move has not been run on this case.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>
