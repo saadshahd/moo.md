@@ -47,22 +47,27 @@ export const tend: Part = {
 export const unsaid: Part = {
   name: "unsaid",
   async start(turn) {
-    const texts = await turn.get<string[]>("found", []);
-    await turn.set("found", []);
-    return { texts };
+    return { texts: await turn.update<string[]>("found", [], () => []) };
   },
   async end(session) {
     const all = await session.said();
-    const checked = await session.get<string[]>("checked", []);
-    const order = dueOrder(checked, replies(all).at(-1) ?? "");
+    const order = dueOrder(
+      await session.get<string[]>("checked", []),
+      replies(all).at(-1) ?? "",
+    );
     if (!order) return;
-    await session.set("checked", [...checked, order.text]);
+    const checked = await session.update<string[]>("checked", [], (c) =>
+      c.includes(order.text) ? c : [...c, order.text],
+    );
+    if (checked.includes(order.text)) return;
     const words = all.filter((m) => m.role === "user").map((m) => m.text);
     session.defer(async () => {
       const questions = await unsaidQuestions(order, words, session.ask);
       if (!questions.length) return;
-      const found = await session.get<string[]>("found", []);
-      await session.set("found", [...found, ...questions]);
+      await session.update<string[]>("found", [], (found) => [
+        ...found,
+        ...questions,
+      ]);
     });
   },
 };

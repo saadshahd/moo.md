@@ -13,18 +13,12 @@ export function frontmatter(text: string): {
     : { meta: {}, body: text };
 }
 
-/** A skill as opencode registers it, named as Claude Code names it: `<plugin>:<folder>`. */
-export function skillOf(
-  plugin: string,
-  folder: string,
-  path: string,
-  text: string,
-) {
+/** A skill as opencode registers it, under its folder's name. */
+export function skillOf(folder: string, path: string, text: string) {
   const { meta, body } = frontmatter(text);
-  const id = `${plugin}:${folder}`;
   return {
-    id,
-    name: id,
+    id: folder,
+    name: folder,
     description: String(meta.description ?? ""),
     autoinvoke: meta["disable-model-invocation"] !== true,
     path,
@@ -53,7 +47,7 @@ export async function skills(
           .map((f) => {
             const path = join(dir, f.name, "SKILL.md");
             return readFile(path, "utf8").then(
-              (text) => [skillOf(plugin, f.name, path, text)],
+              (text) => [skillOf(f.name, path, text)],
               missing,
             );
           }),
@@ -63,16 +57,16 @@ export async function skills(
   return found.flat(2);
 }
 
-/** A Claude Code agent file as an opencode subagent under `<plugin>:<name>`: it may use only the
- * tools its `tools` line names, whose opencode ids are their names in lower case. */
-export function agentOf(plugin: string, text: string) {
+/** A Claude Code agent file as an opencode subagent under its own name: it may use only the tools
+ * its `tools` line names, whose opencode ids are their names in lower case. */
+export function agentOf(text: string) {
   const { meta, body } = frontmatter(text);
   const tools = String(meta.tools ?? "")
     .split(",")
     .map((t) => t.trim().toLowerCase())
     .filter(Boolean);
   return {
-    id: `${plugin}:${meta.name}`,
+    id: String(meta.name),
     description: String(meta.description ?? ""),
     system: body,
     permissions: [

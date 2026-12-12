@@ -4,9 +4,11 @@ import type { Plugin, Skill } from "@opencode/plugin";
 export type Said = { role: "user" | "assistant"; text: string };
 
 /** A main session, as one part of a plugin sees it. State lives in the plugin's storage, under the
- * part and the session. `ask` puts one prompt to the session's model, with no tools and no history,
- * and gives its answer, or nothing when it did not answer. `defer` runs work past the hook, so the
- * turn is not held; its failure shows on the next turn. */
+ * part and the session. `update` writes what `change` makes of a key's value and gives the value it
+ * replaced; updates to one key run one at a time, so a deferred write never loses another. `ask`
+ * puts one prompt to the session's model, with no tools and no history, and gives its answer, or
+ * nothing when it did not answer within two minutes. `defer` runs work past the hook, so the turn is
+ * not held; its failure shows on the next turn. */
 export type Session = {
   id: string;
   root: string;
@@ -14,6 +16,7 @@ export type Session = {
   said(): Promise<Said[]>;
   get<T>(key: string, empty: T): Promise<T>;
   set(key: string, value: unknown): Promise<void>;
+  update<T>(key: string, empty: T, change: (value: T) => T): Promise<T>;
   defer(work: () => Promise<void>): void;
 };
 
@@ -50,6 +53,7 @@ export const said = (messages: readonly Message[]): Said[] =>
   });
 
 const ANY = "*";
+const ASK_TIMEOUT_MS = 120_000;
 
 const failure = (name: string, err: unknown) =>
   `moo ${name} hook failed, so it is off for this event: ${err instanceof Error ? err.message : String(err)}`;
@@ -66,6 +70,7 @@ export async function serve(
   const turns = new Map<string, string[]>();
   const notices = new Map<string, string[]>();
   const shown = new Set<string>();
+  const writes = new Map<string, Promise<unknown>>();
 
   const isMain = (id: string) => {
     if (!mains.has(id))
@@ -73,7 +78,11 @@ export async function serve(
         id,
         ctx.session.get({ sessionID: id }).then(
           (s) => !s.parentID,
-          () => false,
+          (err) => {
+            mains.delete(id);
+            notice(id, failure("session lookup", err));
+            return false;
+          },
         ),
       );
     return mains.get(id)!;
@@ -86,26 +95,45 @@ export async function serve(
   const session = async (id: string, part: string): Promise<Session> => {
     const info = await ctx.session.get({ sessionID: id });
     const key = (k: string) => `${part}/${id}/${k}`;
+    const get = async <T>(k: string, empty: T) =>
+      ((await ctx.storage.get(key(k))) as T | undefined) ?? empty;
     return {
       id,
       root: info.location.directory,
       ask: (prompt) =>
         ctx.experimental.generate
-          .text({
-            prompt,
-            model: info.model && {
-              providerID: info.model.providerID,
-              id: info.model.id,
+          .text(
+            {
+              prompt,
+              model: info.model && {
+                providerID: info.model.providerID,
+                id: info.model.id,
+              },
             },
-          })
+            { signal: AbortSignal.timeout(ASK_TIMEOUT_MS) },
+          )
           .then(
             (r) => r.text,
             () => undefined,
           ),
       said: async () => said(await ctx.session.context({ sessionID: id })),
-      get: async (k, empty) =>
-        ((await ctx.storage.get(key(k))) as typeof empty | undefined) ?? empty,
+      get,
       set: (k, v) => ctx.storage.set(key(k), v as never),
+      update: (k, empty, change) => {
+        const next = (writes.get(key(k)) ?? Promise.resolve()).then(
+          async () => {
+            const old = await get(k, empty);
+            await ctx.storage.set(key(k), change(old) as never);
+            return old;
+          },
+        );
+        const tail = next.catch(() => {});
+        writes.set(key(k), tail);
+        void tail.then(() => {
+          if (writes.get(key(k)) === tail) writes.delete(key(k));
+        });
+        return next;
+      },
       defer: (work) =>
         void work().catch((err) => notice(id, failure(part, err))),
     };
@@ -163,7 +191,11 @@ export async function serve(
   const stop = new AbortController();
   void (async () => {
     for await (const event of ctx.event.subscribe({
-      types: ["session.execution.succeeded"],
+      types: [
+        "session.execution.succeeded",
+        "session.execution.failed",
+        "session.execution.interrupted",
+      ],
       signal: stop.signal,
     })) {
       const id = event.data.sessionID;

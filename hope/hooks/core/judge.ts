@@ -6,6 +6,32 @@ import type { Verdict } from "./slop.ts";
 /** The CLI that judges, as judge.sh names it in HOPE_RUNTIME. */
 export type Runtime = "agy" | "opencode";
 
+type Event = { type?: string; part?: { messageID?: string; text?: string } };
+
+/** The text of the last message in `opencode run --format json`'s events; a line that is no event
+ * drops out. */
+export function lastReply(events: string): string {
+  const texts = events.split("\n").flatMap((line): Event[] => {
+    try {
+      const e: Event = JSON.parse(line);
+      return e.type === "text" ? [e] : [];
+    } catch {
+      return [];
+    }
+  });
+  const last = texts.at(-1)?.part?.messageID;
+  return texts
+    .filter((e) => e.part?.messageID === last)
+    .map((e) => e.part?.text ?? "")
+    .join("\n");
+}
+
+/** What each runtime's judge prints, read as the judge's reply. */
+const REPLY: Record<Runtime, (stdout: string) => string> = {
+  agy: (stdout) => stdout,
+  opencode: lastReply,
+};
+
 const JUDGE_SH = fileURLToPath(new URL("../judge.sh", import.meta.url));
 const TIMEOUT_MS = 600_000;
 
@@ -33,11 +59,12 @@ export function judge(
       done(
         verdict({
           exitCode: code ?? 1,
-          stdout: Buffer.concat(out).toString(),
+          stdout: REPLY[runtime](Buffer.concat(out).toString()),
           stderr: Buffer.concat(err).toString(),
         }),
       ),
     );
+    child.stdin.on("error", () => {});
     child.stdin.end(files.join("\n") + "\n");
   });
 }

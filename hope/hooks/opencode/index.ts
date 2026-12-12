@@ -18,8 +18,7 @@ export const slop: Part = {
   name: "slop",
   async start(turn) {
     await turn.set("baseline", await snapshot(turn.root).catch(() => ({})));
-    const runs = await turn.get<Judged[]>("judged", []);
-    await turn.set("judged", []);
+    const runs = await turn.update<Judged[]>("judged", [], () => []);
     const { slop, texts } = report(await turn.get<Slop>("slop", EMPTY), runs);
     await turn.set("slop", slop);
     return { texts };
@@ -35,8 +34,10 @@ export const slop: Part = {
     if (!files.length) return;
     session.defer(async () => {
       const verdict = await judge(files, session.root, "opencode");
-      const runs = await session.get<Judged[]>("judged", []);
-      await session.set("judged", [...runs, { files, verdict }]);
+      await session.update<Judged[]>("judged", [], (runs) => [
+        ...runs,
+        { files, verdict },
+      ]);
     });
   },
 };

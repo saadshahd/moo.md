@@ -18,8 +18,8 @@ const PLUGINS = [
 ];
 const read = (path: string) => readFile(ROOT + path, "utf8");
 
-/** moo's plugins in one opencode plugin. Each skill keeps its Claude Code name, and loads as a
- * `/<plugin>:<skill>` command too. hold's Plain style rides every model call of a main session. */
+/** moo's plugins in one opencode plugin. Each skill keeps its folder's name, and loads as a
+ * `/<skill>` command too. hold's Plain style rides every model call of a main session. */
 const moo: Plugin.Plugin = {
   id: "moo",
   async setup(ctx) {
@@ -43,10 +43,7 @@ const moo: Plugin.Plugin = {
           },
         });
     });
-    const reader = agentOf(
-      "hope",
-      await read("hope/claude/agents/fresh-reader.md"),
-    );
+    const reader = agentOf(await read("hope/claude/agents/fresh-reader.md"));
     await ctx.agent.transform((editor) => {
       editor.update(reader.id, (agent) => {
         agent.description = reader.description;

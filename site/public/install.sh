@@ -8,7 +8,7 @@
 # Antigravity found: installs the same plugins natively. It reads the shared
 # .agents folder too, so its skills.json hides the file copies from it alone.
 # opencode found: installs the same plugins natively, as one opencode plugin.
-# Run it again to update all three.
+# Run it again to update them all.
 #
 # Independent steps isolate failures: a non-blocking step that fails is recorded
 # and reported in a final summary while remaining non-dependent steps continue.

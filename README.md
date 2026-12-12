@@ -85,7 +85,7 @@ If `~/.agents/skills` copies also land on the same machine, adds their names to 
 
 #### opencode
 
-Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<plugin>:<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.
+Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.
 
 ```bash
 opencode plugin add 'github:saadshahd/moo.md#main'
