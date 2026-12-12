@@ -1,7 +1,7 @@
 // Claude Code's terminal as recorded (v2.1.316): rows of styled segments, built
 // for any column count, and one clock that says what is on screen at time t.
 import type { Activity, Chrome, Dialog, Line, Scene, Turn } from "./types";
-import { layout, MEASURE, type Band, type Cell as BandCell, type Item } from "./band";
+import { MEASURE, type Band, type Item } from "../../../hunch/hooks/core/band.ts";
 
 /** The terminal's height in rows, as recorded: dialogs are laid out for it
  * (a preview's rows fit under it; a taller dialog shows its last rows). The
@@ -929,40 +929,44 @@ export function frame(scene: Scene, s: number, cols: number, pick?: number, rows
 }
 
 // ---- tend ---------------------------------------------------------------------
-// tend's band and pane, laid out by tend's own layout() (band.ts)
-// and styled as its BandView draws them.
+// tend's band and pane, drawn as band.tsx's drawBand does: rows of words two
+// columns apart, a chip in the accent colour, leading columns as wide as the
+// widest in the card.
 
-/** One laid-out item in segments: a button's brackets subtle unless it is
- * open or clipped, a note dim, a title, a strong line or an open chip bold,
- * an open chip in the selection colour. The chips and close act on a click. */
-function itemSegs({ item, text }: BandCell): Seg[] {
-  const button = item.kind === "chip" || item.id === "close";
-  const act = button ? item.id : undefined;
+/** An item's text with its classes: a chip in the accent colour, a note dim, a
+ * title, a strong line or an open item bold. The chips and close act on a click. */
+function itemSeg(item: Item): Seg {
+  const act = item.kind === "chip" || item.id === "close" ? item.id : undefined;
   const cls = join(
-    item.open ? "l" : item.kind === "note" ? "g" : undefined,
+    item.kind === "chip" ? "l" : item.kind === "note" ? "g" : undefined,
     item.open || item.kind === "title" || item.strong ? "b" : undefined,
   );
-  const at = text.indexOf(item.label);
-  if (!button || item.open || at < 0) return [[text, cls, act]];
-  return [
-    [text.slice(0, at), "sub", act],
-    [item.label, cls, act],
-    [text.slice(at + item.label.length), "sub", act],
-  ];
+  return [item.label, cls, act];
 }
 
-/** A band or pane's lines as rows, each item at its planned column. */
+/** A band or pane's lines as rows; a row's last item runs on below itself, aligned at its column. */
 function laidOut(b: Band, width: number): Row[] {
-  return layout(b, width).map((l) => {
-    const out: Seg[] = [];
-    let x = 0;
-    for (const c of l.cells) {
-      if (c.x > x) out.push([" ".repeat(c.x - x)]);
-      out.push(...itemSegs(c));
-      x = c.x + c.text.length;
-    }
-    return { segs: out };
-  });
+  const column = Math.max(0, ...b.body.flat().filter((i) => i.column).map((i) => i.label.length));
+  const row = (items: Item[]): Row[] => {
+    if (!items.length) return [{ segs: [[" "]] }];
+    let x = items[0].indent ?? 0;
+    const segs: Seg[] = x ? [[" ".repeat(x)]] : [];
+    const rest: Row[] = [];
+    items.forEach((item, n) => {
+      if (n) (segs.push(["  "]), (x += 2));
+      const last = n === items.length - 1 && !item.column;
+      const lines = last
+        ? wrapInk([...item.label].map((c) => [c] as Cell), Math.max(1, width - x)).map((l) => l.map((c) => c[0]).join(""))
+        : [item.label];
+      const [, cls, act] = itemSeg(item);
+      segs.push([lines[0], cls, act]);
+      for (const line of lines.slice(1)) rest.push({ segs: [[" ".repeat(x)], [line, cls, act]] });
+      if (item.column) segs.push([" ".repeat(column - item.label.length)]);
+      x += item.column ? column : lines[0].length;
+    });
+    return [{ segs }, ...rest];
+  };
+  return [...(b.chips.length ? row(b.chips) : []), ...b.body.flatMap(row)];
 }
 
 /** The band as recorded: Claude Code's grey "[-]" ending a column from the

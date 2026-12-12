@@ -1,5 +1,6 @@
 import type { Args, RenderInput } from "claude-code";
-import { MEASURE, drawBand, type Band, type Item } from "./band.tsx";
+import { drawBand } from "./band.tsx";
+import { MEASURE, type Band, type Item } from "./core/band.ts";
 
 import {
   ASKS_RULE,
