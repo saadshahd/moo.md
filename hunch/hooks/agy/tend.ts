@@ -5,7 +5,8 @@ import {
   listTurnStart,
   type ListTend,
 } from "../core/tend.ts";
-import { readJson, replyTexts, stateDir, writeJson } from "./io.ts";
+import { readJson, writeJson } from "../core/hook-io.ts";
+import { replyTexts, stateDir } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
 const statePath = (dir: string) => join(dir, "tend.json");

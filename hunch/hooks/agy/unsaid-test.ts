@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import type { Input } from "./io.ts";
-import { keep } from "../core/unsaid-check.ts";
+import { writeJson } from "../core/hook-io.ts";
 import { before } from "./unsaid.ts";
 
 const dirs: string[] = [];
@@ -22,7 +22,7 @@ describe("unsaid agy hooks", () => {
     const dir = await makeDir();
     process.env.PLUGIN_DATA = join(dir, "data");
     const foundFile = join(dir, "data", "c1", "unsaid-found", "1.json");
-    await keep(foundFile, [
+    await writeJson(foundFile, [
       'You never said "use SQLite". Keep it in the work order?',
     ]);
 

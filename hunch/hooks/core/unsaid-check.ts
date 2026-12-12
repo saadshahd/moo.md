@@ -1,14 +1,8 @@
 import { spawn } from "node:child_process";
-import {
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  unlink,
-  writeFile,
-} from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { unlink } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { drain, readJson, writeJson } from "./hook-io.ts";
 import { dueOrder, unsaidQuestions, type Order } from "./unsaid.ts";
 
 /** unsaid on a host that keeps its state in files: a headless run of the host's CLI labels each
@@ -19,47 +13,52 @@ import { dueOrder, unsaidQuestions, type Order } from "./unsaid.ts";
 export const CHECKING = "HUNCH_CHECKING";
 const TIMEOUT_MS = 120_000;
 
-/** The headless CLI that labels, called with one prompt on a small model. */
+/** The headless CLI that labels, called with one prompt on a small model. A prompt holds every word
+ * the user said, so a CLI that reads it from stdin gets it there, past the argument size cap. */
+type Call = { command: string[]; stdin?: string };
 const RUNTIMES = {
-  agy: (prompt: string) => [
-    "agy",
-    "-p",
-    prompt,
-    "--model",
-    "gemini-4-hydrogen-low",
-  ],
-  codex: (prompt: string) => [
-    "codex",
-    "exec",
-    "--ephemeral",
-    "--ignore-user-config",
-    "--ignore-rules",
-    "-s",
-    "read-only",
-    "-m",
-    "gpt-5.6-luna",
-    "-c",
-    "model_reasoning_effort=low",
-    "--",
-    prompt,
-  ],
+  agy: (prompt: string): Call => ({
+    command: ["agy", "-p", prompt, "--model", "gemini-4-hydrogen-low"],
+  }),
+  codex: (prompt: string): Call => ({
+    command: [
+      "codex",
+      "exec",
+      "--ephemeral",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "-m",
+      "gpt-5.6-luna",
+      "-c",
+      "model_reasoning_effort=low",
+      "-",
+    ],
+    stdin: prompt,
+  }),
 };
 export type Runtime = keyof typeof RUNTIMES;
 
-/** The CLI's reply to `prompt`. Its stdin is closed: codex exec waits on an open one. */
+/** The CLI's reply to `prompt`. Its stdin ends once written, or is closed: codex exec waits on an
+ * open one. */
 function ask(
   runtime: Runtime,
   prompt: string,
   cwd: string,
 ): Promise<string | undefined> {
-  const [command, ...args] = RUNTIMES[runtime](prompt);
+  const { command, stdin } = RUNTIMES[runtime](prompt);
+  const [bin, ...args] = command;
   return new Promise((done) => {
-    const child = spawn(command!, args, {
+    const child = spawn(bin!, args, {
       cwd,
       env: { ...process.env, [CHECKING]: "1" },
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: [stdin === undefined ? "ignore" : "pipe", "pipe", "ignore"],
       timeout: TIMEOUT_MS,
     });
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(stdin);
     const out: Buffer[] = [];
     child.stdout.on("data", (c) => out.push(c));
     child.on("error", () => done(undefined));
@@ -69,30 +68,17 @@ function ask(
   });
 }
 
-export async function keep(path: string, questions: string[]): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(`${path}.tmp`, JSON.stringify(questions));
-  await rename(`${path}.tmp`, path);
-}
-
 const statePath = (dir: string) => join(dir, "unsaid.json");
 const foundDir = (dir: string) => join(dir, "unsaid-found");
 const CHECKER = fileURLToPath(import.meta.url);
 
+/** What one check labels: the order, and the user's words it is checked against. A file, since
+ * the words of a long session outgrow a command-line argument. */
+type Request = { order: Order; words: string[] };
+
 /** The questions finished checks found, each once. */
 export async function foundQuestions(dir: string): Promise<string[]> {
-  const names = (await readdir(foundDir(dir)).catch(() => [])).sort();
-  const texts: string[] = [];
-  for (const name of names) {
-    const file = join(foundDir(dir), name);
-    const questions: string[] = await readFile(file, "utf8").then(
-      JSON.parse,
-      () => [],
-    );
-    await unlink(file).catch(() => {});
-    texts.push(...questions);
-  }
-  return texts;
+  return (await drain<string[]>(foundDir(dir), [])).flat();
 }
 
 /** Starts `runtime`'s check of the work order `answer` ends on, against the user's `words`, once
@@ -104,37 +90,31 @@ export async function startCheck(
   words: string[],
   runtime: Runtime,
 ): Promise<void> {
-  const state: { checked: string[] } = await readFile(
-    statePath(dir),
-    "utf8",
-  ).then(JSON.parse, () => ({ checked: [] }));
+  const state = await readJson<{ checked: string[] }>(statePath(dir), {
+    checked: [],
+  });
   const order = dueOrder(state.checked, answer);
   if (!order) return;
-  await mkdir(dir, { recursive: true });
-  await writeFile(
-    statePath(dir),
-    JSON.stringify({ checked: [...state.checked, order.text] }),
-  );
+  await writeJson(statePath(dir), { checked: [...state.checked, order.text] });
+  const stamp = Date.now();
+  const request = join(dir, "unsaid-asked", `${stamp}.json`);
+  await writeJson(request, { order, words } satisfies Request);
   spawn(
     process.execPath,
-    [
-      CHECKER,
-      join(foundDir(dir), `${Date.now()}.json`),
-      runtime,
-      root,
-      JSON.stringify(order),
-      JSON.stringify(words),
-    ],
+    [CHECKER, join(foundDir(dir), `${stamp}.json`), runtime, root, request],
     { detached: true, stdio: "ignore" },
   ).unref();
 }
 
 if (process.argv[1] === CHECKER) {
-  const [outPath, runtime, cwd, orderJson, wordsJson] = process.argv.slice(2);
-  const order: Order = JSON.parse(orderJson!);
-  const words: string[] = JSON.parse(wordsJson!);
+  const [outPath, runtime, cwd, requestPath] = process.argv.slice(2);
+  const { order, words } = await readJson<Request>(requestPath!, {
+    order: { text: "", lines: [] },
+    words: [],
+  });
+  await unlink(requestPath!).catch(() => {});
   const questions = await unsaidQuestions(order, words, (p) =>
     ask(runtime as Runtime, p, cwd!),
   );
-  if (questions.length) await keep(outPath!, questions);
+  if (questions.length) await writeJson(outPath!, questions);
 }

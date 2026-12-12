@@ -42,7 +42,10 @@ async function session(agy: string) {
   }
   process.env.PATH = `${bin}:${process.env.PATH}`;
   const state = join(dir, "data", "c1");
-  const judged = async () => readdir(join(state, "judged")).catch(() => []);
+  const judged = async () =>
+    (await readdir(join(state, "judged")).catch(() => [])).filter((n) =>
+      n.endsWith(".json"),
+    );
   const finished = async () => {
     for (let i = 0; i < 100 && !(await judged()).length; i++)
       await new Promise((r) => setTimeout(r, 100));
@@ -95,6 +98,16 @@ test("a judge that did not run is reported, and its files wait for the next judg
   );
   const state = JSON.parse(await readFile(join(s.state, "slop.json"), "utf8"));
   assert.equal(state.unjudged.length, 1);
+});
+
+test("a prompt before the open turn ended keeps that turn's start, so its edits are judged", async () => {
+  const s = await session(judging(`printf '%s\\n' '${FINDING}'`));
+  await startTurn(s.state, s.dir);
+  await writeFile(join(s.dir, "a.txt"), "foo\n");
+  await startTurn(s.state, s.dir);
+  await endTurn(s.state, s.dir, "agy");
+  await s.finished();
+  assert.equal((await judgedTexts(s.state)).length, 1);
 });
 
 test("a turn that touched no file starts no judge", async () => {

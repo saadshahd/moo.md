@@ -54,6 +54,16 @@ test("a judge's own session is inert", async () => {
   );
 });
 
+test("a hook that cannot keep its state passes the event on and says why", async () => {
+  const { input, env } = await session();
+  const blocked = join(await mkdtemp(join(tmpdir(), "hope-codex-")), "file");
+  await writeFile(blocked, "");
+  const out = JSON.parse(
+    await hook(input("UserPromptSubmit"), { ...env, PLUGIN_DATA: blocked }),
+  );
+  assert.match(out.systemMessage, /^hope hooks failed, so it is off/);
+});
+
 test("without node the hook tells the user at session start and passes every other event", async () => {
   const { input, env } = await session();
   const bin = await mkdtemp(join(tmpdir(), "hope-bin-"));

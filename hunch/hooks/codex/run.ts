@@ -6,12 +6,14 @@ import {
   type ListTend,
 } from "../core/tend.ts";
 import { foundQuestions, startCheck } from "../core/unsaid-check.ts";
-import { readJson, run, writeJson } from "./io.ts";
+import { readJson, writeJson } from "../core/hook-io.ts";
+import { run } from "./io.ts";
 import type { Handler } from "./io.ts";
 
 /** Codex sends the prompt and the last reply but no transcript, so each session keeps its own:
  * the user's prompts, which unsaid checks orders against, and the replies, which tend reads cards
- * from. Codex calls a skill `$name` where Claude Code types `/name`. */
+ * from. Codex calls a skill `$name` where Claude Code types `/name`. codex.json registers a session
+ * start, which no handler answers, so it opens a new context window and the texts show again. */
 
 const RUN_SKILL = "by opening its SKILL.md";
 

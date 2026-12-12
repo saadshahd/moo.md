@@ -9,7 +9,7 @@
 # Rubric: the project's discovered CLAUDE.md / TASTE.md hierarchy ONLY — ships no taste.
 # CWD:    the judge discovers instructions from the current directory, so the CALLER chooses
 #         the taste context by its CWD — project root live.
-# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default), "agy" or "opencode"; each
+# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default), "agy", "opencode" or "codex"; each
 #         runs headless, and the one named is the one that runs.
 #
 # The prompt below is a METHOD and enumerates ZERO rules of its own — naming any preference here
@@ -47,10 +47,14 @@ case $runtime in
     # into the reply, so it prints JSON events, and hooks/core/judge.ts reads the last reply from them.
     opencode run --standalone --archived --agent plan --auto --format json -- "$prompt" ;;
   (codex)
-    # Codex reads AGENTS.md, so CLAUDE.md and TASTE.md load as its fallback names. Without the user's
-    # config no plugin loads, so no hook fires inside the judge; read-only keeps it to reporting.
+    # Codex loads one instruction file per folder, AGENTS.md first and then its fallback names, so a
+    # folder's TASTE.md beside its CLAUDE.md, or both beside an AGENTS.md, would go unread: the
+    # prompt sends the judge to read them. Without the user's config no plugin loads, so no hook
+    # fires inside the judge; read-only keeps it to reporting.
     codex exec --ephemeral --ignore-user-config --ignore-rules -s read-only \
-      -c 'project_doc_fallback_filenames=["CLAUDE.md","TASTE.md"]' -- "$prompt" </dev/null ;;
+      -c 'project_doc_fallback_filenames=["CLAUDE.md","TASTE.md"]' -- "$prompt
+
+Codex loaded at most one instruction file per folder. Before judging, read every CLAUDE.md and TASTE.md yourself, in each folder from the repo root down to each touched file, and count them as loaded." </dev/null ;;
   (*)
     echo "unknown HOPE_RUNTIME: $runtime" >&2; exit 2 ;;
 esac

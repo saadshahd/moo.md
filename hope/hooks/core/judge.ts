@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
-import { mkdir, rename, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeJson } from "./hook-io.ts";
 import { verdict } from "./slop.ts";
 import type { Judged, Verdict } from "./slop.ts";
 
@@ -75,17 +74,10 @@ export function judge(
   });
 }
 
-/** Writes the run whole, so a reader never sees half of it. */
-export async function keep(path: string, judged: Judged): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(`${path}.tmp`, JSON.stringify(judged));
-  await rename(`${path}.tmp`, path);
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [path, runtime, root, ...files] = process.argv.slice(2);
-  await keep(path!, {
+  await writeJson(path!, {
     files,
     verdict: await judge(files, root!, runtime as Runtime),
-  });
+  } satisfies Judged);
 }

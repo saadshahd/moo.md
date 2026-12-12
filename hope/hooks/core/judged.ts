@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Slop } from "../../slop.d.ts";
+import { drain, readJson, writeJson } from "./hook-io.ts";
 import type { Runtime } from "./judge.ts";
 import { snapshot } from "./snapshot.ts";
 import { EMPTY, report, touched } from "./slop.ts";
@@ -15,38 +15,33 @@ import type { Judged } from "./slop.ts";
 
 const JUDGE = fileURLToPath(new URL("./judge.ts", import.meta.url));
 
-const readJson = <T>(path: string, empty: T): Promise<T> =>
-  readFile(path, "utf8").then(JSON.parse, () => empty);
+/** The repo's state when the turn started, and whether that turn has not yet ended. */
+type Turn = { open: boolean; files: Record<string, string> };
+const CLOSED: Turn = { open: false, files: {} };
+const NOTHING_FOUND: Judged = {
+  files: [],
+  verdict: { kind: "ran", found: [] },
+};
 
-const writeJson = (path: string, value: unknown) =>
-  writeFile(path, JSON.stringify(value));
-
-const baselinePath = (dir: string) => join(dir, "baseline.json");
+const turnPath = (dir: string) => join(dir, "turn.json");
 const slopPath = (dir: string) => join(dir, "slop.json");
 const judgedDir = (dir: string) => join(dir, "judged");
 
-/** Records the repo's state at `root` as a turn starts. */
+/** Records the repo's state at `root` as a turn starts. A prompt that arrives before the open turn
+ * ended, such as one after an interrupt, keeps that turn's state, so its edits are still judged. */
 export async function startTurn(dir: string, root: string): Promise<void> {
-  await mkdir(dir, { recursive: true });
-  await writeJson(baselinePath(dir), await snapshot(root).catch(() => ({})));
+  if ((await readJson(turnPath(dir), CLOSED)).open) return;
+  const files = await snapshot(root).catch(() => ({}));
+  await writeJson(turnPath(dir), { open: true, files } satisfies Turn);
 }
 
 /** What finished judges found, each finding once, as texts. */
 export async function judgedTexts(dir: string): Promise<string[]> {
-  const names = (await readdir(judgedDir(dir)).catch(() => [])).sort();
-  const runs: Judged[] = [];
-  for (const name of names) {
-    const file = join(judgedDir(dir), name);
-    runs.push(
-      await readJson(file, { files: [], verdict: { kind: "ran", found: [] } }),
-    );
-    await unlink(file);
-  }
+  const runs = await drain(judgedDir(dir), NOTHING_FOUND);
   const { slop, texts } = report(
     await readJson<Slop>(slopPath(dir), EMPTY),
     runs,
   );
-  await mkdir(dir, { recursive: true });
   await writeJson(slopPath(dir), slop);
   return texts;
 }
@@ -60,12 +55,11 @@ export async function endTurn(
 ): Promise<void> {
   const [now, then, s] = await Promise.all([
     snapshot(root).catch(() => ({})),
-    readJson<Record<string, string>>(baselinePath(dir), {}),
+    readJson(turnPath(dir), CLOSED),
     readJson<Slop>(slopPath(dir), EMPTY),
   ]);
-  await mkdir(dir, { recursive: true });
-  await writeJson(baselinePath(dir), now);
-  const files = touched(now, then, s);
+  await writeJson(turnPath(dir), { open: false, files: now } satisfies Turn);
+  const files = touched(now, then.files, s);
   if (files.length)
     spawn(
       process.execPath,
