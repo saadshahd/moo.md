@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { parse } from "yaml";
+import { YAML } from "bun";
 
 /** A markdown file split into its frontmatter and its body. */
 export function frontmatter(text: string): {
@@ -9,7 +9,7 @@ export function frontmatter(text: string): {
 } {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
   return m
-    ? { meta: parse(m[1]!) ?? {}, body: text.slice(m[0].length).trimStart() }
+    ? { meta: YAML.parse(m[1]!) ?? {}, body: text.slice(m[0].length).trimStart() }
     : { meta: {}, body: text };
 }
 

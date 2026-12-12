@@ -16,9 +16,6 @@
     "design",
     "sound"
   ],
-  "dependencies": {
-    "yaml": "^2.9.1"
-  },
   "devDependencies": {
     "@opencode/plugin": "^2.5.1"
   }
