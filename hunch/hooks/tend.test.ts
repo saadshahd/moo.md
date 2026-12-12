@@ -1149,7 +1149,7 @@ describe("asks", () => {
     expect(await enter(LAND)).toEqual([]);
   });
 
-  test("an ask open when a session ends is named to Claude in the project's next session until its card gives the proof", async ($, on) => {
+  test("an ask open when `/clear` or a resume replaces a session is named to Claude in its successor until its card gives the proof", async ($, on) => {
     const store = cappedStore(on, 8 * MiB);
     let id = "s1";
     let messages = [asksBlock([{ said: TRY, where: "with #12" }, { said: LAND, proof: "#170" }])];
@@ -1170,7 +1170,7 @@ describe("asks", () => {
     };
     const enter = async (text: string) => ((await $.prompt.submit({ text, origin: { kind: "composer" } } as any)) as any).context ?? [];
     await turn();
-    expect(store.get(ASKS_KEY)).toEqual([{ cwd: "/p", asks: [{ said: TRY, where: "with #12" }] }]);
+    expect(store.get(ASKS_KEY)).toEqual([{ sid: "s1", asks: [{ said: TRY, where: "with #12" }] }]);
     id = "s2";
     messages = [];
     const named = carriedLine([{ said: TRY, where: "with #12" }]);
@@ -1182,5 +1182,19 @@ describe("asks", () => {
     expect(store.get(ASKS_KEY)).toEqual([]);
     api = [];
     expect(await enter("thanks")).toEqual([ASKS_RULE]);
+  });
+
+  test("a session in the same folder as another's open asks is told none of them", async ($, on) => {
+    // What another process's session A kept: this process serves only B.
+    const store = cappedStore(on, 8 * MiB, [[ASKS_KEY, [{ sid: "A", cwd: "/p", asks: [{ said: TRY }] }]]]);
+    on("session.id", () => ({ value: "B" }));
+    on("session.cwd", () => ({ value: "/p" }));
+    on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("session.messages", () => ({ value: [] }) as any);
+    on("ui.invalidate", () => ({ value: undefined }));
+    on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+    const context = ((await $.prompt.submit({ text: "go on", origin: { kind: "composer" } } as any)) as any).context;
+    expect(context).toEqual([ASKS_RULE]);
+    expect(store.get(ASKS_KEY)).toEqual([{ sid: "A", cwd: "/p", asks: [{ said: TRY }] }]);
   });
 });

@@ -374,7 +374,7 @@ export const openAsks = (asks: Ask[] | undefined): Ask[] =>
   (asks ?? []).filter((a) => !a.proof);
 
 export function carriedLine(asks: Ask[]): string {
-  return `Asks the user sent earlier in this project, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. List them in your card's asks, and give a proof for each one you see done.`;
+  return `Asks the user sent earlier in this session, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. List them in your card's asks, and give a proof for each one you see done.`;
 }
 
 export function slashName(text: string): string | undefined {
