@@ -1654,18 +1654,18 @@ export const MOVES: MoveMeta[] = [
     pairs: [],
   },
   {
-    id: "design/improve",
-    slug: "improve",
+    id: "design/fix-design",
+    slug: "fix-design",
     plugin: "design",
     group: "Entry",
     signature:
       "design with faults -> findings with measures, then ordered fixes",
-    claudeInvoke: "/improve",
-    fileCopyInvoke: "improve",
+    claudeInvoke: "/fix-design",
+    fileCopyInvoke: "fix-design",
     routedBy: [],
     summary:
       "Find what is wrong with a design from evidence, then fix it in order.",
-    whenShort: "a design that feels wrong, typed /improve",
+    whenShort: "a design that feels wrong, typed /fix-design",
     hasDemo: false,
     pairs: [],
   },

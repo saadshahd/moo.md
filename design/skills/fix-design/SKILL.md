@@ -1,6 +1,6 @@
 ---
-name: improve
-description: Find what is wrong with a design from evidence, then fix it in order, typed as /improve followed by the design and what feels wrong.
+name: fix-design
+description: Find what is wrong with a design from evidence, then fix it in order, typed as /fix-design followed by the design and what feels wrong.
 ---
 
 ## Plan

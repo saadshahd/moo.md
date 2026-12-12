@@ -86,7 +86,7 @@
     {
       "name": "design",
       "source": "./design",
-      "description": "Design moves for interfaces, motion, icons and design systems, each alone and composable, plus the typed entries /design and /improve that run the moves a job needs. Each move fires on its own trigger and ends on a check an agent can read back. No style, preset or palette ships inside.",
+      "description": "Design moves for interfaces, motion, icons and design systems, each alone and composable, plus the typed entries /design and /fix-design that run the moves a job needs. Each move fires on its own trigger and ends on a check an agent can read back. No style, preset or palette ships inside.",
       "category": "design",
       "keywords": [
         "design",

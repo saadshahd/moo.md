@@ -24,7 +24,7 @@ Log each fire by kind: on its own, or through a route.
 ### 2026-12-12 — typed entries added at the owner's ask
 
 - The owner's words: "what should we name it? design make? I don't want skill names that overlaps espciall that design: etc doesn't apply and people prefer to use direct / compose without the namespace and it works. also is it a single entry point? also where is design, iterate on design, make it better , you know these easy entry points like but moo style and essence factual".
-- Added `design` (a new surface from a brief) and `improve` (find faults with evidence, then fix them in order). Each composes the moves by name and is typed, not selected, as craft's `make` is; the names overlap no skill on disk, so each types bare.
+- Added `design` (a new surface from a brief) and `fix-design` (find faults with evidence, then fix them in order). Each composes the moves by name and is typed, not selected, as craft's `make` is; the names overlap no skill on disk, so each types bare. The entries are `/design` and `/fix-design`; `/improve` was renamed `fix-design` on the user's pick.
 - `iterate` (another round of directions on a design that exists) was drafted and dropped on the owner's words: "I don't think iterate is needed I don't get it and the name is scarce".
 - A fire of an entry counts as named by the owner. The moves' own fires stay the graduation count.
 - Not measured: how often an entry is typed, or whether a model ever selects one.
