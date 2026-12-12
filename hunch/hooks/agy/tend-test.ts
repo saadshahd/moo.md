@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import {
-  AGY_ASKS_RULE,
-  AGY_CARD_FORMAT,
+  LIST_ASKS_RULE,
+  LIST_CARD_FORMAT,
   latestListCard,
   openAsks,
   parseListCard,
@@ -40,7 +40,7 @@ describe("tend agy hooks", () => {
     };
 
     const first = await before(input);
-    assert.deepEqual(first, [AGY_ASKS_RULE]);
+    assert.deepEqual(first, [LIST_ASKS_RULE]);
 
     await writeFile(
       transcript,
@@ -52,12 +52,12 @@ describe("tend agy hooks", () => {
     await after({ ...input, hookEventName: "Stop" });
 
     const second = await before(input);
-    assert.ok(second.some((t) => t.includes(AGY_CARD_FORMAT)));
+    assert.ok(second.some((t) => t.includes(LIST_CARD_FORMAT)));
     assert.ok(second.some((t) => t.includes("/shape (next)")));
     delete process.env.PLUGIN_DATA;
   });
 
-  it("ignores SYSTEM_MESSAGE carrying AGY_CARD_FORMAT and reads only PLANNER_RESPONSE", async () => {
+  it("ignores SYSTEM_MESSAGE carrying LIST_CARD_FORMAT and reads only PLANNER_RESPONSE", async () => {
     const dir = await makeDir();
     const transcript = join(dir, "transcript.jsonl");
     process.env.PLUGIN_DATA = join(dir, "data");
@@ -74,7 +74,7 @@ describe("tend agy hooks", () => {
     await writeFile(
       transcript,
       [
-        JSON.stringify({ type: "SYSTEM_MESSAGE", content: AGY_CARD_FORMAT }),
+        JSON.stringify({ type: "SYSTEM_MESSAGE", content: LIST_CARD_FORMAT }),
         JSON.stringify({
           type: "PLANNER_RESPONSE",
           content: "OK.\nCarried\n1. Real fact\nOpen\nq1. Real question? — yes / no",

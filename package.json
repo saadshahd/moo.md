@@ -1,0 +1,25 @@
+{
+  "name": "moo.md",
+  "private": true,
+  "type": "module",
+  "description": "moo's plugins as one opencode plugin: every skill under its plugin's name, and hope's and hunch's hooks.",
+  "exports": {
+    ".": "./opencode/index.ts"
+  },
+  "files": [
+    "opencode",
+    "hope",
+    "hold",
+    "hunch",
+    "craft",
+    "structure",
+    "design",
+    "sound"
+  ],
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.5.1"
+  }
+}

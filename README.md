@@ -83,9 +83,17 @@ agy plugin install https://github.com/saadshahd/moo.md/tree/main/hunch
 
 If `~/.agents/skills` copies also land on the same machine, adds their names to `exclude` in `~/.gemini/config/skills.json` so each skill lists once (keeping other keys). Watch for collisions if you own a skill with the same folder name.
 
-#### Codex, Cursor, Copilot, Gemini CLI, opencode
+#### opencode
 
-When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini`, or `.config/opencode`, copies skills into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md):
+Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<plugin>:<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.
+
+```bash
+opencode plugin add 'github:saadshahd/moo.md#main'
+```
+
+#### Codex, Cursor, Copilot, Gemini CLI
+
+When your home folder holds `.codex`, `.cursor`, `.copilot`, or `.gemini`, copies skills into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md):
 
 ```bash
 npx --yes skills@latest add saadshahd/moo.md/hope --global --agent universal --skill '*' --yes

@@ -1,45 +1,21 @@
-import { execFile, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFile, readdir, unlink } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { readdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import type { Slop } from "../../slop.d.ts";
-import { EMPTY, addFindings, chatReport, isRepoBound } from "../core/slop.ts";
+import { snapshot } from "../core/snapshot.ts";
+import { EMPTY, report, touched } from "../core/slop.ts";
+import type { Judged } from "../core/slop.ts";
 import { readJson, stateDir, writeJson } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
-import type { Judged } from "./judge.ts";
 
 /** slop on agy. agy shows no band or pane, so a judge's findings reach the user as chat text, in the
  * next invocation after the judge finishes. Which files a turn touched comes from git: the files
  * that differ from the state recorded at the turn's first invocation. */
 
-const run = promisify(execFile);
 const JUDGE = fileURLToPath(new URL("./judge.ts", import.meta.url));
 
 const root = (i: Input) => i.workspacePaths[0] ?? i.cwd;
-const git = (cwd: string, ...args: string[]) =>
-  run("git", ["-C", cwd, ...args]).then((r) => r.stdout);
-
-/** Each repo-bound file git lists as changed, with a hash of its bytes: a file gone hashes as "gone". */
-export async function snapshot(dir: string): Promise<Record<string, string>> {
-  const top = (await git(dir, "rev-parse", "--show-toplevel")).trim();
-  const entries = (await git(dir, "status", "--porcelain", "-z")).split("\0");
-  const paths = entries
-    .filter((e) => e && isRepoBound(e))
-    .map((e) => e.slice(3));
-  return Object.fromEntries(
-    await Promise.all(
-      paths.map(async (p) => [
-        join(top, p),
-        await readFile(join(top, p)).then(
-          (b) => createHash("sha1").update(b).digest("hex"),
-          () => "gone",
-        ),
-      ]),
-    ),
-  );
-}
 
 const baselinePath = (dir: string) => join(dir, "baseline.json");
 const slopPath = (dir: string) => join(dir, "slop.json");
@@ -54,32 +30,19 @@ export const before: Handler = async (input) => {
       await snapshot(root(input)).catch(() => ({})),
     );
   const names = (await readdir(judgedDir(dir)).catch(() => [])).sort();
-  let s = await readJson<Slop>(slopPath(dir), EMPTY);
-  const texts: string[] = [];
+  const runs: Judged[] = [];
   for (const name of names) {
     const file = join(judgedDir(dir), name);
-    const { files, verdict }: Judged = await readJson(file, {
-      files: [],
-      verdict: { kind: "ran", found: [] },
-    });
-    await unlink(file);
-    if (verdict.kind === "not run") {
-      s = { ...s, unjudged: [...new Set([...s.unjudged, ...files])] };
-      texts.push(`The slop judge did not run: ${verdict.why}`);
-      continue;
-    }
-    const next = addFindings(
-      {
-        ...s,
-        findings: [],
-        unjudged: s.unjudged.filter((f) => !files.includes(f)),
-      },
-      verdict.found,
+    runs.push(
+      await readJson(file, { files: [], verdict: { kind: "ran", found: [] } }),
     );
-    if (next.findings.length) texts.push(chatReport(next.findings));
-    s = { ...next, findings: [] };
+    await unlink(file);
   }
-  await writeJson(slopPath(dir), s);
+  const { slop, texts } = report(
+    await readJson<Slop>(slopPath(dir), EMPTY),
+    runs,
+  );
+  await writeJson(slopPath(dir), slop);
   return texts;
 };
 
@@ -93,12 +56,7 @@ export const after: Handler = async (input) => {
     readJson<Slop>(slopPath(dir), EMPTY),
   ]);
   await writeJson(baselinePath(dir), now);
-  const files = [
-    ...new Set([
-      ...Object.keys(now).filter((p) => now[p] !== then[p]),
-      ...s.unjudged,
-    ]),
-  ];
+  const files = touched(now, then, s);
   if (files.length)
     spawn(
       process.execPath,

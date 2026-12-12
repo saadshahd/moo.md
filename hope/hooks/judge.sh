@@ -8,8 +8,8 @@
 # Rubric: the project's discovered CLAUDE.md / TASTE.md hierarchy ONLY — ships no taste.
 # CWD:    the judge discovers instructions from the current directory, so the CALLER chooses
 #         the taste context by its CWD — project root live.
-# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default) or "agy"; each runs headless
-#         with `-p`, and the one named is the one that runs.
+# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default), "agy" or "opencode"; each
+#         runs headless, and the one named is the one that runs.
 #
 # The prompt below is a METHOD and enumerates ZERO rules of its own — naming any preference here
 # would duplicate the taste and rot when it changes. Read the prompt for what the judge does; this
@@ -39,6 +39,11 @@ case $runtime in
   (agy)
     # --mode plan keeps the judge to reading and reporting, with no permission prompt to wait on.
     agy -p "$prompt" --mode plan ;;
+  (opencode)
+    # --standalone runs a private server that inherits HOPE_JUDGING, so moo's hooks stay inert in it;
+    # the plan agent keeps the judge to reading and reporting, and --auto answers its permission
+    # prompts. --archived keeps the run out of the session list.
+    opencode run --standalone --archived --agent plan --auto -- "$prompt" ;;
   (*)
     echo "unknown HOPE_RUNTIME: $runtime" >&2; exit 2 ;;
 esac
