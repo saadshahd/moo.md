@@ -363,15 +363,6 @@ export function replayCard(card: Card): string | undefined {
   return `${REPLAY_HEAD}\n\`\`\`card\n${JSON.stringify(card)}\n\`\`\`\n`;
 }
 
-/** The asks a card leaves open. */
-
-/** What Claude reads beside the user's prompt while the project holds open asks its card doesn't list. */
-
-/** The command a prompt starts with: `/hope:intent x` gives `hope:intent`; a path like `/a/b.md` gives none. */
-
-/** The slash command a name runs by: the one spelled so, else the one plugin's of that name;
- * undefined when none exists or several plugins have it. */
-
 /** The command whose skill a row loads, from the folder its first line names:
  * `…/hope/13.11.0/skills/intent` gives `hope:intent` when that command exists, as a folder a
  * plugin nests deeper under `skills` does. */
