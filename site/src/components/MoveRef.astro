@@ -1,11 +1,4 @@
 ---
-// Ramda-style 3-column architectural reference page for an individual move.
-// Col 1 (16rem): flush sticky MoveSidebar (all moves).
-// Col 2 (1fr, centered reading measure): move name, Ramda signature, summary,
-//   When to use, How it works, Concrete example, and See also by relation.
-// Col 3 (15.5rem): sticky Quick Reference rail (on-demand Demo trigger,
-//   invoke/skills.sh/triggers spec, and On This Page jump links).
-// Under 76rem, Col 3 folds cleanly into a horizontal spec bar beneath header.
 import { getMove, SECTION_OF, signatureEnds, signatureParts } from "../move-registry";
 import { MOVE_PAGES } from "../data/move-pages";
 import MoveExample from "./MoveExample.astro";

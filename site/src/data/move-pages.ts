@@ -1487,7 +1487,7 @@ export const MOVE_PAGES: Record<string, MovePage> = {
   "craft/make": {
     steps: [
       {
-        label: "You pin down the piece",
+        label: "You settle the piece",
         note: "When the brief is thin.",
         calls: ["intent"],
         you: true,
