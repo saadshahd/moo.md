@@ -23,7 +23,7 @@ const FACTS =
   "what the user should carry forward — durable, in plain words, no file paths, tool steps or change details";
 const FACTS_CHOICE =
   "one that settles a choice names what lost and quotes, in quotation marks, the user's exact words it rests on.";
-const AGY_FACTS =
+const LIST_FACTS =
   "one line each (<= 80 chars), minimal plain words, no file paths, tool steps or quotes; if it settles a choice, add `(not <lost>)` briefly.";
 const QUESTIONS =
   "every question still open; the user's next prompt closes them all, so restate any still open.";
@@ -36,7 +36,7 @@ const IDEAS_BODY =
   "test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: `idea 2: …`.";
 const ASKS_BODY =
   "An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (`q1: …`) is none, nor is another agent's message (`From <name>:`, `Follow this instruction:`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as `working on it`, `with #N`, `with <agent>` or `yours: <what only the user can do>`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, `with #N`, until you see that Issue closed.";
-const AGY_ASKS_BODY =
+const LIST_ASKS_BODY =
   "An ask is a user message requesting work or an answer (mid-turn included). A card answer (`q1: …`) or agent message (`From <name>:`, `Follow this instruction:`) is none; an ask this reply finishes never enters. Keep each line <= 80 chars in minimal words: `✓` done (right side must be the link, PR, Issue or path you saw done), `◐` working (`working`, `#N`, `<agent>`), `!` blocked (`yours: <step>` or blocker). List every ask when one changes, done ones too; a repeat stays one entry. An ask handed to an Issue stays `◐` (`#N`) until you see that Issue closed.";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
@@ -52,7 +52,7 @@ export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block a
 {"asks":[{"said":"…","where":"…","proof":"…"}]}
 ${ASKS_BODY}`;
 
-export const AGY_CARD_FORMAT = `End your reply with a compact list of what it settled; one line per item (<= 80 chars), minimal words. Omit unchanged sections; an empty heading clears it:
+export const LIST_CARD_FORMAT = `End your reply with a compact list of what it settled; one line per item (<= 80 chars), minimal words. Omit unchanged sections; an empty heading clears it:
 Carried
 1. <fact>
 Open
@@ -60,23 +60,23 @@ q1. <question> — <option 1> / <option 2>
 Next skills
 1. /<skill> — <when>
 Draft: <path>
-Carried: ${AGY_FACTS}
+Carried: ${LIST_FACTS}
 Open: ${QUESTIONS}
 Next skills: ${STEPS}
 Draft: ${DRAFT}; "Draft:" alone clears it.
 ${CITE_CARD}`;
 
-export const AGY_IDEAS_FORMAT = `End your reply with a compact list of the ideas; one line per item (<= 80 chars), minimal words:
+export const LIST_IDEAS_FORMAT = `End your reply with a compact list of the ideas; one line per item (<= 80 chars), minimal words:
 Ideas
 1. <expert>: <idea> — <why> (test: <test>; chosen / dropped)
 Open
 q1. <question> — <option 1> / <option 2>
 ${IDEAS_BODY}`;
 
-export const AGY_ASKS_RULE = `Keep open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
+export const LIST_ASKS_RULE = `Keep open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
 Asks
 1. <✓|◐|!> <short ask> — <state or proof>
-${AGY_ASKS_BODY}`;
+${LIST_ASKS_BODY}`;
 
 const SKILL_KEYS = [
   "hope:intent",
@@ -92,9 +92,9 @@ export const CARD_SKILLS = new Map([
   ["hope:consult", IDEAS_FORMAT],
 ]);
 
-export const AGY_CARD_SKILLS = new Map([
-  ...SKILL_KEYS.map((k) => [k, AGY_CARD_FORMAT] as const),
-  ["hope:consult", AGY_IDEAS_FORMAT],
+export const LIST_CARD_SKILLS = new Map([
+  ...SKILL_KEYS.map((k) => [k, LIST_CARD_FORMAT] as const),
+  ["hope:consult", LIST_IDEAS_FORMAT],
 ]);
 
 export function stripCards(text: string): string {
@@ -103,15 +103,13 @@ export function stripCards(text: string): string {
 
 export const CARD_RE = /(?<=^|\n)```card[^\S\n]*\n([\s\S]*?)\n```[^\S\n]*\n?/g;
 
-
 /** A short key for a reply's text, so the store holds its short form without the long one. */
 
 const str = (v: unknown): v is string =>
   typeof v === "string" && v.trim() !== "";
 
-
 const anyString = (v: unknown): v is string => typeof v === "string";
-const list = <T,>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
+const list = <T>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
   Array.isArray(v) ? v.filter(keep) : undefined;
 
 const SAID_MAX = 120;
@@ -274,8 +272,7 @@ export function parseListCard(text: string): Card {
     if (section === "Carried") (raw.facts as string[]).push(body);
     else if (section === "Open")
       (raw.questions as Question[]).push(parseQuestionLine(body));
-    else if (section === "Asks")
-      (raw.asks as Ask[]).push(parseAskLine(body));
+    else if (section === "Asks") (raw.asks as Ask[]).push(parseAskLine(body));
     else if (section === "Next skills") {
       const step = parseStepLine(body);
       if (step) (raw.steps as Step[]).push(step);
@@ -393,4 +390,76 @@ export function cardAsk(
 ): string[] {
   const format = skills.get(command ?? "");
   return format ? [format] : [];
+}
+
+/** tend's state on a host that shows no card: the card the replies' lists hold, and what the last
+ * reply left open. */
+export type ListTend = {
+  card: Card;
+  openQuestions: Question[];
+  unheard: Question[];
+  asks: Ask[];
+};
+
+export const LIST_TEND_EMPTY: ListTend = {
+  card: {},
+  openQuestions: [],
+  unheard: [],
+  asks: [],
+};
+
+/** What a turn's model reads beside the prompt on a host that shows no card, given the replies so
+ * far, and the state the turn starts from. */
+export function listTurnStart(
+  state: ListTend,
+  prompt: string,
+  replies: string[],
+): { state: ListTend; texts: string[] } {
+  const hasCard = replies.some((t) => Object.keys(parseListCard(t)).length > 0);
+  const name = slashName(prompt);
+  const asked = name
+    ? cardAsk(commandFor([...LIST_CARD_SKILLS.keys()], name), LIST_CARD_SKILLS)
+    : [];
+  const answered = answeredContext(
+    prompt,
+    state.card.questions?.length ?? 0,
+    state.unheard,
+  );
+  const owed = state.card.steps?.length ? [owedLine(state.card.steps)] : [];
+  const cardAsks = new Set((state.card.asks ?? []).map((a) => a.said));
+  const missingAsks = openAsks(state.asks).filter((a) => !cardAsks.has(a.said));
+  const cardPrompt =
+    asked.length || !hasCard
+      ? []
+      : [
+          `Only if this turn settles or changes what the card holds (the list may follow the last line, whatever the reply format says):\n${LIST_CARD_FORMAT}`,
+        ];
+  return {
+    state: { ...state, openQuestions: [], unheard: [] },
+    texts: [
+      ...asked,
+      ...cardPrompt,
+      ...(answered ? [answered] : []),
+      ...owed,
+      ...(missingAsks.length ? [carriedLine(missingAsks)] : []),
+      LIST_ASKS_RULE,
+    ],
+  };
+}
+
+/** The state after a turn's replies on a host that shows no card. */
+export function listTurnEnd(state: ListTend, replies: string[]): ListTend {
+  const card = latestListCard(
+    replies.map((text) => ({ role: "assistant", text })),
+  );
+  return {
+    ...state,
+    card,
+    openQuestions: turnQuestions(
+      replies.at(-1) ?? "",
+      state.card.questions ?? [],
+      latestListCard,
+    ),
+    asks: openAsks(card.asks ?? state.asks),
+  };
 }

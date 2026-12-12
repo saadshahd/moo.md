@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFile, readdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lastOrder, shouldCheck } from "../core/unsaid.ts";
+import { dueOrder } from "../core/unsaid.ts";
 import { readJson, stateDir, writeJson } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
@@ -48,11 +48,10 @@ export const before: Handler = async (input: Input) => {
 export const after: Handler = async (input: Input) => {
   if (input.conversationId !== input.rootConversationId) return [];
   const { answer, words } = await transcriptParts(input.transcriptPath);
-  const order = lastOrder(answer);
-  if (!order) return [];
   const dir = await stateDir(input);
   const state = await readJson<UnsaidState>(statePath(dir), EMPTY);
-  if (!shouldCheck(state.checked, order.text)) return [];
+  const order = dueOrder(state.checked, answer);
+  if (!order) return [];
   await writeJson(statePath(dir), {
     checked: [...state.checked, order.text],
   });

@@ -79,3 +79,41 @@ export function question(line: Line): Question {
     options: ["keep", "drop"],
   };
 }
+
+/** A reply's order still to check, given the orders checked so far. */
+export function dueOrder(
+  checked: readonly string[],
+  answer: string,
+): Order | undefined {
+  const order = lastOrder(answer);
+  return order && shouldCheck(checked, order.text) ? order : undefined;
+}
+
+/** A model's answer as a label: none when it names neither. */
+export function readLabel(answer: string): Label | undefined {
+  const text = answer.trim().toLowerCase();
+  if (text.includes("assumed")) return "assumed";
+  if (text.includes("said")) return "said";
+  return undefined;
+}
+
+/** The questions for an order's checked lines that the user never said; `ask` puts one prompt to a
+ * model and gives its answer, or nothing when it did not answer. */
+export async function unsaidQuestions(
+  order: Order,
+  words: readonly string[],
+  ask: (prompt: string) => Promise<string | undefined>,
+): Promise<string[]> {
+  const lines = order.lines.filter((l) => KINDS[l.kind].checked);
+  const labels = await Promise.all(
+    lines.map(async (l) => {
+      const answer = await ask(
+        `${labelText(words, l.text)}\n\nReply with exactly one word: said or assumed.`,
+      );
+      return answer === undefined ? undefined : readLabel(answer);
+    }),
+  );
+  return lines
+    .filter((_, i) => labels[i] === "assumed")
+    .map((l) => question(l).q);
+}

@@ -20,6 +20,9 @@ const HEADER = /^(.+?):(\d+) \| (.+?) \| (.+)$/;
 export type Verdict =
   { kind: "ran"; found: Finding[] } | { kind: "not run"; why: string };
 
+/** A judge run: the verdict, and the files it judged. */
+export type Judged = { files: string[]; verdict: Verdict };
+
 /** What judge.sh's run says. A judge that exited nonzero or printed nothing did not run: its
  * silence never reads as CLEAN. */
 export function verdict(r: {
@@ -124,4 +127,45 @@ export function chatReport(found: Finding[]): string {
     "The slop judge flagged these in the files edited last turn. Show the user each finding as written; fix none unless they ask.",
     ...found.map((f) => located(f).join("\n")),
   ].join("\n\n");
+}
+
+/** The state after finished judge runs, oldest first, and what each says in chat: its new findings,
+ * or that it did not run, its files then waiting for the next run. */
+export function report(
+  s: Slop,
+  runs: Judged[],
+): { slop: Slop; texts: string[] } {
+  const texts: string[] = [];
+  for (const { files, verdict } of runs) {
+    if (verdict.kind === "not run") {
+      s = { ...s, unjudged: [...new Set([...s.unjudged, ...files])] };
+      texts.push(`The slop judge did not run: ${verdict.why}`);
+      continue;
+    }
+    const next = addFindings(
+      {
+        ...s,
+        findings: [],
+        unjudged: s.unjudged.filter((f) => !files.includes(f)),
+      },
+      verdict.found,
+    );
+    if (next.findings.length) texts.push(chatReport(next.findings));
+    s = { ...next, findings: [] };
+  }
+  return { slop: s, texts };
+}
+
+/** The files a turn touched: each whose hash moved since the baseline, and each still unjudged. */
+export function touched(
+  now: Record<string, string>,
+  then: Record<string, string>,
+  s: Slop,
+): string[] {
+  return [
+    ...new Set([
+      ...Object.keys(now).filter((p) => now[p] !== then[p]),
+      ...s.unjudged,
+    ]),
+  ];
 }

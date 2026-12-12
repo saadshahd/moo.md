@@ -5,11 +5,12 @@
 # Output: the judge's finding on stdout — the literal token CLEAN, or one line per finding
 #         "<file>:<line> | <preference> | <what is wrong>" followed by its fix as "- " / "+ " lines.
 #         Only a first line of exactly CLEAN is clean: a nonzero exit or empty stdout means not run.
+#         opencode's judge prints JSON events instead; hooks/core/judge.ts reads its reply from them.
 # Rubric: the project's discovered CLAUDE.md / TASTE.md hierarchy ONLY — ships no taste.
 # CWD:    the judge discovers instructions from the current directory, so the CALLER chooses
 #         the taste context by its CWD — project root live.
-# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default) or "agy"; each runs headless
-#         with `-p`, and the one named is the one that runs.
+# Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default), "agy" or "opencode"; each
+#         runs headless, and the one named is the one that runs.
 #
 # The prompt below is a METHOD and enumerates ZERO rules of its own — naming any preference here
 # would duplicate the taste and rot when it changes. Read the prompt for what the judge does; this
@@ -39,6 +40,12 @@ case $runtime in
   (agy)
     # --mode plan keeps the judge to reading and reporting, with no permission prompt to wait on.
     agy -p "$prompt" --mode plan ;;
+  (opencode)
+    # --standalone runs a private server that inherits HOPE_JUDGING, so moo's hooks stay inert in it;
+    # the plan agent keeps the judge to reading and reporting, and --auto answers its permission
+    # prompts. --archived keeps the run out of the session list. Its plain output mixes tool lines
+    # into the reply, so it prints JSON events, and hooks/core/judge.ts reads the last reply from them.
+    opencode run --standalone --archived --agent plan --auto --format json -- "$prompt" ;;
   (*)
     echo "unknown HOPE_RUNTIME: $runtime" >&2; exit 2 ;;
 esac

@@ -7,7 +7,8 @@
 # .agents folder, which Claude Code does not read, so no skill lands twice.
 # Antigravity found: installs the same plugins natively. It reads the shared
 # .agents folder too, so its skills.json hides the file copies from it alone.
-# Run it again to update all three.
+# opencode found: installs the same plugins natively, as one opencode plugin.
+# Run it again to update them all.
 #
 # Independent steps isolate failures: a non-blocking step that fails is recorded
 # and reported in a final summary while remaining non-dependent steps continue.
@@ -21,7 +22,7 @@ MARKETPLACE_SOURCE="saadshahd/moo.md"
 MARKETPLACE_NAME="moo.md"
 PLUGINS="hope hold hunch craft structure design sound"
 OUTPUT_STYLE="hold:Plain"
-OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini .config/opencode"
+OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini"
 SKILLS_CLI="skills@latest"
 SKILLS_AGENT="universal"
 AGY_CONFIG="$HOME/.gemini/config"
@@ -381,9 +382,24 @@ install_other_agents() {
   fi
 }
 
+has_opencode() {
+  has_command opencode
+}
+
+# opencode loads the whole repo as one plugin, each skill under its plugin's
+# name. Its spec follows main, so opencode updates it on start.
+install_opencode_plugin() {
+  if try_run opencode plugin add "github:$MARKETPLACE_SOURCE#main"; then
+    say "opencode: $PLUGINS installed. Restart open sessions."
+    record_success "opencode: $PLUGINS installed"
+  else
+    record_failure "opencode plugin install: opencode plugin add github:$MARKETPLACE_SOURCE#main"
+  fi
+}
+
 main() {
-  if ! has_claude_code && ! has_agy && ! has_other_agent; then
-    die "found no Claude Code, no agy and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
+  if ! has_claude_code && ! has_agy && ! has_opencode && ! has_other_agent; then
+    die "found no Claude Code, no agy, no opencode and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
   fi
   if has_claude_code; then
     install_claude_code || true
@@ -393,6 +409,9 @@ main() {
   fi
   if has_other_agent; then
     install_other_agents || true
+  fi
+  if has_opencode; then
+    install_opencode_plugin || true
   fi
   if [ -n "$FAILED" ]; then
     printf '\nmoo.md install finished with errors:\n' >&2
