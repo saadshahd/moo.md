@@ -89,6 +89,7 @@ export const PLUGIN_INFO: Record<
   },
   design: {
     name: "design",
+    label: "Design screens",
     tagline: "Optional design moves for interfaces, motion and systems.",
     badge: "optional · interface design",
     partHref: "parts/design",
