@@ -90,7 +90,11 @@ const here = Astro.url.pathname;
     if (!input) continue;
 
     const mq = window.matchMedia("(max-width: 62rem)");
-    if (disclosure && mq.matches) disclosure.open = false;
+    const fitDisclosure = () => {
+      if (disclosure) disclosure.open = !mq.matches;
+    };
+    fitDisclosure();
+    mq.addEventListener("change", fitDisclosure);
 
     const apply = (emit = true) => {
       const q = input.value.trim().toLowerCase();
