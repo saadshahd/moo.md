@@ -601,13 +601,18 @@ export type Shown = {
 
 /** A project's last card with facts, kept past the session that wrote it. */
 export type KeptCard = { cwd: string; at: number; card: Card };
-/** A project's open asks, kept past the session whose card listed them. */
-export type KeptAsks = { cwd: string; asks: Ask[] };
+/** A session's open asks, kept past the card that listed them for the session that replaces it. */
+export type KeptAsks = { sid: string; asks: Ask[] };
 
 const KEPT_PROJECTS = 20;
 // Not under "tend:", so the pruning of sessions skips it.
 export const PROJECTS_KEY = "tend-projects";
 export const ASKS_KEY = "tend-asks";
+
+/** One entry per session, the newest first, at most KEPT_PROJECTS of them. */
+export function keepSessionAsks(kept: KeptAsks[], entry: KeptAsks): KeptAsks[] {
+  return [entry, ...kept.filter((k) => k.sid !== entry.sid)].slice(0, KEPT_PROJECTS);
+}
 
 /** One card per project, the newest first, at most KEPT_PROJECTS of them. */
 export function keepProject<T extends { cwd: string }>(kept: T[], entry: T): T[] {
@@ -823,6 +828,9 @@ export function loud($: any, part: string, p: Promise<unknown>) {
 
 // What the store kept of the session, back in memory; sid sets it going.
 let loaded: Promise<unknown> = Promise.resolve();
+// The id this process served before `/clear` or a resume gave it the current one: the only
+// session whose asks this one replaces. A session beside it or spawned by it is not that.
+let predecessor = "";
 
 /** The session this module now serves. `/clear` and a resume raise no `session.start`, so the
  * id is read at each use; a new one resets what the old session left in memory and loads what
@@ -831,6 +839,7 @@ async function sid($: any): Promise<string> {
   const id: string = await $.session.id();
   if (id !== sessionId) {
     if (sessionId) reset();
+    predecessor = sessionId;
     sessionId = id;
     loaded = load($, id).catch((err: unknown) =>
       $.ui.toast(
@@ -1083,17 +1092,20 @@ async function lastProjectCard($: any): Promise<KeptCard | undefined> {
   }
 }
 
-/** The project's open asks from the session's card; none left drops the project's entry. */
+/** The session's open asks from its card; none left drops the session's entry. */
 async function keepAsks($: any) {
-  const cwd: string = await $.session.cwd();
-  const kept = ((await $.store.get(ASKS_KEY)) as KeptAsks[] | undefined) ?? [];
+  const id = await sid($);
+  // The session's card now holds what its predecessor kept, so only the session's own entry stays.
+  const kept = (
+    ((await $.store.get(ASKS_KEY)) as KeptAsks[] | undefined) ?? []
+  ).filter((k) => k.sid !== predecessor);
   const asks = openAsks(card.asks);
   await save(
     $,
     ASKS_KEY,
     asks.length
-      ? keepProject(kept, { cwd, asks })
-      : kept.filter((k) => k.cwd !== cwd),
+      ? keepSessionAsks(kept, { sid: id, asks })
+      : kept.filter((k) => k.sid !== id),
   );
 }
 
@@ -1140,13 +1152,15 @@ export async function tendSkillRow(
 }
 
 /** The lines that ride a prompt while the conversation the model reads lacks them: the asks rule on a
- * session's first prompt and the first after a compaction drops it, and the project's open asks its
+ * session's first prompt and the first after a compaction drops it, and the asks of the session this one replaced (`/clear`, a resume) that its
  * card doesn't list. A `-p` run draws no band, so keeps no asks. */
 async function untold($: any): Promise<string[]> {
   if (await headless($)) return [];
-  const cwd: string = await $.session.cwd();
   const kept = ((await $.store.get(ASKS_KEY)) as KeptAsks[] | undefined) ?? [];
-  const carried = card.asks ? [] : (kept.find((k) => k.cwd === cwd)?.asks ?? []);
+  const carried =
+    card.asks || !predecessor
+      ? []
+      : (kept.find((k) => k.sid === predecessor)?.asks ?? []);
   const read: ApiMessage[] = await $.session.messages({ as: "api" });
   return [ASKS_RULE, ...(carried.length ? [carriedLine(carried)] : [])].filter(
     (l) => !read.some((m) => texts(m).some((t) => t.includes(l))),
