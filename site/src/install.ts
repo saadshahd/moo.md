@@ -10,6 +10,7 @@ const value = (name: string) => {
   return found;
 };
 const MARKETPLACE_SOURCE = value("MARKETPLACE_SOURCE");
+const REPO_URL = `https://github.com/${MARKETPLACE_SOURCE}`;
 const MARKETPLACE_NAME = value("MARKETPLACE_NAME");
 const OUTPUT_STYLE = value("OUTPUT_STYLE");
 const SKILLS_CLI = value("SKILLS_CLI");
@@ -23,6 +24,10 @@ export const INSTALL_SCRIPT_URL = INSTALL_LINE.split(" ").find((word) =>
 export const FIRST_COMMAND = "/hope:compose <your seed>";
 export const RELOAD_PLUGINS = "/reload-plugins";
 
+/** A skill's instructions file on GitHub. */
+export const skillSourceUrl = (plugin: string, skill: string) =>
+  `${REPO_URL}/blob/main/${plugin}/skills/${skill}/SKILL.md`;
+
 /** The plugins the one line installs. */
 export const PLUGINS = value("PLUGINS").split(" ");
 
@@ -33,7 +38,7 @@ export const pluginInstall = (plugin: string) =>
 export const pluginInstallFromMarketplace = (plugin: string) =>
   `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
 export const agyPluginInstall = (plugin: string) =>
-  `agy plugin install https://github.com/${MARKETPLACE_SOURCE}/tree/main/${plugin}`;
+  `agy plugin install ${REPO_URL}/tree/main/${plugin}`;
 const CODEX_MARKETPLACE_NAME = value("CODEX_MARKETPLACE_NAME");
 export const CODEX_MARKETPLACE_ADD = `codex plugin marketplace add ${MARKETPLACE_SOURCE}`;
 export const CODEX_MARKETPLACE_UPGRADE = `codex plugin marketplace upgrade ${CODEX_MARKETPLACE_NAME}`;

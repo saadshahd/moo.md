@@ -1,6 +1,7 @@
 ---
 import { getMove, SECTION_OF, signatureEnds, signatureParts } from "../move-registry";
 import { MOVE_PAGES } from "../data/move-pages";
+import { skillSourceUrl } from "../install";
 import MoveExample from "./MoveExample.astro";
 import MoveLinks from "./MoveLinks.astro";
 import MoveSidebar from "./MoveSidebar.astro";
@@ -27,7 +28,21 @@ if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
     <header class="ref-head not-content">
       <p class="ref-group-label">{SECTION_OF.get(move.slug)}</p>
 
-      <h1 id="_top">{move.slug}</h1>
+      <div class="ref-title">
+        <h1 id="_top">{move.slug}</h1>
+        <a
+          class="ref-source"
+          href={skillSourceUrl(move.plugin, move.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Source of ${move.slug} on GitHub, opens in a new tab`}
+        >
+          Source
+          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+            <path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
 
       <div class="ref-signature" aria-label={`Signature: ${move.signature}`}>
         {sigParts.map((part, i) => (
@@ -169,6 +184,25 @@ if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
     margin: 0 0 0.6rem;
     font: 500 0.8125rem / 1 var(--__sl-font);
     color: var(--sl-color-gray-3);
+  }
+  .ref-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+  }
+  .ref-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font: 500 0.8125rem / 1 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+  .ref-source:hover,
+  .ref-source:focus-visible {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
   }
   .ref-head h1 {
     margin: 0;
