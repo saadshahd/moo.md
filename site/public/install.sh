@@ -1,5 +1,5 @@
 #!/bin/sh
-# moo.md installer, served at https://saadshahd.github.io/moo.md/install.sh.
+# moo.md installer, served from main at https://roundup.sh/moo.
 #
 # Claude Code found: ensures the marketplace is configured, updates it, installs
 # and updates the plugins, turns on marketplace auto-update and sets the output

@@ -47,7 +47,7 @@ Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/m
 ## Install (30 seconds)
 
 ```bash
-curl -fsSL https://saadshahd.github.io/moo.md/install.sh | sh
+curl -fsSL https://roundup.sh/moo | sh
 ```
 
 Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs `hope`, `hold`, `hunch`, `craft`, `structure`, `design`, and `sound`. Re-run to update.

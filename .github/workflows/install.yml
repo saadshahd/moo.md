@@ -1,8 +1,8 @@
 # Runs the install page's one line in a clean room, against the deployed
 # install.sh, on every release. Every push to main is a release: the line
-# installs the plugins from main. The check waits until the site serves this
-# push's install.sh, so a push that changes site/ is checked after its own
-# deploy.
+# installs the plugins from main. roundup.sh/moo serves site/public/install.sh
+# from main, cached up to 5 minutes; the check waits until it serves this
+# push's install.sh.
 name: install
 
 on:

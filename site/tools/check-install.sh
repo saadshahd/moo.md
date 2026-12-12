@@ -2,8 +2,8 @@
 # Clean-room check of the install page's one line.
 #
 # Reads the line from src/install.ts, where every page that shows it takes it
-# from, waits until the origin serves this checkout's public/install.sh, so a
-# push is checked after its own deploy, runs the line in an empty home that
+# from, waits until its URL serves this checkout's public/install.sh, so a
+# push is checked after roundup.sh picks it up from main, runs the line in an empty home that
 # holds Claude Code and one other agent, and passes only when:
 # - First run + re-run (after dropping the marketplace's settings entry) +
 #   pinned-ref re-run (when moo.md is already registered at an older pinned SHA)
@@ -16,15 +16,15 @@
 #   plugin failure) report cleanly, skip only dependent steps, and continue with
 #   remaining independent steps.
 #
-# Usage: check-install.sh [origin]
-# An origin, such as http://localhost:4321, replaces the page's origin so the
-# line runs against a local build before it is deployed.
+# Usage: check-install.sh [url]
+# A URL, such as http://localhost:4321/moo.md/install.sh, replaces the line's
+# script URL so the line runs against a local build before it is deployed.
 set -eu
 
 SOURCE="$(dirname "$0")/../src/install.ts"
 CHECKOUT_SCRIPT="$(dirname "$0")/../public/install.sh"
 DEPLOY_POLL_SECONDS=15
-DEPLOY_TIMEOUT_SECONDS=600
+DEPLOY_TIMEOUT_SECONDS=900
 MARKETPLACE_NAME="moo.md"
 PLUGINS="hope hold hunch craft structure design sound"
 OUTPUT_STYLE="hold:Plain"
@@ -37,7 +37,7 @@ fail() {
 }
 
 page_line() {
-  sed -n 's/.*"\(curl [^"]*install\.sh | sh\)".*/\1/p' "$SOURCE"
+  sed -n 's/.*"\(curl [^"]* | sh\)".*/\1/p' "$SOURCE"
 }
 
 in_room() {
@@ -67,7 +67,7 @@ installed_plugins() {
 }
 
 script_url() {
-  printf '%s\n' "$1" | sed -n 's|.* \(https\{0,1\}://[^ ]*install\.sh\) .*|\1|p'
+  printf '%s\n' "$1" | sed -n 's|.* \(https\{0,1\}://[^ ]*\) .*|\1|p'
 }
 
 origin_serves_checkout_script() {
@@ -326,11 +326,11 @@ EOF
 line=$(page_line)
 [ "$(printf '%s\n' "$line" | grep -c .)" -eq 1 ] || fail "expected one install line in $SOURCE, found: $line"
 if [ $# -gt 0 ]; then
-  line=$(printf '%s\n' "$line" | sed "s|https://[^/]*|$1|")
+  line=$(printf '%s\n' "$line" | sed "s|https://[^ ]*|$1|")
 fi
 
 url=$(script_url "$line")
-[ -n "$url" ] || fail "no install.sh url in the install line: $line"
+[ -n "$url" ] || fail "no script url in the install line: $line"
 wait_for_deploy "$url"
 
 work=$(mktemp -d)
