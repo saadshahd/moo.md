@@ -1,0 +1,59 @@
+---
+title: /inspect-off-default
+move: checks where defects hide
+description: "Checks a made thing where defects hide: in motion, mid-change, at the extremes, each layer alone, with forgiving effects off."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/inspect-off-default">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You are checking a made thing, such as a picture, sound, model or screen, before calling it right.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The work needs several passes of fixes: use <code>craft:critique-rounds</code>. The owner named a feeling, not a defect: use <code>craft:find-causes</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **View it where it plays.** In motion, at speed, on the target screen or speakers.
+2. **Stop it mid-change.** Mid-transition, mid-move, between states.
+3. **Push it to the extremes.** Smallest and largest size, empty and full, every variant, every angle a viewer can reach.
+4. **Solo each part.** Solo each layer, channel or part.
+5. **Turn off what forgives.** Blur, reverb, fallbacks, hidden back faces.
+6. **Drop to the lowest quality that must read.** A thumbnail of about 160 px in grayscale, or a mono mix.
+7. **Compare stages.** When a chain of stages makes it, view each stage's output side by side to find where the defect enters.
+8. **Check.** Write the defect list, each entry naming the view that showed it. Look-word entries such as "washed out" carry a number measured before and after the fix. Each view in steps 1 to 6 ran at least once.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would view it in motion at speed, stop it mid-change, push it to the extremes, solo each layer, turn off what forgives, and drop it to the lowest quality that must still read.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

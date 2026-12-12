@@ -17,20 +17,3 @@ export const MOVE_GROUPS: MoveGroup[] = [
   { heading: "Hand off", moves: ["router", "target", "readback", "brief"] },
   { heading: "Evidence", moves: ["freeze", "judge"] },
 ];
-
-/** The other three plugins' skill groups (hold/<name>.mdx, hunch/<name>.mdx,
- * sound/<name>.mdx), in the order readers meet them. */
-export const HOLD_GROUP: MoveGroup = {
-  heading: "hold · Comprehension",
-  moves: ["learn", "grasp", "toy", "land"],
-};
-
-export const HUNCH_GROUP: MoveGroup = {
-  heading: "hunch · Experimental",
-  moves: ["fly", "pin", "smooth", "statechart"],
-};
-
-export const SOUND_GROUP: MoveGroup = {
-  heading: "sound · Code taste (optional)",
-  moves: ["setup", "prime", "review", "find", "stack"],
-};

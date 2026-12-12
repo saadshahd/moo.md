@@ -55,7 +55,7 @@ const pairItems = move.pairs.map((p) => {
         <span class="ref-sep" aria-hidden="true">/</span>
         <span class="ref-group-label">{move.group}</span>
         {pluginInfo.badge && (
-          <span class:list={["ref-scope-tag", `s-${move.plugin}`]}>{pluginInfo.badge}</span>
+          <span class:list={["ref-scope-tag", `p-${move.plugin}`]}>{pluginInfo.badge}</span>
         )}
       </div>
 
@@ -246,10 +246,7 @@ const pairItems = move.pairs.map((p) => {
   }
   .ref-plugin-badge a { color: inherit; text-decoration: none; }
   .ref-plugin-badge a:hover { text-decoration: underline; }
-  .ref-plugin-badge.p-hope { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); }
-  .ref-plugin-badge.p-hold { background: var(--moo-band); color: var(--moo-ink); }
-  .ref-plugin-badge.p-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
-  .ref-plugin-badge.p-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
+  .ref-plugin-badge { background: var(--plugin-low); color: var(--plugin-ink); }
 
   .ref-sep {
     color: var(--sl-color-gray-4);
@@ -264,8 +261,7 @@ const pairItems = move.pairs.map((p) => {
     padding: 0.2rem 0.45rem;
     border-radius: 0.3rem;
   }
-  .ref-scope-tag.s-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
-  .ref-scope-tag.s-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
+  .ref-scope-tag { background: var(--plugin-low); color: var(--plugin-ink); }
 
   .ref-head h1 {
     margin: 0;
@@ -560,6 +556,10 @@ const pairItems = move.pairs.map((p) => {
     align-content: start;
     gap: 0.55rem;
     padding: 1.05rem 1.25rem 1.15rem 0;
+  }
+  .ref-prose :global(.use-col.is-use:only-child) {
+    grid-column: 1 / -1;
+    padding-right: 0;
   }
   .ref-prose :global(.use-col.is-skip) {
     padding: 1.05rem 0 1.15rem 1.35rem;

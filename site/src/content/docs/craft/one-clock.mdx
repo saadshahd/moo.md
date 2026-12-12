@@ -1,0 +1,52 @@
+---
+title: /one-clock
+move: derives picture and sound from one time value
+description: "Derives picture, sound and motion from one time value, so the same time always gives the same result."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/one-clock">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Parts that play over time must stay in step, or a render must repeat exactly.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the clock.** Pick one time value <code>t</code>, or a frame index <code>n</code> at <code>t = n / rate</code>.
+2. **Write each part as a function of <code>t</code>.** Picture, sound, camera, motion and state use no callbacks, timers, wall-clock reads or real-time recording.
+3. **Seed randomness from the clock.** Every random value comes from <code>t</code> or <code>n</code>, never from the run.
+4. **Put changes on named times.** Each cut, cue and change sits on a time the clock names, such as a beat or a frame.
+5. **Check.** Render the same <code>t</code> twice in two separate runs; the bytes match and each cut lands on its named time.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The 84-second moo.md video for X: picture from fframes, sound from earshot.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Names one time value, writes the part as a function of it alone, and puts each cut and cue on a time the clock names.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><code>one-clock</code> ran twice in the piece, once for picture and once for sound. The field notes record no check result for either run.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

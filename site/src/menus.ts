@@ -22,6 +22,8 @@ const PART_BADGE: Record<string, string> = {
   hold: "included",
   hunch: "experimental",
   sound: "optional",
+  structure: "optional",
+  craft: "optional",
 };
 
 export const siteMenus = async () => {

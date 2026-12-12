@@ -1,0 +1,56 @@
+---
+title: /measure-delivered
+move: measures the shipped file against planned numbers
+description: "Measures the file that ships against the plan's numbers, never trusting that the export ran."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/measure-delivered">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A media file (video, audio, image or model) is exported or encoded for delivery.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The file is a preview whose look is not yet approved (<code>craft:preview-ladder</code>), or the fault has no planned number to measure (<code>craft:inspect-off-default</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Take the plan's numbers.** List length, frame rate, size, loudness, peaks, codec and color range.
+2. **Measure the delivered file.** Use a tool that reads the file, not its name or the export log.
+3. **Measure at the seams.** Check the frames at each cut, the first and last frame, and the loudest moment.
+4. **Mark the gaps.** Mark any number you could not measure as not verified.
+5. **Check.** Each planned number has a measured value beside it, and each pair matches or the gap is listed.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The 84-second moo.md video for X, exported for delivery to X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Measures the plan's numbers on the delivered file with a tool that reads the file, and marks any number it could not measure as not verified.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><code>measure-delivered</code> held against X's limits. It could not read the color tags, so they stay not verified.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

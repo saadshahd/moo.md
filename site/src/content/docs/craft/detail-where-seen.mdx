@@ -1,0 +1,57 @@
+---
+title: /detail-where-seen
+move: sizes detail by what the viewer gets
+description: "Sizes each part's detail by how much of it the viewer or listener gets at its closest approach, fading it as that shrinks."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/detail-where-seen">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You are deciding how much detail, resolution or effort to spend on a part.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>You need the threshold itself: the piece and its medium set it, never this move.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Find closest approach.** For each part, find the largest it gets on screen or the loudest it gets in the mix.
+2. **Measure it.** Record what the part gets there: pixels, seconds on screen, loudness.
+3. **Set detail to the measure.** Parts at the threshold or below get a cheap stand-in.
+4. **Fade with size.** Fade fine detail as the part shrinks, so it never flickers or aliases.
+5. **Place detail by use.** Put detail where use or cause would put it, not spread evenly.
+6. **Check.** List each part with its measure and detail level. No part below the threshold carries hero detail, and nothing shimmers when you step back.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The parts of the 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would find each part's closest approach, measure what it gets there, and give parts at the threshold or below a cheap stand-in. The threshold comes from the piece and its medium, never from the move.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

@@ -1,0 +1,53 @@
+---
+title: /lock-anchor
+move: fixes one output, derives the rest from it
+description: "Fixes the one output that constrains the rest, then derives every other output from it."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/lock-anchor">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Several outputs of one piece must agree with each other, such as shots of one scene, sections of one song, views of one model or states of one screen.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **List the outputs.** Name the outputs that must agree.
+2. **Pick the anchor.** Take the output that constrains the most others: the one showing most of what they share, or the end state the rest lead to.
+3. **Settle it first.** Make the anchor before starting any other output.
+4. **Derive the rest.** Pass the anchor in as the input or reference for each other output, never a fresh description.
+5. **Contradict nothing.** Feed no output a reference that shows a state the anchor contradicts.
+6. **Check.** Put each output beside the anchor; shared features match, and a feature the anchor lacks appears in no output.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The outputs of the 84-second moo.md video for X that must agree with each other.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would list those outputs, pick the one that constrains the most others, settle it first, and make each other output from it.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

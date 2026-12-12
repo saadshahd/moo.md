@@ -1,0 +1,57 @@
+---
+title: /name-moves
+move: builds every step from named moves
+description: "Writes a move set with each move's change and when, then builds every step from it."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/name-moves">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You direct a camera, an edit, an arrangement or any sequence a viewer or listener feels change by change.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The question is when events fall, not what each changes: use <code>craft:beat-budget</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Write the set first.** Put the moves where the owner reads them, each with a name, a change and a when.
+2. **Name the owner's word.** The owner's word for a move wins over the agent's.
+3. **Keep a move a change.** A color, a preset or a plugin setting is a parameter a move takes, never a move.
+4. **Compose before adding.** Make a step from two moves before adding a third.
+5. **Build from the set.** Each step names its move; a step with no named move is a new move, added with its change and when, or cut.
+6. **Check.** Every step names a move from the set, every move states its change and its when, and the owner can say what each step does to them.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The shots, cuts and sections of the 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would write the move set where the owner reads it, each move with its name, its change and its when, then name one move in each shot, cut or section.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

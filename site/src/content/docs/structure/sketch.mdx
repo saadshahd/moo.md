@@ -1,0 +1,55 @@
+---
+title: /sketch
+move: draws one sketch that lands a point
+description: "Draws one hand-placed sketch in a Pad when a drawing lands a point faster than text, and sends one sentence when a sentence does."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="structure/sketch">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>The point of a reply is how parts sit, differ, move or count.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>One sentence carries the point whole: send the sentence and draw nothing.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Write the point.** Put it as one sentence; if that carries it, send it and stop.
+2. **Draw by the rules.** In a Pad, draw each thing as itself, with one colour on the part that carries the point, labels of four words at most, and the point as the title, top left.
+3. **Render three layouts.** Make three that differ in kind and look at the pictures.
+4. **Check.** Keep the one a fresh reader, shown only the picture, names the point from; if all three miss, send the sentence.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>Founding session, 2026-12-12: the user's own real cases. The first drawings put sentences in boxes, and the user read them as "blocks of text".</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Replaces boxed sentences with hand-placed drawings whose labels are four words or fewer.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>In a run on three cases, two of them drawn before so not fully cold, one drew once and missed: it drew its own point (the cache) in place of the user's (the five-part plan). The other two ended as one sentence each.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

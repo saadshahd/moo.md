@@ -1,0 +1,56 @@
+---
+title: /split-reference
+move: splits references into roles, then derives the piece
+description: "Tags each reference by the roles it supplies, assigns each role once, and derives the spec from the brief."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/split-reference">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>References, examples or a style to reuse arrive with the work.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The reference is an output of this piece that the others must match: use <code>craft:lock-anchor</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Tag by role.** Mark every part of each reference as Set, Measure, Signature, Layout or Noise, named by role, never by source.
+2. **Assign once.** Give each role this piece takes to one reference, drop the noise, and keep the inventory beside the work.
+3. **Derive from the brief.** Use the assigned roles as inputs, and give a number only where a default would be wrong.
+4. **Measure with a tool.** Read reference numbers with a tool, mark any judged by eye with ≈, and drop the first ideas that arrive before the brief is read.
+5. **Check.** The spec would not fit any similar brief, and nothing in the piece traces to a role it was not assigned.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The references for the 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would tag each part of each reference by role (Set, Measure, Signature, Layout, Noise), assign each role the piece takes to one reference, and drop the noise.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

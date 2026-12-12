@@ -1,0 +1,53 @@
+---
+title: /own-band
+move: gives each layer its own band
+description: "Gives each layer that shares a space its own band and makes the lesser layers yield to the dominant one."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/own-band">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Two or more layers share one space and blur together: sounds in one mix, planes in one frame, elements in one view.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **List the layers.** Name every layer sharing the space.
+2. **Give each a band.** Use a frequency range, a depth plane, a brightness or color range, or a z-order.
+3. **Name the dominant layer.** At each moment the others yield while it plays: lower, dim, step back.
+4. **Cut before adding.** Remove what a layer adds outside its band before adding anything new.
+5. **Roll off before the ceiling.** Peaks bend instead of clip.
+6. **Check.** Solo each layer, then play all together. Each stays legible and none clips at its loudest or brightest moment.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The layers sharing the space in the 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Lists the layers, gives each its own band, names the dominant layer at each moment, and lets the others yield while it plays.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><code>own-band</code> ran in the piece; its check was still open at export.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

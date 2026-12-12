@@ -1,0 +1,58 @@
+---
+title: /beat-budget
+move: plans events against length, hook first
+description: "Lays out a piece's events against its length with the hook first, holds, one marked moment and a moving end."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/beat-budget">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You order events over time, in a film, song, reel, talk or demo, before its parts are made.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The question is one join, not the whole run: use <code>craft:cause-each-cut</code>. The question is what each step changes: use <code>craft:name-moves</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Take the length.** Lay out the events across it as a list of beats with times.
+2. **Open on the hook.** The first beat says what the piece is.
+3. **Wind up and hold.** Give each action a wind-up before it and a hold after it long enough to read.
+4. **Mark one moment.** Break the pattern, with a stop, a silence or a held frame: one per piece, or per section.
+5. **Set a floor and a cap.** Fix how many events each stretch holds and how often one event may repeat.
+6. **End moving.** The last beat leads somewhere, or loops to the first.
+7. **Check.** Count events per stretch, repeats and hold lengths against the floor and caps, and read the first beat alone for what the piece is.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The events of the 84-second moo.md video for X, laid out against its length.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would lay out the events across 84 s as a list of beats with times, open on the hook, set a floor and caps, and mark one moment.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result recorded: the field notes name none for this move in the piece.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

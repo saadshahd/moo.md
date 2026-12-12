@@ -1,6 +1,6 @@
 ---
 title: Install
-description: One-line install for Claude Code, Antigravity, and universal skill files (Codex, Cursor, Copilot, Gemini CLI, opencode), plus optional sound for any codebase.
+description: One-line install for Claude Code, Antigravity, and universal skill files (Codex, Cursor, Copilot, Gemini CLI, opencode), plus optional sound, structure and craft.
 tableOfContents: false
 ---
 import Copy from "../../components/Copy.astro";
@@ -30,7 +30,19 @@ import { href } from "../../link";
 
 <Copy command={pluginInstall("sound")} />
 
-For Windsurf, Goose, or choosing `sound` on other agents, run the interactive picker:
+## Optional: `structure` for saying it so a listener gets it
+
+`structure` is an optional communication plugin. `say` hands back full sentences to say or send; `sketch` draws a point in a Pad when a drawing lands it faster. See <a href={href("parts/structure")}><code>structure</code></a> for details.
+
+<Copy command={pluginInstall("structure")} />
+
+## Optional: `craft` for film, 3D, music and motion
+
+`craft` is an optional plugin of craft moves that each end on a check, plus `/craft:make` to plan the ones a piece needs. No style ships inside. See <a href={href("parts/craft")}><code>craft</code></a> for details.
+
+<Copy command={pluginInstall("craft")} />
+
+For Windsurf, Goose, or choosing an optional plugin on other agents, run the interactive picker:
 
 <Copy command={SKILL_PICKER} />
 

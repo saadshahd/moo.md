@@ -9,6 +9,7 @@ import Mark from "./Mark.astro";
 import MenuItems from "./MenuItems.astro";
 import { href } from "../link";
 import { siteMenus } from "../menus";
+import { MOVES } from "../move-registry";
 
 const here = Astro.url.pathname;
 const allMenus = await siteMenus();
@@ -21,9 +22,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const home = `${base}/`;
 const github = "https://github.com/saadshahd/moo.md";
 const relPath = here.startsWith(base) ? here.slice(base.length) : here;
-const onReference =
-  here === reference ||
-  /^\/(start|moves|hold|hunch|sound)\//.test(relPath);
+const moveDirs = new Set(MOVES.map((m) => m.id.split("/")[0]));
+const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
 ---
 
 <div class="bar">

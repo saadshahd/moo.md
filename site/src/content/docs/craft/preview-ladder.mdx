@@ -1,0 +1,56 @@
+---
+title: /preview-ladder
+move: climbs cheap previews before the full render
+description: "Climbs from cheap previews to the full render, getting the owner's approval at each step."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/preview-ladder">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>The full render, bounce or build is slow or costly and its look is not yet approved.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The file is already exported for delivery: use <code>craft:measure-delivered</code>.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Lay out the rungs.** Order them from cheapest up: sketch, still frames, a sheet of stills, a rough timed cut, then the full render.
+2. **Make the cheapest rung that shows the question.** Build only what the open question needs.
+3. **Get approval.** Climb only after the owner approves the rung.
+4. **Cancel stale renders.** When a newer note lands, cancel any render the note makes stale.
+5. **Check.** Every full render in the log follows an approved preview of the same look, and no render running predates the newest note.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The full render of the 84-second moo.md video for X.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Lays out the rungs from sketch to full render, makes the cheapest rung that shows the open question, and climbs only after the owner approves it.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><code>preview-ladder</code> ran in the piece; its check was still open at export.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

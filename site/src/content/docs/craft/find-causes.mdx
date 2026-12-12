@@ -1,0 +1,57 @@
+---
+title: /find-causes
+move: turns a vague reaction into ranked causes
+description: "Turns a vague reaction to made work into ranked candidate causes and one testable fix."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/find-causes">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>The owner reacts to a picture, motion, scene or sound with a feeling word ("floaty", "muddy", "looks fake", "off") instead of a cause.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>The owner has not reacted and you are checking the work (<code>craft:inspect-off-default</code>).</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Sort the note.** A dial asks how much or when and changes a value; an edit asks what and changes a part.
+2. **List candidates.** Write 3 to 8 mechanisms that produce the reaction, each in the medium's own term with one line on what it does.
+3. **Inspect each one.** Read the value, solo the layer or view the frame, and mark each found, absent or unread.
+4. **Rank the found ones.** Order them by how much of the reaction each explains.
+5. **State one fix.** Give one fix for the top cause, as a change a rerun can show, and hand the owner the term with the cause.
+6. **Check.** The fix cites a cause the inspection found; if the owner's reaction does not move, try the next ranked cause, reading any unread candidate first.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The owner's reaction to the 84-second moo.md video for X, which the notes call vague. <code>find-causes</code> did not run in that piece.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Would sort the note as a dial or an edit, list 3 to 8 candidate mechanisms in the medium's own terms, inspect each, and rank the found ones.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p>No result: the move did not run in the piece. The vague reaction went to hope's <code>consult</code> and <code>deepen</code>, which the owner named.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

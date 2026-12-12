@@ -1,0 +1,53 @@
+---
+title: /make
+move: plans and runs the moves a piece needs
+description: "Names the piece, plans its stages and moves, then runs them stage by stage."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="craft/make">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>You type <code>/craft:make</code> followed by the brief for a film, 3D, music or motion piece.</p>
+  </div>
+</div>
+
+## How it works
+
+1. **Name the piece.** State medium, length, what ships, and who calls it done.
+2. **Lay out the stages.** Go from brief to delivery, and for each move the piece needs, name the stage and the condition that calls it.
+3. **Run stage by stage.** When a move's condition arrives, invoke it and work it on the piece.
+4. **Add what the plan missed.** A condition no planned move covers adds the move whose trigger fits it.
+5. **Check.** A stage ends when each of its moves' Check holds; on a failed check, fix the work, never the check.
+
+## Example
+
+<div class="ex-block not-content">
+  <div class="ex-row">
+    <span class="ex-label">Input</span>
+    <div class="ex-body">
+      <p>The session's order named craft for the 84-second moo.md video for X, on why to use moo.md and how to start.</p>
+    </div>
+  </div>
+  <div class="ex-row">
+    <span class="ex-label">Move</span>
+    <div class="ex-body">
+      <p>Names the piece and lays out its stages from brief to delivery, naming for each move the stage and the condition that calls it.</p>
+    </div>
+  </div>
+  <div class="ex-row is-out">
+    <span class="ex-label">Output</span>
+    <div class="ex-body">
+      <p><code>make</code> planned the piece, and every craft move that ran came through its plan: 15 moves, 16 runs, with <code>one-clock</code> twice, for picture and for sound. It loaded each stage's moves together, three or two in the same second.</p>
+      <p>Checks held on 13 runs; <code>preview-ladder</code> and <code>own-band</code> were still open at export.</p>
+    </div>
+  </div>
+</div>
+
+</MoveRef>

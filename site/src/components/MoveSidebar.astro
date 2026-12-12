@@ -1,10 +1,10 @@
 ---
 // Ramda-style flush full-height sticky move sidebar. Single "/" filter and
-// plugin switcher for all moves across hope, hold, hunch, and sound.
+// plugin switcher for all moves across every plugin in PLUGIN_INFO.
 // Dispatches "moo:ref-filter" so /reference/ filters in lockstep without a
 // duplicate search bar.
 import { href } from "../link";
-import { MOVES, type MoveMeta, type PluginId } from "../move-registry";
+import { MOVES, PLUGIN_IDS, PLUGIN_INFO, type MoveMeta, type PluginId } from "../move-registry";
 
 type Props = {
   currentId?: string;
@@ -31,10 +31,7 @@ for (const m of MOVES) {
 
 const plugins: { id: "all" | PluginId; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "hope", label: "hope" },
-  { id: "hold", label: "hold" },
-  { id: "hunch", label: "hunch" },
-  { id: "sound", label: "sound" },
+  ...PLUGIN_IDS.map((id) => ({ id, label: PLUGIN_INFO[id].name })),
 ];
 
 const refHref = href("reference");
@@ -311,8 +308,8 @@ const here = Astro.url.pathname;
   }
 
   .ref-plugin-tabs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, auto));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.2rem;
   }
   .ref-plugin-btn {
@@ -380,10 +377,7 @@ const here = Astro.url.pathname;
     border-radius: 50%;
     flex: none;
   }
-  .ref-plugin-dot.p-hope { background: var(--moo-accent); }
-  .ref-plugin-dot.p-hold { background: var(--moo-ink); }
-  .ref-plugin-dot.p-hunch { background: var(--moo-off); }
-  .ref-plugin-dot.p-sound { background: var(--moo-sound); }
+  .ref-plugin-dot { background: var(--plugin); }
 
   /* Tree elbow connectors dropping straight from each category dot */
   .ref-list ul {

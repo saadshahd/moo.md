@@ -1,6 +1,5 @@
 ---
-// Ramda-style tabular reference index across hope, hold, hunch, and optional
-// code-specific sound.
+// Ramda-style tabular reference index across every plugin in MOVES.
 // Single filter lives in MoveSidebar (zero duplicate search bar or "/" conflict).
 import { href } from "../link";
 import { MOVES, PLUGIN_INFO, type MoveMeta, type PluginId } from "../move-registry";
@@ -39,7 +38,7 @@ for (const m of MOVES) {
         </div>
       </div>
       <p class="idx-lede">
-        Composable moves across <strong>hope</strong>, <strong>hold</strong>, <strong>hunch</strong>, and optional code-specific <strong>sound</strong>. Press <kbd>/</kbd> to filter.
+        Composable moves across every moo plugin. Press <kbd>/</kbd> to filter.
       </p>
     </header>
 
@@ -231,10 +230,7 @@ for (const m of MOVES) {
     border-radius: 0.35rem;
     font: 600 0.7rem / 1 var(--__sl-font-mono);
   }
-  .idx-plugin-badge.p-hope { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); }
-  .idx-plugin-badge.p-hold { background: var(--moo-band); color: var(--moo-ink); }
-  .idx-plugin-badge.p-hunch { background: var(--moo-hunch-low); color: var(--moo-hunch-ink); }
-  .idx-plugin-badge.p-sound { background: var(--moo-sound-low); color: var(--moo-sound-ink); }
+  .idx-plugin-badge { background: var(--plugin-low); color: var(--plugin-ink); }
   .idx-group-note {
     font: 500 0.72rem / 1 var(--__sl-font-mono);
     color: var(--sl-color-gray-3);
