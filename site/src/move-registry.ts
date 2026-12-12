@@ -209,7 +209,7 @@ export const MOVES: MoveMeta[] = [
     fileCopyInvoke: "full",
     routedBy: [],
     summary:
-      "Run the full hope pipeline (intent, shape, target, freeze as needed), then execute.",
+      "Run intent, shape, target and freeze as the ask needs, then build.",
     whenShort:
       "end-to-end pipeline, full loop, start to finish, intent shape target",
     hasDemo: false,
@@ -1118,7 +1118,7 @@ export const MOVES: MoveMeta[] = [
     fileCopyInvoke: "make",
     routedBy: [],
     summary:
-      "Plan and run the craft moves a film, 3D, music or motion piece needs.",
+      "Plan and run the moves a film, 3D, music or motion piece needs.",
     whenShort:
       "film, 3D, music or motion piece, typed /craft:make with a brief",
     hasDemo: false,
@@ -1660,7 +1660,7 @@ export const MOVES: MoveMeta[] = [
     claudeInvoke: "/design",
     fileCopyInvoke: "design",
     routedBy: [],
-    summary: "Plan and run the design moves a new interface surface needs.",
+    summary: "Plan and run the moves a new screen or component needs.",
     whenShort: "a new screen or component, typed /design with a brief",
     hasDemo: false,
     pairs: [],

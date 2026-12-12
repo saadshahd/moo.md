@@ -24,7 +24,7 @@ import MoveRef from "../../../components/MoveRef.astro";
 
 ## How it works
 
-1. **Spawn blind reader.** Launches a fresh `hope:fresh-reader` subagent with the text alone and zero chat context.
+1. **Spawn blind reader.** Launches a fresh `fresh-reader` subagent with the text alone and zero chat context.
 2. **Catch every drift.** Rewrites misread wording and makes implicit assumptions explicit without padding.
 3. **Fail loud on errors.** Reports that the check skipped if the reader errors or returns empty.
 4. **Return fixed text.** Hands back the cleaned text plus one line per fix, or confirms a match.
@@ -41,7 +41,7 @@ import MoveRef from "../../../components/MoveRef.astro";
   <div class="ex-row">
     <span class="ex-label">Move</span>
     <div class="ex-body">
-      <p>Sends the note alone to <code>hope:fresh-reader</code>, catching guesses about "middle section" and "usual posts".</p>
+      <p>Sends the note alone to <code>fresh-reader</code>, catching guesses about "middle section" and "usual posts".</p>
     </div>
   </div>
   <div class="ex-row is-out">
