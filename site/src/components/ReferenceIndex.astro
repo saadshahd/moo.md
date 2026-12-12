@@ -1,25 +1,10 @@
 ---
 // Tabular index of every move in MOVES. Its one filter lives in MoveSidebar.
 import { href } from "../link";
-import { MOVES, PLUGIN_INFO, searchText, type MoveMeta, type PluginId } from "../move-registry";
+import { MOVE_GROUPS, PLUGIN_INFO, searchText } from "../move-registry";
 import MoveSidebar from "./MoveSidebar.astro";
 
-type IndexGroup = {
-  plugin: PluginId;
-  heading: string;
-  items: MoveMeta[];
-};
-
-const groups: IndexGroup[] = [];
-for (const m of MOVES) {
-  const key = `${m.plugin}::${m.group}`;
-  let g = groups.find((x) => `${x.plugin}::${x.heading}` === key);
-  if (!g) {
-    g = { plugin: m.plugin, heading: m.group, items: [] };
-    groups.push(g);
-  }
-  g.items.push(m);
-}
+const groups = MOVE_GROUPS;
 ---
 
 <div class="ref-shell">
@@ -62,7 +47,8 @@ for (const m of MOVES) {
                     class="idx-row"
                     role="listitem"
                     href={href(m.id)}
-                    data-index-row                    data-has-demo={m.hasDemo ? "true" : "false"}
+                    data-index-row
+                    data-has-demo={m.hasDemo ? "true" : "false"}
                     data-search={searchText(m)}
                   >
                     <span class="idx-col-name">

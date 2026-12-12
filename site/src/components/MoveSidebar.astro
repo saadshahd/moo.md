@@ -2,7 +2,7 @@
 // Sticky move sidebar with one "/" filter. Dispatches "moo:ref-filter" so
 // /reference/ filters in lockstep without a duplicate search bar.
 import { href } from "../link";
-import { MOVES, PLUGIN_INFO, searchText, type MoveMeta, type PluginId } from "../move-registry";
+import { MOVE_GROUPS, PLUGIN_INFO, searchText } from "../move-registry";
 
 type Props = {
   currentId?: string;
@@ -10,22 +10,7 @@ type Props = {
 
 const { currentId } = Astro.props;
 
-type SidebarGroup = {
-  plugin: PluginId;
-  heading: string;
-  items: MoveMeta[];
-};
-
-const groups: SidebarGroup[] = [];
-for (const m of MOVES) {
-  const key = `${m.plugin}::${m.group}`;
-  let g = groups.find((x) => `${x.plugin}::${x.heading}` === key);
-  if (!g) {
-    g = { plugin: m.plugin, heading: m.group, items: [] };
-    groups.push(g);
-  }
-  g.items.push(m);
-}
+const groups = MOVE_GROUPS;
 
 const pluginIds = [...new Set(groups.map((g) => g.plugin))];
 
@@ -74,7 +59,8 @@ const here = Astro.url.pathname;
               {g.items.map((m) => {
                 return (
                   <li
-                    data-sidebar-item                    data-search={searchText(m)}
+                    data-sidebar-item
+                    data-search={searchText(m)}
                   >
                     <a
                       href={href(m.id)}

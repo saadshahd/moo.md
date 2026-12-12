@@ -1467,3 +1467,12 @@ export function getMove(id: string): MoveMeta {
 /** Text a move filter matches against; one definition for the sidebar and the index. */
 export const searchText = (m: MoveMeta): string =>
   [m.slug, m.plugin, PLUGIN_INFO[m.plugin].label, m.group, m.signature, m.summary, m.whenShort, m.claudeInvoke].join(" ").toLowerCase();
+
+/** Moves grouped by plugin, then by role group, in registry order. */
+export type MoveGroup = { plugin: PluginId; heading: string; items: MoveMeta[] };
+export const MOVE_GROUPS: MoveGroup[] = MOVES.reduce<MoveGroup[]>((groups, m) => {
+  const group = groups.find((g) => g.plugin === m.plugin && g.heading === m.group);
+  if (group) group.items.push(m);
+  else groups.push({ plugin: m.plugin, heading: m.group, items: [m] });
+  return groups;
+}, []);
