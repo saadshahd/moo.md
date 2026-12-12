@@ -61,9 +61,8 @@ export const PLUGIN_INFO: Record<
   },
   hunch: {
     name: "hunch",
-    label: "Experiments",
-    tagline: "Experiments that graduate or die.",
-    badge: "experimental",
+    label: "Many agents",
+    tagline: "Split work across agents, hand them settled facts, and check flows.",
     partHref: "parts/hunch",
   },
   sound: {
@@ -89,6 +88,7 @@ export const PLUGIN_INFO: Record<
   },
   design: {
     name: "design",
+    label: "Design screens",
     tagline: "Optional design moves for interfaces, motion and systems.",
     badge: "optional · interface design",
     partHref: "parts/design",
@@ -209,7 +209,7 @@ export const MOVES: MoveMeta[] = [
     fileCopyInvoke: "full",
     routedBy: [],
     summary:
-      "Run the full hope pipeline (intent, shape, target, freeze as needed), then execute.",
+      "Run intent, shape, target and freeze as the ask needs, then build.",
     whenShort:
       "end-to-end pipeline, full loop, start to finish, intent shape target",
     hasDemo: false,
@@ -862,12 +862,12 @@ export const MOVES: MoveMeta[] = [
     ],
   },
 
-  // ── hunch · Experimental ──────────────────────────────────────────────────
+  // ── hunch · Agents ──────────────────────────────────────────────────
   {
     id: "hunch/fly",
     slug: "fly",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "one thought -> concurrent agents + accounted landing",
     claudeInvoke: "/hunch:fly",
     fileCopyInvoke: "fly",
@@ -889,7 +889,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/pin",
     slug: "pin",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "session card facts -> verbatim subagent prompt block",
     claudeInvoke: "/hunch:pin",
     fileCopyInvoke: "pin",
@@ -910,7 +910,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/smooth",
     slug: "smooth",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "agent friction logs -> one fix on smooth/<date>",
     claudeInvoke: "/hunch:smooth",
     fileCopyInvoke: "smooth",
@@ -928,7 +928,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/statechart",
     slug: "statechart",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "stateful flow -> TLA+ check + reader-worded chart",
     claudeInvoke: "/hunch:statechart",
     fileCopyInvoke: "statechart",
@@ -1118,7 +1118,7 @@ export const MOVES: MoveMeta[] = [
     fileCopyInvoke: "make",
     routedBy: [],
     summary:
-      "Plan and run the craft moves a film, 3D, music or motion piece needs.",
+      "Plan and run the moves a film, 3D, music or motion piece needs.",
     whenShort:
       "film, 3D, music or motion piece, typed /craft:make with a brief",
     hasDemo: false,
@@ -1660,7 +1660,7 @@ export const MOVES: MoveMeta[] = [
     claudeInvoke: "/design",
     fileCopyInvoke: "design",
     routedBy: [],
-    summary: "Plan and run the design moves a new interface surface needs.",
+    summary: "Plan and run the moves a new screen or component needs.",
     whenShort: "a new screen or component, typed /design with a brief",
     hasDemo: false,
     pairs: [],

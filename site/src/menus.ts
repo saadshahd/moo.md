@@ -20,7 +20,7 @@ const pageName = (dir: string, id: string) => id.slice(dir.length + 1);
 
 const PART_BADGE: Record<string, string> = {
   hold: "included",
-  hunch: "experimental",
+  hunch: "included",
   sound: "optional",
   structure: "optional",
   craft: "optional",

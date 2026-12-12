@@ -18,16 +18,16 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
   <div class="use-col is-skip">
     <span class="use-tag">Skip</span>
-    <p>You only need one tool for one task right now (use <code>sound:find</code> instead).</p>
+    <p>You only need one tool for one task right now (use <code>find</code> instead).</p>
   </div>
 </div>
 
 ## How it works
 
 1. **Find manual gaps.** Scan manifests, scripts, CI, and docs for manual steps.
-2. **Search in parallel.** Log a memory pick per gap, then use the router move to run `sound:find` on every gap.
-3. **Write lean lines.** Merge one line per covered gap into `CLAUDE.md`, with the Run line `sound:find` returned as its first command, without installing anything automatically.
-4. **Keep evidence in chat.** Print what `sound:find` returned for each gap in chat for review.
+2. **Search in parallel.** Log a memory pick per gap, then use the router move to run `find` on every gap.
+3. **Write lean lines.** Merge one line per covered gap into `CLAUDE.md`, with the Run line `find` returned as its first command, without installing anything automatically.
+4. **Keep evidence in chat.** Print what `find` returned for each gap in chat for review.
 
 ## Example
 
@@ -41,7 +41,7 @@ import MoveRef from "../../../components/MoveRef.astro";
   <div class="ex-row">
     <span class="ex-label">Move</span>
     <div class="ex-body">
-      <p>Keeps release-note approval human, runs <code>sound:find</code> in parallel for link checks and image crushing, and updates <code>CLAUDE.md</code>.</p>
+      <p>Keeps release-note approval human, runs <code>find</code> in parallel for link checks and image crushing, and updates <code>CLAUDE.md</code>.</p>
     </div>
   </div>
   <div class="ex-row is-out">
