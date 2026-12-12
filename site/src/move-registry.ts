@@ -61,9 +61,8 @@ export const PLUGIN_INFO: Record<
   },
   hunch: {
     name: "hunch",
-    label: "Experiments",
-    tagline: "Experiments that graduate or die.",
-    badge: "experimental",
+    label: "Many agents",
+    tagline: "Split work across agents, hand them settled facts, and check flows.",
     partHref: "parts/hunch",
   },
   sound: {
@@ -863,12 +862,12 @@ export const MOVES: MoveMeta[] = [
     ],
   },
 
-  // ── hunch · Experimental ──────────────────────────────────────────────────
+  // ── hunch · Agents ──────────────────────────────────────────────────
   {
     id: "hunch/fly",
     slug: "fly",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "one thought -> concurrent agents + accounted landing",
     claudeInvoke: "/hunch:fly",
     fileCopyInvoke: "fly",
@@ -890,7 +889,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/pin",
     slug: "pin",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "session card facts -> verbatim subagent prompt block",
     claudeInvoke: "/hunch:pin",
     fileCopyInvoke: "pin",
@@ -911,7 +910,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/smooth",
     slug: "smooth",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "agent friction logs -> one fix on smooth/<date>",
     claudeInvoke: "/hunch:smooth",
     fileCopyInvoke: "smooth",
@@ -929,7 +928,7 @@ export const MOVES: MoveMeta[] = [
     id: "hunch/statechart",
     slug: "statechart",
     plugin: "hunch",
-    group: "Experimental",
+    group: "Agents",
     signature: "stateful flow -> TLA+ check + reader-worded chart",
     claudeInvoke: "/hunch:statechart",
     fileCopyInvoke: "statechart",
