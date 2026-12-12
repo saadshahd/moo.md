@@ -1,8 +1,7 @@
 ---
-// Ramda-style tabular reference index across every plugin in MOVES.
-// Single filter lives in MoveSidebar (zero duplicate search bar or "/" conflict).
+// Tabular index of every move in MOVES. Its one filter lives in MoveSidebar.
 import { href } from "../link";
-import { MOVES, PLUGIN_INFO, type MoveMeta, type PluginId } from "../move-registry";
+import { MOVES, PLUGIN_INFO, searchText, type MoveMeta, type PluginId } from "../move-registry";
 import MoveSidebar from "./MoveSidebar.astro";
 
 type IndexGroup = {
@@ -29,7 +28,7 @@ for (const m of MOVES) {
   <section class="idx-main not-content" data-ref-index>
     <header class="idx-head">
       <div class="idx-head-top">
-        <h1 id="_top">Move Reference</h1>
+        <h1 id="_top">Moves</h1>
         <div class="idx-head-controls">
           <label class="idx-demo-toggle">
             <input type="checkbox" data-index-demo-only />
@@ -38,7 +37,8 @@ for (const m of MOVES) {
         </div>
       </div>
       <p class="idx-lede">
-        Composable moves across every moo plugin. Press <kbd>/</kbd> to filter.
+        moo works once installed: the agent picks these moves for you. Learn a
+        few by name and you can call them yourself to steer the work.
       </p>
     </header>
 
@@ -46,10 +46,10 @@ for (const m of MOVES) {
       {groups.map((g) => {
         const info = PLUGIN_INFO[g.plugin];
         return (
-          <section class="idx-group" data-index-group data-plugin={g.plugin}>
+          <section class="idx-group" data-index-group>
             <div class="idx-group-head">
               <h2 class="idx-group-title">
-                <span class:list={["idx-plugin-badge", `p-${g.plugin}`]}>{g.plugin}</span>
+                <span class:list={["idx-plugin-badge", `p-${g.plugin}`]}>{info.label}</span>
                 <span>{g.heading}</span>
               </h2>
               {info.badge && <span class="idx-group-note">{info.badge}</span>}
@@ -57,16 +57,13 @@ for (const m of MOVES) {
 
             <div class="idx-table" role="list">
               {g.items.map((m) => {
-                const hay = `${m.slug} ${m.plugin} ${m.group} ${m.signature} ${m.summary} ${m.whenShort} ${m.claudeInvoke} ${m.fileCopyInvoke} ${m.trigger}`.toLowerCase();
                 return (
                   <a
                     class="idx-row"
                     role="listitem"
                     href={href(m.id)}
-                    data-index-row
-                    data-plugin={m.plugin}
-                    data-has-demo={m.hasDemo ? "true" : "false"}
-                    data-search={hay}
+                    data-index-row                    data-has-demo={m.hasDemo ? "true" : "false"}
+                    data-search={searchText(m)}
                   >
                     <span class="idx-col-name">
                       <span class="idx-name">{m.slug}</span>
@@ -87,7 +84,7 @@ for (const m of MOVES) {
         );
       })}
       <p class="idx-empty" data-index-empty hidden>
-        No moves match that filter. Clear the filter or switch plugin in the sidebar.
+        No moves match. Clear the search in the sidebar.
       </p>
     </div>
   </section>
@@ -100,7 +97,6 @@ for (const m of MOVES) {
     const groups = [...root.querySelectorAll<HTMLElement>("[data-index-group]")];
     const empty = root.querySelector<HTMLElement>("[data-index-empty]");
 
-    let activePlugin = "all";
     let activeQuery = "";
 
     const apply = () => {
@@ -109,11 +105,10 @@ for (const m of MOVES) {
       let shown = 0;
 
       for (const row of rows) {
-        const pluginOk = activePlugin === "all" || row.dataset.plugin === activePlugin;
         const demoOk = !wantDemo || row.dataset.hasDemo === "true";
         const hay = row.dataset.search ?? "";
         const textOk = tokens.every((t) => hay.includes(t));
-        const show = pluginOk && demoOk && textOk;
+        const show = demoOk && textOk;
         row.hidden = !show;
         if (show) shown++;
       }
@@ -126,9 +121,7 @@ for (const m of MOVES) {
     };
 
     window.addEventListener("moo:ref-filter", (e) => {
-      const detail = (e as CustomEvent<{ query: string; plugin: string }>).detail;
-      activeQuery = detail?.query ?? "";
-      activePlugin = detail?.plugin ?? "all";
+      activeQuery = (e as CustomEvent<{ query: string }>).detail?.query ?? "";
       apply();
     });
 

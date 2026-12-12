@@ -1,10 +1,8 @@
 ---
-// Ramda-style flush full-height sticky move sidebar. Single "/" filter and
-// plugin switcher for all moves across every plugin in PLUGIN_INFO.
-// Dispatches "moo:ref-filter" so /reference/ filters in lockstep without a
-// duplicate search bar.
+// Sticky move sidebar with one "/" filter. Dispatches "moo:ref-filter" so
+// /reference/ filters in lockstep without a duplicate search bar.
 import { href } from "../link";
-import { MOVES, PLUGIN_IDS, PLUGIN_INFO, type MoveMeta, type PluginId } from "../move-registry";
+import { MOVES, PLUGIN_INFO, searchText, type MoveMeta, type PluginId } from "../move-registry";
 
 type Props = {
   currentId?: string;
@@ -29,10 +27,7 @@ for (const m of MOVES) {
   g.items.push(m);
 }
 
-const plugins: { id: "all" | PluginId; label: string }[] = [
-  { id: "all", label: "All" },
-  ...PLUGIN_IDS.map((id) => ({ id, label: PLUGIN_INFO[id].name })),
-];
+const pluginIds = [...new Set(groups.map((g) => g.plugin))];
 
 const refHref = href("reference");
 const here = Astro.url.pathname;
@@ -48,30 +43,17 @@ const here = Astro.url.pathname;
     <div class="ref-sidebar-body">
       <div class="ref-sidebar-controls">
         <label class="ref-search-wrap">
-          <span class="vh">Filter moves by name, plugin, or situation</span>
+          <span class="vh">Find a move by name or situation</span>
           <input
             type="search"
             class="ref-search"
-            placeholder="Filter moves…"
+            placeholder="Find a move…"
             autocomplete="off"
             spellcheck="false"
             data-sidebar-search
           />
           <kbd class="ref-slash" aria-hidden="true">/</kbd>
         </label>
-
-        <div class="ref-plugin-tabs" role="group" aria-label="Filter by plugin">
-          {plugins.map((p) => (
-            <button
-              type="button"
-              class="ref-plugin-btn"
-              data-sidebar-plugin={p.id}
-              aria-pressed={p.id === "all" ? "true" : "false"}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <a class="ref-index-link" href={refHref} aria-current={here === refHref ? "page" : undefined}>
@@ -79,20 +61,20 @@ const here = Astro.url.pathname;
       </a>
 
       <nav class="ref-list" aria-label="Moves">
-        {groups.map((g) => (
-          <section class="ref-group" data-sidebar-group data-plugin={g.plugin}>
-            <div class="ref-group-head">
-              <span class:list={["ref-plugin-dot", `p-${g.plugin}`]} aria-hidden="true"></span>
-              <span>{g.plugin === "hope" ? g.heading : `${g.plugin} · ${g.heading}`}</span>
+        {pluginIds.map((plugin) => (
+          <section class="ref-plugin" data-sidebar-plugin-section>
+            <div class="ref-plugin-head">
+              <span class:list={["ref-plugin-dot", `p-${plugin}`]} aria-hidden="true"></span>
+              <span>{PLUGIN_INFO[plugin].label}</span>
             </div>
+            {groups.filter((g) => g.plugin === plugin).map((g) => (
+          <section class="ref-group" data-sidebar-group>
+            <div class="ref-group-head">{g.heading}</div>
             <ul>
               {g.items.map((m) => {
-                const searchBlob = `${m.slug} ${m.plugin} ${m.group} ${m.signature} ${m.summary} ${m.whenShort} ${m.claudeInvoke}`.toLowerCase();
                 return (
                   <li
-                    data-sidebar-item
-                    data-plugin={m.plugin}
-                    data-search={searchBlob}
+                    data-sidebar-item                    data-search={searchText(m)}
                   >
                     <a
                       href={href(m.id)}
@@ -107,6 +89,8 @@ const here = Astro.url.pathname;
               })}
             </ul>
           </section>
+            ))}
+          </section>
         ))}
         <p class="ref-empty" data-sidebar-empty hidden>No moves match.</p>
       </nav>
@@ -118,16 +102,13 @@ const here = Astro.url.pathname;
   for (const sidebar of document.querySelectorAll<HTMLElement>("[data-ref-sidebar]")) {
     const disclosure = sidebar.querySelector<HTMLDetailsElement>(".ref-sidebar-disclosure");
     const input = sidebar.querySelector<HTMLInputElement>("[data-sidebar-search]");
-    const pluginBtns = [...sidebar.querySelectorAll<HTMLButtonElement>("[data-sidebar-plugin]")];
     const items = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-item]")];
-    const groups = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-group]")];
+    const sections = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-group], [data-sidebar-plugin-section]")];
     const emptyEl = sidebar.querySelector<HTMLElement>("[data-sidebar-empty]");
     if (!input) continue;
 
     const mq = window.matchMedia("(max-width: 62rem)");
     if (disclosure && mq.matches) disclosure.open = false;
-
-    let activePlugin = "all";
 
     const apply = (emit = true) => {
       const q = input.value.trim().toLowerCase();
@@ -135,36 +116,26 @@ const here = Astro.url.pathname;
       let visible = 0;
 
       for (const item of items) {
-        const pluginOk = activePlugin === "all" || item.dataset.plugin === activePlugin;
         const hay = item.dataset.search ?? "";
-        const textOk = tokens.every((t) => hay.includes(t));
-        const show = pluginOk && textOk;
+        const show = tokens.every((t) => hay.includes(t));
         item.hidden = !show;
         if (show) visible++;
       }
 
-      for (const group of groups) {
-        const hasVisible = group.querySelector("[data-sidebar-item]:not([hidden])") !== null;
-        group.hidden = !hasVisible;
+      for (const section of sections) {
+        section.hidden = section.querySelector("[data-sidebar-item]:not([hidden])") === null;
       }
 
       if (emptyEl) emptyEl.hidden = visible > 0;
 
       if (emit) {
-        window.dispatchEvent(new CustomEvent("moo:ref-filter", { detail: { query: q, plugin: activePlugin } }));
+        window.dispatchEvent(new CustomEvent("moo:ref-filter", { detail: { query: q } }));
       }
     };
 
-    // Hydrate ?plugin= and ?q= URL params on /reference/
-    const params = new URLSearchParams(window.location.search);
-    const pParam = params.get("plugin");
-    if (pParam && pluginBtns.some((b) => b.dataset.sidebarPlugin === pParam)) {
-      activePlugin = pParam;
-      for (const b of pluginBtns) b.setAttribute("aria-pressed", String(b.dataset.sidebarPlugin === activePlugin));
-    }
-    const qParam = params.get("q");
-    if (qParam) input.value = qParam;
-    if (pParam || qParam) {
+    const qParam = new URLSearchParams(window.location.search).get("q");
+    if (qParam) {
+      input.value = qParam;
       queueMicrotask(() => apply(true));
     }
 
@@ -182,16 +153,6 @@ const here = Astro.url.pathname;
         }
       }
     });
-
-    for (const btn of pluginBtns) {
-      btn.addEventListener("click", () => {
-        activePlugin = btn.dataset.sidebarPlugin ?? "all";
-        for (const b of pluginBtns) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        }
-        apply(true);
-      });
-    }
 
     // Single "/" shortcut owner across the entire reference experience.
     document.addEventListener("keydown", (e) => {
@@ -307,27 +268,6 @@ const here = Astro.url.pathname;
     pointer-events: none;
   }
 
-  .ref-plugin-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem;
-  }
-  .ref-plugin-btn {
-    height: 1.65rem;
-    padding: 0 0.38rem;
-    border: 0;
-    border-radius: 0.35rem;
-    background: transparent;
-    color: var(--sl-color-gray-3);
-    font: 500 0.72rem / 1 var(--__sl-font-mono);
-    cursor: pointer;
-    text-align: center;
-    transition: background-color 110ms ease-out, color 110ms ease-out;
-  }
-  .ref-plugin-btn:hover { background: var(--moo-band); color: var(--moo-ink); }
-  .ref-plugin-btn[aria-pressed="true"] { background: var(--moo-ink); color: var(--moo-paper); }
-  .ref-plugin-btn:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 1px; }
-
   .ref-index-link {
     flex: none;
     display: flex;
@@ -358,13 +298,21 @@ const here = Astro.url.pathname;
   }
 
   .ref-group { margin-top: 1rem; }
-  .ref-group:first-child { margin-top: 0.35rem; }
-  .ref-group-head {
+  .ref-group:first-of-type { margin-top: 0.35rem; }
+  .ref-plugin-head {
     display: flex;
     align-items: center;
     gap: 0.48rem;
-    margin: 0 0 0.15rem;
+    margin: 0.6rem 0 0.4rem;
     padding: 0 0.35rem;
+    font: 600 0.8125rem / 1.2 var(--__sl-font);
+    color: var(--moo-ink);
+  }
+  .ref-plugin:first-child .ref-plugin-head { margin-top: 0; }
+  .ref-plugin + .ref-plugin { margin-top: 1.4rem; }
+  .ref-group-head {
+    margin: 0 0 0.15rem;
+    padding: 0 0.35rem 0 0.9rem;
     font: 600 0.6875rem / 1.2 var(--__sl-font);
     letter-spacing: 0.05em;
     text-transform: uppercase;

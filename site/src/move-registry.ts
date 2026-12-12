@@ -40,37 +40,49 @@ export type MoveMeta = {
 
 export const PLUGIN_INFO: Record<
   PluginId,
-  { name: string; tagline: string; badge?: string; partHref?: string }
+  {
+    name: string;
+    label: string;
+    tagline: string;
+    badge?: string;
+    partHref?: string;
+  }
 > = {
   hope: {
     name: "hope",
+    label: "Think it through",
     tagline: "Decision loop and thinking moves. Domain-agnostic.",
   },
   hold: {
     name: "hold",
+    label: "Understand it",
     tagline: "Comprehension at your own pace. Domain-agnostic.",
     partHref: "parts/hold",
   },
   hunch: {
     name: "hunch",
+    label: "Experiments",
     tagline: "Experiments that graduate or die.",
     badge: "experimental",
     partHref: "parts/hunch",
   },
   sound: {
     name: "sound",
+    label: "Code",
     tagline: "Optional code-specific taste rules and live tool finder.",
     badge: "optional · code-specific",
     partHref: "parts/sound",
   },
   structure: {
     name: "structure",
+    label: "Say it",
     tagline: "Optional: say it so a listener gets it, or sketch it.",
     badge: "optional · communication",
     partHref: "parts/structure",
   },
   craft: {
     name: "craft",
+    label: "Make media",
     tagline: "Optional craft moves for film, 3D, music and motion.",
     badge: "optional · film, 3D, music, motion",
     partHref: "parts/craft",
@@ -1451,3 +1463,7 @@ export function getMove(id: string): MoveMeta {
   if (!m) throw new Error(`move-registry.ts: unknown move "${id}"`);
   return m;
 }
+
+/** Text a move filter matches against; one definition for the sidebar and the index. */
+export const searchText = (m: MoveMeta): string =>
+  [m.slug, m.plugin, PLUGIN_INFO[m.plugin].label, m.group, m.signature, m.summary, m.whenShort, m.claudeInvoke].join(" ").toLowerCase();
