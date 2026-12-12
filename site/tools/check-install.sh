@@ -65,6 +65,10 @@ EOF
   chmod +x "$1/$3"
 }
 
+agy_hides() {
+  jq -e --arg name "$2" '.exclude | index($name) != null' "$1/.gemini/config/skills.json" >/dev/null
+}
+
 in_room() {
   env -i HOME="$room" PATH="$PATH" "$@"
 }
@@ -132,7 +136,7 @@ verify_clean_room_state() {
     for plugin in $PLUGINS; do
       printf '%s\n' "$agy_plugins" | grep -q "^- $plugin (enabled" || fail "agy has no enabled $plugin"
       for skill in "$room/.gemini/config/plugins/$plugin"/skills/*/; do
-        jq -e --arg name "$(basename "$skill")" '.exclude | index($name) != null' "$room/.gemini/config/skills.json" >/dev/null ||
+        agy_hides "$room" "$(basename "$skill")" ||
           fail "agy's skills.json does not hide the file copy of $plugin skill $(basename "$skill")"
       done
     done
@@ -251,7 +255,7 @@ EOF
       fail "agy install did not continue for $plugin after Claude failure"
     grep -Fq "npx --yes skills@latest add $MARKETPLACE_SOURCE/$plugin" "$trace" ||
       fail "other-agent skill copy did not continue for $plugin after Claude failure"
-    jq -e --arg name "sample-$plugin" '.exclude | index($name) != null' "$mock_home/.gemini/config/skills.json" >/dev/null ||
+    agy_hides "$mock_home" "sample-$plugin" ||
       fail "agy skills.json did not exclude sample-$plugin after Claude failure"
   done
   summary_has_sections "$out"
