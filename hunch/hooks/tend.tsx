@@ -356,6 +356,8 @@ export function withUnheard(card: Card, unheard: Question[]): Card {
 
 const REPLAY_HEAD =
   "The session card as it stood before this compaction, word for word:";
+/** What the transcript shows of that message. */
+const REPLAY_LINE = "card kept past compaction";
 
 /** The message a compaction ends on: the whole card, word for word. Undefined for an empty card. */
 export function replayCard(card: Card): string | undefined {
@@ -590,10 +592,9 @@ export function replayRows(text: string): Item[][] {
   );
 }
 
-/** The card on show and where: the pane, or the band when Claude Code won't place the pane. */
+/** A card on show: the band's under its chips, or the pane's. */
 export type Shown = {
   item: string;
-  where: "pane" | "band";
   /** The last card of an earlier session in this project, shown where the session has none. */
   earlier?: KeptCard;
 };
@@ -633,18 +634,17 @@ function shownRows(card: Card, shown: Shown): Item[][] {
 
 const nameOf = (item: string) => item.replace(/^card:/, "");
 
-/** The band: its chips, each with content, and under them a card the pane couldn't show. */
-export function bandModel(card: Card, shown: Shown | null): Band {
+/** The band: its chips, each with content, and under them the card it unfolds. */
+export function bandModel(card: Card, unfolded: Shown | null): Band {
   return {
     chips: CHIPS.filter((n) => card[n]?.length).map((n) => ({
       id: `chip:${n}`,
       label: chipLabel(n, card),
       kind: "chip",
-      ...(shown?.item === `card:${n}` ? { open: true as const } : {}),
+      ...(unfolded?.item === `card:${n}` ? { open: true as const } : {}),
     })),
     // A blank line parts the card from the chips above it.
-    body:
-      shown?.where === "band" ? [[], ...shownRows(card, shown)] : [],
+    body: unfolded ? [[], ...shownRows(card, unfolded)] : [],
   };
 }
 
@@ -657,8 +657,11 @@ let open: Question[] | undefined;
 // Questions Claude never asked, put in the band by another part of hunch; the user's next prompt closes
 // them as it closes Claude's, and carries to Claude only the ones it answers.
 let unheard: Question[] = [];
-let shown: Shown | null = null;
-let lastPane: Pick<Shown, "item" | "earlier"> | null = null;
+let unfolded: Shown | null = null;
+let inPane: Shown | null = null;
+let lastPane: Shown | null = null;
+/** The compaction cards unfolded in the transcript, by textKey of their message. */
+const openReplays = new Set<string>();
 let started = false;
 let sessionId = "";
 // The stem last put in the box, to swap while it stands bare.
@@ -945,8 +948,8 @@ export async function addQuestions($: any, questions: Question[]) {
 }
 
 async function showPane($: any, item: string, earlier?: KeptCard) {
-  shown = { item, where: "pane", ...(earlier && { earlier }) };
-  lastPane = { item, earlier };
+  const shown = { item, ...(earlier && { earlier }) };
+  inPane = lastPane = shown;
   // Never takes the keys: they stay with the prompt; a click inside hands them over.
   $.ui.invalidate("ui.render");
   const r = await $.ui.open({ id: PANE, title: "tend", closeOnEscape: true });
@@ -954,15 +957,27 @@ async function showPane($: any, item: string, earlier?: KeptCard) {
   // Where Claude Code won't place the pane (an unasked one on a narrow terminal, a surface with
   // no panes), the card unfolds under the chips instead; the pane, left open and undrawn, would
   // show it a second time once it is placed.
-  await $.ui.close({ id: PANE });
-  shown = { item, where: "band", ...(earlier && { earlier }) };
+  await closePane($);
+  unfolded = shown;
   $.ui.invalidate("ui.render");
 }
 
-/** Folds the card away, wherever it shows. */
-async function hide($: any) {
-  if (shown?.where === "band") shown = null;
-  else await $.ui.close({ id: PANE });
+/** Claude Code skips this plugin's own `ui.close` hook for a close the plugin raised, so the pane's card is dropped here. */
+async function closePane($: any) {
+  await $.ui.close({ id: PANE });
+  inPane = null;
+}
+
+/** Unfolds a chip's card under the chips, or folds it back. */
+function toggleChip(name: string) {
+  const item = `card:${name}`;
+  unfolded = unfolded?.item === item ? null : { item };
+}
+
+/** Unfolds a compaction's card in the transcript, or folds it back. */
+function toggleReplay($: any, key: string) {
+  if (!openReplays.delete(key)) openReplays.add(key);
+  $.ui.invalidate("ui.render");
 }
 
 async function commandNames($: any): Promise<string[]> {
@@ -1004,8 +1019,10 @@ function reset() {
   card = {};
   open = undefined;
   unheard = [];
-  shown = null;
+  unfolded = null;
+  inPane = null;
   lastPane = null;
+  openReplays.clear();
   short.clear();
   flagged.clear();
   lastStem = "";
@@ -1015,16 +1032,14 @@ function reset() {
 async function act($: any, id: string) {
   const [kind, ...rest] = id.split(":");
   const arg = rest.join(":");
-  if (kind === "chip") {
-    if (shown?.item === `card:${arg}`) await hide($);
-    else await showPane($, `card:${arg}`);
-  } else if (kind === "probe") await fill($, `${arg}: `);
+  if (kind === "chip") toggleChip(arg);
+  else if (kind === "probe") await fill($, `${arg}: `);
   else if (kind === "answer") {
     const [i, j] = rest.map(Number);
     const q = withUnheard(card, unheard).questions?.[i];
     // Answered once sent, not on the click: an abandoned answer leaves the question up.
     if (q) await setAnswer($, i + 1, q.options, q.options[j]);
-  } else if (kind === "close") await hide($);
+  } else if (kind === "close") await closePane($);
   $.ui.invalidate("ui.render");
 }
 
@@ -1230,7 +1245,7 @@ export async function tendCompact(
 export async function tendClose($: any, e: Args<"ui.close">, next: any) {
   const r = await next(e);
   if (e.id === PANE) {
-    shown = null;
+    inPane = null;
     $.ui.invalidate("ui.render");
   }
   return r;
@@ -1244,17 +1259,27 @@ export async function tendReply(
 ) {
   const stripped = stripCards(e.props.text);
   const replay = replayRows(e.props.text);
-  // The card Claude carries past a compaction shows under its line, as the band draws it, without its clicks.
+  /* The card Claude carries past a compaction is Claude's: the transcript shows one dim line, and the
+   * card under it, as the band draws it without its clicks, only while a press keeps it unfolded. */
   if (replay.length) {
     const els = $.ui.resolve(e);
-    const { Box } = els;
+    const { Box, Button } = els;
+    const key = textKey(e.props.text);
+    const isOpen = openReplays.has(key);
+    const label = `${isOpen ? "▾" : "▸"} ${REPLAY_LINE}`;
     const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE);
     return (
-      <Box flexDirection="column">
-        {await next({ ...e, props: { ...e.props, text: stripped } })}
-        <Box width={width} paddingLeft={GUTTER}>
-          {drawBand({ chips: [], body: replay }, els)}
-        </Box>
+      <Box flexDirection="column" width={width} paddingLeft={GUTTER}>
+        <Button
+          key={`replay:${key}`}
+          label={label}
+          plain
+          dimColor
+          onPress={() => toggleReplay($, key)}
+        >
+          {label}
+        </Button>
+        {isOpen ? drawBand({ chips: [], body: [[], ...replay] }, els) : null}
       </Box>
     );
   }
@@ -1301,7 +1326,7 @@ function pressFor($: any) {
     );
 }
 
-/** tend's row of the band: its chips, and under them a card the pane couldn't show. */
+/** tend's row of the band: its chips, and under them the card it unfolds. */
 export function tendBand($: any, e: RenderInput<"AbovePrompt">, next: any) {
   if (e.props.hasSurvey) return next(e);
   if (!started) {
@@ -1316,7 +1341,7 @@ export function tendBand($: any, e: RenderInput<"AbovePrompt">, next: any) {
     );
   }
   const els = $.ui.resolve(e);
-  const band = bandModel(withUnheard(card, unheard), shown);
+  const band = bandModel(withUnheard(card, unheard), unfolded);
   if (!band.chips.length && !band.body.length) return <els.Box />;
   // A blank line parts the band from the reply above it, so the chips read as controls, not its last line.
   return (
@@ -1334,11 +1359,11 @@ export function tendPane($: any, e: RenderInput<"Pane">, next: any) {
     chips: [],
     body: [
       [
-        { id: "title", label: nameOf(shown?.item ?? ""), kind: "title" },
+        { id: "title", label: nameOf(inPane?.item ?? ""), kind: "title" },
         { id: "close", label: "close", kind: "line" },
       ],
       [],
-      ...(shown ? shownRows(withUnheard(card, unheard), shown) : []),
+      ...(inPane ? shownRows(withUnheard(card, unheard), inPane) : []),
     ],
   };
   return (

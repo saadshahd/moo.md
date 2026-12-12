@@ -145,7 +145,7 @@ test("fact source prefix stripped", async () => {
   expect(bareFact("Toggle only")).toBe("Toggle only");
 });
 
-const model = (card: object, open: string | null = null) => bandModel(card as any, open ? { item: `card:${open}`, where: "pane" } : null);
+const model = (card: object, open: string | null = null) => bandModel(card as any, open ? { item: `card:${open}` } : null);
 
 describe("band", () => {
   test("no card: nothing", async () => {
@@ -155,10 +155,11 @@ describe("band", () => {
     const b = model({ facts: ["a"], ideas: [{ by: "x", idea: "y" }], suggestions: [], questions: [{ q: "a?", options: ["y"] }] });
     expect(b.chips.map((c) => c.id)).toEqual(["chip:questions"]);
   });
-  test("a card in the pane marks its chip and leaves the band its chips alone", async () => {
-    const b = model({ suggestions: ["a", "b"] }, "suggestions");
+  test("an unfolded card marks its chip and draws under the chips, a blank line apart", async () => {
+    const card = { suggestions: ["a", "b"] };
+    const b = model(card, "suggestions");
     expect(b.chips[0].open).toBe(true);
-    expect(b.body).toEqual([]);
+    expect(b.body).toEqual([[], ...cardRows(card, "suggestions")]);
   });
 test("a question's rows: the question, which takes no click, then each answer", async () => {
     const rows = cardRows(
@@ -242,7 +243,7 @@ test("a compaction ends on the whole card, word for word, open questions only", 
     expect(messages![1].text.includes(JSON.stringify(s))).toBe(true);
 });
 
-test("the card a compaction ends on draws as rows under its line; Claude still gets the block", async ($, on) => {
+test("the card a compaction ends on draws as one folded line; a press unfolds it, another folds it; Claude still gets the block", async ($, on) => {
   const card = {
     facts: ["Rows show under the line. The band alone lost."],
     suggestions: ["Measure it"],
@@ -261,9 +262,10 @@ test("the card a compaction ends on draws as rows under its line; Claude still g
     component: "AssistantMessage",
     props: { text } as any,
   });
-  const drawn = JSON.stringify(await reply.drawn());
-  expect(host).toEqual([stripCards(text)]);
-  for (const s of [
+  /* A press handle is new on each draw; the rest of the tree is what shows. */
+  const drawn = async () => JSON.stringify(await reply.drawn(), (k, v) => (k === "press" ? undefined : v));
+  const press = () => reply.press({ key: `replay:${textKey(text)}` });
+  const parts = [
     "facts",
     "Rows show under the line.",
     "The band alone lost.",
@@ -274,8 +276,17 @@ test("the card a compaction ends on draws as rows under its line; Claude still g
     "Ruby",
     "End on the bridge",
     "it lands",
-  ])
-    expect(drawn).toContain(s);
+  ];
+  const folded = await drawn();
+  expect(folded).toContain("▸ card kept past compaction");
+  for (const s of parts) expect(folded).not.toContain(s);
+  await press();
+  const open = await drawn();
+  expect(open).toContain("▾ card kept past compaction");
+  for (const s of parts) expect(open).toContain(s);
+  await press();
+  expect(await drawn()).toBe(folded);
+  expect(host).toEqual([]);
   expect(latestCard([said(text)])).toEqual(card);
 });
 
@@ -526,12 +537,12 @@ test("clicking answers to two questions: each fills its own line once, a changed
   }
 });
 
-// Claude Code places a pane it counts as unasked only from 144 columns: roundup's Terminal had
-// 142, and the click drew nothing but a toast.
-describe("a pane Claude Code won't place", () => {
+/* A chip's card unfolds above the prompt, never in a pane: a pane docked beside the transcript for
+ * two questions felt heavy, and one closed by its own close line never opened again (2026-12-12). */
+describe("a chip", () => {
   const qs = [{ q: "Ship?", options: ["yes", "no"] }];
   const CARD = ["question:0", "answer:0:0", "answer:0:1"];
-  const narrow = (on: any, placed: () => boolean) => {
+  const setup = (on: any) => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
@@ -545,7 +556,7 @@ describe("a pane Claude Code won't place", () => {
     const open = new Set<string>();
     on("ui.open", (_: any, e: any) => {
       open.add(e.id);
-      return { value: placed() ? { isPlaced: true } : { isPlaced: false, reason: "an unasked pane needs 144 columns; the terminal has 142" } };
+      return { value: { isPlaced: true } };
     });
     on("ui.close", (_: any, e: any) => (open.delete(e.id), { value: undefined }));
     const toasts: unknown[] = [];
@@ -562,8 +573,8 @@ describe("a pane Claude Code won't place", () => {
   };
   const turn = ($: any) => $.turn.complete({ answer: "ok", durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
 
-  test("a chip click unfolds its card under the chips, with no toast and no pane left open; a second click folds it", async ($, on) => {
-    const { open, toasts } = narrow(on, () => false);
+  test("a press unfolds its card under the chips, with no toast and no pane, where one would be placed too; a second press folds it", async ($, on) => {
+    const { open, toasts } = setup(on);
     await turn($);
     const band = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AbovePrompt", props: { bodyColumns: 142 } as any });
     await band.press({ key: "chip:questions" });

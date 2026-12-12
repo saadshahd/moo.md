@@ -56,6 +56,14 @@ In control, 1–7, per round: first-timer 3 → 3 → 4, expert 3 → 4 → 5. R
 - Measured in a terminal under tmux: ctrl+x tab reaches the band, again the pane; Enter on an answer fills `q1: yes ` and the next keys land in the prompt. A press is the person's, so the pane opened at 120 columns.
 - Not measured: a mouse click (tmux-sent clicks pressed nothing, a bare probe Button's neither), and a live cloud session.
 
+### 2026-12-12 — chips unfold above the prompt; the compaction card folds
+
+- A chip's card unfolds under the chips again, never in a pane. The user: the pane "feels heavy"; at 150 columns it docked as a full-height sidebar for two questions.
+- Closed by its own close line, the pane never opened again: Claude Code skips a plugin's `ui.close` hook for a close the plugin raised ("ui.close skipped: re-entry" in the debug log), so tend thought it still open and each press closed it again. tend now drops the pane's card where it closes it.
+- The card a compaction ends on draws as one dim line, `▸ card kept past compaction`; a press unfolds it, another folds it. Claude still reads the whole card.
+- Measured in a terminal under tmux at 150 columns: Enter on the chip unfolds and folds its card, about 90 ms each; Enter on an answer fills `q1: yes `; `/facts`, its close line, then `/facts` reopens the pane.
+- Not measured: a mouse click on the folded line or a chip (tmux-sent clicks there only moved the focus); the folded line takes no keys, since only the band and a pane hold a focus ring.
+
 ### 2026-12-05 — the card's `draft` key and facts that quote the user, replayed on real turns
 
 - Cases: 542 turns in 371 sessions had a fact-card skill asked for a card and answered with a card that held facts. `skills/tend/eval.ts` sampled each session's first case, 40 sessions in a fixed hash order, and replayed each case twice in a clean-room `claude -p` run on `claude-opus-5-5` (the machine's default, not the model that wrote the originals): once with the ask as it stood (492 characters), once with the new one (652, 160 more). The run got the session's user turns and the ask, no skills and never the original reply. I stopped it at 32 of the 40 cases with both runs, because the runs were slow and spent the user's quota.
