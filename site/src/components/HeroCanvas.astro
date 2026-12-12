@@ -1,7 +1,7 @@
 ---
 // Live interactive animated SVG of the moo.md meta-layer illustration.
 // Click or hover any move tag on the overhead wire (intent, shape, consult,
-// grasp) or any domain root below (code, writing, thinking, music): Xiaohei
+// learn) or any domain root below (code, writing, thinking, music): Xiaohei
 // plucks that move onto the growing stem, the bloom responds, and a concrete
 // 1-line example updates below. Compositor-only transform/opacity motion with
 // Emil Kowalski's strong ease-out curve and full prefers-reduced-motion support.
@@ -65,12 +65,12 @@ const XIAOHEI_BODY =
         </g>
       </g>
 
-      <g class="move-tag" data-move="grasp" tabindex="0" role="button" aria-label="Compose grasp skill" aria-pressed="false">
+      <g class="move-tag" data-move="learn" tabindex="0" role="button" aria-label="Compose learn skill" aria-pressed="false">
         <line x1="500" y1="67" x2="500" y2="92" stroke="var(--hc-ink)" stroke-width="1.4" />
         <g class="tag-card">
           <rect x="472" y="92" width="56" height="30" rx="4" fill="var(--hc-card)" stroke="var(--hc-ink)" stroke-width="1.7" />
           <circle cx="500" cy="97" r="1.8" fill="var(--hc-ink)" />
-          <text x="500" y="114" text-anchor="middle" class="lbl-tag">grasp</text>
+          <text x="500" y="114" text-anchor="middle" class="lbl-tag">learn</text>
         </g>
       </g>
     </g>
@@ -216,29 +216,29 @@ const XIAOHEI_BODY =
       intent: { cmd: "/intent + /tdd", text: "Nail down idempotency and edge cases before a single test is written." },
       shape: { cmd: "/shape + /superpowers", text: "Choose between queue retry and webhook dedup with each tradeoff previewed." },
       consult: { cmd: "/consult + /code-review", text: "Weigh Fowler and Beck on the seam before refactoring the boundary." },
-      grasp: { cmd: "/grasp + repo", text: "Walk through the diff and pass a short quiz until you own the change." },
+      learn: { cmd: "/learn + repo", text: "Walk through the diff until you can explain the change yourself." },
     },
     writing: {
       intent: { cmd: "/intent + /essay-voice", text: "Lock the single claim and reader before drafting a single paragraph." },
       shape: { cmd: "/shape + /outline", text: "Compare a narrative arc against a teardown before writing section one." },
       consult: { cmd: "/consult + draft", text: "Stress-test the argument through Orwell and Graham before publishing." },
-      grasp: { cmd: "/land + deck", text: "Turn dense notes into stepped slides that leave the audience holding one point." },
+      learn: { cmd: "/learn + notes", text: "Find the one point in dense notes and hold it well enough to teach it." },
     },
     thinking: {
       intent: { cmd: "/intent + rough note", text: "Turn a foggy hunch into one crisp work order and what it must not do." },
       shape: { cmd: "/shape + decision", text: "Surface the hidden fork so you compare real paths instead of guessing." },
       consult: { cmd: "/consult + strategy", text: "Bring Munger and Meadows onto your decision before committing." },
-      grasp: { cmd: "/toy + system", text: "Build a small interactive world you drive until the dynamics feel obvious." },
+      learn: { cmd: "/learn + system", text: "Build a small interactive world you drive until the dynamics feel obvious." },
     },
     music: {
       intent: { cmd: "/intent + /daw-skill", text: "Set mood, groove, and what the track must avoid before opening the synth." },
       shape: { cmd: "/shape + /arrangement", text: "Choose tension-and-release structure while your DAW skill stays about sound." },
       consult: { cmd: "/consult + mix", text: "Weigh Eno and Rubin lenses on subtraction before adding another layer." },
-      grasp: { cmd: "/grasp + harmony", text: "Step through the chord voicings until you hear why the turnaround lands." },
+      learn: { cmd: "/learn + harmony", text: "Step through the chord voicings until you hear why the turnaround lands." },
     },
   };
 
-  const MOVES = ["intent", "shape", "consult", "grasp"] as const;
+  const MOVES = ["intent", "shape", "consult", "learn"] as const;
   const DOMAINS = ["code", "writing", "thinking", "music"] as const;
 
   for (const stage of document.querySelectorAll<HTMLElement>("[data-hero-stage]")) {
@@ -343,7 +343,7 @@ const XIAOHEI_BODY =
         ["writing", "intent"],
         ["thinking", "consult"],
         ["music", "shape"],
-        ["code", "grasp"],
+        ["code", "learn"],
       ];
       window.setTimeout(() => {
         if (userTouched) return;

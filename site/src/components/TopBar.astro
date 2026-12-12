@@ -6,6 +6,7 @@
 // instant filtered jump.
 import Search from "@astrojs/starlight/components/Search.astro";
 import Mark from "./Mark.astro";
+import Chevron from "./Chevron.astro";
 import MenuItems from "./MenuItems.astro";
 import { href } from "../link";
 import { siteMenus } from "../menus";
@@ -17,6 +18,7 @@ const allMenus = await siteMenus();
 const barMenus = allMenus.filter((m) => m.id === "chains");
 const reference = href("reference");
 const chainsIndex = href("chains");
+const chainsLead = "One command calls a chain of skills, and your own can join it.";
 const install = href("install");
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const home = `${base}/`;
@@ -35,11 +37,10 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
       <>
         <button type="button" class="wide menu-btn has-menu" popovertarget={`menu-${m.id}`} aria-current={here === chainsIndex || m.items.some((i) => i.href === here) ? "true" : undefined}>
           <span>{m.label}</span>
-          <svg class="chev" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <Chevron />
         </button>
         <div id={`menu-${m.id}`} class={`wide menu ${m.look}`} popover>
+          {m.id === "chains" && <p class="menu-lead">{chainsLead}</p>}
           <div class="menu-body">
             <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} at="bar" />
           </div>
@@ -78,6 +79,7 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
       {barMenus.map((m) => (
         <section>
           <h2>{m.label}</h2>
+          {m.id === "chains" && <p class="sheet-lead">{chainsLead}</p>}
           <MenuItems items={m.items} groups={m.groups} here={here} kind={m.look} stack at="sheet" />
         </section>
       ))}
@@ -166,12 +168,12 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
     color: var(--moo-ink);
     background: var(--moo-hover);
   }
-  .menu-btn .chev {
+  .menu-btn :global(.chev) {
     color: var(--sl-color-gray-3);
     transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 120ms ease-out;
   }
-  .menu-btn:hover .chev { color: var(--moo-ink); }
-  .menu-btn:has(+ .menu:popover-open) .chev { transform: rotate(180deg); color: var(--moo-ink); }
+  .menu-btn:hover :global(.chev) { color: var(--moo-ink); }
+  .menu-btn:has(+ .menu:popover-open) :global(.chev) { transform: rotate(180deg); color: var(--moo-ink); }
 
   /* Unified right-side toolbar: exact 2rem height & 0.45rem corner family */
   .gh, .sheet-btn, .theme-btn {
@@ -215,6 +217,7 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
       0 18px 40px -8px var(--moo-shadow),
       0 4px 12px -2px var(--moo-shadow-soft);
     width: max-content;
+    --menu-text-x: calc(0.375rem + 0.85rem);
     min-width: 21rem;
     max-width: min(27rem, calc(100vw - 2rem));
     overflow: hidden;
@@ -237,6 +240,18 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
       transform: translateY(-4px) scale(0.985);
     }
   }
+  .menu-lead,
+  .sheet-lead {
+    margin: 0;
+    font: 500 0.8125rem / 1.45 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .menu-lead {
+    padding: 0.8rem var(--menu-text-x) 0.7rem;
+    border-bottom: 1px solid var(--moo-band);
+  }
+  .sheet-lead { margin: -0.25rem var(--moo-row-pad) 0.5rem; }
   .menu-body {
     padding: 0.375rem;
   }
@@ -244,7 +259,7 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.65rem 1rem;
+    padding: 0.65rem var(--menu-text-x);
     background: var(--moo-paper);
     border-top: 1px solid var(--moo-band);
     color: var(--sl-color-gray-2);

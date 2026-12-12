@@ -29,35 +29,5 @@ import { freezeScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Scope the slice.** Clarifies which outside facts matter instead of mapping the whole system.
-2. **Read strictly read-only.** Queries live facts without writes, naming unreachable items as explicit open gaps.
-3. **Separate facts clearly.** Splits timestamped observed facts strictly apart from gaps and inferred conclusions.
-4. **Audit for invention.** Verifies with `judge` that every listed fact was observed live or named open.
-5. **Lock statelessly.** Returns two short lists (facts and gaps); rerun `freeze` whole to refresh.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:freeze The warehouse order export stopped sending orders this morning; ground our diagnosis before anyone touches production.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Reads logs read-only, flags the dump as 2.2 days stale, separates observed facts from hypotheses, and audits zero invention.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Observed (2026-11-02 20:51):</strong> 10 timestamped facts with file/log paths. <strong>Conclusion (not observed):</strong> thumbnail field inflated batch size past warehouse limit. <strong>Open gap:</strong> live worker state on prod host (pull live or lock with gap open).</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

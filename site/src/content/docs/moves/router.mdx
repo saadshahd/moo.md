@@ -25,41 +25,9 @@ import { routerScene } from "../../../demo/scenes";
   </div>
   <div class="use-col is-skip">
     <span class="use-tag">Skip</span>
-    <p>Work is one quick pass, or the delegated run needs an unwatched <code>target</code> contract first.</p>
+    <p>Work is one quick pass, or the delegated run needs a pass bar set first.</p>
   </div>
 </div>
 
-## How it works
-
-1. **Hold routing stance.** Sends file, shell, and web work to subagents so the main thread stays clean.
-2. **Write self-contained briefs.** Packs rules, scope, and pass bars into each prompt, checked with `readback`.
-3. **Verify at source.** Runs `judge` on each claim a return rests on, at its cited diff, line or test, never an agent summary.
-4. **Report honest status.** Marks every returned piece explicitly as `verified` and settled or `unverified` and open.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:router Review feat/csv-export and feat/due-dates against docs/rules.md, build taskline ls, and draft docs/sync.md.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Dispatches all four pieces in parallel with <code>readback</code>-checked briefs, then verifies every branch finding and test directly.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <pre>{`- feat/csv-export review: verified, blocks merge (2 rule violations cited)
-- feat/due-dates review: verified, blocks merge (missing save() guard)
-- taskline ls: tested, passes suite on clean branch
-- docs/sync.md: proposed, open for your design decisions`}</pre>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

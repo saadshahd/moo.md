@@ -29,36 +29,5 @@ import { intentScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Route every gap.** Calls `clarify`, `elicit`, `explain`, `interrogate`, or `reframe` for each open gap.
-2. **Ask only essentials.** States cheap assumptions plainly and asks only what you alone know.
-3. **Raise and verify.** Runs `deepen`, `reduce` and `readback`, outputting crisp `Ask`, `Bar`, `Not`, and `Assumed` lines.
-4. **Hand off cleanly.** Routes to `shape` once the goal is confirmed and implementation stays open.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:intent The build server is running out of disk space; what can we clean safely?</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Finds the runner leaks ~12 GB/day of worktrees, reframes cleanup vs. fixing the leak, then runs <code>deepen</code> and <code>readback</code>.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Ask:</strong> Reclaim idle worktrees/build caches and stop the runner from leaking new ones.</p>
-      <p><strong>Bar:</strong> Dry-run by default; zero active worktrees touched; free space stops dropping across 3 runs.</p>
-      <p><strong>Not:</strong> Delete unpushed branches or run destructive deletes from a stale snapshot.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

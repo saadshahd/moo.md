@@ -1,0 +1,75 @@
+---
+// The five runs as one list, a row each: the whole row opens the run's page.
+import { chains } from "../data/chains";
+import { href } from "../link";
+---
+
+<ul class="runs not-content">
+  {chains.map((c) => (
+    <li>
+      <a class="runs-row" href={href(`chains/${c.slug}`)}>
+        <span class="runs-main">
+          <span class="runs-title">{c.title}</span>
+          <span class="runs-prompt">“{c.prompt}”</span>
+        </span>
+        <span class="runs-entry" title="The skill it opens with">/{c.entry}</span>
+        <span class="runs-go" aria-hidden="true">→</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .runs {
+    margin: var(--moo-space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--sl-color-gray-5);
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .runs li + li { border-top: 1px solid var(--moo-band); }
+  .runs-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content 1rem;
+    gap: 0 1.25rem;
+    align-items: baseline;
+    padding: 0.85rem 0.65rem;
+    color: var(--moo-ink);
+    text-decoration: none;
+    transition: background-color 110ms ease-out;
+  }
+  .runs-row:hover { background: var(--moo-band); }
+  .runs-row:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
+  .runs-main { min-width: 0; display: grid; gap: 0.2rem; }
+  .runs-title {
+    font: 600 0.9875rem / 1.3 var(--moo-heading);
+    letter-spacing: -0.01em;
+    color: var(--moo-head);
+  }
+  .runs-row:hover .runs-title { text-decoration: underline; text-underline-offset: 0.2em; }
+  .runs-prompt {
+    font: 400 0.85rem / 1.45 var(--sl-font);
+    color: var(--sl-color-gray-3);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .runs-entry {
+    font: 500 0.75rem / 1 var(--sl-font-mono);
+    color: var(--sl-color-gray-2);
+  }
+  .runs-go { color: var(--sl-color-gray-4); transition: color 110ms ease-out; }
+  .runs-row:hover .runs-go { color: var(--moo-accent); }
+
+  @media (max-width: 40rem) {
+    .runs-row {
+      grid-template-columns: minmax(0, 1fr) 1rem;
+      gap: 0.35rem 0.75rem;
+      padding-inline: 0;
+    }
+    .runs-entry { grid-row: 2; }
+    .runs-go { grid-row: 1; grid-column: 2; }
+  }
+</style>

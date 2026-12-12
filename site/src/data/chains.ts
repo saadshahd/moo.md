@@ -55,7 +55,7 @@ export const chains: Chain[] = [
   {
     slug: "bring-your-own-skills",
     tab: "Your own skills",
-    title: "Bring your own skills",
+    title: "Chain your own skills into one late-fee build",
     entry: "compose",
     scene: skillsScene,
     prompt: "Add a late fee to overdue invoices.",
@@ -104,7 +104,7 @@ export const chains: Chain[] = [
   {
     slug: "double-charge",
     tab: "Double charge",
-    title: "A fix that you can trust",
+    title: "Find why customers paid twice, get a tested fix",
     entry: "compose",
     scene: chainScene,
     prompt:
@@ -159,7 +159,7 @@ export const chains: Chain[] = [
   {
     slug: "todo-shelf",
     tab: "Todo shelf",
-    title: "One long ask, settled before it's built",
+    title: "Send one long ask, get issues ready to build",
     entry: "compose",
     scene: composeScene,
     prompt:
@@ -212,7 +212,7 @@ export const chains: Chain[] = [
   {
     slug: "disk-leak",
     tab: "Disk leak",
-    title: "Fix the leak, not just the full disk",
+    title: "Ask what to clean, get a plan to stop the leak too",
     entry: "intent",
     scene: intentScene,
     prompt:
@@ -249,7 +249,7 @@ export const chains: Chain[] = [
   {
     slug: "overnight-run",
     tab: "Overnight run",
-    title: "An overnight run you can trust in the morning",
+    title: "Brief an overnight run, get a check it can't cheat",
     entry: "target",
     scene: targetScene,
     prompt:

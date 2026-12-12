@@ -18,35 +18,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **Capture the render.** Take it at the size people see it, and record the size.
-2. **Judge each fault.** Use the judge move on each suspected fault: its location, a measure taken from the render, and why it matters to a person.
-3. **Leave out.** A fault that cannot be measured, or rests on taste alone, goes under "Left out", not in the findings.
-4. **List what was not seen.** End with every view, state or size not captured.
-5. **Check.** Every finding shows location, value and reason; the result ends with "Left out" and "Not checked".
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p>A review of the moves index, <code>site/src/components/ReferenceIndex.astro</code>, rendered at a phone width.</p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Would capture the index at phone width and write each fault as location, measured value and reason, moving taste-only remarks to "Left out".</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>No result recorded: the move has not been run on this case.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

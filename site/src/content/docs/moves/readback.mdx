@@ -22,35 +22,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **Spawn blind reader.** Launches a fresh `fresh-reader` subagent with the text alone and zero chat context.
-2. **Catch every drift.** Rewrites misread wording and makes implicit assumptions explicit without padding.
-3. **Fail loud on errors.** Reports that the check skipped if the reader errors or returns empty.
-4. **Return fixed text.** Hands back the cleaned text plus one line per fix, or confirms a match.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:readback Check this handoff note for the copyeditor: "Trim the middle section and keep the tone closer to our usual posts without dropping the data."</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Sends the note alone to <code>fresh-reader</code>, catching guesses about "middle section" and "usual posts".</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Fixed note:</strong> "Cut the 'Why Teams Drift' section (H2, lines 42–98) to under 250 words while keeping all four survey percentages; match the short active sentences in <code>posts/2026-09-cache.md</code>."</p>
-      <p><strong>Fixes (2):</strong> named the exact section; replaced "usual posts" with a concrete file path.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

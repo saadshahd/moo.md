@@ -4,24 +4,10 @@ description: "Five real runs, each typed once without moo and once with it."
 tableOfContents: false
 ---
 import ChainShowcase from "../../../components/ChainShowcase.astro";
-import { chains, entryTo } from "../../../data/chains";
-import { href } from "../../../link";
+import ChainRuns from "../../../components/ChainRuns.astro";
 
 <ChainShowcase heading="Pick a run" />
 
 ## All five runs
 
-<table>
-  <thead>
-    <tr><th>Run</th><th>You asked</th><th>It opens with</th></tr>
-  </thead>
-  <tbody>
-    {chains.map((c) => (
-      <tr>
-        <td><a href={href(`chains/${c.slug}`)}>{c.title}</a></td>
-        <td>{c.prompt}</td>
-        <td><a href={href(entryTo(c.entry))}><code>/{c.entry}</code></a></td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+<ChainRuns />

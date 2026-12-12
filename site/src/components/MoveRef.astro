@@ -2,13 +2,16 @@
 // Ramda-style 3-column architectural reference page for an individual move.
 // Col 1 (16rem): flush sticky MoveSidebar (all moves).
 // Col 2 (1fr, centered reading measure): move name, Ramda signature, summary,
-//   When to use, How it works, Concrete example, and aligned See also table.
+//   When to use, How it works, Concrete example, and See also by relation.
 // Col 3 (15.5rem): sticky Quick Reference rail (on-demand Demo trigger,
-//   plugin/invoke/skills.sh/fires spec, and On This Page jump links).
+//   invoke/skills.sh/triggers spec, and On This Page jump links).
 // Under 76rem, Col 3 folds cleanly into a horizontal spec bar beneath header.
-import { href } from "../link";
-import { getMove, MOVES_BY_ID, PLUGIN_INFO } from "../move-registry";
+import { getMove, SECTION_OF, signatureEnds, signatureParts } from "../move-registry";
+import { MOVE_PAGES } from "../data/move-pages";
+import MoveExample from "./MoveExample.astro";
+import MoveLinks from "./MoveLinks.astro";
 import MoveSidebar from "./MoveSidebar.astro";
+import MoveSketch from "./MoveSketch.astro";
 
 type Props = {
   id: string;
@@ -16,27 +19,12 @@ type Props = {
 
 const { id } = Astro.props;
 const move = getMove(id);
-const pluginInfo = PLUGIN_INFO[move.plugin];
 const hasDemoSlot = Astro.slots.has("demo");
-const sigParts = move.signature.split(/\s*(?:→|->)\s*/).filter(Boolean);
+const sigParts = signatureParts(move.signature);
+const { input: sigIn, output: sigOut } = signatureEnds(move.signature);
+const page = MOVE_PAGES[move.id];
+if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
 
-const routedByLinks = move.routedBy.map((name) => {
-  const found =
-    MOVES_BY_ID.get(name) ??
-    [...MOVES_BY_ID.values()].find((m) => m.slug === name);
-  return found ? { label: found.slug, href: href(found.id) } : { label: name, href: undefined };
-});
-
-const pairItems = move.pairs.map((p) => {
-  const target = getMove(p.id);
-  return {
-    slug: target.slug,
-    plugin: target.plugin,
-    signature: target.signature,
-    href: href(target.id),
-    why: p.why,
-  };
-});
 ---
 
 <div class="ref-shell ref-shell-move">
@@ -44,20 +32,7 @@ const pairItems = move.pairs.map((p) => {
 
   <article class="ref-article">
     <header class="ref-head not-content">
-      <div class="ref-breadcrumb">
-        <span class:list={["ref-plugin-badge", `p-${move.plugin}`]}>
-          {pluginInfo.partHref ? (
-            <a href={href(pluginInfo.partHref)}>{move.plugin}</a>
-          ) : (
-            move.plugin
-          )}
-        </span>
-        <span class="ref-sep" aria-hidden="true">/</span>
-        <span class="ref-group-label">{move.group}</span>
-        {pluginInfo.badge && (
-          <span class:list={["ref-scope-tag", `p-${move.plugin}`]}>{pluginInfo.badge}</span>
-        )}
-      </div>
+      <p class="ref-group-label">{SECTION_OF.get(move.slug)}</p>
 
       <h1 id="_top">{move.slug}</h1>
 
@@ -82,25 +57,13 @@ const pairItems = move.pairs.map((p) => {
 
     <div class="ref-prose" data-ref-prose>
       <slot />
+      <h2 id="how-it-works">How it works</h2>
+      <MoveSketch input={sigIn} output={sigOut} steps={page.steps} />
+      <h2 id="example">Example</h2>
+      <MoveExample example={page.example} output={sigOut} />
     </div>
 
-    {pairItems.length > 0 && (
-      <section class="ref-pairs not-content" aria-labelledby="pairs-heading">
-        <h2 id="pairs-heading">See also</h2>
-        <div class="ref-pair-table" role="list">
-          {pairItems.map((p) => (
-            <a class="ref-pair-row" role="listitem" href={p.href}>
-              <span class="ref-pair-name">{p.slug}</span>
-              <span class="ref-pair-body">
-                <code class="ref-pair-sig">{p.signature}</code>
-                <span class="ref-pair-why">{p.why}</span>
-              </span>
-              <span class:list={["ref-pair-plugin", `p-${p.plugin}`]}>{p.plugin}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-    )}
+    <MoveLinks move={move} output={sigOut} />
   </article>
 
   <aside class="ref-aside not-content" aria-label="Quick reference">
@@ -111,16 +74,6 @@ const pairItems = move.pairs.map((p) => {
     )}
 
     <dl class="ref-spec">
-      <div class="ref-spec-row">
-        <dt>Plugin</dt>
-        <dd>
-          <strong>{move.plugin}</strong>
-          {pluginInfo.partHref && (
-            <a class="ref-spec-link" href={href(pluginInfo.partHref)}>overview</a>
-          )}
-        </dd>
-      </div>
-
       <div class="ref-spec-row">
         <dt>Claude / Antigravity</dt>
         <dd class="ref-cmd-line">
@@ -143,17 +96,6 @@ const pairItems = move.pairs.map((p) => {
         <dt>Triggers</dt>
         <dd>
           <span><strong>User or model</strong></span>
-          {routedByLinks.length > 0 && (
-            <span class="ref-routed-list">
-              {"Routed by "}
-              {routedByLinks.map((r, i) => (
-                <>
-                  {i > 0 && ", "}
-                  {r.href ? <a href={r.href}>{r.label}</a> : r.label}
-                </>
-              ))}
-            </span>
-          )}
           {move.runtimeNote && <span class="ref-runtime-note">{move.runtimeNote}</span>}
         </dd>
       </div>
@@ -229,40 +171,11 @@ const pairItems = move.pairs.map((p) => {
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--sl-color-gray-5);
   }
-  .ref-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.6rem;
-  }
-  .ref-plugin-badge {
-    display: inline-flex;
-    align-items: center;
-    height: 1.35rem;
-    padding: 0 0.5rem;
-    border-radius: 0.35rem;
-    font: 600 0.72rem / 1 var(--__sl-font-mono);
-  }
-  .ref-plugin-badge a { color: inherit; text-decoration: none; }
-  .ref-plugin-badge a:hover { text-decoration: underline; }
-  .ref-plugin-badge { background: var(--plugin-low); color: var(--plugin-ink); }
-
-  .ref-sep {
-    color: var(--sl-color-gray-4);
-    font: 400 0.8125rem / 1 var(--__sl-font-mono);
-  }
   .ref-group-label {
+    margin: 0 0 0.6rem;
     font: 500 0.8125rem / 1 var(--__sl-font);
     color: var(--sl-color-gray-3);
   }
-  .ref-scope-tag {
-    font: 500 0.7rem / 1 var(--__sl-font-mono);
-    padding: 0.2rem 0.45rem;
-    border-radius: 0.3rem;
-  }
-  .ref-scope-tag { background: var(--plugin-low); color: var(--plugin-ink); }
-
   .ref-head h1 {
     margin: 0;
     font: 600 clamp(1.85rem, 1.4rem + 1.5vw, 2.5rem) / 1.08 var(--__sl-font-mono);
@@ -463,19 +376,6 @@ const pairItems = move.pairs.map((p) => {
     font-size: 0.78rem;
     color: var(--sl-color-gray-3);
   }
-  .ref-spec-link,
-  .ref-routed-list a {
-    color: var(--sl-color-text-accent);
-    text-underline-offset: 0.2em;
-    font-size: 0.78rem;
-  }
-  .ref-routed-list {
-    display: block;
-    width: 100%;
-    font-size: 0.78rem;
-    line-height: 1.5;
-    color: var(--sl-color-gray-3);
-  }
   .ref-runtime-note {
     display: block;
     width: 100%;
@@ -602,157 +502,6 @@ const pairItems = move.pairs.map((p) => {
     color: var(--sl-color-gray-2);
   }
 
-  /* Numbered step rail for "How it works" */
-  .ref-prose :global(ol) {
-    list-style: none;
-    counter-reset: move-step;
-    margin: 0;
-    padding: 0;
-  }
-  .ref-prose :global(ol > li) {
-    counter-increment: move-step;
-    position: relative;
-    padding: 0.7rem 0 0.7rem 2.4rem;
-    margin: 0;
-    border-top: 1px solid var(--moo-band);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    color: var(--sl-color-gray-2);
-  }
-  .ref-prose :global(ol > li:first-child) {
-    border-top: 0;
-    padding-top: 0.15rem;
-  }
-  .ref-prose :global(ol > li::before) {
-    content: "0" counter(move-step);
-    position: absolute;
-    left: 0;
-    top: 0.85rem;
-    font: 600 0.74rem / 1 var(--__sl-font-mono);
-    color: var(--moo-accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .ref-prose :global(ol > li:first-child::before) {
-    top: 0.3rem;
-  }
-  .ref-prose :global(ol > li strong) {
-    color: var(--moo-ink);
-    font-weight: 600;
-  }
-
-  /* Example: warm architectural terminal rail (zero generic white card) */
-  .ref-prose :global(.ex-block) {
-    margin: 0.6rem 0 0;
-    border-radius: var(--moo-radius);
-    overflow: hidden;
-    display: grid;
-    background: var(--moo-band);
-    border: 1px solid var(--sl-color-gray-5);
-  }
-  .ref-prose :global(.ex-row) {
-    padding: 0.85rem 1.05rem;
-    display: grid;
-    grid-template-columns: 4.75rem minmax(0, 1fr);
-    gap: 0.4rem 1rem;
-    align-items: baseline;
-    border-top: 1px solid var(--sl-color-gray-5);
-  }
-  .ref-prose :global(.ex-row:first-child) {
-    border-top: 0;
-    background: var(--moo-term-bg-lo);
-    color: var(--moo-term-fg);
-  }
-  .ref-prose :global(.ex-row:first-child .ex-label) { color: var(--moo-term-fg-mute); }
-  .ref-prose :global(.ex-row:first-child .ex-body),
-  .ref-prose :global(.ex-row:first-child code) {
-    color: var(--moo-term-fg);
-    background: transparent;
-    padding: 0;
-  }
-  .ref-prose :global(.ex-row.is-out) {
-    background: var(--moo-paper);
-  }
-  .ref-prose :global(.ex-label) {
-    font: 600 0.68rem / 1.4 var(--__sl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
-  }
-  .ref-prose :global(.ex-row.is-out .ex-label) { color: var(--moo-accent); }
-  .ref-prose :global(.ex-body) {
-    font-size: 0.91rem;
-    line-height: 1.55;
-    color: var(--moo-ink);
-  }
-  .ref-prose :global(.ex-body p) { margin: 0; }
-  .ref-prose :global(.ex-body p + p) { margin-top: 0.45rem; }
-  .ref-prose :global(.ex-body pre) {
-    margin: 0.35rem 0 0;
-    padding: 0.7rem 0.85rem;
-    border-radius: 0.4rem;
-    background: var(--moo-term-bg-lo);
-    border: 0;
-    overflow-x: auto;
-    font: 400 0.8rem / 1.48 var(--__sl-font-mono);
-    color: var(--moo-term-fg);
-  }
-
-  /* See also: clean borderless hairline list directly on paper */
-  .ref-pairs {
-    margin-top: 2.25rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--moo-band);
-  }
-  .ref-pairs h2 {
-    margin: 0 0 1rem;
-    font: 600 1.15rem / 1.25 var(--moo-heading);
-    letter-spacing: -0.02em;
-    color: var(--moo-ink);
-    scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
-  }
-  .ref-pair-table {
-    border-top: 1px solid var(--sl-color-gray-5);
-    border-bottom: 1px solid var(--sl-color-gray-5);
-    background: transparent;
-  }
-  .ref-pair-row {
-    display: grid;
-    grid-template-columns: 8.25rem minmax(0, 1fr) auto;
-    gap: 0.25rem 1rem;
-    align-items: baseline;
-    padding: 0.75rem 0.5rem;
-    color: var(--moo-ink);
-    text-decoration: none;
-    border-top: 1px solid var(--moo-band);
-    transition: background-color 110ms ease-out;
-  }
-  .ref-pair-row:first-child { border-top: 0; }
-  .ref-pair-row:hover { background: var(--moo-band); }
-  .ref-pair-row:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
-  .ref-pair-name {
-    font: 600 0.9rem / 1.3 var(--__sl-font-mono);
-    color: var(--moo-ink);
-  }
-  .ref-pair-body {
-    min-width: 0;
-    display: grid;
-    gap: 0.15rem;
-  }
-  .ref-pair-sig {
-    font: 500 0.78rem / 1.35 var(--__sl-font-mono);
-    color: var(--moo-accent);
-    background: none;
-    padding: 0;
-  }
-  .ref-pair-why {
-    font: 400 0.84rem / 1.4 var(--__sl-font);
-    color: var(--sl-color-gray-2);
-  }
-  .ref-pair-plugin {
-    font: 500 0.7rem / 1 var(--__sl-font-mono);
-    color: var(--sl-color-gray-3);
-  }
-
   /* Tablet (62rem..76rem): right rail folds into a clean unboxed hairline spec strip */
   @media (max-width: 76rem) {
     .ref-shell-move {
@@ -810,15 +559,5 @@ const pairItems = move.pairs.map((p) => {
     .ref-prose :global(.use-col) { padding: 0.9rem 0; }
     .ref-prose :global(.use-col.is-skip) { padding: 0.9rem 0; border-left: 0; border-top: 1px solid var(--moo-band); }
     .ref-spec { grid-template-columns: minmax(0, 1fr); }
-    .ref-prose :global(.ex-row) { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
-    .ref-pair-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "name plugin"
-        "body body";
-    }
-    .ref-pair-name { grid-area: name; }
-    .ref-pair-plugin { grid-area: plugin; }
-    .ref-pair-body { grid-area: body; }
   }
 </style>

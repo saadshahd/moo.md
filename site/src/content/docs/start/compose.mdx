@@ -25,39 +25,9 @@ import { composeScene } from "../../../demo/scenes";
   </div>
   <div class="use-col is-skip">
     <span class="use-tag">Skip</span>
-    <p>A single move fits directly, or you want the fixed four-stage loop in <code>full</code>.</p>
+    <p>A single skill fits directly, or you want the fixed four-stage loop.</p>
   </div>
 </div>
 
-## How it works
-
-1. **Explore off-thread.** Delegates exploratory reading to a subagent so the main thread stays clean.
-2. **Select and stage.** Picks one skill per needed outcome and records each trigger condition.
-3. **Invoke in order.** Fires each skill when due and checks output against its refusal rules.
-4. **Adapt on misses.** Updates failed beliefs instead of marching through a stale plan.
-5. **Return the work.** Hands back finished results without narrating skill choreography.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:compose Turn these six rough notes for the task shelf into build-ready issues; use /consult, /shape, and /deepen.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Clarifies nesting direction via <code>clarify</code>, then fires <code>consult</code>, <code>shape</code>, and <code>deepen</code> as each question comes due.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>10 uncommitted issues grounded in your answers, a compact table of resolved choices and what lost, plus one open edge question.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

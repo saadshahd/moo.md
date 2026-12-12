@@ -25,46 +25,9 @@ import { consultScene } from "../../../demo/scenes";
   </div>
   <div class="use-col is-skip">
     <span class="use-tag">Skip</span>
-    <p>One fact settles it, or you want a ruling (<code>judge</code>) or critique (<code>interrogate</code>).</p>
+    <p>One fact settles it, or you want a ruling (<code>judge</code>) or critique.</p>
   </div>
 </div>
 
-## How it works
-
-1. **Pick the panel.** Uses your named experts and adds built-in profiles for missing angles.
-2. **State concrete changes.** Lists 3 to 5 changes with no preamble, each in the expert's voice.
-3. **Weigh against taste.** Marks chosen changes bold and states why every idea applies or drops.
-4. **Surface real forks.** Leaves conflicting taste calls open and shows what each option gains and costs.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:consult This 3,000-word essay on local-first software feels dense. How should I cut and restructure it? (Orwell, Minto, Tufte)</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Produces one concrete structural edit per thinker, then filters against your audience and goal.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <pre>{`1. Minto: **Lead with the thesis and three supporting claims**
-   *Readers scan top-down; burying the claim forces a reread.*
-   Chosen because your brief targets skimming CTOs.
-2. Tufte: **Replace the three prose sync timelines with one table**
-   *Side-by-side rows show drift faster than paragraphs.*
-   Chosen because the draft repeats the same four states in prose.
-3. Orwell: Cut the framing metaphor in the opening
-   *Familiar figures blur the concrete claim.*
-   Doesn't apply because the metaphor is the series title.`}</pre>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

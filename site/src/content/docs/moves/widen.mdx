@@ -29,35 +29,5 @@ import { widenScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Assemble real cases.** Collects every related case in context with its wrong and required answers.
-2. **Induce widest rule.** Derives a fresh rule covering all real cases, favoring reach over brevity.
-3. **Probe unseen cases.** Tests the rule against 10 new situations outside the original case set.
-4. **Hunt for counterexamples.** Narrows minimally whenever a probe fails without dropping any real case.
-5. **Return rule and proof.** Hands back the final rule beside one line per real and probed case.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:widen Clicking preview play mutates the editor's keyframes because the playback library writes into its input array.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Collects every subsystem touching document arrays, induces one ownership rule, and probes 10 unseen call sites for false blocks.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Rule:</strong> Only the editor mutates document data; any consumer that writes or retains document slices receives its own copy. Flags and fixes all 4 sibling call sites, not just preview play.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

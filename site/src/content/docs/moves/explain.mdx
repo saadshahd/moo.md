@@ -29,36 +29,5 @@ import { explainScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Read before explaining.** Explains only what it has read: primary sources and commit history first, marking every inference and missing source.
-2. **Match the view.** Uses the fewest small diagrams, tables, diffs, or trees fitting the thing's shape.
-3. **Wait for pull.** Stops after one view; confusion changes the view instead of piling on words.
-4. **Land on say-back.** Never claims you understand until you restate it or act on it.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:explain What are the sudden high squeaks in the vocal pitch-check export?</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Reads the export script, names the 20 out-of-range notes with a timestamp table and 4-line tree, and flags unverified guesses.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <pre>{`vocal.wav ──▶ pitch_tracker()   # flags 20 notes above G5
-                 └─▶ check_mix()  # renders sine beeps on L channel (R silent)`}</pre>
-      <p>Stops and waits for your follow-up instead of pitching fixes prematurely.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

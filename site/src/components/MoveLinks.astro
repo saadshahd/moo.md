@@ -1,0 +1,119 @@
+---
+import { href } from "../link";
+import { MOVES_BY_ID, MOVES_BY_SLUG, signatureEnds, type MoveMeta } from "../move-registry";
+import { MOVE_PAGES } from "../data/move-pages";
+
+type Props = { move: MoveMeta; output: string };
+const { move, output } = Astro.props;
+
+const find = (name: string) => MOVES_BY_ID.get(name) ?? MOVES_BY_SLUG.get(name);
+const runs = new Set(MOVE_PAGES[move.id].steps.flatMap((s) => s.calls ?? []));
+const why = new Map(move.pairs.map((p) => [find(p.id)?.slug, p.why]));
+const routedBy = new Set(move.routedBy.map((n) => find(n)?.slug));
+
+const related = [
+  ...new Map(
+    [...move.pairs.map((p) => p.id), ...move.routedBy, ...runs]
+      .map(find)
+      .filter((m): m is MoveMeta => !!m && m.shown && m.id !== move.id)
+      .map((m) => [m.id, m]),
+  ).values(),
+];
+
+const ends = (m: MoveMeta) => signatureEnds(m.signature);
+const relation = (m: MoveMeta) =>
+  ends(m).input === output
+    ? "to"
+    : runs.has(m.slug) || m.routedBy.some((n) => find(n)?.id === move.id)
+      ? "calls"
+      : routedBy.has(m.slug)
+        ? "calledBy"
+        : "instead";
+
+const SEE_ALSO_MAX = 3;
+const GROUPS = [
+  { kind: "to", head: `Takes the ${output} next` },
+  { kind: "calledBy", head: "Called by" },
+  { kind: "calls", head: "Calls" },
+  { kind: "instead", head: "Use instead when" },
+];
+const rank = (m: MoveMeta) => GROUPS.findIndex((g) => g.kind === relation(m));
+const picked = related.toSorted((a, b) => rank(a) - rank(b)).slice(0, SEE_ALSO_MAX);
+const groups = GROUPS.map((g) => ({ ...g, rows: picked.filter((m) => relation(m) === g.kind) })).filter((g) => g.rows.length > 0);
+---
+
+{groups.length > 0 && (
+  <section class="links not-content" aria-labelledby="pairs-heading">
+    <h2 id="pairs-heading">See also</h2>
+    {groups.map((g) => (
+      <div class="links-group">
+        <p class="links-head">{g.head}</p>
+        {g.rows.map((m) => {
+          const { input, output: out } = ends(m);
+          return (
+            <a class="links-row" href={href(m.id)}>
+              <span class="links-chain">
+                <span class="tok">{input}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <b class="links-name">{m.slug}</b>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="tok">{out}</span>
+              </span>
+              {why.get(m.slug) && <span class="links-why">{why.get(m.slug)}</span>}
+            </a>
+          );
+        })}
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  .links {
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--moo-band);
+    display: grid;
+    gap: 1.25rem;
+  }
+  .links h2 {
+    margin: 0;
+    font: 600 1.15rem / 1.25 var(--moo-heading);
+    letter-spacing: -0.02em;
+    color: var(--moo-ink);
+    scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+  }
+  .links-group { display: grid; gap: 0.15rem; }
+  .links-head {
+    margin: 0 0 0.3rem;
+    font: 600 0.68rem / 1.2 var(--__sl-font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .links-row {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.5rem 0.5rem;
+    margin-inline: -0.5rem;
+    border-radius: 0.4rem;
+    color: var(--moo-ink);
+    text-decoration: none;
+    transition: background-color 110ms ease-out;
+  }
+  .links-row:hover { background: var(--moo-band); }
+  .links-row:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
+  .links-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .tok {
+    padding: 0.18rem 0.5rem;
+    border-radius: 0.38rem;
+    font: 500 0.76rem / 1.3 var(--__sl-font-mono);
+    background: var(--moo-band);
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-1);
+  }
+  .arrow { color: var(--sl-color-gray-4); font-size: 0.8rem; }
+  .links-name { font: 600 0.92rem / 1.3 var(--__sl-font-mono); color: var(--sl-color-text-accent); }
+  .links-row:hover .links-name { text-decoration: underline; text-underline-offset: 0.2em; }
+  .links-why { font: 400 0.84rem / 1.4 var(--__sl-font); color: var(--sl-color-gray-2); }
+</style>

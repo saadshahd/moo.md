@@ -2,7 +2,8 @@
 // Sticky move sidebar with one "/" filter. Dispatches "moo:ref-filter" so
 // /reference/ filters in lockstep without a duplicate search bar.
 import { href } from "../link";
-import { MOVE_GROUPS, PLUGIN_INFO, searchText } from "../move-registry";
+import { SECTIONS, searchText } from "../move-registry";
+import Chevron from "./Chevron.astro";
 
 type Props = {
   currentId?: string;
@@ -10,29 +11,25 @@ type Props = {
 
 const { currentId } = Astro.props;
 
-const groups = MOVE_GROUPS;
-
-const pluginIds = [...new Set(groups.map((g) => g.plugin))];
-
 const refHref = href("reference");
 const here = Astro.url.pathname;
 ---
 
-<aside class="ref-sidebar not-content" aria-label="Move reference index" data-ref-sidebar>
+<aside class="ref-sidebar not-content" aria-label="Skill reference index" data-ref-sidebar>
   <details class="ref-sidebar-disclosure" open>
     <summary class="ref-sidebar-summary">
-      <span>All moves</span>
+      <span>All skills</span>
       <span class="ref-summary-hint">Filter &amp; jump</span>
     </summary>
 
     <div class="ref-sidebar-body">
       <div class="ref-sidebar-controls">
         <label class="ref-search-wrap">
-          <span class="vh">Find a move by name or situation</span>
+          <span class="vh">Find a skill by name or situation</span>
           <input
             type="search"
             class="ref-search"
-            placeholder="Find a move…"
+            placeholder="Find a skill…"
             autocomplete="off"
             spellcheck="false"
             data-sidebar-search
@@ -42,43 +39,41 @@ const here = Astro.url.pathname;
       </div>
 
       <a class="ref-index-link" href={refHref} aria-current={here === refHref ? "page" : undefined}>
-        <span>All moves</span>
+        <span>All skills</span>
       </a>
 
-      <nav class="ref-list" aria-label="Moves">
-        {pluginIds.map((plugin) => (
-          <section class="ref-plugin" data-sidebar-plugin-section>
-            <div class="ref-plugin-head">
-              <span class:list={["ref-plugin-dot", `p-${plugin}`]} aria-hidden="true"></span>
-              <span>{PLUGIN_INFO[plugin].label}</span>
+      <nav class="ref-list" aria-label="Skills">
+        {SECTIONS.map((section) => (
+          <section class="ref-section" data-sidebar-section>
+            <div class="ref-section-head">
+              <span class="ref-section-dot" aria-hidden="true"></span>
+              <span>{section.label}</span>
             </div>
-            {groups.filter((g) => g.plugin === plugin).map((g) => (
-          <section class="ref-group" data-sidebar-group>
-            <div class="ref-group-head">{g.heading}</div>
-            <ul>
-              {g.items.map((m) => {
-                return (
-                  <li
-                    data-sidebar-item
-                    data-search={searchText(m)}
-                  >
-                    <a
-                      href={href(m.id)}
-                      aria-current={currentId === m.id ? "page" : undefined}
-                      title={`${m.claudeInvoke}: ${m.signature}`}
-                    >
-                      <span class="ref-item-name">{m.slug}</span>
-                      {m.hasDemo && <span class="ref-demo-dot" title="Includes recorded demo" aria-label="demo">▶</span>}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-            ))}
+            {section.groups.map((g) => {
+              const Wrap = g.fold ? "details" : "div";
+              return (
+                <Wrap class={g.fold ? "ref-fold" : undefined} data-sidebar-fold={g.fold ? "" : undefined}>
+                  {g.fold && <summary title="Skills the agent calls for you"><span>{g.moves.length} more</span><Chevron /></summary>}
+                  <ul>
+                    {g.moves.map((m) => (
+                      <li data-sidebar-item data-search={searchText(m)}>
+                        <a
+                          href={href(m.id)}
+                          aria-current={currentId === m.id ? "page" : undefined}
+                          title={m.signature}
+                        >
+                          <span class="ref-item-name">{m.slug}</span>
+                          {m.hasDemo && <span class="ref-demo-dot" title="Includes recorded demo" aria-label="demo">▶</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </Wrap>
+              );
+            })}
           </section>
         ))}
-        <p class="ref-empty" data-sidebar-empty hidden>No moves match.</p>
+        <p class="ref-empty" data-sidebar-empty hidden>No skills match.</p>
       </nav>
     </div>
   </details>
@@ -89,7 +84,8 @@ const here = Astro.url.pathname;
     const disclosure = sidebar.querySelector<HTMLDetailsElement>(".ref-sidebar-disclosure");
     const input = sidebar.querySelector<HTMLInputElement>("[data-sidebar-search]");
     const items = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-item]")];
-    const sections = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-group], [data-sidebar-plugin-section]")];
+    const sections = [...sidebar.querySelectorAll<HTMLElement>("[data-sidebar-section]")];
+    const folds = [...sidebar.querySelectorAll<HTMLDetailsElement>("[data-sidebar-fold]")];
     const emptyEl = sidebar.querySelector<HTMLElement>("[data-sidebar-empty]");
     if (!input) continue;
 
@@ -110,6 +106,12 @@ const here = Astro.url.pathname;
 
       for (const section of sections) {
         section.hidden = section.querySelector("[data-sidebar-item]:not([hidden])") === null;
+      }
+
+      for (const fold of folds) {
+        const hit = fold.querySelector("[data-sidebar-item]:not([hidden])") !== null;
+        fold.hidden = !hit;
+        fold.open = tokens.length > 0 && hit;
       }
 
       if (emptyEl) emptyEl.hidden = visible > 0;
@@ -283,35 +285,42 @@ const here = Astro.url.pathname;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
   }
 
-  .ref-group { margin-top: 1rem; }
-  .ref-group:first-of-type { margin-top: 0.35rem; }
-  .ref-plugin-head {
+  .ref-section-head {
     display: flex;
     align-items: center;
     gap: 0.48rem;
-    margin: 0.6rem 0 0.4rem;
+    margin: 0 0 0.4rem;
     padding: 0 0.35rem;
     font: 600 0.8125rem / 1.2 var(--__sl-font);
     color: var(--moo-ink);
   }
-  .ref-plugin:first-child .ref-plugin-head { margin-top: 0; }
-  .ref-plugin + .ref-plugin { margin-top: 1.4rem; }
-  .ref-group-head {
-    margin: 0 0 0.15rem;
-    padding: 0 0.35rem 0 0.9rem;
-    font: 600 0.6875rem / 1.2 var(--__sl-font);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
-  }
-
-  .ref-plugin-dot {
+  .ref-section + .ref-section { margin-top: 1.4rem; }
+  .ref-section-dot {
     width: 0.42rem;
     height: 0.42rem;
     border-radius: 50%;
     flex: none;
+    background: var(--moo-accent);
   }
-  .ref-plugin-dot { background: var(--plugin); }
+
+  /* The fold's toggle is the branch's last twig: on the trunk, row height, its own chevron. */
+  .ref-fold > summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.54rem;
+    padding: 0.32rem 0.25rem 0.32rem 1.35rem;
+    list-style: none;
+    font: 500 0.75rem / 1.4 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+  }
+  .ref-fold > summary::-webkit-details-marker { display: none; }
+  .ref-fold > summary:hover { color: var(--moo-ink); }
+  .ref-fold > summary:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; border-radius: 0.35rem; }
+  .ref-fold > summary :global(.chev) { flex: none; }
+  .ref-fold[open] > summary :global(.chev) { transform: rotate(180deg); }
 
   /* Tree elbow connectors dropping straight from each category dot */
   .ref-list ul {
@@ -326,7 +335,8 @@ const here = Astro.url.pathname;
     padding-left: 0.85rem;
   }
   /* Vertical trunk line along every item except past the elbow of the last visible item */
-  .ref-list li::before {
+  .ref-list li::before,
+  .ref-fold > summary::before {
     content: "";
     position: absolute;
     left: 0;
@@ -335,11 +345,14 @@ const here = Astro.url.pathname;
     width: 1px;
     background: var(--sl-color-gray-5);
   }
-  .ref-list li:last-child::before {
+  .ref-list li:last-child::before,
+  .ref-fold:not([open]) > summary::before {
     bottom: 50%;
   }
+  .ref-section > div:has(+ .ref-fold:not([hidden])) li:last-child::before { bottom: 0; }
   /* Curved elbow branch into each move */
-  .ref-list li::after {
+  .ref-list li::after,
+  .ref-fold > summary::after {
     content: "";
     position: absolute;
     left: 0;

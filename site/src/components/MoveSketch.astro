@@ -1,0 +1,149 @@
+---
+import { href } from "../link";
+import { MOVES_BY_SLUG } from "../move-registry";
+import type { Step } from "../data/move-pages";
+import Inline from "./Inline.astro";
+
+type Props = { input: string; output: string; steps: Step[] };
+const { input, output, steps } = Astro.props;
+const chip = (slug: string) => {
+  const m = MOVES_BY_SLUG.get(slug);
+  if (!m?.shown) throw new Error(`${slug} is not a skill a visitor types; say what it does in words`);
+  return href(m.id);
+};
+---
+
+<figure class="sk not-content" style={`--n:${steps.length}`}>
+  <span class="sk-end is-in">{input}</span>
+  <ol class="sk-steps">
+    {steps.map((s, i) => (
+      <li class:list={["sk-step", { "is-you": s.you }]}>
+          <span class="sk-num">{i + 1}</span>
+          <b class="sk-label">{s.label}</b>
+          {s.note && <span class="sk-note"><Inline text={s.note} /></span>}
+          {s.calls && (
+            <span class="sk-calls">
+              {s.calls.map((c) => <a href={chip(c)}>{c}</a>)}
+            </span>
+          )}
+      </li>
+    ))}
+  </ol>
+  <span class="sk-end is-out">{output}</span>
+</figure>
+
+<style>
+  .sk {
+    --dot: 1.5rem;
+    --gap: 0.75rem;
+    --pad-y: var(--moo-space-1);
+    --pad-x: var(--moo-space-2);
+    --line: 1.5px solid var(--sl-color-gray-4);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--gap);
+    margin: 1rem 0 0;
+    color: var(--moo-ink);
+  }
+  .sk-end {
+    margin-top: calc(var(--dot) / 2 - 0.8rem);
+    padding: 0.26rem 0.55rem;
+    border-radius: 0.42rem;
+    font: 500 0.78rem/1.3 var(--__sl-font-mono);
+    max-width: 8rem;
+    overflow-wrap: anywhere;
+    background: var(--moo-band);
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-1);
+  }
+  .sk-end.is-out { border-color: var(--moo-ink); color: var(--moo-ink); font-weight: 600; }
+  .sk-steps {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sk-steps::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--gap));
+    right: calc(-1 * var(--gap));
+    top: calc(var(--dot) / 2 - 0.75px);
+    border-top: var(--line);
+  }
+  .sk-steps::after {
+    content: "";
+    position: absolute;
+    right: calc(-1 * var(--gap));
+    top: calc(var(--dot) / 2 - 4px);
+    border: 4px solid transparent;
+    border-left: 6px solid var(--sl-color-gray-4);
+    border-right: 0;
+  }
+  .sk-step { position: relative; display: grid; gap: 0.25rem; align-content: start; margin: 0; }
+  .sk-num {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--dot);
+    height: var(--dot);
+    margin-bottom: var(--pad-y);
+    border-radius: 50%;
+    font: 600 0.72rem/1 var(--__sl-font-mono);
+    background: var(--sl-color-bg);
+    border: 1.5px solid var(--sl-color-gray-3);
+    color: var(--sl-color-gray-2);
+  }
+  .sk-label { font: 600 0.875rem/1.3 var(--__sl-font); text-wrap: balance; }
+  .sk-note { font: 400 0.78rem/1.4 var(--__sl-font); color: var(--sl-color-gray-3); }
+  .sk-calls { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.1rem; }
+  .sk-calls a {
+    font: 500 0.72rem/1 var(--__sl-font-mono);
+    padding: 0.2rem 0.38rem;
+    border-radius: 0.3rem;
+    background: var(--moo-band);
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .sk-calls a:hover { color: var(--moo-ink); text-decoration: underline; }
+  .sk :global(code) { font: 500 0.8em/1 var(--__sl-font-mono); background: var(--moo-band); padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+
+  .is-you .sk-num { background: var(--moo-accent); border-color: var(--moo-accent); color: var(--sl-color-black); }
+  .is-you .sk-label { color: var(--sl-color-accent-high); }
+  .is-you::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--dot) + 0.25rem) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y));
+    border-radius: 0.5rem;
+    background: var(--sl-color-accent-low);
+  }
+
+  @media (max-width: 44rem) {
+    .sk { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+    .sk-end { margin: 0; max-width: none; }
+    .sk-steps { align-self: stretch; display: grid; grid-template-columns: none; gap: 0.75rem; padding-left: calc(var(--dot) + 0.7rem); }
+    .sk-steps::before { left: calc(var(--dot) / 2 - 0.75px); right: auto; top: -0.7rem; bottom: -0.7rem; border-top: 0; border-left: var(--line); }
+    .sk-steps::after { right: auto; left: calc(var(--dot) / 2 - 4px); top: auto; bottom: -0.7rem; border: 4px solid transparent; border-top: 6px solid var(--sl-color-gray-4); border-bottom: 0; }
+    .sk-step { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.55rem; row-gap: 0.2rem; min-height: var(--dot); padding-block: calc((var(--dot) - 0.875rem * 1.3) / 2); }
+    .sk-num { position: absolute; left: calc(-1 * (var(--dot) + 0.7rem)); top: 0; }
+    .sk-calls { flex-basis: 100%; }
+    .is-you {
+      justify-self: start;
+      margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x));
+      padding: calc((var(--dot) - 0.875rem * 1.3) / 2 + var(--pad-y)) var(--pad-x);
+      min-height: calc(var(--dot) + 2 * var(--pad-y));
+      border-radius: 0.5rem;
+      background: var(--sl-color-accent-low);
+    }
+    .is-you::after { display: none; }
+    .is-you .sk-num { left: calc(var(--pad-x) - var(--dot) - 0.7rem); top: var(--pad-y); }
+  }
+</style>

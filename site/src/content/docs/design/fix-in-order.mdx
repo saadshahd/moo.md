@@ -18,37 +18,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **List the kinds.** One line per fault kind present.
-2. **Order them.** Put first the kind whose repair changes how the others read, with the reason beside each position.
-3. **Fix one kind everywhere.** Take the first kind and repair it across the whole screen.
-4. **Re-measure.** Start the next kind only when the render shows this one holds.
-5. **Check for regression.** After each pass, confirm no earlier kind slipped.
-6. **Change one aspect at a time.** Each change moves one channel or one gap.
-7. **Check.** Kinds are listed in order with reasons; each pass has before and after measures; no closed kind changed later.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p>A repair of the moves index, <code>site/src/components/ReferenceIndex.astro</code>, with spacing and contrast faults both present.</p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Would list the faults, name which repair changes how the others read and put it first, fix it across the whole index, re-measure, then take the next.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>No result recorded: the move has not been run on this case.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

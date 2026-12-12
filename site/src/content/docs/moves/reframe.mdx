@@ -29,35 +29,5 @@ import { reframeScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Map current frame.** Identifies the exact subject, level, and scope fixed by the current ask.
-2. **Shift one axis.** Raises steps to their outcome or recasts artifacts as the job they perform.
-3. **Reject disguised restatements.** Discards rewrites keeping the same level and retries a different axis once.
-4. **Name what unlocks.** Returns one plain restatement plus what it frees that the old frame blocked.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:reframe Build an internal clone of a visual-diff service: snapshot every screen's HTML on each PR, diff against main, and add an approve CLI.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Spots an artifact-framed ask (a hosted diff clone), shifts to the review outcome, and verifies the level changed.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Reframed problem:</strong> No PR merges until a reviewer sees every change to rendered screen HTML.</p>
-      <p><strong>What it frees:</strong> HTML is plain text, so committed test snapshots make the PR diff itself the viewer and <code>--update-snapshots</code> the approval, deleting the hosted store, diff UI, and custom CLI.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

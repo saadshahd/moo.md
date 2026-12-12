@@ -29,34 +29,5 @@ import { shapeScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Hold all edits.** Touches no production files while any architectural choice remains open.
-2. **Route only what stays open.** Sends a choice to a skill only after looking up what settles it.
-3. **Route open choices.** Dispatches `judge`, `draft`, `dissolve`, `dig`, `elicit`, `clarify`, or `explain` per fork.
-4. **Settle and harden.** Records every pick with what lost, lands riskiest work first, and runs `inversion`.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:shape Fix our webhook lock timeouts when 8+ vendor posts land for the same package at once.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Measures lock hold time, proves moving HTTP alone times out on 8 posts, and asks process count and retry policy.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Chosen path:</strong> Move vendor fetch outside the lock + coalesce burst saves per package in-process (valid because single process). <strong>Lost:</strong> per-key DB rows (unneeded below 5 processes). <strong>Constraint from inversion:</strong> fail-loud test proving 40 concurrent posts succeed without a 500.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

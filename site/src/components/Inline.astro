@@ -1,0 +1,9 @@
+---
+/* Renders `code` and **bold** spans in one line of data text. */
+type Props = { text: string };
+const parts = Astro.props.text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean);
+---
+
+{parts.map((p) =>
+  p.startsWith("`") ? <code>{p.slice(1, -1)}</code> : p.startsWith("**") ? <strong>{p.slice(2, -2)}</strong> : p,
+)}

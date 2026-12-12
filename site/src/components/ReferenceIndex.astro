@@ -1,10 +1,11 @@
 ---
 // Tabular index of every move in MOVES. Its one filter lives in MoveSidebar.
 import { href } from "../link";
-import { MOVE_GROUPS, PLUGIN_INFO, searchText } from "../move-registry";
+import { SECTIONS, searchText } from "../move-registry";
+import Chevron from "./Chevron.astro";
 import MoveSidebar from "./MoveSidebar.astro";
-
-const groups = MOVE_GROUPS;
+import MovesMap from "./MovesMap.astro";
+import WordsYoullSee from "./WordsYoullSee.astro";
 ---
 
 <div class="ref-shell">
@@ -13,64 +14,67 @@ const groups = MOVE_GROUPS;
   <section class="idx-main not-content" data-ref-index>
     <header class="idx-head">
       <div class="idx-head-top">
-        <h1 id="_top">Moves</h1>
+        <h1 id="_top">Skills</h1>
         <div class="idx-head-controls">
-          <label class="idx-demo-toggle">
-            <input type="checkbox" data-index-demo-only />
-            <span>Has demo</span>
+          <label class="idx-demo-toggle" title="Only skills with a recorded run">
+            <input type="checkbox" data-index-demo-only aria-label="Only skills with a recorded run" />
+            <span aria-hidden="true">▶</span>
           </label>
         </div>
       </div>
-      <p class="idx-lede">
-        moo works once installed: the agent picks these moves for you. Learn a
-        few by name and you can call them yourself to steer the work.
-      </p>
+      <div class="idx-lede">
+        <p><strong>Just ask.</strong> Install moo and ask the way you always do; the agent picks the skills your ask needs.</p>
+        <p><strong>It pulls you in.</strong> A skill checks what you meant, shows you the choices, and keeps you able to own what it builds. The agent does more work, on purpose.</p>
+        <p><strong>Learn names later.</strong> Once a skill has helped, call it by name and steer.</p>
+      </div>
+      <MovesMap />
+      <WordsYoullSee />
     </header>
 
     <div class="idx-groups">
-      {groups.map((g) => {
-        const info = PLUGIN_INFO[g.plugin];
+      {SECTIONS.map((section) => {
         return (
           <section class="idx-group" data-index-group>
             <div class="idx-group-head">
-              <h2 class="idx-group-title">
-                <span class:list={["idx-plugin-badge", `p-${g.plugin}`]}>{info.label}</span>
-                <span>{g.heading}</span>
-              </h2>
-              {info.badge && <span class="idx-group-note">{info.badge}</span>}
+              <h2 class="idx-group-title">{section.label}</h2>
             </div>
 
-            <div class="idx-table" role="list">
-              {g.items.map((m) => {
-                return (
-                  <a
-                    class="idx-row"
-                    role="listitem"
-                    href={href(m.id)}
-                    data-index-row
-                    data-has-demo={m.hasDemo ? "true" : "false"}
-                    data-search={searchText(m)}
-                  >
-                    <span class="idx-col-name">
-                      <span class="idx-name">{m.slug}</span>
-                    </span>
-                    <span class="idx-col-main">
-                      <code class="idx-sig">{m.signature}</code>
-                      <span class="idx-desc">{m.summary}</span>
-                    </span>
-                    <span class="idx-col-meta">
-                      {m.hasDemo && <span class="idx-tag demo">▶ demo</span>}
-                      <code class="idx-cmd">{m.claudeInvoke}</code>
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
+            {section.groups.map((g) => {
+              const Wrap = g.fold ? "details" : "div";
+              return (
+                <Wrap class={g.fold ? "idx-fold" : undefined} data-index-fold={g.fold ? "" : undefined}>
+                  {g.fold && <summary><span>{g.moves.length} more the agent calls for you</span><Chevron /></summary>}
+                  <div class="idx-table" role="list">
+                    {g.moves.map((m) => (
+                    <a
+                      class="idx-row"
+                      role="listitem"
+                      href={href(m.id)}
+                      data-index-row
+                      data-has-demo={m.hasDemo ? "true" : "false"}
+                      data-search={searchText(m)}
+                    >
+                      <span class="idx-col-name">
+                        <span class="idx-name">{m.slug}</span>
+                      </span>
+                      <span class="idx-col-main">
+                        <code class="idx-sig">{m.signature}</code>
+                        <span class="idx-desc">{m.summary}</span>
+                      </span>
+                      <span class="idx-col-meta">
+                        {m.hasDemo && <span class="idx-tag demo" title="Has a recorded demo" aria-label="Has a recorded demo">▶</span>}
+                      </span>
+                    </a>
+                    ))}
+                  </div>
+                </Wrap>
+              );
+            })}
           </section>
         );
       })}
       <p class="idx-empty" data-index-empty hidden>
-        No moves match. Clear the search in the sidebar.
+        No skills match. Clear the search in the sidebar.
       </p>
     </div>
   </section>
@@ -81,6 +85,7 @@ const groups = MOVE_GROUPS;
     const demoOnly = root.querySelector<HTMLInputElement>("[data-index-demo-only]");
     const rows = [...root.querySelectorAll<HTMLElement>("[data-index-row]")];
     const groups = [...root.querySelectorAll<HTMLElement>("[data-index-group]")];
+    const folds = [...root.querySelectorAll<HTMLDetailsElement>("[data-index-fold]")];
     const empty = root.querySelector<HTMLElement>("[data-index-empty]");
 
     let activeQuery = "";
@@ -101,6 +106,12 @@ const groups = MOVE_GROUPS;
 
       for (const g of groups) {
         g.hidden = g.querySelector("[data-index-row]:not([hidden])") === null;
+      }
+
+      for (const fold of folds) {
+        const hit = fold.querySelector("[data-index-row]:not([hidden])") !== null;
+        fold.hidden = !hit;
+        fold.open = (tokens.length > 0 || wantDemo) && hit;
       }
 
       if (empty) empty.hidden = shown > 0;
@@ -166,10 +177,17 @@ const groups = MOVE_GROUPS;
     cursor: pointer;
   }
   .idx-lede {
-    margin: 0.55rem 0 0;
-    max-width: 68ch;
-    font: 400 0.96875rem / 1.5 var(--__sl-font);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+    margin: 0.7rem 0 0;
+    font: 400 0.9rem / 1.45 var(--__sl-font);
     color: var(--sl-color-gray-2);
+  }
+  .idx-lede p { margin: 0; }
+  .idx-lede strong { display: block; color: var(--moo-ink); font-weight: 600; }
+  @media (max-width: 50rem) {
+    .idx-lede { grid-template-columns: minmax(0, 1fr); }
   }
 
   .idx-groups {
@@ -194,19 +212,6 @@ const groups = MOVE_GROUPS;
     letter-spacing: -0.01em;
     color: var(--moo-ink);
   }
-  .idx-plugin-badge {
-    display: inline-flex;
-    align-items: center;
-    height: 1.3rem;
-    padding: 0 0.5rem;
-    border-radius: 0.35rem;
-    font: 600 0.7rem / 1 var(--__sl-font-mono);
-  }
-  .idx-plugin-badge { background: var(--plugin-low); color: var(--plugin-ink); }
-  .idx-group-note {
-    font: 500 0.72rem / 1 var(--__sl-font-mono);
-    color: var(--sl-color-gray-3);
-  }
 
   .idx-table {
     border-top: 1px solid var(--sl-color-gray-5);
@@ -218,7 +223,7 @@ const groups = MOVE_GROUPS;
   .idx-row[hidden] { display: none; }
   .idx-row {
     display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr) 13.5rem;
+    grid-template-columns: 9.5rem minmax(0, 1fr) 1.75rem;
     gap: 0 1.25rem;
     align-items: baseline;
     padding: 0.78rem 0.65rem;
@@ -258,7 +263,7 @@ const groups = MOVE_GROUPS;
   .idx-col-meta {
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 0.4rem;
     flex-wrap: nowrap;
     white-space: nowrap;
@@ -272,14 +277,25 @@ const groups = MOVE_GROUPS;
     background: var(--sl-color-accent-low);
     color: var(--sl-color-accent-high);
   }
-  .idx-cmd {
-    font: 400 0.76rem / 1 var(--__sl-font-mono);
+
+  .idx-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.65rem;
+    list-style: none;
+    font: 500 0.8125rem / 1.3 var(--__sl-font);
     color: var(--sl-color-gray-3);
-    background: var(--moo-paper);
-    border: 1px solid var(--moo-band);
-    padding: 0.2rem 0.42rem;
-    border-radius: 0.3rem;
+    cursor: pointer;
   }
+  .idx-fold > summary::-webkit-details-marker { display: none; }
+  .idx-fold > summary:hover { color: var(--moo-ink); }
+  .idx-fold > summary:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
+  .idx-fold > summary :global(.chev) { flex: none; }
+  .idx-fold[open] > summary :global(.chev) { transform: rotate(180deg); }
+  .idx-fold[open] > summary { border-bottom: 1px solid var(--moo-band); }
+  .idx-fold { border-bottom: 1px solid var(--sl-color-gray-5); }
+  .idx-fold > .idx-table { border: 0; }
 
   .idx-empty {
     margin: 1rem 0;
@@ -306,5 +322,6 @@ const groups = MOVE_GROUPS;
     .idx-col-name { grid-area: name; }
     .idx-col-meta { grid-area: meta; }
     .idx-col-main { grid-area: main; }
+    .idx-fold > summary { padding: 0.6rem 0.9rem; }
   }
 </style>

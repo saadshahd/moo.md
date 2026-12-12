@@ -29,34 +29,5 @@ import { anchorScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Locate hidden judgment.** Finds the exact phrase two careful readers could score differently.
-2. **Make it mechanical.** Replaces judgment with a yes/no check, machine test, or explicit fixture.
-3. **Preserve original coverage.** Verifies every original case matches, backing off minimally if one drops.
-4. **Surface irreducible gaps.** Flags anything resisting automation and proves the rule on real cases.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:anchor Rewrite our editorial guideline: "Keep blog post introductions punchy and get to the point quickly."</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Replaces "punchy" and "quickly" with structural checks any script reads identically, audited against three past posts.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p><strong>Anchored rule:</strong> The opening is ≤ 80 words, states the central claim before the first subheading, and contains zero rhetorical throat-clearing ("In today's fast-paced world…"). Pass/fail demonstrated on draft #14 (fails at 142 words; claim sits in paragraph 4).</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

@@ -18,37 +18,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **List the states.** Name every state beyond the mock: waiting, empty, failed, partial, one item, many items, odd values, and each control's hover, focus, pressed and disabled.
-2. **Give each a verdict.** Mark it applies, does not apply with a reason, or open. The product's owner settles the open ones before drawing.
-3. **Build worst-case data.** Use the longest accepted value, the most and fewest items, a missing field, other scripts; each one a real user could produce.
-4. **Inject it at the data boundary.** Send it through the loader, API layer or props path normal data takes; edit no markup or style by hand.
-5. **Render each state.** Choose truncate, wrap or clamp for each field in a fixed space, and a way to reach the full value.
-6. **Word failures as failures.** Say what failed, what the person can do, and who acts next.
-7. **Check.** Every state has a verdict and a render; both datasets come from one component; nothing clips, overlaps or shifts.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p>The install-step copy button in site/src/components/Copy.astro: its copied, failed and long-command cases.</p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Would list its states, build a command longer than any step now holds, send it through the same props, and render each state.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>No result recorded: the move has not been run on this case.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

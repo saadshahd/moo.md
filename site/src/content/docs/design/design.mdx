@@ -1,7 +1,7 @@
 ---
 title: /design
 move: builds a new surface from a brief
-description: "Plans the design moves a new surface needs from its brief, then runs them stage by stage."
+description: "Plans the design skills a new surface needs from its brief, then runs them stage by stage."
 tableOfContents: false
 refPage: true
 ---
@@ -18,32 +18,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **Compose.** Use the compose move on the surface, from brief to shipped render, with the design moves, each on its condition.
-2. **Order.** The intent move runs before the others, read-host-system before anything is made, and decide-states before any styling.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p>A brief for a new settings screen in an app that already has a token file.</p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Names the surface, then plans the host system read first, the states before styling, and a motion gate if any transition is proposed.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>No result recorded: the move has not been run on this case.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

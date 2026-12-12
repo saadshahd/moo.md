@@ -1,0 +1,359 @@
+---
+/* The reference page's map: your ask, each kind of work in plain words, the
+ * move to start with there, and a chip for every other move a visitor types
+ * there. One shared tooltip names the move under the pointer or focus. */
+import { href } from "../link";
+import { SECTIONS, type MoveMeta } from "../move-registry";
+
+const chip = (m: MoveMeta) => ({ href: href(m.id), "data-sig": m.signature, "data-sum": m.summary });
+---
+
+<figure class="map not-content" aria-labelledby="map-title">
+  <figcaption>
+    <h2 id="map-title">Start here</h2>
+    <p>Start with one skill; it calls the rest.</p>
+  </figcaption>
+
+  <div class="map-body">
+    <div class="map-ask">
+      <span class="map-ask-dot" aria-hidden="true"></span>
+      <span>your ask</span>
+    </div>
+
+    <ol class="map-areas">
+      <li class="map-legend" aria-hidden="true">
+        <span>kind of work</span>
+        <span class="map-door-head">start with</span>
+        <span>skills it calls for you</span>
+      </li>
+      {SECTIONS.map((a) => (
+        <li class="map-area">
+          <span class="map-label">{a.label}</span>
+          {a.door ? <a class="map-chip map-door" {...chip(a.door)}>{a.door.slug}</a> : <span class="map-none">—</span>}
+          <span class="map-rest">
+            {a.rest.map((m) => (
+              <a class="map-chip" {...chip(m)}>{m.slug}</a>
+            ))}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="map-tip" id="map-tip" role="tooltip" popover="manual">
+    <div class="map-tip-card">
+      <span class="map-tip-name"></span>
+      <code class="map-tip-sig"></code>
+      <span class="map-tip-sum"></span>
+      <span class="map-tip-tap">Tap again to open</span>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
+
+  /* Pointer: a short wait before the first tooltip, none while one is open or
+     just closed, so sweeping across neighbours swaps at once and the tooltip
+     glides after the pointer. Keyboard: shows on the next frame, no motion.
+     Touch: the first tap shows the tooltip, a second tap on the same chip
+     follows the link. */
+  const OPEN_WAIT = 150;
+  const CLOSE_GRACE = 100;
+  const WARM_FOR = 300;
+
+  for (const map of document.querySelectorAll<HTMLElement>(".map")) {
+    const tip = map.querySelector<HTMLElement>(".map-tip")!;
+    const name = tip.querySelector<HTMLElement>(".map-tip-name")!;
+    const sig = tip.querySelector<HTMLElement>(".map-tip-sig")!;
+    const sum = tip.querySelector<HTMLElement>(".map-tip-sum")!;
+    const chips = [...map.querySelectorAll<HTMLAnchorElement>(".map-chip")];
+
+    let at: HTMLAnchorElement | null = null;
+    let stopFollow = () => {};
+    let openTimer = 0;
+    let closeTimer = 0;
+    let closedAt = -Infinity;
+    let lastPointer = "mouse";
+
+    const place = () =>
+      at &&
+      computePosition(at, tip, {
+        strategy: "fixed",
+        placement: "top",
+        middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
+      }).then(({ x, y, placement }) => {
+        tip.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+        tip.dataset.side = placement;
+      });
+
+    const show = (chip: HTMLAnchorElement, via: "pointer" | "key" | "touch") => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      const open = tip.matches(":popover-open") && at !== null;
+      at?.removeAttribute("aria-describedby");
+      at?.removeAttribute("data-tip");
+      at = chip;
+      name.textContent = chip.textContent;
+      sig.textContent = chip.dataset.sig ?? "";
+      sum.textContent = chip.dataset.sum ?? "";
+      tip.dataset.via = via;
+      tip.dataset.glide = String(open && via === "pointer");
+      chip.setAttribute("aria-describedby", tip.id);
+      chip.dataset.tip = "";
+      if (!tip.matches(":popover-open")) tip.showPopover();
+      stopFollow();
+      stopFollow = autoUpdate(chip, tip, place);
+    };
+
+    const hide = () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      if (!at) return;
+      at.removeAttribute("aria-describedby");
+      at.removeAttribute("data-tip");
+      at = null;
+      stopFollow();
+      stopFollow = () => {};
+      closedAt = performance.now();
+      tip.hidePopover();
+    };
+
+    const hideSoon = () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(hide, CLOSE_GRACE);
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener("pointerdown", (e) => (lastPointer = e.pointerType));
+      chip.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch") return;
+        clearTimeout(closeTimer);
+        const warm = at !== null || performance.now() - closedAt < WARM_FOR;
+        if (warm) show(chip, "pointer");
+        else openTimer = window.setTimeout(() => show(chip, "pointer"), OPEN_WAIT);
+      });
+      chip.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && hideSoon());
+      chip.addEventListener("focus", () => chip.matches(":focus-visible") && show(chip, "key"));
+      chip.addEventListener("blur", () => at === chip && tip.dataset.via === "key" && hide());
+      chip.addEventListener("click", (e) => {
+        if (lastPointer !== "touch" || at === chip) return;
+        e.preventDefault();
+        show(chip, "touch");
+      });
+    }
+
+    tip.addEventListener("pointerenter", () => clearTimeout(closeTimer));
+    tip.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && hideSoon());
+    document.addEventListener("keydown", (e) => e.key === "Escape" && hide());
+    document.addEventListener("pointerdown", (e) => {
+      const t = e.target as Node;
+      if (at && !at.contains(t) && !tip.contains(t)) hide();
+    });
+  }
+</script>
+
+<style>
+  .map {
+    margin: 1.5rem 0 0;
+    padding: 1.25rem 1.25rem 1.1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--moo-radius);
+    background: var(--moo-surface);
+  }
+  figcaption h2 {
+    margin: 0;
+    font: 600 1.05rem / 1.2 var(--moo-heading);
+    color: var(--moo-ink);
+  }
+  figcaption p {
+    margin: 0.3rem 0 0;
+    font: 400 0.875rem / 1.45 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+  }
+
+  .map-body {
+    margin-top: 1.1rem;
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .map-ask {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font: 600 0.8125rem / 1 var(--__sl-font);
+    color: var(--moo-accent);
+  }
+  .map-ask-dot {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--moo-accent);
+  }
+
+  .map-areas {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    border-left: 1px solid var(--sl-color-gray-5);
+    display: grid;
+  }
+  .map-area,
+  .map-legend {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9.5rem 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.1rem;
+  }
+  .map-area::before {
+    content: "";
+    position: absolute;
+    left: -1.25rem;
+    top: 50%;
+    width: 0.9rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .map-legend {
+    min-height: 1.5rem;
+    font: 500 0.7rem / 1 var(--__sl-font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .map-door-head { color: var(--moo-accent); }
+
+  .map-label {
+    font: 600 0.875rem / 1.2 var(--__sl-font);
+    color: var(--moo-ink);
+  }
+  .map-none { color: var(--sl-color-gray-3); }
+
+  .map-rest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  /* Move chips: pills, like every control on the site (identity.css). */
+  .map-chip {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding: 0 0.55rem;
+    border: 1px solid var(--moo-line-strong);
+    border-radius: var(--moo-pill);
+    font: 500 0.78rem / 1 var(--__sl-font-mono);
+    color: var(--moo-ink);
+    text-decoration: none;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  }
+  .map-chip:hover,
+  .map-chip[data-tip] {
+    background: var(--moo-hover);
+    border-color: var(--sl-color-gray-3);
+  }
+  .map-chip:active { background: var(--moo-press); }
+  .map-chip:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+
+  .map-door {
+    font-weight: 600;
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+    border-color: color-mix(in srgb, var(--moo-accent) 35%, transparent);
+  }
+  .map-door:hover,
+  .map-door[data-tip] {
+    background: var(--sl-color-accent-low);
+    border-color: var(--moo-accent);
+  }
+
+  /* The tooltip sits in the top layer at a fixed point, so nothing on the
+     page moves when it opens. */
+  .map-tip {
+    position: fixed;
+    inset: 0 auto auto 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    width: max-content;
+    max-width: min(18rem, calc(100vw - 1rem));
+    opacity: 0;
+    transition:
+      opacity 120ms ease-out,
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
+  }
+  .map-tip:popover-open { opacity: 1; }
+  @starting-style { .map-tip:popover-open { opacity: 0; } }
+  .map-tip[data-glide="true"] {
+    transition:
+      opacity 120ms ease-out,
+      translate 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
+  }
+  .map-tip[data-via="key"] { transition: none; }
+
+  .map-tip-card {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.6rem 0.75rem 0.65rem;
+    border: 1px solid var(--moo-line);
+    border-radius: var(--moo-radius);
+    background: var(--moo-surface-raised);
+    color: var(--moo-ink);
+    box-shadow:
+      0 18px 40px -8px var(--moo-shadow),
+      0 4px 12px -2px var(--moo-shadow-soft);
+    transform-origin: bottom center;
+    transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .map-tip[data-side="bottom"] .map-tip-card { transform-origin: top center; }
+  .map-tip:not(:popover-open) .map-tip-card { scale: 0.96; }
+  @starting-style { .map-tip:popover-open .map-tip-card { scale: 0.96; } }
+  .map-tip[data-via="key"] .map-tip-card { transition: none; }
+
+  .map-tip-name {
+    font: 600 0.8125rem / 1.2 var(--__sl-font-mono);
+    color: var(--moo-head);
+  }
+  .map-tip-sig {
+    font: 500 0.75rem / 1.35 var(--__sl-font-mono);
+    color: var(--moo-accent);
+    background: none;
+    padding: 0;
+  }
+  .map-tip-sum {
+    font: 400 0.8125rem / 1.45 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+  }
+  .map-tip-tap {
+    display: none;
+    font: 500 0.7rem / 1.2 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+  }
+  .map-tip[data-via="touch"] .map-tip-tap { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-tip,
+    .map-tip[data-glide="true"] {
+      transition: opacity 120ms ease-out, overlay 120ms allow-discrete, display 120ms allow-discrete;
+    }
+    .map-tip-card { transition: none; scale: none !important; }
+  }
+
+  @media (max-width: 40rem) {
+    .map-body { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+    .map-ask { justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; }
+    .map-legend { display: none; }
+    .map-area { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.35rem; padding: 0.35rem 0; }
+    .map-rest { grid-column: 1 / -1; }
+  }
+</style>

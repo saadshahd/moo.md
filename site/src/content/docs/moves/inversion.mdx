@@ -21,7 +21,7 @@ import { inversionScene } from "../../../demo/scenes";
 <div class="use-grid not-content">
   <div class="use-col is-use">
     <span class="use-tag">Use</span>
-    <p>A goal keeps failing head-on, or a chosen path needs concrete guardrails without <code>target</code>.</p>
+    <p>A goal keeps failing head-on, or a chosen path needs concrete guardrails without a pass bar.</p>
   </div>
   <div class="use-col is-skip">
     <span class="use-tag">Skip</span>
@@ -29,37 +29,5 @@ import { inversionScene } from "../../../demo/scenes";
   </div>
 </div>
 
-## How it works
-
-1. **Find guaranteed failure.** Identifies the fewest boring actions certain to make this goal fail.
-2. **Negate into imperatives.** Flips each guaranteed failure route into one crisp action to take or stop.
-3. **Cut passive risks.** Deletes every vague warning and keeps only directly executable imperatives.
-4. **Stop clean.** Hands back the short bulleted list of imperatives and stops there.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p><code>/hope:inversion My live acoustic solo sets keep derailing in the first two songs. Give me a pre-gig routine that stops it.</code></p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Lists four surefire ways to wreck songs 1–2 (unstretched strings, untested capo, skipped monitor check, hard opener), negates each, and cuts vague advice.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <pre>{`- Change and stretch strings at least 24 hours before the gig.
-- Open with a song in standard tuning with no capo change.
-- Run one full chorus at stage volume during soundcheck, not solo strums.
-- Tape the first two chord charts in large print at floor monitor height.`}</pre>
-    </div>
-  </div>
-</div>
 
 </MoveRef>

@@ -1,0 +1,79 @@
+---
+/* "Words you'll see": every type name two or more shown moves share, plus the
+ * three words the page leans on. A shared type with no definition here fails
+ * the build. */
+import { MOVES, signatureTypes } from "../move-registry";
+
+const MEANING: Record<string, string> = {
+  skill: "One named procedure that does one thing; you run it with a slash command.",
+  seed: "Your raw words, notes or idea, before anything is settled.",
+  "work order": "An ask plus its goal, done test and limits.",
+  facts: "Things settled as true, each with its source.",
+  rule: "A statement that decides many cases, such as how code in your repo should look.",
+  problem: "The question you are stuck on, a trade-off included.",
+  path: "The approach or plan you commit to build.",
+  work: "The built result.",
+  verdict: "One ruling on something, with its reason: pass or fail, keep or cut.",
+  screen: "The interface under work: a page, form, list or component.",
+};
+const ALWAYS = ["skill", "seed", "work order"];
+
+const uses = new Map<string, number>();
+for (const m of MOVES.filter((m) => m.shown)) {
+  for (const t of new Set(signatureTypes(m.signature))) uses.set(t, (uses.get(t) ?? 0) + 1);
+}
+const shared = [...uses].filter(([, n]) => n >= 2).map(([t]) => t);
+const missing = shared.filter((t) => !(t in MEANING));
+if (missing.length) throw new Error(`WordsYoullSee.astro: no meaning for ${missing.join(", ")}`);
+
+const words = Object.keys(MEANING).filter((t) => ALWAYS.includes(t) || shared.includes(t));
+const stale = Object.keys(MEANING).filter((t) => !words.includes(t));
+if (stale.length) throw new Error(`WordsYoullSee.astro: no longer shared: ${stale.join(", ")}`);
+---
+
+<section class="words not-content" aria-labelledby="words-title">
+  <h2 id="words-title">Words you'll see</h2>
+  <dl>
+    {words.map((w) => (
+      <div>
+        <dt>{w}</dt>
+        <dd>{MEANING[w]}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .words {
+    margin: 1.5rem 0 0;
+  }
+  h2 {
+    margin: 0;
+    font: 600 1.05rem / 1.2 var(--moo-heading);
+    color: var(--moo-ink);
+  }
+  dl {
+    margin: 0.7rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 2rem;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+  dt {
+    font: 600 0.8125rem / 1.35 var(--__sl-font-mono);
+    color: var(--moo-accent);
+  }
+  dd {
+    margin: 0;
+    font: 400 0.85rem / 1.45 var(--__sl-font);
+    color: var(--sl-color-gray-2);
+  }
+  @media (max-width: 50rem) {
+    dl { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

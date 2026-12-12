@@ -18,37 +18,5 @@ import MoveRef from "../../../components/MoveRef.astro";
   </div>
 </div>
 
-## How it works
-
-1. **Name the use.** State the rendered size, density, real background in each appearance, and the neighbours.
-2. **Render it as shipped.** Use the real build or export, not the source file or token.
-3. **Measure the pixels.** Stroke, gaps at closest approach, each foreground against its real background, and what stands out when blurred.
-4. **Compare with the host.** Take the target from the host set or neighbours at that size, not from a rule in source units.
-5. **Read it without its label.** Name the likeliest competing reading; if one exists, keep the label or redraw.
-6. **Report, fix, repeat.** Give value, target and size; change the source; measure again.
-7. **Check.** Each value names its size and background; source-only values are marked unmeasured.
-
-## Example
-
-<div class="ex-block not-content">
-  <div class="ex-row">
-    <span class="ex-label">Input</span>
-    <div class="ex-body">
-      <p>The moo mark in the site's top bar, site/src/components/Mark.astro.</p>
-    </div>
-  </div>
-  <div class="ex-row">
-    <span class="ex-label">Move</span>
-    <div class="ex-body">
-      <p>Would render it at the top bar's pixel size on both themes, measure stroke and contrast there, and compare with the neighbouring links.</p>
-    </div>
-  </div>
-  <div class="ex-row is-out">
-    <span class="ex-label">Output</span>
-    <div class="ex-body">
-      <p>No result recorded: the move has not been run on this case.</p>
-    </div>
-  </div>
-</div>
 
 </MoveRef>
