@@ -24,15 +24,27 @@
     {
       "name": "hold",
       "source": "./hold",
-      "description": "Comprehension at the human's pace. Grasp a change, drive a behavior, land one thing in an audience, say it so a listener gets it — until you can say how it works with the agent out of the room.",
+      "description": "Comprehension at the human's pace. Grasp a change, drive a behavior, land one thing in an audience — until you can say how it works with the agent out of the room.",
       "category": "comprehension",
       "keywords": [
         "learn",
         "grasp",
         "toy",
         "land",
-        "say",
         "comprehension"
+      ]
+    },
+    {
+      "name": "structure",
+      "source": "./structure",
+      "description": "Say it so a listener gets it. Find the point and shape, split what happened from your story, hand back sentences that land; sketch a point in a Pad when a drawing lands it faster.",
+      "category": "comprehension",
+      "keywords": [
+        "say",
+        "sketch",
+        "structure",
+        "feedback",
+        "communication"
       ]
     },
     {
