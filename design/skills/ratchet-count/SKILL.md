@@ -10,8 +10,6 @@ description: Count one kind of fault, freeze the count as a baseline, and fail a
 5. After each fix, lower that area's baseline to the new count in the same change. A baseline at zero stays at zero.
 6. Raise a baseline only with a written reason on the change that raises it.
 
-Ratchet over a one-off cleanup: a cleanup holds until the next change, a baseline holds on every change.
-
 The detector needs a rule for what counts as a fault and none is written → use **read-host-system** skill.
 
 ## Check

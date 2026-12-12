@@ -11,10 +11,6 @@ description: Read the existing system and its history, then bind new work to it 
 6. List the drift: each place the host departs from its own written rule, or from its sample majority. Write the list before changing anything.
 7. When the host has no member or token for a role the new piece needs, log it as a gap with its reason; do not write a local substitute.
 
-Host over taste: a new piece that matches the host beats a better piece that stands apart.
-
-When a written rule and the sample disagree, trust neither silently; list both in the drift.
-
 ## Check
 
 The sample, the recorded values and the history finding are written down before the first new piece. Each new value names the host role it binds to. The drift list exists and nothing on it was fixed unasked. Each gap has a reason.

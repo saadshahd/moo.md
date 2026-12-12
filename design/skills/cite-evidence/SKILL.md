@@ -10,8 +10,6 @@ description: Write each design review finding with where it is, the measured val
 5. A claim backed only by preference, with no measure or code behind it, is listed under "Left out" and not reported as a finding.
 6. End with a "Not checked" list of every view, state or size that was not captured.
 
-Evidence over opinion: a fault no one can re-measure cannot be fixed or contested.
-
 Fixing the findings in turn → use **fix-in-order** skill.
 
 ## Check

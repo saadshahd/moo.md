@@ -10,10 +10,6 @@ description: Repair a screen in passes, ordered so that each pass does not undo 
 5. After each pass, check that no earlier kind regressed.
 6. Fix one aspect per change: a color fault changes one channel, a spacing fault one gap.
 
-Whole-screen passes over region-by-region polish: finishing one region first sets values the others then have to match.
-
-The order of passes is the work's to name; skip any fixed list of kinds.
-
 Findings still to be written → use **cite-evidence** skill.
 
 ## Check

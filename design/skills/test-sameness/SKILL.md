@@ -10,8 +10,6 @@ description: Test whether an interface could belong to any product, by swapping 
 5. Replace each generic part with one drawn from a product fact from step 4, never from the next common default.
 6. Run steps 2 and 3 again on the replacement.
 
-Product facts over fresh defaults: a banned default replaced by the next fashionable one still fits every product.
-
 Replacing parts across several pages → keep the facts from step 1 and reuse them verbatim on each page.
 
 ## Check

@@ -10,8 +10,6 @@ description: Decide every state a screen can be in before styling it, and see ea
 5. Render every state with it. For each field that meets a fixed space, choose truncate, wrap or clamp, and a way to reach the full value.
 6. Word each failure as a failure: what failed, what the person can do, who acts next.
 
-Worst-case data over tidy sample data: short names hide truncation, overflow and wrapping faults until a real user hits them.
-
 ## Check
 
 Every state on the list has a verdict and, if it applies, a render. The worst-case and normal renders come from one component and one data path, so only the data differs. No render clips, overlaps or shifts the layout.

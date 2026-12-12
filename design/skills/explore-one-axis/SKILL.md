@@ -10,8 +10,6 @@ description: Explore design variants that differ on one named axis, made apart f
 5. Put the variants side by side and ask for the winner and the worst, with the reason first. Never ask for scores.
 6. Record the axis, winner, worst and reason as one ledger row, kept in the session notes or a file the person names. The winner locks that axis; the next round takes the next unsettled axis.
 
-Pairs over scores: choosing between two things is faster and less biased than rating one alone.
-
 ## Check
 
 The inputs of any two variants differ only on the named axis. The blind descriptions all differ. The ledger holds a row for the round, and the winner's value is locked in the next round's inputs.

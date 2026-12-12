@@ -10,8 +10,6 @@ description: Remove each element or moving part in turn and keep it only if a ta
 5. If every task holds, mark the item cut. If one breaks, mark it kept and name the task.
 6. Put cut items back before testing the next, so each result stands alone. Then remove all marked cuts together and walk the tasks once more.
 
-Removal over tuning: an element that survives only by being small or faint was not needed.
-
 ## Check
 
 Every item has a line: cut, or kept with the task that broke. The final walk with all cuts removed completes every task from step 1.
