@@ -40,7 +40,7 @@ const { items, here } = Astro.props as { items: Item[]; here: string };
   </ul>
 
 <style>
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; }
   a {
     position: relative;
     display: flex;
@@ -82,7 +82,6 @@ const { items, here } = Astro.props as { items: Item[]; here: string };
     color: var(--moo-ink);
   }
 
-  /* Inline functional chain tokens */
   .chain-steps {
     margin-top: 0.25rem;
     display: flex;
