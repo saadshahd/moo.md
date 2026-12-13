@@ -25,9 +25,14 @@ source_file() {
   return 1
 }
 
+built_or_vendored_path() {
+  case "/$1" in */node_modules/* | */vendor/* | */dist/* | */build/* | *.bundle.* | *.min.* | */fixtures/* | */__fixtures__/* | */testdata/* | */evals/* | */*.evals/*) return 0 ;; esac
+  return 1
+}
+
 not_authored_here() {
   local attributes
-  case "/$1" in */node_modules/* | */vendor/* | */dist/* | */build/* | *.bundle.* | *.min.* | */fixtures/* | */__fixtures__/* | */testdata/* | */evals/* | */*.evals/*) return 0 ;; esac
+  built_or_vendored_path "$1" && return 0
   attributes=$(git check-attr --cached linguist-vendored linguist-generated -- "$1")
   case $attributes in *": set"* | *": true"*) return 0 ;; esac
   return 1
@@ -61,8 +66,10 @@ declared_names() {
     awk '{ print $NF }' | { grep -E '[a-z0-9][A-Z]|[A-Za-z0-9]_[A-Za-z0-9]' || true; } | sort -u
 }
 
+# Reads `git grep -n` lines and prints one record per use of a token: "H idx path line kind",
+# and "D idx path" for each line that declares the name. $1 lists the tokens, "word<TAB>token" per line.
 classify() {
-  awk -v token="$1" -v word="$2" -v sources="$sources" -v docs="$docs" -v configs="$configs" -v quotes="\"'\`" '
+  awk -F'\t' -v tokens_file="$1" -v sources="$sources" -v docs="$docs" -v configs="$configs" -v quotes="\"'\`" -v keywords="$keywords" '
     function last_index(text, part,   at, found) {
       at = 0
       while ((found = index(substr(text, at + 1), part)) > 0) at += found
@@ -88,74 +95,105 @@ classify() {
       }
       return kind
     }
+    BEGIN {
+      while ((getline row < tokens_file) > 0) {
+        count++; split(row, part, "\t"); word[count] = part[1] + 0; token[count] = part[2]
+        declaration[count] = "(^|[^A-Za-z0-9_$])(" keywords ")[[:space:]]+" part[2] "([^A-Za-z0-9_$]|$)"
+        pattern[count] = "(^|[^A-Za-z0-9_$])" part[2] "([^A-Za-z0-9_$]|$)"
+      }
+    }
     {
       path = $0; sub(/:.*/, "", path)
       rest = substr($0, length(path) + 2)
       line = rest; sub(/:.*/, "", line)
       text = substr(rest, length(line) + 2)
       extension = path; sub(/.*\./, "", extension)
-      pattern = "(^|[^A-Za-z0-9_$])" token "([^A-Za-z0-9_$]|$)"
-      if (word) at = match(text, pattern) ? RSTART : 0
-      else {
-        at = index(text, token)
-        if (at > 1 && substr(text, at - 1, 1) ~ /[A-Za-z0-9_.\/-]/) at = 0
+      for (i = 1; i <= count; i++) {
+        if (!index(text, token[i])) continue
+        if (word[i] && match(text, declaration[i])) print "D\t" i "\t" path
+        if (word[i]) at = match(text, pattern[i]) ? RSTART : 0
+        else {
+          at = index(text, token[i])
+          if (at > 1 && substr(text, at - 1, 1) ~ /[A-Za-z0-9_.\/-]/) at = 0
+        }
+        if (!at) continue
+        if (index(sources, " " extension " ")) kind = word[i] ? kind_of_word(text, pattern[i]) : kind_in_code(substr(text, 1, at))
+        else if (index(docs, " " extension " ")) kind = "doc"
+        else if (index(configs, " " extension " ")) kind = "config"
+        else continue
+        print "H\t" i "\t" path "\t" line "\t" kind
       }
-      if (!at) next
-      if (index(sources, " " extension " ")) kind = word ? kind_of_word(text, pattern) : kind_in_code(substr(text, 1, at))
-      else if (index(docs, " " extension " ")) kind = "doc"
-      else if (index(configs, " " extension " ")) kind = "config"
-      else next
-      print path ":" line " " kind
     }'
 }
 
-undefined_in_file() {
-  local hit
-  while IFS= read -r hit; do
-    git grep --cached -qE "(^|[^A-Za-z0-9_\$])($keywords)[[:space:]]+$1([^A-Za-z0-9_\$]|\$)" -- "${hit%%:*}" || printf '%s\n' "$hit"
+# Reads paths and prints those that nobody authors here: vendored, generated or built.
+unauthored_paths() {
+  local path attribute value rest=()
+  while IFS= read -r path; do
+    if built_or_vendored_path "$path"; then printf '%s\n' "$path"; else rest+=("$path"); fi
   done
+  [ ${#rest[@]} -gt 0 ] || return 0
+  printf '%s\0' "${rest[@]}" | git check-attr --cached -z --stdin linguist-vendored linguist-generated |
+    while IFS= read -r -d '' path && IFS= read -r -d '' attribute && IFS= read -r -d '' value; do
+      case $value in set | true) printf '%s\n' "$path" ;; esac
+    done
   return 0
 }
 
-authored_only() {
-  local hit
-  while IFS= read -r hit; do
-    not_authored_here "${hit%%:*}" || printf '%s\n' "$hit"
-  done
-  return 0
-}
-
-stale=''
-add_hits() {
-  local hit
-  while IFS= read -r hit; do
-    [ -n "$hit" ] && stale+="  ${hit% *}  ($1)"$'\n'
-  done
-  return 0
+# Reads the records of classify and prints the stale lines in token order. A name is stale
+# only when no authored code uses it; a file that declares it in its own example does not count.
+# $1 lists the tokens, $2 the paths to skip.
+stale_lines() {
+  awk -F'\t' -v tokens_file="$1" -v skip_file="$2" '
+    BEGIN {
+      while ((getline row < tokens_file) > 0) { count++; split(row, part, "\t"); word[count] = part[1] + 0; token[count] = part[2] }
+      while ((getline row < skip_file) > 0) skip[row] = 1
+    }
+    $1 == "D" { declared[$2, $3] = 1; next }
+    $1 != "H" || ($3 in skip) { next }
+    $5 == "code" { used[$2] = 1 }
+    { n[$2]++; path[$2, n[$2]] = $3; line[$2, n[$2]] = $4; kind[$2, n[$2]] = $5 }
+    END {
+      for (i = 1; i <= count; i++) {
+        if (word[i] && used[i]) continue
+        for (j = 1; j <= n[i]; j++) {
+          if (word[i] && (kind[i, j] !~ /^(doc|comment)$/ || declared[i, path[i, j]])) continue
+          print "  " path[i, j] ":" line[i, j] "  (" token[i] ")"
+        }
+      }
+    }'
 }
 
 files=()
 while IFS= read -r -d '' path; do files+=("$path"); done < <(changed_sources)
 
+tokens=$(mktemp "${TMPDIR:-/tmp}/stale-name-tokens.XXXXXX")
+skips=$(mktemp "${TMPDIR:-/tmp}/stale-name-skips.XXXXXX")
+trap 'rm -f "$tokens" "$skips"' EXIT
+
 if [ ${#files[@]} -gt 0 ]; then
   diff=$(git diff --cached -U0 --no-color --no-ext-diff -M -- "${files[@]}")
   removed=$({ grep -E '^-' <<<"$diff" || true; } | { grep -vE '^---' || true; } | cut -c2- | declared_names)
-  for name in $removed; do
-    uses=$({ git grep --cached -n -I -w -F -e "$name" -- . "${history_specs[@]}" || true; } | classify "$name" 1 | authored_only)
-    grep -q ' code$' <<<"$uses" && continue
-    add_hits "$name" < <({ grep -E ' (doc|comment)$' <<<"$uses" || true; } | undefined_in_file "$name")
-  done
+  for name in $removed; do printf '1\t%s\n' "$name"; done >>"$tokens"
 fi
-
 while IFS= read -r old; do
-  [ -n "$old" ] || continue
-  add_hits "$old" < <({ git grep --cached -n -I -F -e "$old" -- . "${history_specs[@]}" || true; } | classify "$old" 0 | authored_only)
+  if [ -n "$old" ]; then printf '0\t%s\n' "$old" >>"$tokens"; fi
 done < <(renamed_away)
+
+[ -s "$tokens" ] || exit 0
+
+extension_specs=()
+for extension in $sources $docs $configs; do extension_specs+=("*.$extension"); done
+
+records=$({ git grep --cached -n -I -F -f <(cut -f2 "$tokens") -- "${extension_specs[@]}" "${history_specs[@]}" || true; } | classify "$tokens")
+cut -f3 <<<"$records" | sort -u | unauthored_paths >"$skips"
+stale=$(stale_lines "$tokens" "$skips" <<<"$records")
 
 [ -z "$stale" ] && exit 0
 cat >&2 <<EOF
 Stale names: this change retires these names, and these lines may still use them:
 $stale
+
 The type checker sees code; it cannot see docs, comments or an old path in
 config. Give each stale line the new name, or delete it if the thing is gone,
 then amend this commit. A plan or a history note that names the old one on
