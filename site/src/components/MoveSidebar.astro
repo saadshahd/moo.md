@@ -96,7 +96,7 @@ const here = Astro.url.pathname;
     fitDisclosure();
     mq.addEventListener("change", fitDisclosure);
 
-    const apply = (emit = true) => {
+    const apply = () => {
       const q = input.value.trim().toLowerCase();
       const tokens = q ? q.split(/\s+/) : [];
       let visible = 0;
@@ -120,22 +120,20 @@ const here = Astro.url.pathname;
 
       if (emptyEl) emptyEl.hidden = visible > 0;
 
-      if (emit) {
-        window.dispatchEvent(new CustomEvent("moo:ref-filter", { detail: { query: q } }));
-      }
+      window.dispatchEvent(new CustomEvent("moo:ref-filter", { detail: { query: q } }));
     };
 
     const qParam = new URLSearchParams(window.location.search).get("q");
     if (qParam) {
       input.value = qParam;
-      queueMicrotask(() => apply(true));
+      queueMicrotask(apply);
     }
 
-    input.addEventListener("input", () => apply(true));
+    input.addEventListener("input", apply);
     input.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         input.value = "";
-        apply(true);
+        apply();
         input.blur();
       } else if (e.key === "Enter") {
         const first = sidebar.querySelector<HTMLAnchorElement>("[data-sidebar-item]:not([hidden]) a");
