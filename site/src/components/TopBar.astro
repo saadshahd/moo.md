@@ -68,7 +68,7 @@ const onReference = here === reference || moveDirs.has(relPath.split("/")[1]);
       <section>
         <h2>Chains</h2>
         <p class="sheet-lead">{CHAINS_LEAD}</p>
-        <ChainItems items={chains} here={here} stack />
+        <ChainItems items={chains} here={here} />
       </section>
       <section>
         <a class="sheet-ref" href={reference} aria-current={reference === here ? "page" : undefined}>

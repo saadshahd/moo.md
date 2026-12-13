@@ -2,14 +2,10 @@
 /* The chain rows of the top bar's Chains menu, its mobile sheet and the 404
  * page: each chain's title and its moves, with a check on the current page. */
 type Item = { href: string; label: string; moves: string[] };
-const { items, here, stack = false } = Astro.props as {
-  items: Item[];
-  here: string;
-  stack?: boolean;
-};
+const { items, here } = Astro.props as { items: Item[]; here: string };
 ---
 
-  <ul class:list={["chains", { stack }]}>
+  <ul class="chains">
     {items.map((i) => {
       const active = i.href === here;
       return (
@@ -73,9 +69,6 @@ const { items, here, stack = false } = Astro.props as {
   .chain-row {
     padding: 0.72rem 0.85rem;
     gap: 0.28rem;
-  }
-  .chain-row:hover {
-    background: var(--moo-paper);
   }
   .chain-row[aria-current="page"] {
     background: color-mix(in srgb, var(--sl-color-accent-low) 48%, var(--moo-surface));
