@@ -1,23 +1,27 @@
 ---
-// Every page, one list per menu group side by side (menus.ts), plus a link
-// to the filterable reference, for a page that has lost its
-// reader: the 404.
-import MenuItems from "./MenuItems.astro";
+/* The 404 page's way back: the reference page's map of where to start, and
+ * every chain. */
+import ChainItems from "./ChainItems.astro";
+import MovesMap from "./MovesMap.astro";
 import { href } from "../link";
-import { siteMenus } from "../menus";
+import { CHAINS_LEAD, chainItems } from "../menus";
 
-const menus = await siteMenus();
+const chains = await chainItems();
 ---
 
-<p class="not-content" style="margin: 0 0 1.5rem;">
-  <a class="moo-action" href={href("reference")}>Open filterable reference</a>
-</p>
-
-<div class="ways not-content">
-  {menus.map((m) => (
-    <section>
-      <h2>{m.label}</h2>
-      <MenuItems items={m.items} groups={m.groups} here={Astro.url.pathname} kind={m.look} stack at="index" />
-    </section>
-  ))}
+<div class="lost not-content">
+  <p><a class="moo-action" href={href("reference")}>See every skill</a></p>
+  <MovesMap />
+  <section>
+    <h2>Chains</h2>
+    <p class="lead">{CHAINS_LEAD}</p>
+    <ChainItems items={chains} here={Astro.url.pathname} stack />
+  </section>
 </div>
+
+<style>
+  .lost { display: grid; gap: 2rem; }
+  .lost > p { margin: 0; }
+  h2 { margin: 0 0 0.35rem; font: 600 1.25rem / 1.2 var(--moo-heading); color: var(--moo-ink); }
+  .lead { margin: 0 0 0.75rem; font: 400 0.875rem / 1.45 var(--__sl-font); color: var(--sl-color-gray-2); }
+</style>
