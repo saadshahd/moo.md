@@ -53,10 +53,7 @@ const { items, here } = Astro.props as { items: Item[]; here: string };
   a:hover { background: var(--moo-paper); }
   a:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; }
 
-  .chains {
-    width: 100%;
-    gap: 0;
-  }
+  .chains { width: 100%; }
   .chains > li + li {
     border-top: 1px solid var(--moo-band);
     padding-top: 0.2rem;
