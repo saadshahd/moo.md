@@ -50,4 +50,7 @@ repo; put old.ts 'export {}'; put README.md 'old.ts'; commit; git mv old.ts new.
 repo; put 'src/my dir/old.ts' 'export {}'; put README.md 'src/my dir/old.ts'; commit; git mv 'src/my dir/old.ts' 'src/my dir/new.ts'; check warn 'path with a space'
 repo; put src/a.ts 'export function parseConfig() {}'; put README.md 'parseConfig'; commit; put src/a.ts 'export function parseConfig(x) { return x; }'; check quiet 'declaration edited in place'
 
+repo; put src/a.ts 'export function parseConfig() {}'; put src/dates/old.ts 'export {}'; put README.md $'See src/dates/old.ts.\nCall parseConfig.'; put docs/b.md 'parseConfig again'; commit; git rm -q src/a.ts; git mv src/dates/old.ts src/dates/new.ts; check warn 'a removed name and a renamed path in one change'
+[ "$(/bin/bash "$gate" 2>&1 | grep -E '^  ')" = $'  README.md:2  (parseConfig)\n  docs/b.md:1  (parseConfig)\n  README.md:1  (src/dates/old.ts)' ] && echo 'ok   names list before paths, each in file order' || { echo 'FAIL list order'; fails=$((fails + 1)); }
+
 finish
