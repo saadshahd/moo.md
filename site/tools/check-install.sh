@@ -10,8 +10,9 @@
 #   all exit 0 with plugins enabled, auto-update on, output style set, every
 #   plugin skill copied to .agents only, and (when agy is installed) agy
 #   plugins enabled and file copies hidden in skills.json.
-# - An already-added marketplace whose `marketplace add` fails (e.g. older
-#   Claude CLI rejecting a pinned ref) still updates and installs plugins cleanly.
+# - A marketplace an older Claude CLI holds pinned at another commit, whose
+#   `marketplace add` refuses the different source, is removed and added again
+#   unpinned, then the plugins install and the settings entry is unpinned.
 # - Non-blocking step failures (fatal Claude marketplace failure or a single
 #   plugin failure) report cleanly, skip only dependent steps, and continue with
 #   remaining independent steps.
@@ -143,7 +144,7 @@ verify_clean_room_state() {
   fi
 }
 
-check_existing_pinned_marketplace_fallback() {
+check_pinned_marketplace_readded() {
   sim_dir="$1"
   script_file="$2"
   mock_bin="$sim_dir/bin"
@@ -173,11 +174,12 @@ case "\$*" in
     exit 99
     ;;
   "plugin marketplace add "*)
+    [ -f "$sim_dir/removed" ] && exit 0
     printf '✘ Failed to add marketplace: Marketplace "%s" is already added from a different source (github:$MARKETPLACE_SOURCE@%s).\n' "$MARKETPLACE_NAME" "$PINNED_REF" >&2
     exit 1
     ;;
-  "plugin marketplace list --json")
-    printf '[{"name":"%s","source":"github","repo":"$MARKETPLACE_SOURCE","ref":"%s"}]\n' "$MARKETPLACE_NAME" "$PINNED_REF"
+  "plugin marketplace remove $MARKETPLACE_NAME")
+    : >"$sim_dir/removed"
     exit 0
     ;;
   "plugin marketplace update $MARKETPLACE_NAME"|"plugin install "*| "plugin update "*)
@@ -190,19 +192,29 @@ EOF
   trace_stub "$mock_bin" "$trace" npx
   chmod +x "$mock_bin/claude"
 
-  printf 'install check, existing pinned-marketplace fallback\n'
+  printf '{"extraKnownMarketplaces":{"%s":{"source":{"source":"github","repo":"%s","sha":"%s"}}}}\n' \
+    "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" "$PINNED_REF" >"$mock_home/.claude/settings.json"
+
+  printf 'install check, pinned marketplace re-added\n'
   env -i HOME="$mock_home" PATH="$mock_bin:$PATH" sh "$script_file" ||
-    fail "existing pinned-marketplace fallback exited with an error"
+    fail "pinned marketplace re-add exited with an error"
+
+  grep -Fq "claude plugin marketplace remove $MARKETPLACE_NAME" "$trace" ||
+    fail "the refused add did not remove the pinned marketplace"
+  jq -e --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" \
+    '.extraKnownMarketplaces[$name].source == {source: "github", repo: $repo}' \
+    "$mock_home/.claude/settings.json" >/dev/null ||
+    fail "settings still pin $MARKETPLACE_NAME after the re-add"
 
   grep -Fq "claude plugin marketplace update $MARKETPLACE_NAME" "$trace" ||
-    fail "fallback did not run marketplace update"
+    fail "re-add did not run marketplace update"
   for plugin in $PLUGINS; do
     grep -Fq "claude plugin install $plugin@$MARKETPLACE_NAME --scope user" "$trace" ||
-      fail "fallback did not install $plugin@$MARKETPLACE_NAME"
+      fail "re-add did not install $plugin@$MARKETPLACE_NAME"
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
-      fail "fallback did not update $plugin@$MARKETPLACE_NAME"
+      fail "re-add did not update $plugin@$MARKETPLACE_NAME"
   done
-  settings_written "$mock_home" || fail "fallback did not set outputStyle or autoUpdate"
+  settings_written "$mock_home" || fail "re-add did not set outputStyle or autoUpdate"
 }
 
 check_nonblocking_claude_marketplace_failure() {
@@ -249,6 +261,9 @@ EOF
   fi
   if grep -Fq "claude plugin marketplace update" "$trace"; then
     fail "dependent Claude marketplace update ran after marketplace failure"
+  fi
+  if grep -Fq "claude plugin marketplace remove" "$trace"; then
+    fail "a failed add for another reason removed the marketplace"
   fi
   for plugin in $PLUGINS; do
     grep -Fq "agy plugin install https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin" "$trace" ||
@@ -354,7 +369,7 @@ jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name].source.ref 
   "$room/.claude/settings.json" >/dev/null ||
   fail "pinned-ref re-run left $MARKETPLACE_NAME pinned in settings.json"
 
-check_existing_pinned_marketplace_fallback "$work/sim-fallback" "$fetched_script"
+check_pinned_marketplace_readded "$work/sim-readd" "$fetched_script"
 check_nonblocking_claude_marketplace_failure "$work/sim-claude-fail" "$fetched_script"
 check_nonblocking_single_plugin_failure "$work/sim-plugin-fail" "$fetched_script"
 

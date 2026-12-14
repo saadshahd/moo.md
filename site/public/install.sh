@@ -104,164 +104,70 @@ claude_config_dir() {
   printf '%s\n' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 }
 
-has_claude_marketplace() {
-  mp_list=$(claude plugin marketplace list --json </dev/null 2>/dev/null) || mp_list=""
-  if [ -n "$mp_list" ]; then
-    if has_command jq; then
-      if printf '%s\n' "$mp_list" | jq -e 'type == "array"' >/dev/null 2>&1; then
-        printf '%s\n' "$mp_list" | jq -e --arg name "$MARKETPLACE_NAME" 'any(.[]; .name == $name)' >/dev/null 2>&1
-        return $?
-      fi
-    elif has_command node; then
-      rc=0
-      printf '%s\n' "$mp_list" | node -e '
-        const fs = require("fs");
-        const name = process.argv[1];
-        const list = JSON.parse(fs.readFileSync(0, "utf8"));
-        if (!Array.isArray(list)) process.exit(2);
-        process.exit(list.some((m) => m && m.name === name) ? 0 : 1);
-      ' "$MARKETPLACE_NAME" >/dev/null 2>&1 || rc=$?
-      if [ "$rc" -eq 0 ] || [ "$rc" -eq 1 ]; then
-        return "$rc"
-      fi
-    else
-      printf '%s\n' "$mp_list" | grep -Fq "\"name\": \"$MARKETPLACE_NAME\"" && return 0
-      printf '%s\n' "$mp_list" | grep -Fq "\"name\":\"$MARKETPLACE_NAME\"" && return 0
-      case "$mp_list" in
-        \[*) return 1 ;;
-      esac
-    fi
-  fi
-  known="$(claude_config_dir)/plugins/known_marketplaces.json"
-  if [ -f "$known" ]; then
-    if has_command jq; then
-      jq -e --arg name "$MARKETPLACE_NAME" 'has($name)' "$known" >/dev/null 2>&1
-      return $?
-    elif has_command node; then
-      node -e '
-        const fs = require("fs");
-        const [file, name] = process.argv.slice(1);
-        const known = JSON.parse(fs.readFileSync(file, "utf8"));
-        process.exit(Object.prototype.hasOwnProperty.call(known, name) ? 0 : 1);
-      ' "$known" "$MARKETPLACE_NAME" >/dev/null 2>&1
-      return $?
-    else
-      grep -Fq "\"$MARKETPLACE_NAME\"" "$known"
-      return $?
-    fi
-  fi
-  return 1
-}
-
-unpin_claude_marketplace_setting() {
-  settings="$(claude_config_dir)/settings.json"
-  [ -f "$settings" ] || return 0
-  updated=""
-  if has_command jq; then
-    updated=$(jq --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" '
-      if (.extraKnownMarketplaces[$name].source? | type == "object" and .source == "github" and .repo == $repo and (has("ref") or has("sha"))) then
-        .extraKnownMarketplaces[$name].source |= del(.ref, .sha)
-      else
-        empty
-      end
-    ' "$settings" </dev/null 2>/dev/null) || return 0
-  elif has_command node; then
-    updated=$(node -e '
-      const fs = require("fs");
-      const [file, name, repo] = process.argv.slice(1);
-      const settings = JSON.parse(fs.readFileSync(file, "utf8"));
-      const src = settings?.extraKnownMarketplaces?.[name]?.source;
-      if (src && src.source === "github" && src.repo === repo && ("ref" in src || "sha" in src)) {
-        const nextSrc = { ...src };
-        delete nextSrc.ref;
-        delete nextSrc.sha;
-        settings.extraKnownMarketplaces[name] = { ...settings.extraKnownMarketplaces[name], source: nextSrc };
-        console.log(JSON.stringify(settings, null, 2));
-      }
-    ' "$settings" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" </dev/null 2>/dev/null) || return 0
-  fi
-  if [ -n "$updated" ]; then
-    if printf '%s\n' "$updated" >"$settings.tmp" && mv "$settings.tmp" "$settings"; then
-      return 0
-    fi
-    rm -f "$settings.tmp"
-  fi
-}
-
-ensure_claude_marketplace() {
-  unpin_claude_marketplace_setting
-  add_rc=0
-  add_out=$(claude plugin marketplace add "$MARKETPLACE_SOURCE" </dev/null 2>&1) || add_rc=$?
-  if [ "$add_rc" -eq 0 ]; then
-    [ -z "$add_out" ] || say "$add_out"
-    return 0
-  fi
-  if has_claude_marketplace; then
-    say "Claude Code: marketplace $MARKETPLACE_NAME is already configured; keeping existing source."
-    return 0
-  fi
-  [ -z "$add_out" ] || printf '%s\n' "$add_out" >&2
-  record_failure "Claude Code marketplace: claude plugin marketplace add $MARKETPLACE_SOURCE"
-  record_skip "Claude Code plugins ($PLUGINS) and settings: skipped because marketplace $MARKETPLACE_NAME is not configured"
-  return 1
-}
-
 # Claude Code leaves auto-update off for every marketplace Anthropic does not
-# run. A missing marketplace entry takes its source from known_marketplaces.json,
-# $2, so no entry is written without one.
-settings_with_style_and_auto_update() {
+# run. The entry always names moo.md's own source, unpinned: an entry that pins
+# a commit or names another source makes `marketplace add` refuse.
+settings_with_marketplace_and_style() {
   if has_command jq; then
-    if [ -f "$1" ]; then
-      jq --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --slurpfile known "$2" '
+    if [ -f "$1" ]; then cat "$1"; else printf '{}'; fi |
+      jq --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" '
         .outputStyle = $style
-        | .extraKnownMarketplaces[$name] = (.extraKnownMarketplaces[$name] // {source: $known[0][$name].source})
-        | if .extraKnownMarketplaces[$name].source == null then error("no source for \($name)") else . end
-        | .extraKnownMarketplaces[$name].autoUpdate = true
-      ' "$1" </dev/null
-    else
-      jq -n --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --slurpfile known "$2" '
-        {outputStyle: $style}
-        | .extraKnownMarketplaces[$name] = {source: $known[0][$name].source}
-        | if .extraKnownMarketplaces[$name].source == null then error("no source for \($name)") else . end
-        | .extraKnownMarketplaces[$name].autoUpdate = true
-      ' </dev/null
-    fi
+        | .extraKnownMarketplaces[$name] = ((.extraKnownMarketplaces[$name] // {}) + {source: {source: "github", repo: $repo}, autoUpdate: true})
+      '
   elif has_command node; then
     node -e '
       const fs = require("fs");
-      const [file, knownFile, outputStyle, name] = process.argv.slice(1);
-      const read = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
-      const settings = fs.existsSync(file) ? read(file) : {};
-      const known = read(knownFile);
+      const [file, outputStyle, name, repo] = process.argv.slice(1);
+      const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
       const marketplaces = settings.extraKnownMarketplaces ?? {};
-      const entry = marketplaces[name] ?? { source: known[name]?.source };
-      if (entry.source == null) throw new Error("no source for " + name);
-      const extraKnownMarketplaces = { ...marketplaces, [name]: { ...entry, autoUpdate: true } };
+      const entry = { ...marketplaces[name], source: { source: "github", repo }, autoUpdate: true };
+      const extraKnownMarketplaces = { ...marketplaces, [name]: entry };
       console.log(JSON.stringify({ ...settings, outputStyle, extraKnownMarketplaces }, null, 2));
-    ' "$1" "$2" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" </dev/null
+    ' "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" </dev/null
   else
-    printf 'no jq or node to edit %s. Set "outputStyle": "%s" in it, and "autoUpdate": true in the "%s" entry of extraKnownMarketplaces\n' \
-      "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" >&2
+    printf 'no jq or node to edit %s. Set "outputStyle": "%s" in it, and in extraKnownMarketplaces set "%s" to {"source": {"source": "github", "repo": "%s"}, "autoUpdate": true}\n' \
+      "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" >&2
     return 1
   fi
 }
 
-set_style_and_auto_update() {
+declare_marketplace_and_style() {
   config=$(claude_config_dir)
   settings="$config/settings.json"
-  known="$config/plugins/known_marketplaces.json"
-  if ! updated=$(settings_with_style_and_auto_update "$settings" "$known"); then
-    record_failure "Claude Code settings: could not set outputStyle and auto-update in $settings"
-    return 1
-  fi
+  updated=$(settings_with_marketplace_and_style "$settings") || return 1
   if ! mkdir -p "$config" || ! printf '%s\n' "$updated" >"$settings.tmp" || ! mv "$settings.tmp" "$settings"; then
     rm -f "$settings.tmp"
-    record_failure "Claude Code settings: could not write $settings"
     return 1
   fi
 }
 
+# Claude Code refuses to add a name it already holds from another source, such
+# as moo.md pinned at an older commit. Removing it first lets the add go
+# through; the plugins the remove uninstalls are installed again below.
+ensure_claude_marketplace() {
+  add_rc=0
+  add_out=$(claude plugin marketplace add "$MARKETPLACE_SOURCE" </dev/null 2>&1) || add_rc=$?
+  [ -z "$add_out" ] || say "$add_out"
+  if [ "$add_rc" -ne 0 ]; then
+    case "$add_out" in
+      *"different source"*)
+        say "Claude Code: re-adding marketplace $MARKETPLACE_NAME from $MARKETPLACE_SOURCE."
+        try_run claude plugin marketplace remove "$MARKETPLACE_NAME" &&
+          try_run claude plugin marketplace add "$MARKETPLACE_SOURCE" && add_rc=0
+        ;;
+    esac
+  fi
+  if [ "$add_rc" -ne 0 ]; then
+    record_failure "Claude Code marketplace: claude plugin marketplace add $MARKETPLACE_SOURCE"
+    record_skip "Claude Code plugins ($PLUGINS): skipped because marketplace $MARKETPLACE_NAME is not configured"
+    return 1
+  fi
+}
+
+# A stale entry in settings makes `marketplace add` refuse, and the add drops
+# autoUpdate from the entry, so the entry is written before and after it.
 install_claude_code() {
+  declare_marketplace_and_style 2>/dev/null || :
   ensure_claude_marketplace || return 1
 
   if ! try_run claude plugin marketplace update "$MARKETPLACE_NAME"; then
@@ -283,8 +189,10 @@ install_claude_code() {
   done
 
   style_ok=0
-  if set_style_and_auto_update; then
+  if declare_marketplace_and_style; then
     style_ok=1
+  else
+    record_failure "Claude Code settings: could not set the marketplace source, auto-update and outputStyle in $(claude_config_dir)/settings.json"
   fi
 
   if [ "$claude_ok" = "$PLUGINS" ] && [ "$style_ok" -eq 1 ]; then
