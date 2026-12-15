@@ -1213,6 +1213,51 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       ],
     },
   },
+  "hunch/raise": {
+    steps: [
+      {
+        label: "Find the cause",
+        note: "Often an example agents copy.",
+      },
+      {
+        label: "Climb the ladder",
+        note: "Code, check, skill, CLAUDE.md.",
+      },
+      {
+        label: "Say why not higher",
+      },
+    ],
+    example: {
+      input:
+        "Add to CLAUDE.md: never import from src/legacy/http.ts, use src/net/client.ts.",
+      did: "Would delete the legacy module's last callers or add a lint rule banning the import, and write no CLAUDE.md line.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/ablate": {
+    steps: [
+      {
+        label: "Name the rule",
+        note: "And the mistake it stops.",
+      },
+      {
+        label: "Tasks from history",
+        note: "Plus ones it must not touch.",
+      },
+      {
+        label: "Run with and without",
+        note: "Five runs or more per arm.",
+      },
+      {
+        label: "Delete, raise or keep",
+      },
+    ],
+    example: {
+      input: "The anti-pattern lines in this repo's CLAUDE.md.",
+      did: "Would run real tasks with and without each line, and delete any whose absence changes no pass rate.",
+      out: ["No result recorded: this skill has not been run on those lines."],
+    },
+  },
   "hunch/statechart": {
     steps: [
       {

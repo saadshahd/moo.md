@@ -402,7 +402,7 @@ export const MOVES: MoveMeta[] = [
     signature: "rule -> checks",
     claudeInvoke: "/hope:anchor",
     fileCopyInvoke: "anchor",
-    routedBy: ["target", "compose"],
+    routedBy: ["target", "compose", "hunch/ablate"],
     summary: "Rewrite a subjective rule so anyone applies it the same way.",
     whenShort:
       "subjective rule, vague criterion, clean, reasonable, checkable, falsifiable",
@@ -886,6 +886,48 @@ export const MOVES: MoveMeta[] = [
     hasDemo: false,
     shown: false,
     pairs: [],
+  },
+  {
+    id: "hunch/raise",
+    slug: "raise",
+    plugin: "hunch",
+    signature: "correction -> enforcement",
+    claudeInvoke: "/hunch:raise",
+    fileCopyInvoke: "raise",
+    routedBy: ["hunch/smooth", "hunch/ablate"],
+    summary:
+      "Put a correction that keeps coming back in code, a check or a skill before CLAUDE.md.",
+    whenShort:
+      "new CLAUDE.md rule, AGENTS.md rule, repeated review comment, agent repeats a mistake",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "design/ratchet-count",
+        why: "a new check has too many existing violations to clear at once",
+      },
+    ],
+  },
+  {
+    id: "hunch/ablate",
+    slug: "ablate",
+    plugin: "hunch",
+    signature: "rule -> verdict",
+    claudeInvoke: "/hunch:ablate",
+    fileCopyInvoke: "ablate",
+    routedBy: [],
+    summary:
+      "Run real tasks with and without a rule, and keep it only if its absence hurts.",
+    whenShort:
+      "costly rule, questioned skill line, prompt section, rule bankruptcy, ablation",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "hunch/raise",
+        why: "the rule earns its place and a check could carry it",
+      },
+    ],
   },
   {
     id: "hunch/statechart",
@@ -1597,11 +1639,11 @@ export const MOVES: MoveMeta[] = [
     signature: "findings -> checks",
     claudeInvoke: "/design:ratchet-count",
     fileCopyInvoke: "ratchet-count",
-    routedBy: ["fix-design"],
+    routedBy: ["fix-design", "hunch/raise"],
     summary:
       "Count one kind of fault and fail any change that raises the count.",
     whenShort:
-      "adopting or migrating a design system, hard-coded values too many to fix at once",
+      "adopting or migrating a design system, hard-coded values or lint suppressions too many to fix at once",
     hasDemo: false,
     shown: false,
     pairs: [
@@ -1689,11 +1731,28 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
   {
     label: "Check it holds",
     entry: false,
-    moves: ["judge", "interrogate", "freeze", "widen", "anchor", "statechart"],
+    moves: [
+      "judge",
+      "interrogate",
+      "freeze",
+      "widen",
+      "anchor",
+      "statechart",
+      "ablate",
+    ],
   },
   {
     label: "Hand off work",
-    moves: ["pin", "readback", "target", "router", "fly", "brief", "smooth"],
+    moves: [
+      "pin",
+      "readback",
+      "target",
+      "router",
+      "fly",
+      "brief",
+      "smooth",
+      "raise",
+    ],
   },
   {
     label: "Understand it",

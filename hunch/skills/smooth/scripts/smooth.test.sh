@@ -81,6 +81,7 @@ session s2 "$proj/s2.jsonl"
 run
 ok "two sessions: exits 0"               '[ $code -eq 0 ]'
 ok "prompt names the friction"           'grep -q "Friction: failed commands, make tset — 2 times in 2 sessions" "$root/seen"'
+ok "prompt carries raise's ladder"       'grep -q "rewording it is no fix" "$root/seen" && ! grep -q "<raise>" "$root/seen"'
 ok "fix sits on the smooth branch"       'git -C "$repo" show "$branch:CLAUDE.md" | grep -q "make test"'
 ok ".claude/ staged back from _claude/"  'git -C "$repo" show "$branch:.claude/skills/ship/SKILL.md" | grep -q "make test" && ! git -C "$repo" ls-tree -r --name-only "$branch" | grep -q "^_claude/"'
 ok "a symlinked skill stays a symlink"  '[ "$(git -C "$repo" ls-tree "$branch" .claude/skills/alias | cut -c1-6)" = 120000 ]'
