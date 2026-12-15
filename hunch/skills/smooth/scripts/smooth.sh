@@ -62,7 +62,11 @@ if [ -f "$mem/MEMORY.md" ]; then
   memline="Memory folder: $work/mem/"
 fi
 
-prompt="$(sed "s|<config>|$config|" "$here/fix.md")
+# The headless pass has no skill tool, so raise's body is set into fix.md where it names <raise>.
+ladder=$(awk 'n >= 2; /^---$/ { n++ }' "$here/../raise/SKILL.md")
+[ -n "$ladder" ] || { echo "smooth: cannot read raise's SKILL.md beside this skill" >&2; exit 1; }
+fix=$(sed "s|<config>|$config|" "$here/fix.md")
+prompt="${fix/"<raise>"/"$ladder"}
 
 Friction: $sig, $grp — $n times in $sessions ${unit}s. Its usual home: $(jq -r .home "$work/pick.json").
 Calls behind it:

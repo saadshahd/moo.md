@@ -1,6 +1,6 @@
 {
   "name": "design",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "dependencies": ["hope"],
   "description": "Design moves for interfaces, motion, icons and design systems, each alone and composable, plus the typed entries /design and /fix-design that run the moves a job needs. Each move fires on its own trigger and ends on a check an agent can read back. No style, preset or palette ships inside.",
   "keywords": [
