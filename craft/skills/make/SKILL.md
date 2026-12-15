@@ -7,6 +7,7 @@ Use **compose** skill on the piece, from brief to delivery, with these moves, ea
 
 - **intent** — the brief leaves out the medium, length, what ships or who calls it done
 - **split-reference** — references, examples or a style to reuse arrive with the work
+- **vary-slots** — one style is reused across a series of pieces
 - **name-moves** — a camera, an edit or an arrangement is directed change by change
 - **beat-budget** — events over time are ordered before their parts are made
 - **cause-each-cut** — a cut, transition or section change joins two parts

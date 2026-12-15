@@ -1538,6 +1538,36 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       ],
     },
   },
+  "craft/vary-slots": {
+    steps: [
+      {
+        label: "Thesis and invariants",
+        note: "Break one, new style.",
+      },
+      {
+        label: "Write the house",
+        note: "One file the owner edits.",
+      },
+      {
+        label: "List the slots",
+        note: "Each with its question.",
+      },
+      {
+        label: "Log each piece",
+      },
+      {
+        label: "Fill slots fresh",
+        note: "Unused in the last N.",
+      },
+    ],
+    example: {
+      input: "A weekly series of talking-head reels in one style.",
+      did: "Would write the style's thesis, invariants and house file, list its slots with their questions, and fill each slot for this week's reel with a filler the last N reels did not use.",
+      out: [
+        "No result recorded; this skill has not run on a piece yet.",
+      ],
+    },
+  },
   "craft/beat-budget": {
     steps: [
       {
@@ -1625,6 +1655,10 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       {
         label: "List the exact parts",
         note: "Text, digits, sizes, timing.",
+      },
+      {
+        label: "Source each claim",
+        note: "No source, cut it.",
       },
       {
         label: "Make them in code",

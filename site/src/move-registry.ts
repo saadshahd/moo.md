@@ -1087,7 +1087,7 @@ export const MOVES: MoveMeta[] = [
     signature: "references -> roles",
     claudeInvoke: "/craft:split-reference",
     fileCopyInvoke: "split-reference",
-    routedBy: ["make"],
+    routedBy: ["craft/vary-slots", "make"],
     summary: "Split each reference into the roles it supplies.",
     whenShort: "references, examples, a style to reuse",
     hasDemo: false,
@@ -1096,6 +1096,30 @@ export const MOVES: MoveMeta[] = [
       {
         id: "craft/lock-anchor",
         why: "the reference is an output of this piece that the others must match",
+      },
+      {
+        id: "craft/vary-slots",
+        why: "the style is reused across a series of pieces",
+      },
+    ],
+  },
+  {
+    id: "craft/vary-slots",
+    slug: "vary-slots",
+    plugin: "craft",
+    signature: "style -> house + slots",
+    claudeInvoke: "/craft:vary-slots",
+    fileCopyInvoke: "vary-slots",
+    routedBy: ["craft/split-reference", "make"],
+    summary:
+      "Fix a style's house values; fill its slots fresh in each piece of a series.",
+    whenShort: "one style reused across reels, episodes, posts or tracks",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "craft/split-reference",
+        why: "one piece takes roles from references, and no series reuses them",
       },
     ],
   },
@@ -1688,6 +1712,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
     moves: [
       "make",
       "split-reference",
+      "vary-slots",
       "beat-budget",
       "name-moves",
       "lock-anchor",
