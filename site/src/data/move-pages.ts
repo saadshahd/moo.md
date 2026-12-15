@@ -1627,6 +1627,10 @@ export const MOVE_PAGES: Record<string, MovePage> = {
         note: "Text, digits, sizes, timing.",
       },
       {
+        label: "Source each claim",
+        note: "No source, cut it.",
+      },
+      {
         label: "Make them in code",
       },
       {
