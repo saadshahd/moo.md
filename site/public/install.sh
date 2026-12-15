@@ -1,9 +1,14 @@
 #!/bin/sh
 # moo.md installer, served from main at https://roundup.sh/moo.
 #
+# It installs the release pinned in the block below, never main: Claude Code,
+# opencode and Codex take the pinned commit, and Antigravity and the other
+# agents take the plugin's release archive, installed only if its sha256
+# matches the pin. site/tools/pin-release.sh rewrites the block.
+#
 # Claude Code found: ensures the marketplace is configured, updates it, installs
-# and updates the plugins, turns on marketplace auto-update and sets the output
-# style. Another agent found: copies the same plugins' skill files to the shared
+# and updates the plugins, keeps the marketplace entry on the pinned commit and
+# sets the output style. Another agent found: copies the same plugins' skill files to the shared
 # .agents folder, which Claude Code does not read, so no skill lands twice.
 # Antigravity found: installs the same plugins natively. It reads the shared
 # .agents folder too, so its skills.json hides the file copies from it alone.
@@ -23,12 +28,24 @@ set -eu
 MARKETPLACE_SOURCE="saadshahd/moo.md"
 MARKETPLACE_NAME="moo.md"
 PLUGINS="hope hold hunch craft structure design sound"
+RELEASE_URL="${MOO_RELEASE_URL:-https://github.com/$MARKETPLACE_SOURCE/releases/download}"
 OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini"
-SKILLS_CLI="skills@latest"
+SKILLS_CLI="skills@1.11.0"
 SKILLS_AGENT="universal"
 AGY_CONFIG="$HOME/.gemini/config"
 CODEX_MARKETPLACE_NAME="moo-md"
+
+# pins begin
+PINS="hope 15.3.0 bc70d86d683976aa59ae077484edfdf184497b82e5dfa0883e34699d9bcdf94b 98e0a759aace76531ea7efcf3a6ac8f61a806c5c
+hold 5.2.0 68ef077655cab9df9c0fb72d619ba2a0022b4d0c2ce078b186ee05c9bf80fc2f 98e0a759aace76531ea7efcf3a6ac8f61a806c5c
+structure 0.2.0 fffce0af06ff3129bd2e3d957a8fc33dbd87992c03691eb159a28d90f22d6bb3 98e0a759aace76531ea7efcf3a6ac8f61a806c5c
+sound 0.15.1 5e2873239356fcc59c44ce22d90e015dcd68964270f6af4b3ef40208b4196de3 090693691e6364486bbab89367f164426fd51645
+hunch 0.49.0 e7b4e6793d28850862cb94799ee095b2c52779c6cf4ce4164c5fe59c8fc27ced 35d099e959cec26c9218d5a30cc6f30d9ce56ff5
+craft 0.7.0 a88eb0eb153cce8e36ab7520222c62b9364d92a2aafc345a3fb4b458b7efdfdf 4f2222d23cae5b3e769ea2c17d8359a81c87f12e
+design 0.4.0 bea791f9ed7d6b3036f932ee8de8813597e93d437c9676ad20533a9edf0bf9b6 35d099e959cec26c9218d5a30cc6f30d9ce56ff5"
+MARKETPLACE_REF="35d099e959cec26c9218d5a30cc6f30d9ce56ff5"
+# pins end
 
 SUCCEEDED=""
 FAILED=""
@@ -79,6 +96,33 @@ has_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
+pin_field() {
+  printf '%s\n' "$PINS" | awk -v plugin="$1" -v field="$2" '$1 == plugin { print $field }'
+}
+
+sha256_of() {
+  if has_command sha256sum; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+
+# Downloads the plugin's pinned release archive and unpacks it to
+# $VERIFIED/<plugin> only if its sha256 matches the pin, so an altered or
+# swapped release installs nothing.
+verified_plugin_dir() {
+  [ -d "$VERIFIED/$1" ] && return 0
+  version=$(pin_field "$1" 2)
+  want=$(pin_field "$1" 3)
+  archive="$VERIFIED/$1-$version.tar"
+  if ! try_run curl -fsSL "$RELEASE_URL/$1@$version/$1-$version.tar" -o "$archive"; then
+    record_failure "$1 $version release archive: could not download $RELEASE_URL/$1@$version/$1-$version.tar"
+    return 1
+  fi
+  if [ "$(sha256_of "$archive")" != "$want" ]; then
+    record_failure "$1 $version release archive does not match its pinned sha256 $want"
+    return 1
+  fi
+  try_run tar -xf "$archive" -C "$VERIFIED"
+}
+
 has_claude_code() {
   has_command claude
 }
@@ -104,29 +148,30 @@ claude_config_dir() {
   printf '%s\n' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 }
 
-# Claude Code leaves auto-update off for every marketplace Anthropic does not
-# run. The entry always names moo.md's own source, unpinned: an entry that pins
-# a commit or names another source makes `marketplace add` refuse.
+# The entry always names moo.md's own source at the pinned commit, with no
+# auto-update: it moves only when this script runs again. An entry that pins
+# another commit or names another source makes `marketplace add` refuse.
 settings_with_marketplace_and_style() {
   if has_command jq; then
     if [ -f "$1" ]; then cat "$1"; else printf '{}'; fi |
-      jq --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" '
+      jq --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" --arg ref "$MARKETPLACE_REF" '
         .outputStyle = $style
-        | .extraKnownMarketplaces[$name] = ((.extraKnownMarketplaces[$name] // {}) + {source: {source: "github", repo: $repo}, autoUpdate: true})
+        | .extraKnownMarketplaces[$name] = ((.extraKnownMarketplaces[$name] // {}) + {source: {source: "github", repo: $repo, ref: $ref}} | del(.autoUpdate))
       '
   elif has_command node; then
     node -e '
       const fs = require("fs");
-      const [file, outputStyle, name, repo] = process.argv.slice(1);
+      const [file, outputStyle, name, repo, ref] = process.argv.slice(1);
       const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
       const marketplaces = settings.extraKnownMarketplaces ?? {};
-      const entry = { ...marketplaces[name], source: { source: "github", repo }, autoUpdate: true };
+      const { autoUpdate, ...held } = marketplaces[name] ?? {};
+      const entry = { ...held, source: { source: "github", repo, ref } };
       const extraKnownMarketplaces = { ...marketplaces, [name]: entry };
       console.log(JSON.stringify({ ...settings, outputStyle, extraKnownMarketplaces }, null, 2));
-    ' "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" </dev/null
+    ' "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" "$MARKETPLACE_REF" </dev/null
   else
-    printf 'no jq or node to edit %s. Set "outputStyle": "%s" in it, and in extraKnownMarketplaces set "%s" to {"source": {"source": "github", "repo": "%s"}, "autoUpdate": true}\n' \
-      "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" >&2
+    printf 'no jq or node to edit %s. Set "outputStyle": "%s" in it, and in extraKnownMarketplaces set "%s" to {"source": {"source": "github", "repo": "%s", "ref": "%s"}}\n' \
+      "$1" "$OUTPUT_STYLE" "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" "$MARKETPLACE_REF" >&2
     return 1
   fi
 }
@@ -142,30 +187,30 @@ declare_marketplace_and_style() {
 }
 
 # Claude Code refuses to add a name it already holds from another source, such
-# as moo.md pinned at an older commit. Removing it first lets the add go
+# as moo.md at an unpinned or older pinned commit. Removing it first lets the add go
 # through; the plugins the remove uninstalls are installed again below.
 ensure_claude_marketplace() {
   add_rc=0
-  add_out=$(claude plugin marketplace add "$MARKETPLACE_SOURCE" </dev/null 2>&1) || add_rc=$?
+  add_out=$(claude plugin marketplace add "$MARKETPLACE_SOURCE#$MARKETPLACE_REF" </dev/null 2>&1) || add_rc=$?
   [ -z "$add_out" ] || say "$add_out"
   if [ "$add_rc" -ne 0 ]; then
     case "$add_out" in
       *"different source"*)
-        say "Claude Code: re-adding marketplace $MARKETPLACE_NAME from $MARKETPLACE_SOURCE."
+        say "Claude Code: re-adding marketplace $MARKETPLACE_NAME from $MARKETPLACE_SOURCE at $MARKETPLACE_REF."
         try_run claude plugin marketplace remove "$MARKETPLACE_NAME" &&
-          try_run claude plugin marketplace add "$MARKETPLACE_SOURCE" && add_rc=0
+          try_run claude plugin marketplace add "$MARKETPLACE_SOURCE#$MARKETPLACE_REF" && add_rc=0
         ;;
     esac
   fi
   if [ "$add_rc" -ne 0 ]; then
-    record_failure "Claude Code marketplace: claude plugin marketplace add $MARKETPLACE_SOURCE"
+    record_failure "Claude Code marketplace: claude plugin marketplace add $MARKETPLACE_SOURCE#$MARKETPLACE_REF"
     record_skip "Claude Code plugins ($PLUGINS): skipped because marketplace $MARKETPLACE_NAME is not configured"
     return 1
   fi
 }
 
 # A stale entry in settings makes `marketplace add` refuse, and the add drops
-# autoUpdate from the entry, so the entry is written before and after it.
+# entry's settings, so the entry is written before and after it.
 install_claude_code() {
   declare_marketplace_and_style 2>/dev/null || :
   ensure_claude_marketplace || return 1
@@ -192,19 +237,19 @@ install_claude_code() {
   if declare_marketplace_and_style; then
     style_ok=1
   else
-    record_failure "Claude Code settings: could not set the marketplace source, auto-update and outputStyle in $(claude_config_dir)/settings.json"
+    record_failure "Claude Code settings: could not set the marketplace source and outputStyle in $(claude_config_dir)/settings.json"
   fi
 
   if [ "$claude_ok" = "$PLUGINS" ] && [ "$style_ok" -eq 1 ]; then
-    say "Claude Code: $PLUGINS installed, auto-update on, output style $OUTPUT_STYLE. In an open session, run /reload-plugins."
-    record_success "Claude Code: $PLUGINS installed, auto-update on, output style $OUTPUT_STYLE"
+    say "Claude Code: $PLUGINS installed at $MARKETPLACE_REF, output style $OUTPUT_STYLE. In an open session, run /reload-plugins."
+    record_success "Claude Code: $PLUGINS installed at $MARKETPLACE_REF, output style $OUTPUT_STYLE"
   else
     if [ -n "$claude_ok" ]; then
       say "Claude Code: $claude_ok installed. In an open session, run /reload-plugins."
       record_success "Claude Code plugins: $claude_ok"
     fi
     if [ "$style_ok" -eq 1 ]; then
-      record_success "Claude Code settings: auto-update on, output style $OUTPUT_STYLE"
+      record_success "Claude Code settings: marketplace pinned, output style $OUTPUT_STYLE"
     fi
   fi
 }
@@ -212,10 +257,10 @@ install_claude_code() {
 install_agy_plugins() {
   agy_ok=""
   for plugin in $PLUGINS; do
-    if try_run agy plugin install "https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin"; then
+    if verified_plugin_dir "$plugin" && try_run agy plugin install "$VERIFIED/$plugin"; then
       agy_ok="${agy_ok:+$agy_ok }$plugin"
     else
-      record_failure "Antigravity plugin install: agy plugin install https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin"
+      record_failure "Antigravity plugin install: agy plugin install $VERIFIED/$plugin"
     fi
   done
   if [ "$agy_ok" = "$PLUGINS" ]; then
@@ -278,13 +323,32 @@ hide_skill_files_from_codex() {
   done
 }
 
+# Codex refuses to add a name it already holds at another ref, so a marketplace
+# pinned at an older release is removed first, as with Claude Code.
+add_codex_marketplace() {
+  add_out=$(codex plugin marketplace add "$MARKETPLACE_SOURCE" --ref "$MARKETPLACE_REF" </dev/null 2>&1) && {
+    [ -z "$add_out" ] || say "$add_out"
+    return 0
+  }
+  case "$add_out" in
+    *"already added from a different source"*)
+      try_run codex plugin marketplace remove "$CODEX_MARKETPLACE_NAME" &&
+        try_run codex plugin marketplace add "$MARKETPLACE_SOURCE" --ref "$MARKETPLACE_REF"
+      ;;
+    *)
+      say "$add_out"
+      return 1
+      ;;
+  esac
+}
+
 # Codex installs plugins natively from the repo's .agents/plugins marketplace,
 # named moo-md since Codex rejects a dot. A plugin cannot ship an agent, so
 # fresh-reader is copied to Codex's agents folder. Codex omits skill
 # descriptions by default, and moo's skills are picked by them.
 install_codex_plugins() {
-  if ! try_run codex plugin marketplace add "$MARKETPLACE_SOURCE"; then
-    record_failure "Codex marketplace: codex plugin marketplace add $MARKETPLACE_SOURCE"
+  if ! add_codex_marketplace; then
+    record_failure "Codex marketplace: codex plugin marketplace add $MARKETPLACE_SOURCE --ref $MARKETPLACE_REF"
     record_skip "Codex plugins ($PLUGINS): skipped because marketplace $CODEX_MARKETPLACE_NAME is not configured"
     return 1
   fi
@@ -326,11 +390,11 @@ install_other_agents() {
   fi
   skills_ok=""
   for plugin in $PLUGINS; do
-    if try_run npx --yes "$SKILLS_CLI" add "$MARKETPLACE_SOURCE/$plugin" \
+    if verified_plugin_dir "$plugin" && try_run npx --yes "$SKILLS_CLI" add "$VERIFIED/$plugin" \
       --global --agent "$SKILLS_AGENT" --skill '*' --yes; then
       skills_ok="${skills_ok:+$skills_ok }$plugin"
     else
-      record_failure "Other agents skill files ($plugin): npx --yes $SKILLS_CLI add $MARKETPLACE_SOURCE/$plugin --global --agent $SKILLS_AGENT --skill '*' --yes"
+      record_failure "Other agents skill files ($plugin): npx --yes $SKILLS_CLI add $VERIFIED/$plugin --global --agent $SKILLS_AGENT --skill '*' --yes"
     fi
   done
   if [ "$skills_ok" = "$PLUGINS" ]; then
@@ -357,17 +421,19 @@ has_opencode() {
 }
 
 # opencode loads the whole repo as one plugin, each skill under its plugin's
-# name. Its spec follows main, so opencode updates it on start.
+# name. Its spec names the pinned commit, so it moves only when this script runs again.
 install_opencode_plugin() {
-  if try_run opencode plugin add "github:$MARKETPLACE_SOURCE#main"; then
+  if try_run opencode plugin add "github:$MARKETPLACE_SOURCE#$MARKETPLACE_REF"; then
     say "opencode: $PLUGINS installed. Restart open sessions."
     record_success "opencode: $PLUGINS installed"
   else
-    record_failure "opencode plugin install: opencode plugin add github:$MARKETPLACE_SOURCE#main"
+    record_failure "opencode plugin install: opencode plugin add github:$MARKETPLACE_SOURCE#$MARKETPLACE_REF"
   fi
 }
 
 main() {
+  VERIFIED=$(mktemp -d)
+  trap 'rm -rf "$VERIFIED"' EXIT
   if ! has_claude_code && ! has_agy && ! has_opencode && ! has_codex && ! has_other_agent; then
     die "found no Claude Code, no agy, no opencode, no codex and none of: $OTHER_AGENT_HOMES (under $HOME). For any other agent: npx $SKILLS_CLI add $MARKETPLACE_SOURCE"
   fi
