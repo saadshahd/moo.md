@@ -898,7 +898,7 @@ export const MOVES: MoveMeta[] = [
     summary:
       "Put a correction that keeps coming back in code, a check or a skill before CLAUDE.md.",
     whenShort:
-      "new CLAUDE.md rule, AGENTS.md rule, repeated review comment, agent repeats a mistake",
+      "new CLAUDE.md rule, AGENTS.md rule, repeated review comment, agent repeats a mistake, same bug again",
     hasDemo: false,
     shown: false,
     pairs: [
@@ -940,7 +940,7 @@ export const MOVES: MoveMeta[] = [
     runtimeNote: "Needs bun (runs everystate via bunx).",
     summary: "Model a flow as states, check its rules, chart the bugs found.",
     whenShort:
-      "state machine, protocol, retry loop, race condition, TLA+, formal verification",
+      "state machine, implicit state, protocol, retry loop, race condition, TLA+, formal verification",
     hasDemo: false,
     shown: false,
     pairs: [
