@@ -1,9 +1,9 @@
 ---
 name: raise
-description: Put a correction that keeps coming back at the strongest level that enforces it — code, then a check, then a skill, then CLAUDE.md. Use when about to add a rule to CLAUDE.md, AGENTS.md or a skill, or to give an agent the same correction a second time.
+description: Put a correction that keeps coming back at the strongest level that enforces it — code, then a check, then a skill, then CLAUDE.md. Use when about to add a rule to CLAUDE.md, AGENTS.md or a skill, to give an agent the same correction a second time, or to fix a bug of a kind fixed before.
 ---
 
-Find the cause first: the fact, step or command the agent lacked, or the mistake it repeats. A repeated mistake often copies an example in the code; that example is the cause.
+Find the cause first: the fact, step or command the agent lacked, or the mistake it repeats. A repeated mistake often copies an example in the code; that example is the cause. A bug of a kind fixed before → read the recent fix commits of that kind: the cause is the design that lets the kind happen.
 
 Fix it at the highest level that works:
 
