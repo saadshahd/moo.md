@@ -2328,7 +2328,7 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       },
       {
         label: "States before styling",
-        note: "Through to the shipped render.",
+        note: "Through to where the ask stops.",
       },
     ],
     example: {

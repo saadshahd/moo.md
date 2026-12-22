@@ -3,7 +3,7 @@ name: design
 description: Design a new interface surface from a brief and run the design moves it needs, typed as /design followed by the brief.
 ---
 
-Use **compose** skill on the surface, from brief to shipped render, with these moves, each on its condition:
+Use **compose** skill on the surface, from brief to where the ask stops: drafts to pick from, a design, or the running surface, with these moves, each on its condition:
 
 - **intent** — the brief leaves out who uses the surface, what it does for them, what ships or who calls it done
 - **read-host-system** — the surface joins a set that already exists, such as an icon family, a component library or a token file
