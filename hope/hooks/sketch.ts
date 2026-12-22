@@ -1,4 +1,5 @@
 import type { Register } from "claude-code";
+import { showFailure } from "./fail-open.ts";
 
 /** Draws each option's sketch inside its question. An option carries its sketch as a fenced block in
  * its description, where the terminal runs the lines together. Only what is drawn changes: the
@@ -111,9 +112,6 @@ export const withSketches = <Q extends Question>(
 // ---- hooks ----
 
 export const register: Register = (on) => {
-  /* A drawing may not write `$.state`, so what was shown lives here: a reload shows it once more. */
-  const shown = new Set<string>();
-
   on("ui.render", { component: "AskUserQuestion" }, async ($, e, next) => {
     const draw = (question: Question) =>
       e.surface === "terminal"
@@ -122,10 +120,8 @@ export const register: Register = (on) => {
     try {
       const questions = (e.props.questions as Question[]).map(draw);
       e = { ...e, props: { ...e.props, questions } };
-    } catch (err: any) {
-      const why = `hope sketch: ${err?.message ?? err}`;
-      if (!shown.has(why)) $.ui.toast(why);
-      shown.add(why);
+    } catch (err) {
+      showFailure($, "sketch", err);
     }
     return next(e);
   });

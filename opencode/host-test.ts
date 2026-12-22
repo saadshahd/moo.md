@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { said } from "./host.ts";
+import type { Plugin } from "@opencode/plugin";
+import { said, serve } from "./host.ts";
 
 /** Message shapes recorded from opencode 2.5.1's session.context, trimmed to the fields read. */
 const recorded = [
@@ -48,4 +49,35 @@ test("a session reads as what the user and the model said", () => {
     { role: "user", text: recorded[0]!.text },
     { role: "assistant", text: recorded[2]!.content![1]!.text },
   ]);
+});
+
+test("a part that throws costs only its own share, and its failure shows in one turn", async () => {
+  const hooks: Record<string, (event: object) => Promise<void>> = {};
+  const ctx = {
+    session: {
+      get: async () => ({ location: { directory: "/" } }),
+      hook: async (name: string, run: (event: object) => Promise<void>) => {
+        hooks[name] = run;
+      },
+    },
+    event: { subscribe: async function* () {} },
+  } as unknown as Plugin.Context;
+  const start = async () => {
+    throw new Error("no rule");
+  };
+  await serve(ctx, [
+    { name: "reach", start },
+    { name: "hold", every: ["plain"] },
+  ]);
+  const turn = async () => {
+    const event = { sessionID: "s1", prompt: { text: "go" }, system: [] };
+    await hooks.prompt!(event);
+    await hooks.context!(event);
+    return event.system.map((part: { text: string }) => part.text);
+  };
+  assert.deepEqual(await turn(), [
+    "plain",
+    "moo reach hook failed, so it is off for this event: no rule",
+  ]);
+  assert.deepEqual(await turn(), ["plain"]);
 });
