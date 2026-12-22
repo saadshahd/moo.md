@@ -16,6 +16,8 @@ Work the ask, invoking each skill as the conversation reaches its condition, in 
 1. Invoke it. As its body loads, conclude its wrong-if — the conditions under which it refuses.
 2. After the output, silently check the wrong-if against what came out; if it trips, correct the output in the same turn. When a skill's check fails, fix the work, never the check.
 
+When the user adds to the ask, changes it or makes it more exact, plan again over the whole ask as it now stands, and keep the finished work that still fits it.
+
 A wrong-if trip, or a turn where no chosen skill's condition fits, amends the one held belief that failed — re-derive the chosen set only if needed. A check that fails late sends the work back to the stage that made the fault. The loop ends when the ask is met and each check holds on the final work, or the user stops the composing.
 
 ## Result
