@@ -1803,4 +1803,4 @@ export const searchText = (m: MoveMeta): string =>
 
 /** The type names of a signature: each side of every arrow, split on " | " and " + ". */
 export const signatureTypes = (signature: string): string[] =>
-  signature.split(" -> ").flatMap((side) => side.split(/ [|+] /));
+  signatureParts(signature).flatMap((side) => side.split(/ [|+] /));
