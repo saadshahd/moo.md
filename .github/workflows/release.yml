@@ -1,0 +1,70 @@
+# Publishes each plugin version that has no release: a tag at the commit that
+# last touched its folder, a release holding its archive, and a build
+# attestation that `gh attestation verify` checks. Then it rewrites the pins
+# in site/public/install.sh and commits them to main. A push made with
+# GITHUB_TOKEN starts no workflow, so install and site run on this one's end.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*/.claude-plugin/plugin.json"
+      - "site/public/install.sh"
+      - ".github/workflows/release.yml"
+      - "site/tools/pin-release.sh"
+      - "site/tools/plugin-archive.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - run: sh site/tools/pin-release.sh
+      - name: Build the archive of each plugin version without a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dist
+          sh site/tools/pin-release.sh --list | while read -r plugin version digest commit; do
+            gh release view "$plugin@$version" >/dev/null 2>&1 && continue
+            archive="dist/$plugin-$version.tar"
+            sh site/tools/plugin-archive.sh "$plugin" "$commit" >"$archive"
+            echo "$digest  $archive" | sha256sum --check
+            echo "$plugin $version $commit" >>dist/releases
+          done
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        if: hashFiles('dist/releases') != ''
+        with:
+          subject-path: dist/*.tar
+      - name: Publish a tagged release per archive
+        if: hashFiles('dist/releases') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r plugin version commit; do
+            gh release create "$plugin@$version" "dist/$plugin-$version.tar" \
+              --target "$commit" --title "$plugin $version" \
+              --notes "$(git log -1 --format=%s "$commit")"
+          done <dist/releases
+      - name: Commit the pins
+        run: |
+          git diff --quiet -- site/public/install.sh && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/public/install.sh
+          git commit -m "install: pin the released plugin versions"
+          git push origin HEAD:main

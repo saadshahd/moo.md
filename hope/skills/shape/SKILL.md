@@ -25,7 +25,7 @@ Each decision re-enters the routing: a resolved choice can open the next one or 
 
 ## The path
 
-Ask every choice still open at once, with AskUserQuestion. Then state each resolved choice with its reason and what lost. A change of many units splits into units that each land alone, the riskiest unknown first.
+Ask every choice still open at once. Then state each resolved choice with its reason and what lost. A change of many units splits into units that each land alone, the riskiest unknown first.
 
 The path is chosen and no target contract will judge it → use **inversion** skill on it; each negated line joins the path as a constraint.
 

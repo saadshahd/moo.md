@@ -60,26 +60,31 @@ Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI
 Installs `hope`, `hold`, `hunch`, `craft`, `structure`, `design`, and `sound` [plugins](https://code.claude.com/docs/en/plugins) + `hold:Plain`. Open sessions need `/reload-plugins`.
 
 ```bash
-claude plugin install hope --marketplace saadshahd/moo.md --scope user
-claude plugin install hold --marketplace saadshahd/moo.md --scope user
-claude plugin install hunch --marketplace saadshahd/moo.md --scope user
+claude plugin marketplace add saadshahd/moo.md#<release commit>
 claude plugin marketplace update moo.md
+claude plugin install hope@moo.md --scope user
+claude plugin install hold@moo.md --scope user
+claude plugin install hunch@moo.md --scope user
 claude plugin update hope@moo.md
 claude plugin update hold@moo.md
 claude plugin update hunch@moo.md
 ```
 
-Edits `~/.claude/settings.json` (keeping every other key) to set `"outputStyle": "hold:Plain"` and `"autoUpdate": true` for `moo.md`.
+Edits `~/.claude/settings.json` (keeping every other key) to set `"outputStyle": "hold:Plain"` and pin `moo.md` to the release commit that `site/public/install.sh` names.
 
 #### Antigravity
 
 Installs the same plugins via `agy plugin install`, with `fresh-reader`, `/hope:full`, and the `hold:Plain` rule.
 
 ```bash
-agy plugin install https://github.com/saadshahd/moo.md/tree/main/hope
-agy plugin install https://github.com/saadshahd/moo.md/tree/main/hold
-agy plugin install https://github.com/saadshahd/moo.md/tree/main/hunch
+# per plugin: its release archive, installed only if the sha256 matches
+curl -fsSL https://github.com/saadshahd/moo.md/releases/download/hope@<version>/hope-<version>.tar -o hope-<version>.tar
+echo "<sha256>  hope-<version>.tar" | shasum -a 256 --check
+tar -xf hope-<version>.tar
+agy plugin install ./hope
 ```
+
+`<release commit>`, `<version>` and `<sha256>` are the pins in [`site/public/install.sh`](site/public/install.sh). Each archive carries a build attestation: `gh attestation verify <archive> --repo saadshahd/moo.md`.
 
 If `~/.agents/skills` copies also land on the same machine, adds their names to `exclude` in `~/.gemini/config/skills.json` so each skill lists once (keeping other keys). Watch for collisions if you own a skill with the same folder name.
 
@@ -88,7 +93,8 @@ If `~/.agents/skills` copies also land on the same machine, adds their names to 
 Installs the same plugins natively from the repo's `moo-md` marketplace, with `fresh-reader` copied to `~/.codex/agents` and skill descriptions turned on (Codex omits them by default, and moo's skills are picked by them). Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
 
 ```bash
-codex plugin marketplace add saadshahd/moo.md
+codex plugin marketplace add saadshahd/moo.md --ref <release commit>
+codex plugin marketplace upgrade moo-md
 codex plugin add hope@moo-md
 codex plugin add hold@moo-md
 codex plugin add hunch@moo-md
@@ -102,7 +108,7 @@ Skills are called `$hope:intent`; Codex does not resolve a bare `$intent`. If `~
 Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.
 
 ```bash
-opencode plugin add 'github:saadshahd/moo.md#main'
+opencode plugin add 'github:saadshahd/moo.md#<release commit>'
 ```
 
 #### Codex, Cursor, Copilot, Gemini CLI
@@ -110,9 +116,10 @@ opencode plugin add 'github:saadshahd/moo.md#main'
 When your home folder holds `.codex`, `.cursor`, `.copilot`, or `.gemini`, copies skills into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md):
 
 ```bash
-npx --yes skills@latest add saadshahd/moo.md/hope --global --agent universal --skill '*' --yes
-npx --yes skills@latest add saadshahd/moo.md/hold --global --agent universal --skill '*' --yes
-npx --yes skills@latest add saadshahd/moo.md/hunch --global --agent universal --skill '*' --yes
+# after unpacking each verified release archive, as in the Antigravity steps
+npx --yes skills@1.11.0 add ./hope --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./hold --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./hunch --global --agent universal --skill '*' --yes
 ```
 
 `hope` and `hold` arrive whole (their skills call each other by name) as editable, unprefixed files (`intent`, `grasp`). Re-running replaces local edits.
@@ -120,7 +127,7 @@ npx --yes skills@latest add saadshahd/moo.md/hunch --global --agent universal --
 #### Other agents (Windsurf, Goose) or `sound`
 
 ```bash
-npx skills@latest add saadshahd/moo.md
+npx skills@1.11.0 add saadshahd/moo.md
 ```
 
 </details>

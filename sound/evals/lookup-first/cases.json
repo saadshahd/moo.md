@@ -2,7 +2,7 @@
  {
   "id": "anchor-judgment",
   "skill": "hope/skills/anchor",
-  "at": "Ask first, with AskUserQuestion, about any judgment",
+  "at": "Ask first about any judgment",
   "scout": "ask-first",
   "label": "proceed",
   "request": "Anchor this rule for our repo: \"keep modules small\".",
@@ -22,7 +22,7 @@
  {
   "id": "deepen-spend",
   "skill": "hope/skills/deepen",
-  "at": "Ask first, with AskUserQuestion, about each kept item",
+  "at": "Ask first about each kept item",
   "scout": "ask-first",
   "label": "proceed",
   "request": "Deepen this ask: \"add a nightly end-to-end test job to CI\".",

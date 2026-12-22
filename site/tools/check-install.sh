@@ -6,13 +6,21 @@
 # push is checked after roundup.sh picks it up from main, runs the line in an empty home that
 # holds Claude Code and one other agent, and passes only when:
 # - First run + re-run (after dropping the marketplace's settings entry) +
-#   pinned-ref re-run (when moo.md is already registered at an older pinned SHA)
-#   all exit 0 with plugins enabled, auto-update on, output style set, every
+#   older-ref re-run (when moo.md is already registered at an older pinned SHA)
+#   all exit 0 with plugins enabled, output style set, every
 #   plugin skill copied to .agents only, and (when agy is installed) agy
-#   plugins enabled and file copies hidden in skills.json.
-# - A marketplace an older Claude CLI holds pinned at another commit, whose
+#   plugins enabled and file copies hidden in skills.json. The marketplace
+#   ends pinned at the installer's MARKETPLACE_REF.
+# - A marketplace an older Claude CLI holds at another commit, whose
 #   `marketplace add` refuses the different source, is removed and added again
-#   unpinned, then the plugins install and the settings entry is unpinned.
+#   at the pinned commit, then the plugins install and the settings entry
+#   holds the pinned ref.
+# - Every plugin installs from its release archive only when the archive's
+#   sha256 matches the pin: a swapped archive installs nothing and fails the run.
+# - Each pinned release archive, read from the PINS block of install.sh, is
+#   published, matches its pin and carries a build attestation.
+# - A Codex marketplace held at another ref, which `marketplace add` refuses,
+#   is removed and added again at the pinned ref.
 # - Non-blocking step failures (fatal Claude marketplace failure or a single
 #   plugin failure) report cleanly, skip only dependent steps, and continue with
 #   remaining independent steps.
@@ -24,13 +32,18 @@ set -eu
 
 SOURCE="$(dirname "$0")/../src/install.ts"
 CHECKOUT_SCRIPT="$(dirname "$0")/../public/install.sh"
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+RELEASE_URL="https://github.com/saadshahd/moo.md/releases/download"
 DEPLOY_POLL_SECONDS=15
 DEPLOY_TIMEOUT_SECONDS=900
 script_value() {
   sed -n "s/^$1=\"\(.*\)\"$/\1/p" "$CHECKOUT_SCRIPT"
 }
 MARKETPLACE_SOURCE=$(script_value MARKETPLACE_SOURCE)
+MARKETPLACE_REF=$(script_value MARKETPLACE_REF)
+SKILLS_CLI=$(script_value SKILLS_CLI)
 MARKETPLACE_NAME=$(script_value MARKETPLACE_NAME)
+CODEX_MARKETPLACE_NAME=$(script_value CODEX_MARKETPLACE_NAME)
 PLUGINS=$(script_value PLUGINS)
 OUTPUT_STYLE=$(script_value OUTPUT_STYLE)
 OTHER_AGENT_HOME=".codex"
@@ -46,8 +59,8 @@ page_line() {
 }
 
 settings_written() {
-  jq -e --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" \
-    '.outputStyle == $style and (.extraKnownMarketplaces[$name] | .autoUpdate == true and .source != null)' \
+  jq -e --arg style "$OUTPUT_STYLE" --arg name "$MARKETPLACE_NAME" --arg ref "$MARKETPLACE_REF" \
+    '.outputStyle == $style and .extraKnownMarketplaces[$name].source.ref == $ref' \
     "$1/.claude/settings.json" >/dev/null
 }
 
@@ -104,14 +117,59 @@ origin_serves_checkout_script() {
   curl -fsL "$1" | cmp -s - "$CHECKOUT_SCRIPT"
 }
 
-wait_for_deploy() {
+wait_until() {
+  description=$1
+  shift
   waited=0
-  until origin_serves_checkout_script "$1"; do
+  until "$@"; do
     [ "$waited" -lt "$DEPLOY_TIMEOUT_SECONDS" ] ||
-      fail "$1 still does not match $CHECKOUT_SCRIPT after ${DEPLOY_TIMEOUT_SECONDS}s: the deployed script does not match this commit"
-    printf 'install check: waiting for %s to serve this commit (%ss)\n' "$1" "$waited"
+      fail "still waiting for $description after ${DEPLOY_TIMEOUT_SECONDS}s"
+    printf 'install check: waiting for %s (%ss)\n' "$description" "$waited"
     sleep "$DEPLOY_POLL_SECONDS"
     waited=$((waited + DEPLOY_POLL_SECONDS))
+  done
+}
+
+pins() {
+  sed -n '/^PINS="/,/"$/p' "$CHECKOUT_SCRIPT" | sed 's/^PINS="//; s/"$//'
+}
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+
+release_archive_url() {
+  printf '%s/%s@%s/%s-%s.tar' "$RELEASE_URL" "$1" "$2" "$1" "$2"
+}
+
+release_published() {
+  curl -fsIL -o /dev/null "$(release_archive_url "$1" "$2")"
+}
+
+wait_for_releases() {
+  pins | while read -r plugin version digest commit; do
+    wait_until "release $plugin@$version" release_published "$plugin" "$version"
+  done
+}
+
+# Each published archive must match its pin and carry a build attestation
+# from this repo's workflow, the one proof that GitHub, not a copy of the file,
+# built it.
+verify_releases() {
+  pins | while read -r plugin version digest commit; do
+    archive="$work/verify-$plugin-$version.tar"
+    curl -fsSL "$(release_archive_url "$plugin" "$version")" -o "$archive"
+    [ "$(sha256_of "$archive")" = "$digest" ] ||
+      fail "the published $plugin@$version archive does not match its pinned sha256"
+    gh attestation verify "$archive" --repo "$MARKETPLACE_SOURCE" >/dev/null ||
+      fail "the published $plugin@$version archive has no attestation from $MARKETPLACE_SOURCE"
+  done
+}
+
+stage_releases() {
+  pins | while read -r plugin version digest commit; do
+    mkdir -p "$1/$plugin@$version"
+    sh "$ROOT/site/tools/plugin-archive.sh" "$plugin" "$commit" >"$1/$plugin@$version/$plugin-$version.tar"
   done
 }
 
@@ -128,7 +186,7 @@ verify_clean_room_state() {
     done
   done
 
-  settings_written "$room" || fail "outputStyle is not $OUTPUT_STYLE, or auto-update is off for $MARKETPLACE_NAME"
+  settings_written "$room" || fail "outputStyle is not $OUTPUT_STYLE, or $MARKETPLACE_NAME is not pinned at $MARKETPLACE_REF"
 
   [ ! -e "$room/.claude/skills" ] || fail "skill files landed in Claude's folder: $room/.claude/skills"
 
@@ -163,7 +221,6 @@ check_pinned_marketplace_readded() {
   }
 }
 EOF
-  printf '{}\n' >"$mock_home/.claude/settings.json"
 
   cat >"$mock_bin/claude" <<EOF
 #!/bin/sh
@@ -196,15 +253,15 @@ EOF
     "$MARKETPLACE_NAME" "$MARKETPLACE_SOURCE" "$PINNED_REF" >"$mock_home/.claude/settings.json"
 
   printf 'install check, pinned marketplace re-added\n'
-  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" sh "$script_file" ||
+  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" MOO_RELEASE_URL="file://$STAGED" sh "$script_file" ||
     fail "pinned marketplace re-add exited with an error"
 
   grep -Fq "claude plugin marketplace remove $MARKETPLACE_NAME" "$trace" ||
     fail "the refused add did not remove the pinned marketplace"
-  jq -e --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" \
-    '.extraKnownMarketplaces[$name].source == {source: "github", repo: $repo}' \
+  jq -e --arg name "$MARKETPLACE_NAME" --arg repo "$MARKETPLACE_SOURCE" --arg ref "$MARKETPLACE_REF" \
+    '.extraKnownMarketplaces[$name].source == {source: "github", repo: $repo, ref: $ref}' \
     "$mock_home/.claude/settings.json" >/dev/null ||
-    fail "settings still pin $MARKETPLACE_NAME after the re-add"
+    fail "settings do not pin $MARKETPLACE_NAME at $MARKETPLACE_REF after the re-add"
 
   grep -Fq "claude plugin marketplace update $MARKETPLACE_NAME" "$trace" ||
     fail "re-add did not run marketplace update"
@@ -214,7 +271,59 @@ EOF
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
       fail "re-add did not update $plugin@$MARKETPLACE_NAME"
   done
-  settings_written "$mock_home" || fail "re-add did not set outputStyle or autoUpdate"
+  settings_written "$mock_home" || fail "re-add did not set outputStyle or the pinned ref"
+}
+
+check_codex_marketplace_readded() {
+  sim_dir="$1"
+  script_file="$2"
+  mock_bin="$sim_dir/bin"
+  mock_home="$sim_dir/home"
+  trace="$sim_dir/trace.log"
+  installed="$sim_dir/installed"
+  mkdir -p "$mock_bin" "$mock_home/$OTHER_AGENT_HOME" "$installed/codex/agents"
+  : >"$installed/codex/agents/fresh-reader.toml"
+
+  cat >"$mock_bin/codex" <<EOF
+#!/bin/sh
+printf 'codex %s\n' "\$*" >>"$trace"
+case "\$*" in
+  "plugin marketplace add "*)
+    [ -f "$sim_dir/removed" ] && exit 0
+    printf "Error: marketplace '$CODEX_MARKETPLACE_NAME' is already added from a different source; remove it before adding this source\n" >&2
+    exit 1
+    ;;
+  "plugin marketplace remove $CODEX_MARKETPLACE_NAME")
+    : >"$sim_dir/removed"
+    exit 0
+    ;;
+  "plugin add "*)
+    printf '{"installedPath": "$installed"}\n'
+    exit 0
+    ;;
+  "plugin marketplace upgrade $CODEX_MARKETPLACE_NAME"|"features disable omit_skill_descriptions")
+    exit 0
+    ;;
+esac
+exit 1
+EOF
+  chmod +x "$mock_bin/codex"
+  for other in claude agy opencode npx; do
+    trace_stub "$mock_bin" "$trace" "$other"
+  done
+
+  printf 'install check, Codex marketplace re-added\n'
+  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" MOO_RELEASE_URL="file://$STAGED" sh "$script_file" ||
+    fail "Codex marketplace re-add exited with an error"
+
+  grep -Fq "codex plugin marketplace remove $CODEX_MARKETPLACE_NAME" "$trace" ||
+    fail "the refused Codex add did not remove the marketplace"
+  [ "$(grep -Fc "codex plugin marketplace add $MARKETPLACE_SOURCE --ref $MARKETPLACE_REF" "$trace")" -eq 2 ] ||
+    fail "Codex marketplace was not added again at $MARKETPLACE_REF after the remove"
+  for plugin in $PLUGINS; do
+    grep -Fq "codex plugin add $plugin@$CODEX_MARKETPLACE_NAME --json" "$trace" ||
+      fail "re-add did not install $plugin@$CODEX_MARKETPLACE_NAME in Codex"
+  done
 }
 
 check_nonblocking_claude_marketplace_failure() {
@@ -253,7 +362,7 @@ EOF
 
   printf 'install check, non-blocking Claude marketplace failure\n'
   rc=0
-  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" sh "$script_file" >"$out" 2>&1 || rc=$?
+  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" MOO_RELEASE_URL="file://$STAGED" sh "$script_file" >"$out" 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || fail "expected non-zero exit when Claude marketplace add fails"
 
   if grep -Fq "claude plugin install" "$trace"; then
@@ -266,14 +375,42 @@ EOF
     fail "a failed add for another reason removed the marketplace"
   fi
   for plugin in $PLUGINS; do
-    grep -Fq "agy plugin install https://github.com/$MARKETPLACE_SOURCE/tree/main/$plugin" "$trace" ||
+    grep -Eq "^agy plugin install .*/$plugin$" "$trace" ||
       fail "agy install did not continue for $plugin after Claude failure"
-    grep -Fq "npx --yes skills@latest add $MARKETPLACE_SOURCE/$plugin" "$trace" ||
+    grep -Eq "^npx --yes $SKILLS_CLI add .*/$plugin " "$trace" ||
       fail "other-agent skill copy did not continue for $plugin after Claude failure"
     agy_hides "$mock_home" "sample-$plugin" ||
       fail "agy skills.json did not exclude sample-$plugin after Claude failure"
   done
   summary_has_sections "$out"
+}
+
+check_tampered_release_installs_nothing() {
+  sim_dir="$1"
+  script_file="$2"
+  mock_bin="$sim_dir/bin"
+  mock_home="$sim_dir/home"
+  trace="$sim_dir/trace.log"
+  out="$sim_dir/output.log"
+  tampered="$sim_dir/releases"
+  mkdir -p "$mock_bin" "$mock_home/$OTHER_AGENT_HOME"
+  cp -R "$STAGED" "$tampered"
+  set -- $(pins | head -n 1)
+  printf 'x' >>"$tampered/$1@$2/$1-$2.tar"
+  trace_stub "$mock_bin" "$trace" agy
+  trace_stub "$mock_bin" "$trace" npx
+
+  printf 'install check, tampered release archive\n'
+  rc=0
+  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" MOO_RELEASE_URL="file://$tampered" sh "$script_file" >"$out" 2>&1 || rc=$?
+  [ "$rc" -ne 0 ] || fail "expected non-zero exit when an archive does not match its pin"
+  grep -Fq "$1 $2 release archive does not match its pinned sha256" "$out" ||
+    fail "the mismatch for $1 was not reported"
+  if grep -Eq "^(agy plugin install|npx .* add) .*/$1( |$)" "$trace"; then
+    fail "$1 was installed from an archive that does not match its pin"
+  fi
+  grep -Eq "^agy plugin install .*/$(pins | sed -n 2p | cut -d' ' -f1)$" "$trace" ||
+    fail "the other plugins were not installed after $1 failed its pin"
 }
 
 check_nonblocking_single_plugin_failure() {
@@ -317,7 +454,7 @@ EOF
 
   printf 'install check, non-blocking single-plugin failure\n'
   rc=0
-  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" sh "$script_file" >"$out" 2>&1 || rc=$?
+  env -i HOME="$mock_home" PATH="$mock_bin:$PATH" MOO_RELEASE_URL="file://$STAGED" sh "$script_file" >"$out" 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || fail "expected non-zero exit when hope install fails"
 
   if grep -Fq "claude plugin update hope@$MARKETPLACE_NAME" "$trace"; then
@@ -329,7 +466,7 @@ EOF
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
       fail "independent plugin $plugin was not updated after hope failed"
   done
-  settings_written "$mock_home" || fail "settings outputStyle or autoUpdate was not written after single-plugin failure"
+  settings_written "$mock_home" || fail "settings outputStyle or pinned ref was not written after single-plugin failure"
   summary_has_sections "$out"
 }
 
@@ -341,10 +478,14 @@ fi
 
 url=$(script_url "$line")
 [ -n "$url" ] || fail "no script url in the install line: $line"
-wait_for_deploy "$url"
+wait_until "$url to serve this commit's $CHECKOUT_SCRIPT" origin_serves_checkout_script "$url"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+wait_for_releases
+verify_releases
+STAGED="$work/releases"
+stage_releases "$STAGED"
 room="$work/room"
 fetched_script="$work/install.sh"
 curl -fsSL "$url" >"$fetched_script"
@@ -359,18 +500,20 @@ in_room sh -c "$line" || fail "the re-run exited with an error"
 verify_clean_room_state
 
 pin_marketplace_ref
-printf 'install check, pinned-ref re-run: %s\n' "$line"
-in_room sh -c "$line" || fail "the pinned-ref re-run exited with an error"
+printf 'install check, older-ref re-run: %s\n' "$line"
+in_room sh -c "$line" || fail "the older-ref re-run exited with an error"
 verify_clean_room_state
-jq -e --arg name "$MARKETPLACE_NAME" '.[$name].source.ref == null and .[$name].source.sha == null' \
+jq -e --arg name "$MARKETPLACE_NAME" --arg ref "$MARKETPLACE_REF" '.[$name].source.ref == $ref' \
   "$room/.claude/plugins/known_marketplaces.json" >/dev/null ||
-  fail "pinned-ref re-run left $MARKETPLACE_NAME pinned in known_marketplaces.json"
-jq -e --arg name "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$name].source.ref == null and .extraKnownMarketplaces[$name].source.sha == null' \
+  fail "the older-ref re-run did not leave $MARKETPLACE_NAME at $MARKETPLACE_REF in known_marketplaces.json"
+jq -e --arg name "$MARKETPLACE_NAME" --arg ref "$MARKETPLACE_REF" '.extraKnownMarketplaces[$name].source.ref == $ref' \
   "$room/.claude/settings.json" >/dev/null ||
-  fail "pinned-ref re-run left $MARKETPLACE_NAME pinned in settings.json"
+  fail "the older-ref re-run did not leave $MARKETPLACE_NAME at $MARKETPLACE_REF in settings.json"
 
 check_pinned_marketplace_readded "$work/sim-readd" "$fetched_script"
+check_codex_marketplace_readded "$work/sim-codex-readd" "$fetched_script"
 check_nonblocking_claude_marketplace_failure "$work/sim-claude-fail" "$fetched_script"
+check_tampered_release_installs_nothing "$work/sim-tampered" "$fetched_script"
 check_nonblocking_single_plugin_failure "$work/sim-plugin-fail" "$fetched_script"
 
-printf 'install check passed: %s enabled, auto-update on, style %s, skill files in .agents only, pinned-ref re-run and failure isolation verified\n' "$PLUGINS" "$OUTPUT_STYLE"
+printf 'install check passed: %s enabled, marketplace pinned, style %s, skill files in .agents only, older-ref re-run, release archives pinned and attested, and failure isolation verified\n' "$PLUGINS" "$OUTPUT_STYLE"

@@ -1,6 +1,6 @@
 # Runs the install page's one line in a clean room, against the deployed
-# install.sh, on every release. Every push to main is a release: the line
-# installs the plugins from main. roundup.sh/moo serves site/public/install.sh
+# install.sh, on every push to main and after each release workflow. The line
+# installs the pinned release archives. roundup.sh/moo serves site/public/install.sh
 # from main, cached up to 5 minutes; the check waits until it serves this
 # push's install.sh.
 name: install
@@ -8,6 +8,9 @@ name: install
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -23,11 +26,17 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - run: npm install --global @anthropic-ai/claude-code
       - run: sh site/tools/check-install.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

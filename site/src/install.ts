@@ -12,12 +12,23 @@ const value = (name: string) => {
 const MARKETPLACE_SOURCE = value("MARKETPLACE_SOURCE");
 const REPO_URL = `https://github.com/${MARKETPLACE_SOURCE}`;
 const MARKETPLACE_NAME = value("MARKETPLACE_NAME");
+const MARKETPLACE_REF = value("MARKETPLACE_REF");
+const RELEASE_URL = `${REPO_URL}/releases/download`;
+/** One plugin's release pin: its version and the sha256 of its archive. */
+const pin = (plugin: string) => {
+  const [, version, sha256] = script
+    .match(/^PINS="([^"]*)"/m)![1]
+    .split("\n")
+    .map((line) => line.split(" "))
+    .find(([name]) => name === plugin)!;
+  return { version, sha256 };
+};
+const archiveName = (plugin: string) => `${plugin}-${pin(plugin).version}.tar`;
 const OUTPUT_STYLE = value("OUTPUT_STYLE");
 const SKILLS_CLI = value("SKILLS_CLI");
 const SKILLS_AGENT = value("SKILLS_AGENT");
 
-export const INSTALL_LINE =
-  "curl -fsSL https://roundup.sh/moo | sh";
+export const INSTALL_LINE = "curl -fsSL https://roundup.sh/moo | sh";
 export const INSTALL_SCRIPT_URL = INSTALL_LINE.split(" ").find((word) =>
   word.startsWith("https://"),
 )!;
@@ -31,16 +42,22 @@ export const skillSourceUrl = (plugin: string, skill: string) =>
 /** The plugins the one line installs. */
 export const PLUGINS = value("PLUGINS").split(" ");
 
-export const MARKETPLACE_ADD = `claude plugin marketplace add ${MARKETPLACE_SOURCE}`;
+export const MARKETPLACE_ADD = `claude plugin marketplace add ${MARKETPLACE_SOURCE}#${MARKETPLACE_REF}`;
 export const MARKETPLACE_UPDATE = `claude plugin marketplace update ${MARKETPLACE_NAME}`;
 export const pluginInstall = (plugin: string) =>
   `claude plugin install ${plugin} --marketplace ${MARKETPLACE_SOURCE} --scope user`;
 export const pluginInstallFromMarketplace = (plugin: string) =>
   `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
-export const agyPluginInstall = (plugin: string) =>
-  `agy plugin install ${REPO_URL}/tree/main/${plugin}`;
+/** A plugin's release archive, installed only if its sha256 matches the pin. */
+export const verifiedPluginInstall = (plugin: string) =>
+  [
+    `curl -fsSL ${RELEASE_URL}/${plugin}@${pin(plugin).version}/${archiveName(plugin)} -o ${archiveName(plugin)}`,
+    `echo "${pin(plugin).sha256}  ${archiveName(plugin)}" | shasum -a 256 --check`,
+    `tar -xf ${archiveName(plugin)}`,
+    `agy plugin install ./${plugin}`,
+  ].join("\n");
 const CODEX_MARKETPLACE_NAME = value("CODEX_MARKETPLACE_NAME");
-export const CODEX_MARKETPLACE_ADD = `codex plugin marketplace add ${MARKETPLACE_SOURCE}`;
+export const CODEX_MARKETPLACE_ADD = `codex plugin marketplace add ${MARKETPLACE_SOURCE} --ref ${MARKETPLACE_REF}`;
 export const CODEX_MARKETPLACE_UPGRADE = `codex plugin marketplace upgrade ${CODEX_MARKETPLACE_NAME}`;
 export const codexPluginInstall = (plugin: string) =>
   `codex plugin add ${plugin}@${CODEX_MARKETPLACE_NAME}`;
@@ -50,14 +67,13 @@ export const pluginUpdate = (plugin: string) =>
   `claude plugin update ${plugin}@${MARKETPLACE_NAME}`;
 
 export const OUTPUT_STYLE_SETTING = `"outputStyle": "${OUTPUT_STYLE}"`;
-/** Auto-update for the marketplace, set inside the entry that holds its source.
- * Claude Code leaves it off for every marketplace Anthropic does not run. */
-export const AUTO_UPDATE_SETTING = `"extraKnownMarketplaces": { "${MARKETPLACE_NAME}": { "autoUpdate": true } }`;
+/** The marketplace's source, pinned to the release commit. */
+export const MARKETPLACE_PIN_SETTING = `"extraKnownMarketplaces": { "${MARKETPLACE_NAME}": { "source": { "source": "github", "repo": "${MARKETPLACE_SOURCE}", "ref": "${MARKETPLACE_REF}" } } }`;
 export const OUTPUT_STYLE_COMMAND = `/output-style ${OUTPUT_STYLE}`;
 
 /** One plugin's skills as files in the shared .agents folder, which Claude
  * Code does not read. */
 export const skillFiles = (plugin: string) =>
-  `npx --yes ${SKILLS_CLI} add ${MARKETPLACE_SOURCE}/${plugin} --global --agent ${SKILLS_AGENT} --skill '*' --yes`;
+  `npx --yes ${SKILLS_CLI} add ./${plugin} --global --agent ${SKILLS_AGENT} --skill '*' --yes`;
 /** The picker: the reader chooses the skills and the agent. */
 export const SKILL_PICKER = `npx ${SKILLS_CLI} add ${MARKETPLACE_SOURCE}`;
