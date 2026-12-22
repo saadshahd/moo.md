@@ -1388,12 +1388,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "motion -> findings",
     claudeInvoke: "/design:step-motion",
-    routedBy: [
-      "design/gate-motion",
-      "design",
-      "fix-design",
-      "design/picture-goal",
-    ],
+    routedBy: ["design/gate-motion", "design", "design/picture-goal"],
     summary:
       "Replay an animation frame by frame and name each frame that flashes, jumps or clips.",
     whenShort:
@@ -1428,7 +1423,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> findings",
     claudeInvoke: "/design:judge-at-size",
-    routedBy: ["design", "fix-design"],
+    routedBy: ["design"],
     summary:
       "Check icon, contrast and spacing at the size people see them, and list what fails.",
     whenShort: "icon, contrast, color, spacing, hierarchy, scaled assets",
@@ -1481,7 +1476,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> parts",
     claudeInvoke: "/design:cut-until-break",
-    routedBy: ["design", "fix-design"],
+    routedBy: ["design"],
     summary: "Remove each part in turn and keep only what the task needs.",
     whenShort:
       "crowded screen, too many elements, busy animation, before adding",
@@ -1561,7 +1556,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "findings -> checks",
     claudeInvoke: "/design:ratchet-count",
-    routedBy: ["fix-design", "hunch/raise"],
+    routedBy: ["hunch/raise"],
     summary:
       "Count one kind of fault and fail any change that raises the count.",
     whenShort:
