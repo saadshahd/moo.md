@@ -47,7 +47,8 @@ Present compactly: the extracted facts (each with file evidence), the proposed t
 | `would-install` | linter and config, severity, repo hits, repo rules that flag the check's valid code | installs |
 | `covered` | the repo rule and config file that already flag every invalid case | installs nothing |
 | `no-linter`, `manual`, `cannot-run`, `reverted` | the note | stays prose; the rule's prose still installs |
- The statement is the rule's opening mandate: the file's first sentence, extended to the next only when the first merely scopes or defines without stating the mandate (e.g. `derive-dont-sync`, `module-is-the-noun-functions-are-bare-verbs`). Never `_Avoid_`, `Detect:`, or `Not-when:`. A corrected set replaces yours without argument; redo the affected phases. When the invocation already asks to install, that request confirms the rules: write them (Phase 4) and present this for correction. Otherwise write only after explicit confirmation. A gate's hook wiring is asked first either way.
+
+The statement is the rule's opening mandate: the file's first sentence, extended to the next only when the first merely scopes or defines without stating the mandate (e.g. `derive-dont-sync`, `module-is-the-noun-functions-are-bare-verbs`). Never `_Avoid_`, `Detect:`, or `Not-when:`. A corrected set replaces yours without argument; redo the affected phases. When the invocation already asks to install, that request confirms the rules: write them (Phase 4) and present this for correction. Otherwise write only after explicit confirmation. A gate's hook wiring is asked first either way.
 
 **Propose-only mode:** if the invocation asks for a proposal only (evals, dry runs), read `propose-only.md` and follow it instead of confirming or writing.
 
