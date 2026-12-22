@@ -1,6 +1,7 @@
 import { describe, expect, test } from "claude-code/testing";
 import { RULE } from "./core/reach.ts";
 import { register } from "./reach.ts";
+import { SKETCH_RULE } from "./sketch.ts";
 
 function submit(
   read: { role: string; content: { type: string; text?: string }[] }[],
@@ -15,12 +16,12 @@ function submit(
 }
 
 describe("reach", () => {
-  test("adds the rule beside a session's first prompt, after the context other hooks attached", async () => {
+  test("adds the rules beside a session's first prompt, after the context other hooks attached", async () => {
     const e = await submit([], ["mine"]);
-    expect(e.context).toEqual(["mine", RULE]);
+    expect(e.context).toEqual(["mine", RULE, SKETCH_RULE]);
   });
 
-  test("adds nothing while the conversation the model reads holds the rule", async () => {
+  test("adds nothing while the conversation the model reads holds the rules", async () => {
     const e = await submit([
       {
         role: "user",
@@ -28,7 +29,7 @@ describe("reach", () => {
           { type: "text", text: "go" },
           {
             type: "text",
-            text: `<system-reminder>\n${RULE}\n</system-reminder>`,
+            text: `<system-reminder>\n${RULE}\n${SKETCH_RULE}\n</system-reminder>`,
           },
         ],
       },
@@ -37,13 +38,13 @@ describe("reach", () => {
     expect(e.context).toBeUndefined();
   });
 
-  test("adds it again once a compaction's summary took the place of the prompt that carried it", async () => {
+  test("adds them again once a compaction's summary took the place of the prompt that carried them", async () => {
     const e = await submit([
       {
         role: "user",
         content: [{ type: "text", text: "Summary: the user asked for a fix." }],
       },
     ]);
-    expect(e.context).toEqual([RULE]);
+    expect(e.context).toEqual([RULE, SKETCH_RULE]);
   });
 });

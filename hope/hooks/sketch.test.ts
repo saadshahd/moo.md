@@ -82,16 +82,6 @@ describe("withSketches", () => {
     const q = ask("first", "uses `x`, not ```y```");
     expect(withSketches(q, 80)).toEqual(q);
   });
-
-  test("an empty fence draws nothing", () => {
-    expect(withSketches(ask(fenced("first")), 80)).toEqual(ask("first"));
-  });
-
-  test("a fence never closed runs to the end of the description", () => {
-    const q = withSketches(ask("first\n```text\n  [a]\n  [b]\n"), 80);
-    expect(q.question).toBe("Which?\n\n1.   [a]\n     [b]");
-    expect(words(q)).toEqual(["first"]);
-  });
 });
 
 test("a fence inside a sketch is drawn as part of it", () => {

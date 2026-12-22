@@ -4,13 +4,16 @@ import type { Register } from "claude-code";
  * its description, where the terminal runs the lines together. Only what is drawn changes: the
  * answer keeps the question and the labels Claude wrote. */
 
+/** Asks for the sketches drawn here. Only a harness that draws them is sent it: any other would show
+ * the raw fence. */
+export const SKETCH_RULE = `When you ask the user to pick, and the options differ in something easier seen than read — a layout, a screen, a file tree, printed output — end each option's description with one fenced block, the only place a sketch shows: the smallest sketch of that option on the user's own case, at most 6 lines of 30 characters. Options that differ by a number, a name, a rule or a fact get words alone.`;
+
 type Option = { description: string };
 type Question = { question: string; options: Option[] };
 type Sketch = string[];
 
-/** A fenced block, from its first fence to the last in the text, so a fence inside the sketch stays
- * in it. One never closed runs to the end. */
-const FENCE = /\s*`{3,}[^\n`]*\n([\s\S]*?)\s*(?:`{3,}(?![\s\S]*```)\s*|$)/;
+/** A fenced block, from the first fence in the text to the last. */
+const FENCE = /\s*`{3,}[^\n`]*\n([\s\S]*)\n\s*`{3,}\s*/;
 /** The columns the dialog keeps beside a question of more than one line: `  │ ` before it, two blank
  * after it. */
 const MARGIN = 6;
@@ -44,12 +47,6 @@ const clipped = (line: string, columns: number): string => {
   return kept.map(({ segment }) => segment).join("") + "…";
 };
 
-const sketchOf = ({ description }: Option): Sketch =>
-  (description.match(FENCE)?.[1] ?? "")
-    .replaceAll("\t", "  ")
-    .split("\n")
-    .map((line) => line.trimEnd());
-
 /** The sketch behind its answer's number, laid out as the dialog lays out the answer. */
 const numbered = (sketch: Sketch, index: number): Sketch => {
   const number = `${index + 1}. `;
@@ -57,8 +54,6 @@ const numbered = (sketch: Sketch, index: number): Sketch => {
     (line, row) => (row === 0 ? number : " ".repeat(number.length)) + line,
   );
 };
-
-const hasLines = (sketch: Sketch): boolean => sketch.some(Boolean);
 
 const grid = (sketches: Sketch[], perRow: number): string[] => {
   const widths = sketches
@@ -96,19 +91,21 @@ export const withSketches = <Q extends Question>(
   question: Q,
   columns: number,
 ): Q => {
-  const plain = withoutSketches(question);
-  const sketches = question.options
-    .map(sketchOf)
-    .map((sketch, i) => (hasLines(sketch) ? numbered(sketch, i) : []))
-    .filter(hasLines);
-  if (sketches.length === 0) return plain;
+  const sketches = question.options.flatMap(({ description }, i) => {
+    const sketch = description.match(FENCE)?.[1];
+    return sketch === undefined ? [] : [numbered(sketch.split("\n"), i)];
+  });
+  if (sketches.length === 0) return question;
   const room = columns - MARGIN;
   const drawn =
     sketches
       .map((_, i) => grid(sketches, Math.ceil(sketches.length / (i + 1))))
       .find((lines) => widest(lines) <= room) ??
     grid(sketches, 1).map((line) => clipped(line, room));
-  return { ...plain, question: [question.question, "", ...drawn].join("\n") };
+  return {
+    ...withoutSketches(question),
+    question: [question.question, "", ...drawn].join("\n"),
+  };
 };
 
 // ---- hooks ----
