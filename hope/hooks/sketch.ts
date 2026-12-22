@@ -4,14 +4,16 @@ import type { Register } from "claude-code";
  * its description, where the terminal runs the lines together. Only what is drawn changes: the
  * answer keeps the question and the labels Claude wrote. */
 
-type Option = { label: string; description: string };
+type Option = { description: string };
 type Question = { question: string; options: Option[] };
-type Sketch = { label: string; lines: string[] };
+type Sketch = string[];
 
-/** A fenced block, or one never closed, which runs to the end of the text. */
-const FENCE = /\s*```[^\n`]*\n([\s\S]*?)\s*(?:```\s*|$)/g;
-/** What the dialog puts before each line of a question that has more than one. */
-const GUTTER = "  │ ";
+/** A fenced block, from its first fence to the last in the text, so a fence inside the sketch stays
+ * in it. One never closed runs to the end. */
+const FENCE = /\s*`{3,}[^\n`]*\n([\s\S]*?)\s*(?:`{3,}(?![\s\S]*```)\s*|$)/;
+/** The columns the dialog keeps beside a question of more than one line: `  │ ` before it, two blank
+ * after it. */
+const MARGIN = 6;
 const GAP = "   ";
 /** The characters a terminal draws two columns wide: East Asian wide and fullwidth, and emoji. */
 const WIDE =
@@ -31,31 +33,53 @@ export const columnsOf = (text: string): number =>
 const widest = (lines: string[]): number =>
   Math.max(0, ...lines.map(columnsOf));
 
-const sketchOf = ({ label, description }: Option): Sketch => ({
-  label,
-  lines: [...description.matchAll(FENCE)]
-    .flatMap(([, body = ""]) => body.replaceAll("\t", "  ").split("\n"))
-    .map((line) => line.trimEnd()),
-});
+const padded = (line: string, columns: number): string =>
+  line + " ".repeat(columns - columnsOf(line));
 
-const hasLines = ({ lines }: Sketch): boolean => lines.some(Boolean);
+const clipped = (line: string, columns: number): string => {
+  if (columnsOf(line) <= columns) return line;
+  const kept = [...characters.segment(line)].filter(
+    ({ index, segment }) => columnsOf(line.slice(0, index) + segment) < columns,
+  );
+  return kept.map(({ segment }) => segment).join("") + "…";
+};
 
-const sideBySide = (sketches: Sketch[]): string[] => {
-  const blocks = sketches.map(({ label, lines }) => [label, ...lines]);
-  const height = Math.max(...blocks.map((block) => block.length));
-  return Array.from({ length: height }, (_, row) =>
-    blocks
-      .map((block) => {
-        const line = block[row] ?? "";
-        return line + " ".repeat(widest(block) - columnsOf(line));
-      })
-      .join(GAP)
-      .trimEnd(),
+const sketchOf = ({ description }: Option): Sketch =>
+  (description.match(FENCE)?.[1] ?? "")
+    .replaceAll("\t", "  ")
+    .split("\n")
+    .map((line) => line.trimEnd());
+
+/** The sketch behind its answer's number, laid out as the dialog lays out the answer. */
+const numbered = (sketch: Sketch, index: number): Sketch => {
+  const number = `${index + 1}. `;
+  return sketch.map(
+    (line, row) => (row === 0 ? number : " ".repeat(number.length)) + line,
   );
 };
 
-const stacked = (sketches: Sketch[]): string[] =>
-  sketches.flatMap(({ label, lines }) => [label, ...lines]);
+const hasLines = (sketch: Sketch): boolean => sketch.some(Boolean);
+
+const grid = (sketches: Sketch[], perRow: number): string[] => {
+  const widths = sketches
+    .slice(0, perRow)
+    .map((_, column) =>
+      widest(sketches.filter((_, i) => i % perRow === column).flat()),
+    );
+  const rowFrom = (start: number): string[] => {
+    const row = sketches.slice(start, start + perRow);
+    const height = Math.max(...row.map((sketch) => sketch.length));
+    return Array.from({ length: height }, (_, y) =>
+      row
+        .map((sketch, column) => padded(sketch[y] ?? "", widths[column]!))
+        .join(GAP)
+        .trimEnd(),
+    );
+  };
+  return sketches.flatMap((_, i) =>
+    i % perRow === 0 ? [...(i > 0 ? [""] : []), ...rowFrom(i)] : [],
+  );
+};
 
 /** The question with no fenced block left in its options' descriptions. */
 export const withoutSketches = <Q extends Question>(question: Q): Q => ({
@@ -66,18 +90,24 @@ export const withoutSketches = <Q extends Question>(question: Q): Q => ({
   })),
 });
 
-/** The question with its options' sketches under its text, each below its option's label: side by
- * side where `columns` holds them, else one under another. */
+/** The question with its options' sketches under its text, each behind its answer's number: in the
+ * fewest rows `columns` holds, and cut at the edge where even one a row is too wide. */
 export const withSketches = <Q extends Question>(
   question: Q,
   columns: number,
 ): Q => {
-  const sketches = question.options.map(sketchOf).filter(hasLines);
   const plain = withoutSketches(question);
+  const sketches = question.options
+    .map(sketchOf)
+    .map((sketch, i) => (hasLines(sketch) ? numbered(sketch, i) : []))
+    .filter(hasLines);
   if (sketches.length === 0) return plain;
-  const row = sideBySide(sketches);
-  const isFitting = widest(row) + columnsOf(GUTTER) <= columns;
-  const drawn = isFitting ? row : stacked(sketches);
+  const room = columns - MARGIN;
+  const drawn =
+    sketches
+      .map((_, i) => grid(sketches, Math.ceil(sketches.length / (i + 1))))
+      .find((lines) => widest(lines) <= room) ??
+    grid(sketches, 1).map((line) => clipped(line, room));
   return { ...plain, question: [question.question, "", ...drawn].join("\n") };
 };
 
@@ -90,7 +120,7 @@ export const register: Register = (on) => {
   on("ui.render", { component: "AskUserQuestion" }, async ($, e, next) => {
     const draw = (question: Question) =>
       e.surface === "terminal"
-        ? withSketches(question, e.viewport?.columns ?? 0)
+        ? withSketches(question, e.viewport?.columns ?? 80)
         : withoutSketches(question);
     try {
       const questions = (e.props.questions as Question[]).map(draw);
