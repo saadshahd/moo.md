@@ -44,14 +44,14 @@ describe("withSketches", () => {
     );
     expect(q).toEqual({
       ...ask("first", "second"),
-      question: "Which?\n\n1. 日本   2. [b]\n   x",
+      question: "Which?\n\n1. 日本   2. [b]\n   x\n",
     });
   });
 
   test("draws them in the fewest rows the window holds, in columns that line up", () => {
     const q = ask(...["1", "12", "123", "1"].map((line) => fenced("", line)));
     const drawnIn = (columns: number) =>
-      withSketches(q, columns).question.split("\n").slice(2);
+      withSketches(q, columns).question.split("\n").slice(2, -1);
     expect(drawnIn(34)).toEqual(["1. 1   2. 12   3. 123   4. 1"]);
     expect(drawnIn(33)).toEqual(["1. 1     2. 12", "", "3. 123   4. 1"]);
     expect(drawnIn(19)).toEqual([
@@ -67,14 +67,14 @@ describe("withSketches", () => {
 
   test("cuts a line at the window's edge, never through a wide character", () => {
     const q = ask(fenced("first", "日本日本", "ab"));
-    expect(withSketches(q, 17).question).toBe("Which?\n\n1. 日本日本\n   ab");
-    expect(withSketches(q, 16).question).toBe("Which?\n\n1. 日本日…\n   ab");
-    expect(withSketches(q, 15).question).toBe("Which?\n\n1. 日本…\n   ab");
+    expect(withSketches(q, 17).question).toBe("Which?\n\n1. 日本日本\n   ab\n");
+    expect(withSketches(q, 16).question).toBe("Which?\n\n1. 日本日…\n   ab\n");
+    expect(withSketches(q, 15).question).toBe("Which?\n\n1. 日本…\n   ab\n");
   });
 
   test("a sketch keeps its answer's number where another answer has none", () => {
     const q = withSketches(ask("first", fenced("second", "[b]")), 80);
-    expect(q.question).toBe("Which?\n\n2. [b]");
+    expect(q.question).toBe("Which?\n\n2. [b]\n");
     expect(words(q)).toEqual(["first", "second"]);
   });
 
@@ -88,7 +88,7 @@ test("a fence inside a sketch is drawn as part of it", () => {
   const inner = ["# moo", "```sh", "npx moo", "```"].join("\n");
   for (const fence of ["```", "````"]) {
     const q = withSketches(ask(`first\n${fence}md\n${inner}\n${fence}`), 80);
-    expect(q.question).toBe("Which?\n\n1. # moo\n   ```sh\n   npx moo\n   ```");
+    expect(q.question).toBe("Which?\n\n1. # moo\n   ```sh\n   npx moo\n   ```\n");
     expect(words(q)).toEqual(["first"]);
   }
 });
@@ -116,7 +116,7 @@ describe("the question dialog", () => {
       (await draw({ surface, viewport: { columns: 80 }, props: { questions } }))
         .props.questions;
     expect(await drawnOn("terminal")).toEqual([
-      { ...ask("first"), question: "Which?\n\n1. [a]" },
+      { ...ask("first"), question: "Which?\n\n1. [a]\n" },
     ]);
     for (const surface of ["desktop", "vscode", "mobile"])
       expect(await drawnOn(surface)).toEqual([ask("first")]);

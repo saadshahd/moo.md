@@ -86,8 +86,9 @@ export const withoutSketches = <Q extends Question>(question: Q): Q => ({
   })),
 });
 
-/** The question with its options' sketches under its text, each behind its answer's number: in the
- * fewest rows `columns` holds, and cut at the edge where even one a row is too wide. */
+/** The question with its options' sketches under its text, a blank line above and below them, each
+ * behind its answer's number: in the fewest rows `columns` holds, and cut at the edge where even one a
+ * row is too wide. */
 export const withSketches = <Q extends Question>(
   question: Q,
   columns: number,
@@ -105,7 +106,7 @@ export const withSketches = <Q extends Question>(
     grid(sketches, 1).map((line) => clipped(line, room));
   return {
     ...withoutSketches(question),
-    question: [question.question, "", ...drawn].join("\n"),
+    question: [question.question, "", ...drawn, ""].join("\n"),
   };
 };
 
