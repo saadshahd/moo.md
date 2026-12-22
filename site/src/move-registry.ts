@@ -19,8 +19,6 @@ export type MoveMeta = {
   signature: string;
   /** Invocation in Claude Code and Antigravity. */
   claudeInvoke: string;
-  /** Skill name in ~/.agents/skills for skills.sh file-copy agents. */
-  fileCopyInvoke: string;
   /** Moves whose SKILL.md routes to this move. */
   routedBy: string[];
   /** Optional runtime note (e.g. Claude Code only). */
@@ -35,40 +33,6 @@ export type MoveMeta = {
   hasDemo: boolean;
   /** Ramda-style "See also" links. */
   pairs: RelatedMove[];
-};
-
-export const PLUGIN_INFO: Record<
-  PluginId,
-  {
-    name: string;
-    badge?: string;
-  }
-> = {
-  hope: {
-    name: "hope",
-  },
-  hold: {
-    name: "hold",
-  },
-  hunch: {
-    name: "hunch",
-  },
-  sound: {
-    name: "sound",
-    badge: "optional · code-specific",
-  },
-  structure: {
-    name: "structure",
-    badge: "optional · communication",
-  },
-  craft: {
-    name: "craft",
-    badge: "optional · film, 3D, music, motion",
-  },
-  design: {
-    name: "design",
-    badge: "optional · interface design",
-  },
 };
 
 /** The parts of a signature such as "seed -> work order", in order. */
@@ -88,8 +52,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> work order",
     claudeInvoke: "/hope:intent",
-    fileCopyInvoke: "intent",
-    routedBy: ["shape", "deepen", "compose", "full"],
+    routedBy: ["shape", "deepen", "compose"],
     summary: "Turn a rough ask into a clear work order.",
     whenShort: "rough ask, unspoken goal, ambiguous request, before planning",
     hasDemo: true,
@@ -112,8 +75,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> path",
     claudeInvoke: "/hope:shape",
-    fileCopyInvoke: "shape",
-    routedBy: ["intent", "compose", "full"],
+    routedBy: ["intent", "compose"],
     summary: "Decide the approach to build.",
     whenShort:
       "architecture, technology, design, multiple ways to build, technical path",
@@ -140,7 +102,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> expert ideas",
     claudeInvoke: "/hope:consult",
-    fileCopyInvoke: "consult",
     routedBy: ["compose", "deepen", "dissolve"],
     summary: "Get three to five ideas from named experts on a stuck choice.",
     whenShort:
@@ -162,7 +123,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> skill plan",
     claudeInvoke: "/hope:compose",
-    fileCopyInvoke: "compose",
     routedBy: [],
     summary: "Pick the skills an ask needs, then run each when its turn comes.",
     whenShort:
@@ -171,32 +131,7 @@ export const MOVES: MoveMeta[] = [
     shown: false,
     pairs: [
       { id: "moves/clarify", why: "the ask reads two ways before composing" },
-      {
-        id: "start/full",
-        why: "run the fixed intent -> shape -> target pipeline",
-      },
       { id: "start/intent", why: "start by sharpening a single rough ask" },
-    ],
-  },
-  {
-    id: "start/full",
-    slug: "full",
-    plugin: "hope",
-    signature: "seed -> intent -> shape -> target -> execute",
-    claudeInvoke: "/hope:full",
-    fileCopyInvoke: "full",
-    routedBy: [],
-    summary: "Run the whole pipeline on one ask, then build.",
-    whenShort:
-      "end-to-end pipeline, full loop, start to finish, intent shape target",
-    hasDemo: false,
-    shown: false,
-    pairs: [
-      { id: "start/intent", why: "first hop when the ask is rough" },
-      { id: "start/shape", why: "second hop when the path is open" },
-      { id: "moves/target", why: "third hop when work will run unwatched" },
-      { id: "moves/freeze", why: "side hop when outside state moves" },
-      { id: "start/compose", why: "pick a custom mix of skills instead" },
     ],
   },
 
@@ -207,7 +142,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> ask",
     claudeInvoke: "/hope:clarify",
-    fileCopyInvoke: "clarify",
     routedBy: [
       "intent",
       "shape",
@@ -243,7 +177,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> facts",
     claudeInvoke: "/hope:elicit",
-    fileCopyInvoke: "elicit",
     routedBy: [
       "intent",
       "shape",
@@ -274,7 +207,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "facts -> visuals",
     claudeInvoke: "/hope:explain",
-    fileCopyInvoke: "explain",
     routedBy: ["intent", "shape", "elicit", "reframe", "shift", "judge", "dig"],
     summary: "Show one settled fact as a few small visuals.",
     whenShort:
@@ -298,7 +230,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> bar",
     claudeInvoke: "/hope:deepen",
-    fileCopyInvoke: "deepen",
     routedBy: ["intent", "shape", "compose"],
     summary: "Hold a work order to a top practitioner's bar.",
     whenShort:
@@ -320,7 +251,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "cases -> rule",
     claudeInvoke: "/hope:widen",
-    fileCopyInvoke: "widen",
     routedBy: ["compose", "anchor", "reduce", "dig"],
     summary:
       "Gather real cases and write the one rule that covers the most unseen ones.",
@@ -345,7 +275,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> draft",
     claudeInvoke: "/hope:draft",
-    fileCopyInvoke: "draft",
     routedBy: ["shape", "target", "freeze", "judge"],
     summary: "Build the smallest complete version to react to.",
     whenShort:
@@ -375,7 +304,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "problem -> new frame",
     claudeInvoke: "/hope:reframe",
-    fileCopyInvoke: "reframe",
     routedBy: ["intent", "dissolve"],
     summary:
       "Restate a problem that arrived badly framed, such as a step named instead of the outcome.",
@@ -401,7 +329,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "rule -> checks",
     claudeInvoke: "/hope:anchor",
-    fileCopyInvoke: "anchor",
     routedBy: ["target", "compose", "hunch/ablate"],
     summary: "Rewrite a subjective rule so anyone applies it the same way.",
     whenShort:
@@ -425,7 +352,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "text -> shorter text",
     claudeInvoke: "/hope:reduce",
-    fileCopyInvoke: "reduce",
     routedBy: ["widen"],
     summary:
       "Rewrite text as short as it can go while still covering everything it covers.",
@@ -449,7 +375,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> constraints",
     claudeInvoke: "/hope:inversion",
-    fileCopyInvoke: "inversion",
     routedBy: ["shape"],
     summary:
       "List the actions that guarantee failure; each negated becomes a constraint.",
@@ -471,7 +396,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "problem -> distant terms",
     claudeInvoke: "/hope:shift",
-    fileCopyInvoke: "shift",
     routedBy: ["dig"],
     summary: "Restate a stuck problem in a distant field's vocabulary.",
     whenShort:
@@ -499,7 +423,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "path -> defended decisions",
     claudeInvoke: "/hope:interrogate",
-    fileCopyInvoke: "interrogate",
     routedBy: ["intent", "clarify", "consult", "judge"],
     summary:
       "Press each decision of a plan you committed to until you can defend it.",
@@ -525,7 +448,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "problem -> path",
     claudeInvoke: "/hope:dissolve",
-    fileCopyInvoke: "dissolve",
     routedBy: ["shape"],
     summary: "Find a path that keeps both sides of a trade-off.",
     whenShort:
@@ -553,7 +475,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "problem -> model",
     claudeInvoke: "/hope:dig",
-    fileCopyInvoke: "dig",
     routedBy: ["shape"],
     summary: "Build a working model of the problem and test claims on it.",
     whenShort:
@@ -583,7 +504,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> work",
     claudeInvoke: "/hope:router",
-    fileCopyInvoke: "router",
     routedBy: [],
     summary:
       "Hand pieces to subagents and check every result; never do the work yourself.",
@@ -609,8 +529,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> checks",
     claudeInvoke: "/hope:target",
-    fileCopyInvoke: "target",
-    routedBy: ["full", "router"],
+    routedBy: ["router"],
     summary: "Define how unwatched work is judged before it runs.",
     whenShort:
       "unsupervised run, overnight loop, autonomous agent, reward hacking, pass criteria",
@@ -637,7 +556,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "text -> tested text",
     claudeInvoke: "/hope:readback",
-    fileCopyInvoke: "readback",
     routedBy: ["intent", "router"],
     summary:
       "Have a fresh reader restate the text, then fix what they misread.",
@@ -666,7 +584,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work -> brief",
     claudeInvoke: "/hope:brief",
-    fileCopyInvoke: "brief",
     routedBy: [],
     summary:
       "Give a decider a ten-second brief of finished work, read from the work itself.",
@@ -693,8 +610,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "system -> facts",
     claudeInvoke: "/hope:freeze",
-    fileCopyInvoke: "freeze",
-    routedBy: ["full", "compose"],
+    routedBy: ["compose"],
     summary:
       "Freeze outside state that keeps moving into one snapshot of observed facts.",
     whenShort:
@@ -719,7 +635,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "claim -> verdict",
     claudeInvoke: "/hope:judge",
-    fileCopyInvoke: "judge",
     routedBy: [
       "shape",
       "consult",
@@ -752,7 +667,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hold",
     signature: "topic -> walkthrough | toy | deck",
     claudeInvoke: "/hold:learn",
-    fileCopyInvoke: "learn",
     routedBy: ["structure/say"],
     summary: "Pick walkthrough, toy or deck from what you lack.",
     whenShort:
@@ -772,7 +686,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hold",
     signature: "topic -> walkthrough",
     claudeInvoke: "/hold:grasp",
-    fileCopyInvoke: "grasp",
     routedBy: ["hold/learn", "hold/toy", "hold/land", "moves/brief"],
     summary: "Walk through it in order, then quiz you.",
     whenShort:
@@ -791,7 +704,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hold",
     signature: "topic -> toy",
     claudeInvoke: "/hold:toy",
-    fileCopyInvoke: "toy",
     routedBy: ["hold/learn", "hold/grasp", "hold/land"],
     summary: "Build a page you can play with, for one behavior.",
     whenShort:
@@ -809,7 +721,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hold",
     signature: "topic -> deck",
     claudeInvoke: "/hold:land",
-    fileCopyInvoke: "land",
     routedBy: ["hold/learn", "hold/grasp"],
     summary: "Build a slide deck: one idea, one step per slide.",
     whenShort:
@@ -833,7 +744,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "work order -> work",
     claudeInvoke: "/hunch:fly",
-    fileCopyInvoke: "fly",
     routedBy: [],
     summary:
       "Split one goal across agents that run at once. It ends only when you confirm each part.",
@@ -855,7 +765,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "facts -> prompt",
     claudeInvoke: "/hunch:pin",
-    fileCopyInvoke: "pin",
     routedBy: [],
     summary: "Copy settled facts word for word into another agent's prompt.",
     whenShort: "subagent context, settled facts, prompt handoff, prevent drift",
@@ -875,7 +784,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "history -> fix",
     claudeInvoke: "/hunch:smooth",
-    fileCopyInvoke: "smooth",
     routedBy: [],
     runtimeNote:
       "Claude Code only (reads transcripts, reverts, and review comments).",
@@ -893,7 +801,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "correction -> enforcement",
     claudeInvoke: "/hunch:raise",
-    fileCopyInvoke: "raise",
     routedBy: ["hunch/smooth", "hunch/ablate"],
     summary:
       "Put a correction that keeps coming back in code, a check or a skill before CLAUDE.md.",
@@ -914,8 +821,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "rule -> verdict",
     claudeInvoke: "/hunch:ablate",
-    fileCopyInvoke: "ablate",
-    routedBy: [],
+    routedBy: ["hunch/rival"],
     summary:
       "Run real tasks with and without a rule, and keep it only if its absence hurts.",
     whenShort:
@@ -927,6 +833,30 @@ export const MOVES: MoveMeta[] = [
         id: "hunch/raise",
         why: "the rule earns its place and a check could carry it",
       },
+      {
+        id: "hunch/rival",
+        why: "the whole thing is in doubt, not one rule of it",
+      },
+    ],
+  },
+  {
+    id: "hunch/rival",
+    slug: "rival",
+    plugin: "hunch",
+    signature: "thing -> verdict",
+    claudeInvoke: "/hunch:rival",
+    routedBy: ["hunch/ablate"],
+    summary:
+      "Build the cheapest thing that would replace yours and run both on one real task.",
+    whenShort:
+      "what would replace this, competitor, head to head, still worth building, simpler way",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "hunch/ablate",
+        why: "one rule of it is in doubt, not the whole",
+      },
     ],
   },
   {
@@ -935,7 +865,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "flow -> bugs",
     claudeInvoke: "/hunch:statechart",
-    fileCopyInvoke: "statechart",
     routedBy: [],
     runtimeNote: "Needs bun (runs everystate via bunx).",
     summary: "Model a flow as states, check its rules, chart the bugs found.",
@@ -962,7 +891,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "sound",
     signature: "repo -> rule",
     claudeInvoke: "/sound:setup",
-    fileCopyInvoke: "setup",
     routedBy: [],
     summary: "Install code rules that fit the repo's stack.",
     whenShort:
@@ -990,7 +918,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "sound",
     signature: "task -> rule",
     claudeInvoke: "/sound:prime",
-    fileCopyInvoke: "prime",
     routedBy: [],
     summary: "Load the rules for the code you are about to touch.",
     whenShort:
@@ -1008,7 +935,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "sound",
     signature: "diff -> verdict",
     claudeInvoke: "/sound:review",
-    fileCopyInvoke: "review",
     routedBy: [],
     summary: "Check a diff against the rules.",
     whenShort:
@@ -1036,7 +962,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "sound",
     signature: "need -> tools",
     claudeInvoke: "/sound:find",
-    fileCopyInvoke: "find",
     routedBy: ["sound/stack", "hunch/statechart"],
     summary:
       "Search live package and tool registries for one need and score the candidates.",
@@ -1058,7 +983,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "sound",
     signature: "repo -> tools",
     claudeInvoke: "/sound:stack",
-    fileCopyInvoke: "stack",
     routedBy: [],
     summary: "Find a tool for each manual step in the repo.",
     whenShort:
@@ -1077,7 +1001,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "structure",
     signature: "seed -> sentences",
     claudeInvoke: "/structure:say",
-    fileCopyInvoke: "say",
     routedBy: [],
     summary:
       "Find the point of your notes or draft and hand back full sentences a listener follows.",
@@ -1098,7 +1021,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "structure",
     signature: "seed -> sketch",
     claudeInvoke: "/structure:sketch",
-    fileCopyInvoke: "sketch",
     routedBy: [],
     summary: "Draw one sketch that shows how parts sit, differ, move or count.",
     whenShort: "how parts sit, differ, move or count",
@@ -1113,7 +1035,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "seed -> piece",
     claudeInvoke: "/craft:make",
-    fileCopyInvoke: "make",
     routedBy: [],
     summary: "Plan and run the media skills a piece needs.",
     whenShort:
@@ -1128,7 +1049,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "references -> roles",
     claudeInvoke: "/craft:split-reference",
-    fileCopyInvoke: "split-reference",
     routedBy: ["craft/vary-slots", "make"],
     summary: "Split each reference into the roles it supplies.",
     whenShort: "references, examples, a style to reuse",
@@ -1151,7 +1071,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "style -> house + slots",
     claudeInvoke: "/craft:vary-slots",
-    fileCopyInvoke: "vary-slots",
     routedBy: ["craft/split-reference", "make"],
     summary:
       "Fix a style's house values; fill its slots fresh in each piece of a series.",
@@ -1171,7 +1090,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "length -> beats",
     claudeInvoke: "/craft:beat-budget",
-    fileCopyInvoke: "beat-budget",
     routedBy: ["craft/cause-each-cut", "craft/name-moves", "make"],
     summary: "Plan a piece's run of events against its length.",
     whenShort: "ordering events over time, film, song, reel, talk, demo",
@@ -1194,7 +1112,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "beats -> techniques",
     claudeInvoke: "/craft:name-moves",
-    fileCopyInvoke: "name-moves",
     routedBy: ["craft/beat-budget", "make"],
     summary:
       "Name each technique (camera move, cut, section change) and build every beat from them.",
@@ -1215,7 +1132,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "parts -> anchor",
     claudeInvoke: "/craft:lock-anchor",
-    fileCopyInvoke: "lock-anchor",
     routedBy: ["craft/split-reference", "make"],
     summary:
       "Fix the one part that constrains the rest; make every other part from it.",
@@ -1231,7 +1147,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "parts -> code + generator",
     claudeInvoke: "/craft:code-owns-exact",
-    fileCopyInvoke: "code-owns-exact",
     routedBy: ["make"],
     summary: "Code makes the exact parts; a generative model makes the look.",
     whenShort:
@@ -1246,7 +1161,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "quality -> causes",
     claudeInvoke: "/craft:ban-fakes",
-    fileCopyInvoke: "ban-fakes",
     routedBy: ["craft/build-from-causes", "make"],
     summary:
       "Ban the cheap stand-ins for a quality (a grade for light, a reverb for space) and build its cause.",
@@ -1271,7 +1185,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "time -> parts",
     claudeInvoke: "/craft:one-clock",
-    fileCopyInvoke: "one-clock",
     routedBy: ["make"],
     summary:
       "Make picture, sound and motion functions of one time value, so every render repeats exactly.",
@@ -1286,7 +1199,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "parts -> joins",
     claudeInvoke: "/craft:cause-each-cut",
-    fileCopyInvoke: "cause-each-cut",
     routedBy: ["craft/beat-budget", "make"],
     summary: "Give each join between two parts a stated reason.",
     whenShort: "placing a cut, transition, section change or join",
@@ -1302,7 +1214,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "condition -> sources",
     claudeInvoke: "/craft:build-from-causes",
-    fileCopyInvoke: "build-from-causes",
     routedBy: ["craft/ban-fakes", "make"],
     summary:
       "Build a look from the real sources that cause it, not a filter over it.",
@@ -1323,7 +1234,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "parts -> detail",
     claudeInvoke: "/craft:detail-where-seen",
-    fileCopyInvoke: "detail-where-seen",
     routedBy: ["craft/ban-fakes", "make"],
     summary: "Size detail by how closely it is seen.",
     whenShort: "how much detail, resolution or effort to spend on a part",
@@ -1337,7 +1247,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "parts -> bands",
     claudeInvoke: "/craft:own-band",
-    fileCopyInvoke: "own-band",
     routedBy: ["make"],
     summary:
       "Give each layer sharing a space its own range (pitch, depth, brightness); lesser layers yield to the dominant one.",
@@ -1353,7 +1262,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "piece -> previews",
     claudeInvoke: "/craft:preview-ladder",
-    fileCopyInvoke: "preview-ladder",
     routedBy: ["craft/measure-delivered", "make"],
     summary:
       "Climb from cheap previews to the full render, with approval at each rung.",
@@ -1373,7 +1281,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "piece -> findings",
     claudeInvoke: "/craft:inspect-off-default",
-    fileCopyInvoke: "inspect-off-default",
     routedBy: [
       "craft/critique-rounds",
       "craft/find-causes",
@@ -1403,7 +1310,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "findings -> fixes",
     claudeInvoke: "/craft:critique-rounds",
-    fileCopyInvoke: "critique-rounds",
     routedBy: ["craft/inspect-off-default", "make"],
     summary: "Fix the worst defects each round until the piece holds.",
     whenShort: "refining a made thing over several passes",
@@ -1422,7 +1328,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "feeling -> causes",
     claudeInvoke: "/craft:find-causes",
-    fileCopyInvoke: "find-causes",
     routedBy: ["craft/inspect-off-default", "make"],
     summary: 'Turn a vague reaction ("floaty", "muddy") into ranked causes.',
     whenShort: "owner says floaty, muddy, looks fake, off",
@@ -1441,7 +1346,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "craft",
     signature: "file -> measures",
     claudeInvoke: "/craft:measure-delivered",
-    fileCopyInvoke: "measure-delivered",
     routedBy: ["craft/preview-ladder", "make"],
     summary: "Measure the exported file against the numbers the plan set.",
     whenShort: "video, audio, image or model exported or encoded for delivery",
@@ -1465,7 +1369,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "motion -> verdict",
     claudeInvoke: "/design:gate-motion",
-    fileCopyInvoke: "gate-motion",
     routedBy: ["design/step-motion", "design"],
     summary:
       "Decide whether an element should animate at all, and cut motion with no purpose.",
@@ -1485,8 +1388,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "motion -> findings",
     claudeInvoke: "/design:step-motion",
-    fileCopyInvoke: "step-motion",
-    routedBy: ["design/gate-motion", "design", "fix-design"],
+    routedBy: ["design/gate-motion", "design", "design/picture-goal"],
     summary:
       "Replay an animation frame by frame and name each frame that flashes, jumps or clips.",
     whenShort:
@@ -1506,7 +1408,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> states",
     claudeInvoke: "/design:decide-states",
-    fileCopyInvoke: "decide-states",
     routedBy: ["design", "fix-design"],
     summary:
       "List every state a screen can be in: empty, loading, error, long text.",
@@ -1522,8 +1423,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> findings",
     claudeInvoke: "/design:judge-at-size",
-    fileCopyInvoke: "judge-at-size",
-    routedBy: ["design", "fix-design"],
+    routedBy: ["design"],
     summary:
       "Check icon, contrast and spacing at the size people see them, and list what fails.",
     whenShort: "icon, contrast, color, spacing, hierarchy, scaled assets",
@@ -1537,7 +1437,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> findings",
     claudeInvoke: "/design:test-sameness",
-    fileCopyInvoke: "test-sameness",
     routedBy: ["design", "fix-design"],
     summary:
       "Find the generic parts that would fit any product, so the screen is not a template.",
@@ -1548,13 +1447,36 @@ export const MOVES: MoveMeta[] = [
     pairs: [],
   },
   {
+    id: "design/picture-goal",
+    slug: "picture-goal",
+    plugin: "design",
+    signature: "screen -> gaps",
+    claudeInvoke: "/design:picture-goal",
+    routedBy: ["fix-design"],
+    summary:
+      "Picture a screen at its best beside today's, and trace each difference to its cause.",
+    whenShort:
+      "falls short, could be better, target picture, goal mockup, before and after, gap list",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "design/explore-one-axis",
+        why: "several directions could be best",
+      },
+      {
+        id: "design/step-motion",
+        why: "the fault is in how something moves",
+      },
+    ],
+  },
+  {
     id: "design/cut-until-break",
     slug: "cut-until-break",
     plugin: "design",
     signature: "screen -> parts",
     claudeInvoke: "/design:cut-until-break",
-    fileCopyInvoke: "cut-until-break",
-    routedBy: ["design", "fix-design"],
+    routedBy: ["design"],
     summary: "Remove each part in turn and keep only what the task needs.",
     whenShort:
       "crowded screen, too many elements, busy animation, before adding",
@@ -1568,7 +1490,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> findings",
     claudeInvoke: "/design:cite-evidence",
-    fileCopyInvoke: "cite-evidence",
     routedBy: ["design/fix-in-order", "fix-design"],
     summary: "Write each fault with its location, measure and reason.",
     whenShort: "design review, audit, report faults, findings list",
@@ -1587,7 +1508,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "findings -> screen",
     claudeInvoke: "/design:fix-in-order",
-    fileCopyInvoke: "fix-in-order",
     routedBy: ["design/cite-evidence", "fix-design"],
     summary: "Repair a screen from its findings, one ordered pass at a time.",
     whenShort:
@@ -1607,8 +1527,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "seed -> variants",
     claudeInvoke: "/design:explore-one-axis",
-    fileCopyInvoke: "explore-one-axis",
-    routedBy: ["design"],
+    routedBy: ["design", "design/picture-goal"],
     summary:
       "Change one thing per round (layout, color, type), compare the variants, keep the winner.",
     whenShort: "several directions, mockups, layout options, pick one",
@@ -1622,7 +1541,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "design system -> parts",
     claudeInvoke: "/design:read-host-system",
-    fileCopyInvoke: "read-host-system",
     routedBy: ["design/ratchet-count", "design", "fix-design"],
     summary:
       "Read the design system already in use, then make new parts that match it.",
@@ -1638,8 +1556,7 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "findings -> checks",
     claudeInvoke: "/design:ratchet-count",
-    fileCopyInvoke: "ratchet-count",
-    routedBy: ["fix-design", "hunch/raise"],
+    routedBy: ["hunch/raise"],
     summary:
       "Count one kind of fault and fail any change that raises the count.",
     whenShort:
@@ -1659,7 +1576,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "seed -> screen",
     claudeInvoke: "/design",
-    fileCopyInvoke: "design",
     routedBy: [],
     summary: "Plan and run the skills a new screen needs.",
     whenShort: "a new screen or component, typed /design with a brief",
@@ -1673,7 +1589,6 @@ export const MOVES: MoveMeta[] = [
     plugin: "design",
     signature: "screen -> fixed screen",
     claudeInvoke: "/fix-design",
-    fileCopyInvoke: "fix-design",
     routedBy: [],
     summary: "Find what is wrong with a screen, then fix it.",
     whenShort: "a design that feels wrong, typed /fix-design",
@@ -1725,7 +1640,6 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "shift",
       "dig",
       "compose",
-      "full",
     ],
   },
   {
@@ -1739,6 +1653,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "anchor",
       "statechart",
       "ablate",
+      "rival",
     ],
   },
   {
@@ -1800,6 +1715,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "judge-at-size",
       "cut-until-break",
       "test-sameness",
+      "picture-goal",
       "gate-motion",
       "step-motion",
       "cite-evidence",

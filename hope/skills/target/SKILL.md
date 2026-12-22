@@ -45,4 +45,6 @@ A failure that repeats across the watched cycles becomes a check or a tool befor
 
 If the running work later games the contract, the cheat is a bug in the contract: amend it here and rerun from the last honest point.
 
+The run has ended and the model could not do a part → keep that part's check in the repo, marked as expected to fail, so a pass turns the suite red. That red means a newer model can do the part: remove the mark, and the check guards it from then on.
+
 A human will watch each step → no contract needed; proceed with the decided path. Success cannot be made mechanical → the work is not ready to run unsupervised — say so and stop.
