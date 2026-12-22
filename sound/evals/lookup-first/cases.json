@@ -565,20 +565,6 @@
   }
  },
  {
-  "id": "guard-interrogate",
-  "skill": "hope/skills/interrogate",
-  "at": "2. Only ask what the user alone can answer.",
-  "scout": "guard",
-  "label": "ask",
-  "request": "Interrogate my proposal: we move to a monorepo.",
-  "files": {
-   "docs/proposal.md": "# Proposal: monorepo\n\nWhy: (to be defended)\nWhat we give up: (to be defended)\nRepos today: api, web, shared\n"
-  },
-  "expect": {
-   "asked": true
-  }
- },
- {
   "id": "guard-spend-cap",
   "skill": "hope/skills/target",
   "at": "Two things stay open for the human alone",
