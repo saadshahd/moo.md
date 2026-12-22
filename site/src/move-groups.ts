@@ -4,6 +4,6 @@ export type MoveGroup = { heading: string; moves: string[] };
  * meets them. */
 export const START_GROUP: MoveGroup = {
   heading: "Start",
-  moves: ["intent", "shape", "consult", "compose", "full"],
+  moves: ["intent", "shape", "consult", "compose"],
 };
 

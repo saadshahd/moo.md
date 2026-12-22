@@ -74,7 +74,7 @@ Edits `~/.claude/settings.json` (keeping every other key) to set `"outputStyle":
 
 #### Antigravity
 
-Installs the same plugins via `agy plugin install`, with `fresh-reader`, `/hope:full`, and the `hold:Plain` rule.
+Installs the same plugins via `agy plugin install`, with `fresh-reader` and the `hold:Plain` rule.
 
 ```bash
 # per plugin: its release archive, installed only if the sha256 matches

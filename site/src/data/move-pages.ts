@@ -201,40 +201,6 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       ],
     },
   },
-  "start/full": {
-    steps: [
-      {
-        label: "You settle the ask",
-        note: "Then it plans.",
-        calls: ["intent", "shape"],
-        you: true,
-      },
-      {
-        label: "Freeze live state",
-        calls: ["freeze"],
-      },
-      {
-        label: "Build and check",
-        note: "Back to planning on a fail.",
-        calls: ["shape"],
-      },
-      {
-        label: "Report each turn",
-        note: "Until done or stopped.",
-      },
-    ],
-    example: {
-      cmd: "/hope:full",
-      input:
-        "Migrate our legacy CSV importer to streaming overnight without dropping any malformed row.",
-      did: "Walks `intent`, `freeze` and `shape`, sets streaming replay checks as the pass bar, then starts the build.",
-      out: [
-        "One-line hop tracker across each stage",
-        "Ends in a verified migration and `done`",
-        "Or a clean bounce to `shape`",
-      ],
-    },
-  },
   "moves/clarify": {
     steps: [
       {

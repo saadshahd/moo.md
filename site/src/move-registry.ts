@@ -89,7 +89,7 @@ export const MOVES: MoveMeta[] = [
     signature: "seed -> work order",
     claudeInvoke: "/hope:intent",
     fileCopyInvoke: "intent",
-    routedBy: ["shape", "deepen", "compose", "full"],
+    routedBy: ["shape", "deepen", "compose"],
     summary: "Turn a rough ask into a clear work order.",
     whenShort: "rough ask, unspoken goal, ambiguous request, before planning",
     hasDemo: true,
@@ -113,7 +113,7 @@ export const MOVES: MoveMeta[] = [
     signature: "work order -> path",
     claudeInvoke: "/hope:shape",
     fileCopyInvoke: "shape",
-    routedBy: ["intent", "compose", "full"],
+    routedBy: ["intent", "compose"],
     summary: "Decide the approach to build.",
     whenShort:
       "architecture, technology, design, multiple ways to build, technical path",
@@ -171,32 +171,7 @@ export const MOVES: MoveMeta[] = [
     shown: false,
     pairs: [
       { id: "moves/clarify", why: "the ask reads two ways before composing" },
-      {
-        id: "start/full",
-        why: "run the fixed intent -> shape -> target pipeline",
-      },
       { id: "start/intent", why: "start by sharpening a single rough ask" },
-    ],
-  },
-  {
-    id: "start/full",
-    slug: "full",
-    plugin: "hope",
-    signature: "seed -> intent -> shape -> target -> execute",
-    claudeInvoke: "/hope:full",
-    fileCopyInvoke: "full",
-    routedBy: [],
-    summary: "Run the whole pipeline on one ask, then build.",
-    whenShort:
-      "end-to-end pipeline, full loop, start to finish, intent shape target",
-    hasDemo: false,
-    shown: false,
-    pairs: [
-      { id: "start/intent", why: "first hop when the ask is rough" },
-      { id: "start/shape", why: "second hop when the path is open" },
-      { id: "moves/target", why: "third hop when work will run unwatched" },
-      { id: "moves/freeze", why: "side hop when outside state moves" },
-      { id: "start/compose", why: "pick a custom mix of skills instead" },
     ],
   },
 
@@ -610,7 +585,7 @@ export const MOVES: MoveMeta[] = [
     signature: "work order -> checks",
     claudeInvoke: "/hope:target",
     fileCopyInvoke: "target",
-    routedBy: ["full", "router"],
+    routedBy: ["router"],
     summary: "Define how unwatched work is judged before it runs.",
     whenShort:
       "unsupervised run, overnight loop, autonomous agent, reward hacking, pass criteria",
@@ -694,7 +669,7 @@ export const MOVES: MoveMeta[] = [
     signature: "system -> facts",
     claudeInvoke: "/hope:freeze",
     fileCopyInvoke: "freeze",
-    routedBy: ["full", "compose"],
+    routedBy: ["compose"],
     summary:
       "Freeze outside state that keeps moving into one snapshot of observed facts.",
     whenShort:
@@ -1725,7 +1700,6 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "shift",
       "dig",
       "compose",
-      "full",
     ],
   },
   {
