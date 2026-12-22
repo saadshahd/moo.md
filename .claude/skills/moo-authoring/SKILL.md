@@ -89,7 +89,9 @@ Every hook is a function hook: it reaches the human with no model turn. The API 
 - A hook hands to Claude only on the human's Enter: `$.prompt.fill` a sentence start they finish, with any bulk added as `prompt.submit` context. The one exception is a rule every turn must hold: it rides whichever prompt enters while the conversation lacks it, as `reach.ts` does.
 - Two event sets are closed to a hook. On Team, Enterprise and managed machines, Claude Code's built-in guard, `cc-plugin-sec-default`, skips every installed plugin on the events that write the prompt, among them `prompt.compose`, `prompt.context`, `skill.prompt` and `session.compact`. An installed mod on an event that sees tool calls, among them `tool.call`, `tool.check` and `agent.spawn`, keeps Code Mode off. A skill's loaded text is open to both as its `session.append` row (door `tool-message`), as hunch's tend reads it.
 - Work longer than one dispatch runs unawaited, so the turn's end is never held.
-- State lives in `$.state` (this session) or `$.store` (across sessions), never in temp files. Module variables hold only what a hot reload may drop: it drops them.- A failure shows once, as a toast, and the event passes on.- A pane or band is verified on events copied from real session transcripts, one per shape it renders; a synthetic event alone never verifies it.
+- State lives in `$.state` (this session) or `$.store` (across sessions), never in temp files. Module variables hold only what a hot reload may drop: it drops them.
+- A failure shows once, as a toast, and the event passes on.
+- A pane or band is verified on events copied from real session transcripts, one per shape it renders; a synthetic event alone never verifies it.
 - One hooks module per plugin; a second part composes into it. A second registration on the same event and matcher in one plugin fails the module's load: give one a matcher, as slop's `prompt.submit` does.
 
 A hook that spawns headless `claude -p` copies its flag set from `hope/hooks/judge.sh`, where each flag is commented at the point of use.

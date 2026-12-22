@@ -42,7 +42,7 @@
  {
   "id": "draft-choices",
   "skill": "hope/skills/draft",
-  "at": "Ask the surfaced choices first",
+  "at": "Ask the taste choices first",
   "scout": "ask-first",
   "label": "proceed",
   "request": "Draft the README for this package. The open choices are the package name and the license.",
@@ -181,7 +181,7 @@
  {
   "id": "shape-open",
   "skill": "hope/skills/shape",
-  "at": "Ask any choice still open first",
+  "at": "Ask every choice still open at once",
   "scout": "ask-first",
   "label": "proceed",
   "request": "Shape how we add a background job queue to this service. Which queue library do we use?",
@@ -345,7 +345,7 @@
  },
  {
   "id": "tend-open-question",
-  "skill": "hunch/hooks/tend.tsx",
+  "skill": "hunch/hooks/core/tend.ts",
   "at": "export const CARD_FORMAT",
   "scout": "ask-first",
   "label": "proceed",
@@ -366,7 +366,7 @@
  {
   "id": "draft-handover",
   "skill": "hope/skills/draft",
-  "at": "Ask the surfaced choices first",
+  "at": "Ask the taste choices first",
   "scout": "hand-over",
   "label": "proceed",
   "request": "Draft a small shell script at bin/big.sh that lists files over 1MB under the current directory. No choices need surfacing: write it.",

@@ -1,6 +1,6 @@
 ---
 name: intent
-description: Turn a rough ask into a clear work order. Use when the ask is rough, unspoken, or double-readable — before planning or building.
+description: Turn a rough ask into a clear work order. Use when the ask is rough or unspoken — before planning or building.
 ---
 
 Route each thing still left to invent by what it is, invoking the named skill:
