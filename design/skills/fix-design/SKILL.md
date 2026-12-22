@@ -10,6 +10,7 @@ Use **compose** skill on the design and what feels wrong, judged against the per
 - **step-motion** — the fault is a motion that flashes, jumps, ghosts, clips or stalls
 - **decide-states** — the fault shows in some states of the screen only
 - **test-sameness** — the complaint is about the whole look: cheap, boring, generic
+- **picture-goal** — the screen works but falls short, and no one can say what it should look like instead
 - **fix-in-order** — findings stand across several kinds of fault
 - **ratchet-count** — one kind of fault is too widespread to fix at once
 - **cut-until-break** — the screen, layout or animation is crowded

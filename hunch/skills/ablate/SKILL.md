@@ -13,6 +13,8 @@ description: Keep a rule only if taking it out makes agents' work worse on real 
    - Without it, worse, and code, a type, a lint or a test could stop the mistake → use **raise** skill.
    - Without it, worse, and only judgment stops the mistake → keep it, with the rates on record beside it.
 
+The whole thing is in doubt, not one rule of it → use **rival** skill.
+
 ## Check
 
 Each rule has a verdict, with both arms' pass rates and run counts. The task set holds tasks where the rule must change nothing.

@@ -1224,6 +1224,24 @@ export const MOVE_PAGES: Record<string, MovePage> = {
       out: ["No result recorded: this skill has not been run on those lines."],
     },
   },
+  "hunch/rival": {
+    steps: [
+      { label: "Say what it gets done" },
+      { label: "Pick one real task", note: "With an outside source of truth." },
+      { label: "Build the cheapest rival", note: "By another route." },
+      { label: "Run both, item by item" },
+      { label: "Replace, borrow or keep" },
+    ],
+    example: {
+      input:
+        "An app that runs many agents, on one question: which agents need me now?",
+      did: "Built a short script that reads the running programs instead of the app's own record, and ran both.",
+      out: [
+        "The script raised two false alarms about waiting questions.",
+        "It listed nine idle agents still running that the app no longer had on record.",
+      ],
+    },
+  },
   "hunch/statechart": {
     steps: [
       {
@@ -2119,6 +2137,24 @@ export const MOVE_PAGES: Record<string, MovePage> = {
         "The moo mark in the site's top bar, site/src/components/Mark.astro.",
       did: "Would render it at the top bar's pixel size on both themes, measure stroke and contrast there, and compare with the neighbouring links.",
       out: ["No result recorded: the skill has not been run on this case."],
+    },
+  },
+  "design/picture-goal": {
+    steps: [
+      { label: "Capture today's screen" },
+      { label: "Fix what must not move" },
+      { label: "Change a copy", note: "Real words and data." },
+      { label: "Number each difference" },
+      { label: "Trace each to its cause" },
+    ],
+    example: {
+      input:
+        "The hero of the moo.md site, `site/src/components/HeroCanvas.astro`, as rendered at desktop width.",
+      did: "Redrew the picture on a copy of the live page so that it stops at one real choice, and set it beside today's.",
+      out: [
+        "Six numbered gaps, each traced to its lines.",
+        "The largest: the headline promises a choice and the picture shows none.",
+      ],
     },
   },
   "design/test-sameness": {

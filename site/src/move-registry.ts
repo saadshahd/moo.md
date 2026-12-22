@@ -890,7 +890,7 @@ export const MOVES: MoveMeta[] = [
     signature: "rule -> verdict",
     claudeInvoke: "/hunch:ablate",
     fileCopyInvoke: "ablate",
-    routedBy: [],
+    routedBy: ["hunch/rival"],
     summary:
       "Run real tasks with and without a rule, and keep it only if its absence hurts.",
     whenShort:
@@ -901,6 +901,31 @@ export const MOVES: MoveMeta[] = [
       {
         id: "hunch/raise",
         why: "the rule earns its place and a check could carry it",
+      },
+      {
+        id: "hunch/rival",
+        why: "the whole thing is in doubt, not one rule of it",
+      },
+    ],
+  },
+  {
+    id: "hunch/rival",
+    slug: "rival",
+    plugin: "hunch",
+    signature: "thing -> verdict",
+    claudeInvoke: "/hunch:rival",
+    fileCopyInvoke: "rival",
+    routedBy: ["hunch/ablate"],
+    summary:
+      "Build the cheapest thing that would replace yours and run both on one real task.",
+    whenShort:
+      "what would replace this, competitor, head to head, still worth building, simpler way",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "hunch/ablate",
+        why: "one rule of it is in doubt, not the whole",
       },
     ],
   },
@@ -1461,7 +1486,12 @@ export const MOVES: MoveMeta[] = [
     signature: "motion -> findings",
     claudeInvoke: "/design:step-motion",
     fileCopyInvoke: "step-motion",
-    routedBy: ["design/gate-motion", "design", "fix-design"],
+    routedBy: [
+      "design/gate-motion",
+      "design",
+      "fix-design",
+      "design/picture-goal",
+    ],
     summary:
       "Replay an animation frame by frame and name each frame that flashes, jumps or clips.",
     whenShort:
@@ -1521,6 +1551,31 @@ export const MOVES: MoveMeta[] = [
     hasDemo: false,
     shown: false,
     pairs: [],
+  },
+  {
+    id: "design/picture-goal",
+    slug: "picture-goal",
+    plugin: "design",
+    signature: "screen -> gaps",
+    claudeInvoke: "/design:picture-goal",
+    fileCopyInvoke: "picture-goal",
+    routedBy: ["fix-design"],
+    summary:
+      "Picture a screen at its best beside today's, and trace each difference to its cause.",
+    whenShort:
+      "falls short, could be better, target picture, goal mockup, before and after, gap list",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "design/explore-one-axis",
+        why: "several directions could be best",
+      },
+      {
+        id: "design/step-motion",
+        why: "the fault is in how something moves",
+      },
+    ],
   },
   {
     id: "design/cut-until-break",
@@ -1583,7 +1638,7 @@ export const MOVES: MoveMeta[] = [
     signature: "seed -> variants",
     claudeInvoke: "/design:explore-one-axis",
     fileCopyInvoke: "explore-one-axis",
-    routedBy: ["design"],
+    routedBy: ["design", "design/picture-goal"],
     summary:
       "Change one thing per round (layout, color, type), compare the variants, keep the winner.",
     whenShort: "several directions, mockups, layout options, pick one",
@@ -1713,6 +1768,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "anchor",
       "statechart",
       "ablate",
+      "rival",
     ],
   },
   {
@@ -1774,6 +1830,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "judge-at-size",
       "cut-until-break",
       "test-sameness",
+      "picture-goal",
       "gate-motion",
       "step-motion",
       "cite-evidence",
