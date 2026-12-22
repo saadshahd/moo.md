@@ -48,3 +48,28 @@ describe("reach", () => {
     expect(e.context).toEqual([RULE, SKETCH_RULE]);
   });
 });
+
+test("a prompt enters unchanged when reach fails, and the failure shows once", async ($, on) => {
+  const toasts: string[] = [];
+  const entered: object[] = [];
+  on("session.messages", () => {
+    throw new Error("no transcript");
+  });
+  on("ui.toast", (_, e) => {
+    toasts.push(e.text);
+    return { value: undefined };
+  });
+  on("prompt.submit", (_, e) => {
+    entered.push(e);
+    return { text: e.text };
+  });
+  const prompts = ["one", "two"].map((text) => ({
+    text,
+    wait: false,
+    origin: { kind: "composer" as const },
+  }));
+  for (const prompt of prompts) await $.prompt.submit(prompt);
+  expect(entered).toEqual(prompts);
+  expect(toasts.length).toBe(1);
+  expect(toasts[0]).toStartWith("hope reach: ");
+});

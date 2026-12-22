@@ -3,7 +3,20 @@ import { mkdtemp, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { drain, readJson, writeJson } from "./hook-io.ts";
+import { drain, handlerTexts, readJson, writeJson } from "./hook-io.ts";
+
+test("a handler that throws costs only its own texts, and its failure stands in for them", async () => {
+  const handlers = {
+    reach: async (): Promise<string[]> => {
+      throw new Error("no rule");
+    },
+    memory: async () => ["remember"],
+  };
+  assert.deepEqual(await handlerTexts("hope", handlers, (h) => h()), [
+    "hope reach hook failed, so it is off for this event: no rule",
+    "remember",
+  ]);
+});
 
 test("a state file cut short reads as empty", async () => {
   const dir = await mkdtemp(join(tmpdir(), "hope-io-"));
