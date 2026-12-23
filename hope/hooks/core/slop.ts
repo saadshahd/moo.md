@@ -1,4 +1,4 @@
-import type { Finding, Slop } from "../../slop.d.ts";
+import type { Finding, Slop } from "../../state.d.ts";
 
 /** The runtime-free rules of slop: how a judge run reads as findings, which findings show, and how one reads. */
 

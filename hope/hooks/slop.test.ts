@@ -30,7 +30,7 @@ import {
   parseFindings,
   verdict,
 } from "./core/slop.ts";
-import type { Finding, Slop } from "../slop.d.ts";
+import type { Finding, Slop } from "../state.d.ts";
 
 // ---- pure ----
 

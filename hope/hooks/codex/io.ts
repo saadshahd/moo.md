@@ -21,23 +21,37 @@ export type Input = {
   source?: string;
   prompt?: string;
   last_assistant_message?: string | null;
+  /** Set when a subagent, not the user's own session, raised the event. */
+  agent_id?: string;
 };
 
-/** What one hook has to say: texts for the model, or for the user on an event that has no context. */
-export type Handler = (input: Input, dir: string) => Promise<string[]>;
+/** What one hook has to say: texts for the model, or for the user on an event that has no context.
+ * `tell` gives a text to the user alone, on any event. */
+export type Handler = (
+  input: Input,
+  dir: string,
+  tell: (text: string) => void,
+) => Promise<string[]>;
 
 const CONTEXT_EVENTS = new Set(["SessionStart", "UserPromptSubmit"]);
 
-export const reply = (event: string, texts: string[]): string => {
-  if (!texts.length) return "{}";
-  const text = texts.join("\n\n");
-  return JSON.stringify(
-    CONTEXT_EVENTS.has(event)
-      ? {
-          hookSpecificOutput: { hookEventName: event, additionalContext: text },
-        }
-      : { systemMessage: text },
-  );
+export const reply = (
+  event: string,
+  texts: string[],
+  notices: string[] = [],
+): string => {
+  const [context, messages] = CONTEXT_EVENTS.has(event)
+    ? [texts, notices]
+    : [[], [...texts, ...notices]];
+  return JSON.stringify({
+    ...(context.length && {
+      hookSpecificOutput: {
+        hookEventName: event,
+        additionalContext: context.join("\n\n"),
+      },
+    }),
+    ...(messages.length && { systemMessage: messages.join("\n\n") }),
+  });
 };
 
 export async function stateDir(input: Input): Promise<string> {
@@ -79,11 +93,18 @@ export async function run(
       ? {}
       : (table[input.hook_event_name] ?? {});
     const dir = await stateDir(input);
-    const texts = await handlerTexts("hope", handlers, (h) => h(input, dir));
+    const notices: string[] = [];
+    const texts = await handlerTexts("hope", handlers, (h) =>
+      h(input, dir, (text) => notices.push(text)),
+    );
+    const said = [...texts, ...notices];
+    const fresh = await unshown(dir, input, said).catch(() => said);
+    const isFresh = (text: string) => fresh.includes(text);
     process.stdout.write(
       reply(
         input.hook_event_name,
-        await unshown(dir, input, texts).catch(() => texts),
+        texts.filter(isFresh),
+        notices.filter(isFresh),
       ),
     );
   } catch (err) {

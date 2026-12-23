@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Slop } from "../../slop.d.ts";
+import type { Slop } from "../../state.d.ts";
 import { drain, readJson, writeJson } from "./hook-io.ts";
 import type { Runtime } from "./judge.ts";
 import { snapshot } from "./snapshot.ts";

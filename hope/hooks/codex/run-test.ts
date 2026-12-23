@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, mkdtemp, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
@@ -89,4 +89,73 @@ test("a node too old to run TypeScript is named with its version", async () => {
     JSON.parse(out).systemMessage,
     /^hope hooks are off: node 22\.5\.0 cannot run TypeScript/,
   );
+});
+
+/** A `codex` first on PATH that logs its stdin and guard, then runs `does`. */
+async function planning(does: string) {
+  const { input, env } = await session();
+  const bin = await mkdtemp(join(tmpdir(), "hope-bin-"));
+  const log = join(bin, "log");
+  await writeFile(
+    join(bin, "codex"),
+    `#!/bin/sh\necho "guard=$${JUDGING}" >> ${log}\ncat >> ${log}\n${does}\n`,
+  );
+  await chmod(join(bin, "codex"), 0o755);
+  const says = async (event: string, more: object, settings = {}) =>
+    JSON.parse(
+      await hook(
+        { ...input(event), ...more },
+        {
+          ...env,
+          PATH: `${bin}:${process.env.PATH}`,
+          CODEX_HOME: bin,
+          HOPE_PLANNER: "1",
+          ...settings,
+        },
+      ),
+    );
+  return { says, asked: () => readFile(log, "utf8").catch(() => "") };
+}
+
+test("the planner advises on a prompt, from a run whose own hope hooks are inert", async () => {
+  const { says, asked } = await planning("echo 'Changed: new ask'");
+  const out = await says("UserPromptSubmit", { prompt: "fix it" });
+  assert.match(out.hookSpecificOutput.additionalContext, /Changed: new ask$/m);
+  assert.match(await asked(), /^guard=1\n/);
+});
+
+test("the planner reads what the agent last said", async () => {
+  const { says, asked } = await planning("echo NONE");
+  await says("UserPromptSubmit", { prompt: "fix it" });
+  await says("Stop", { last_assistant_message: "fixed the parser" });
+  await says("UserPromptSubmit", { prompt: "also test it" });
+  assert.match(await asked(), /\[Agent, last reply\]\nfixed the parser/);
+});
+
+test("the planner makes no call while it is off, or for a subagent's or another agent's text", async () => {
+  const { says, asked } = await planning("echo 'Changed: new ask'");
+  const notice = "<agent_message>part one is in</agent_message>";
+  await says("UserPromptSubmit", { prompt: "fix it" }, { HOPE_PLANNER: "" });
+  await says("UserPromptSubmit", { prompt: "fix it", agent_id: "a1" });
+  await says("UserPromptSubmit", { prompt: notice });
+  assert.equal(await asked(), "");
+});
+
+test("without a sign-in the prompt goes through and the user is told why, once", async () => {
+  const { says } = await planning("echo 'Error: Not logged in.' >&2; exit 1");
+  assert.deepEqual(await says("UserPromptSubmit", { prompt: "fix it" }), {
+    systemMessage:
+      "hope planner failed, so it is off for this event: codex exited 1: Error: Not logged in.",
+  });
+  assert.deepEqual(await says("UserPromptSubmit", { prompt: "test it" }), {});
+});
+
+test("a planner that outlasts its time is stopped and the prompt goes through", async () => {
+  const { says } = await planning("exec sleep 20");
+  const out = await says(
+    "UserPromptSubmit",
+    { prompt: "fix it" },
+    { HOPE_PLANNER_TIMEOUT: "1" },
+  );
+  assert.match(out.systemMessage, /no reply within 1 s$/);
 });
