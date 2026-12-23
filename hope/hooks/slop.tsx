@@ -1,6 +1,6 @@
 import type { Register } from "claude-code";
 import { update } from "claude-code";
-import type { Chosen, Finding, Mark, Slop } from "../slop.d.ts";
+import type { Chosen, Finding, Mark, Slop } from "../state.d.ts";
 import {
   EMPTY,
   addFindings,

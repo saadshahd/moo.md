@@ -39,7 +39,7 @@ function canonicalPath(path: string): string {
   }
 }
 
-function findGitRoot(start: string): string | null {
+export function findGitRoot(start: string): string | null {
   let current = start;
   const root = parse(current).root;
   for (;;) {

@@ -24,6 +24,16 @@ test("texts reach the model as context on a prompt or a session start", () => {
   });
 });
 
+test("a notice reaches the user beside the context the model reads", () => {
+  assert.deepEqual(JSON.parse(reply("UserPromptSubmit", ["a"], ["failed"])), {
+    hookSpecificOutput: {
+      hookEventName: "UserPromptSubmit",
+      additionalContext: "a",
+    },
+    systemMessage: "failed",
+  });
+});
+
 test("texts on Stop, which takes no context, reach the user as a message", () => {
   assert.deepEqual(JSON.parse(reply("Stop", ["failed"])), {
     systemMessage: "failed",

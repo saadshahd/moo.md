@@ -49,6 +49,10 @@ import { href } from "../../link";
 
 <Copy command={pluginInstall("design")} />
 
+## Optional: the planner in `hope`, off until you turn it on
+
+A second model reads each message you send. When the message starts or changes your ask, it adds short advice for the agent; otherwise it stays silent. Each message it reads costs one model call from your plan and waits for the answer, 10 seconds at most. In Claude Code, turn on "Planner" in `/config`. In Codex, start it with `HOPE_PLANNER=1` in the environment. Antigravity has no planner: its command line takes longer to answer than a message should wait.
+
 For Windsurf, Goose, or choosing an optional plugin on other agents, run the interactive picker:
 
 <Copy command={SKILL_PICKER} />

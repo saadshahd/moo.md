@@ -1,6 +1,6 @@
-// hope's contract: the session state the slop judge writes and its review reads.
-// Held by the host for the session only. Callers spell the ref as a literal in their own file:
-// { plugin: "hope", key: "slop" }. The findings the person rejected outlive the session in hope's
+// hope's contract: the session state its hooks keep, the slop judge's and the planner's.
+// Held by the host for the session; the planner's also comes back when the session is resumed.
+// Callers spell the ref as a literal in their own file: { plugin: "hope", key: "slop" }. The findings the person rejected outlive the session in hope's
 // `$.store`, under "slop:rejects:" and the repo's git folder.
 
 /** One judge finding. A line the judge wrote in another shape keeps only its text as `claim`. */
@@ -54,8 +54,15 @@ export type Slop = {
   hidden: Finding[];
 };
 
+/** The user's ask as the planner has followed it: each message with the agent's last reply to it, and
+ * the advice that stands. */
+export type Ask = {
+  turns: { text: string; reply?: string }[];
+  advice?: string;
+};
+
 declare module "claude-code" {
   interface PluginState {
-    hope: { slop: Slop };
+    hope: { slop: Slop; ask: Ask };
   }
 }

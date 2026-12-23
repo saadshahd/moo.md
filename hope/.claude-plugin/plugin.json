@@ -1,6 +1,6 @@
 {
   "name": "hope",
-  "version": "16.1.3",
+  "version": "16.2.0",
   "description": "Thinking discipline for AI work. Clarify intent, shape approach, consult experts, guard unsupervised work, hand work back so you own it.",
   "keywords": [
     "intent",
@@ -13,7 +13,29 @@
     "name": "Saad Shahd",
     "url": "https://saadshahd.github.io"
   },
-  "types": "./slop.d.ts",
+  "types": "./state.d.ts",
   "hooks": "./hooks/claude.json",
+  "userConfig": {
+    "planner": {
+      "type": "boolean",
+      "title": "Planner",
+      "description": "Before Claude starts on a message, a second model reads it and adds advice when it starts or changes your ask. Each message costs one model call from your plan, and waits for it.",
+      "default": false
+    },
+    "planner_model": {
+      "type": "string",
+      "title": "Planner model",
+      "description": "The model that writes the advice. Tested on claude-opus-5-6 only.",
+      "default": "claude-opus-5-6"
+    },
+    "planner_timeout": {
+      "type": "number",
+      "title": "Planner timeout",
+      "description": "Seconds a message waits for advice before it goes through without any.",
+      "default": 10,
+      "min": 1,
+      "max": 60
+    }
+  },
   "agents": "./claude/agents/fresh-reader.md"
 }

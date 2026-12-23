@@ -4,7 +4,7 @@ import { RULE } from "../core/reach.ts";
 import { snapshot } from "../core/snapshot.ts";
 import { EMPTY, report, touched } from "../core/slop.ts";
 import type { Judged } from "../core/slop.ts";
-import type { Slop } from "../../slop.d.ts";
+import type { Slop } from "../../state.d.ts";
 
 /** hope on opencode. reach rides every model call of a main session, so a compaction never drops
  * it. opencode shows no band, so slop's findings reach the model as text on the turn after its

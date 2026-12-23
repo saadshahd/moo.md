@@ -3,6 +3,7 @@ import { memoryDir, memoryPrompt } from "../core/memory.ts";
 import { RULE } from "../core/reach.ts";
 import { run } from "./io.ts";
 import type { Handler } from "./io.ts";
+import { planAfter, planBefore } from "./planner.ts";
 
 const WRITE =
   "Edit it with `apply_patch` and absolute paths under that folder. It lies outside the workspace, so the sandbox may ask the user to approve each write.";
@@ -26,6 +27,6 @@ const slopAfter: Handler = async (input, dir) => {
 
 await run({
   SessionStart: { reach, memory },
-  UserPromptSubmit: { slop: slopBefore },
-  Stop: { slop: slopAfter },
+  UserPromptSubmit: { slop: slopBefore, planner: planBefore },
+  Stop: { slop: slopAfter, planner: planAfter },
 });
