@@ -147,4 +147,25 @@ export const HUNCH_MOVES: MoveMeta[] = [
       },
     ],
   },
+  {
+    id: "hunch/walk",
+    slug: "walk",
+    plugin: "hunch",
+    signature: "diff -> ordered steps",
+    claudeInvoke: "/hunch:walk",
+    routedBy: [],
+    runtimeNote: "Needs bun.",
+    summary: "Explain a code change in short steps and list what they skip.",
+    whenShort:
+      "walk me through a diff, commit, branch, pull request, what did the agent change",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      {
+        id: "hold/conceptual-order",
+        why: "order any other thing by its ideas, not only a diff",
+      },
+      { id: "moves/judge", why: "get a verdict on the change" },
+    ],
+  },
 ];

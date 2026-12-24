@@ -154,6 +154,34 @@ export const HUNCH_PAGES: Record<string, MovePage> = {
       ],
     },
   },
+  "hunch/walk": {
+    steps: [
+      { label: "List the changes", note: "Over 400 lines, it asks for a part." },
+      { label: "Order them by idea" },
+      { label: "Tag each step", note: "Key change or Context." },
+      { label: "Fill in the code", note: "A script copies it from the diff." },
+      { label: "List what is left out" },
+    ],
+    example: {
+      cmd: "/hunch:walk",
+      input: "Walk me through f658f400.",
+      did: "Writes two steps for a commit of five hunks, and the script fills in the code and both lists.",
+      out: [
+        {
+          key: "Steps",
+          items: [
+            "1 · Key change: a changed ask gets a new plan",
+            "2 · Context: compose plans again and keeps the finished work",
+          ],
+        },
+        {
+          key: "Not covered",
+          items: ["Three `plugin.json` files: 16.1.1 → 16.1.2"],
+        },
+        { key: "Outdated", items: ["none"] },
+      ],
+    },
+  },
   "hunch/statechart": {
     steps: [
       {

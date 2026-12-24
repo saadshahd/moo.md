@@ -146,6 +146,7 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "commit-then-reveal",
       "fix-what-misled",
       "held-check",
+      "walk",
     ],
   },
   {

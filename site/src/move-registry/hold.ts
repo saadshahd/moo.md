@@ -51,7 +51,7 @@ export const HOLD_MOVES: MoveMeta[] = [
     plugin: "hold",
     signature: "thing -> ordered ideas",
     claudeInvoke: "/hold:conceptual-order",
-    routedBy: ["hold/learn"],
+    routedBy: ["hold/learn", "hunch/walk"],
     summary: "Explain the parts in the order their ideas build, not file order.",
     whenShort: "order of ideas, literate walkthrough, split a diff by meaning",
     hasDemo: false,
