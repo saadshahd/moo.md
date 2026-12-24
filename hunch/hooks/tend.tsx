@@ -3,12 +3,14 @@ import { drawBand } from "./band.tsx";
 import { MEASURE, type Band, type Item } from "./core/band.ts";
 
 import {
+  ASKS_HEADING,
   ASKS_RULE,
   CARD_FORMAT,
   CARD_RE,
   CARD_SKILLS,
   IDEAS_FORMAT,
   answeredContext,
+  askLines,
   cardAsk,
   carriedLine,
   cleanCard,
@@ -18,6 +20,7 @@ import {
   owedLine,
   proseQuestions,
   slashName,
+  splitAsks,
   turnQuestions,
   type Ask,
   type Card,
@@ -66,6 +69,9 @@ export function stripCards(text: string): string {
     .replace(/(?<=^|\n)```card[\s\S]*$/, "")
     .trimEnd();
 }
+
+/** What a reply says, and its Asks list as written: the card out of both. */
+const replyParts = (text: string) => splitAsks(stripCards(text));
 
 // A reply with more prose than two 80-column lines is redrawn short; tables and code don't count.
 const PROSE_MAX = 160;
@@ -263,10 +269,10 @@ export function nextStep(
 
 /** Each idea's expert a reply names, so its short form never drops one. */
 export function expertsNamed(answer: string): string[] {
-  const reply = stripCards(answer);
+  const { body } = replyParts(answer);
   return (latestCard([{ role: "assistant", text: answer }]).ideas ?? [])
     .map((d) => d.by)
-    .filter((n) => reply.includes(n));
+    .filter((n) => body.includes(n));
 }
 
 /** A short key for a reply's text, so the store holds its short form without the long one. */
@@ -276,34 +282,6 @@ export function textKey(text: string): string {
     h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${h.toString(36)}.${text.length}`;
 }
-
-const str = (v: unknown): v is string =>
-  typeof v === "string" && v.trim() !== "";
-// An explicit [] stays: it clears an older block's list.
-// A draft may be "": it clears an older block's.
-const anyString = (v: unknown): v is string => typeof v === "string";
-const list = <T,>(v: unknown, keep: (x: any) => x is T): T[] | undefined =>
-  Array.isArray(v) ? v.filter(keep) : undefined;
-
-const SAID_MAX = 120;
-
-/** An ask with its words on one line, cut to SAID_MAX. */
-function cleanAsk(a: Ask): Ask {
-  const said = a.said.replace(/\s+/g, " ").trim();
-  return {
-    said: said.length > SAID_MAX ? `${said.slice(0, SAID_MAX - 1)}…` : said,
-    ...(a.where?.trim() ? { where: a.where.trim() } : {}),
-    ...(a.proof?.trim() ? { proof: a.proof.trim() } : {}),
-  };
-}
-
-/** The model's JSON, keeping only well-formed parts, so a bad field can't break the band. */
-
-/** Each key from the newest block that has it: a clarify card keeps consult's ideas.
- * Suggestions add up instead, oldest first: a later one never hides an earlier, and a repeat shows once. */
-
-/** Lines of a reply that ask something, outside code and the card: each ends with `?`,
- * list markers dropped. None already in `known`, none twice. */
 
 /** The prompt with question `n`'s answer set to `pick`: its first `qn: <option>` already in `box`
  * swapped, the rest of the box as it was; undefined when no answer to it is there yet. */
@@ -324,9 +302,6 @@ export function swapAnswer(
     box.slice(0, found.from) + at + pick + box.slice(found.from + found.len)
   );
 }
-
-/** The questions a turn leaves open: its reply's card's when it lists any, since a card lists every
- * open one; else those already open, then the ones it asked in prose, with no options. */
 
 /** The card with the questions still open in place of its blocks' own; `undefined` (a session from
  * before open questions were kept) leaves the blocks' own. */
@@ -359,10 +334,16 @@ const REPLAY_HEAD =
 /** What the transcript shows of that message. */
 const REPLAY_LINE = "card kept past compaction";
 
-/** The message a compaction ends on: the whole card, word for word. Undefined for an empty card. */
+/** The message a compaction ends on: the card word for word, its asks as the Asks list. Undefined for an empty card. */
 export function replayCard(card: Card): string | undefined {
-  if (!Object.keys(card).length) return undefined;
-  return `${REPLAY_HEAD}\n\`\`\`card\n${JSON.stringify(card)}\n\`\`\`\n`;
+  const { asks = [], ...rest } = card;
+  const parts = [
+    ...(Object.keys(rest).length
+      ? [`\`\`\`card\n${JSON.stringify(rest)}\n\`\`\``]
+      : []),
+    ...(asks.length ? [ASKS_HEADING, ...askLines(asks)] : []),
+  ];
+  return parts.length ? `${[REPLAY_HEAD, ...parts].join("\n")}\n` : undefined;
 }
 
 /** The command whose skill a row loads, from the folder its first line names:
@@ -550,6 +531,8 @@ export function cardRows(c: Card, name: string): Item[][] {
         ...q.options.map((o, j) => [under(line(`answer:${i}:${j}`, `◦ ${o}`))]),
       ]),
     );
+  if (name === "asks")
+    return askLines(c.asks ?? []).map((l, i) => [note(`ask:${i}`, l)]);
   if (name === "steps")
     return (c.steps ?? []).map((s, i) => [
       line(`probe:step ${i + 1}`, `• /${s.skill} — ${s.when}`),
@@ -586,7 +569,7 @@ export function replayRows(text: string): Item[][] {
   if (!text.startsWith(REPLAY_HEAD)) return [];
   const c = latestCard([{ role: "assistant", text }]);
   return spaced(
-    [...CHIPS, ...ON_DEMAND]
+    ([...CHIPS, ...ON_DEMAND, "asks"] as const)
       .filter((n) => c[n]?.length)
       .map((n) => [[title(`replay:${n}`, n)], ...cardRows(c, n)]),
   );
@@ -1216,13 +1199,13 @@ export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
     loud($, "tend", keepProjectCard($));
   if (card.asks && !(await headless($))) loud($, "tend", keepAsks($));
   await setOpen($, turnQuestions(e.answer, card.questions ?? []));
-  const reply = stripCards(e.answer);
+  const { body } = replyParts(e.answer);
   const asked =
     ((await $.session.messages()) as Msg[]).findLast((m) => m.role === "user")
       ?.text ?? "";
   const by = expertsNamed(e.answer);
-  if (!(await headless($)) && wantsShort(reply, asked))
-    loud($, "tend", shorten($, reply, by));
+  if (!(await headless($)) && wantsShort(body, asked))
+    loud($, "tend", shorten($, body, by));
 }
 
 // A compaction keeps what its summary chose; the card it ends on keeps the rest whole.
@@ -1297,7 +1280,10 @@ export async function tendReply(
       </Box>
     );
   }
-  const text = (!showLong && short.get(textKey(stripped))) || stripped;
+  /* The redraw never sees the Asks list, so it shows whole under a short form. */
+  const { body, asks } = splitAsks(stripped);
+  const cut = !showLong && short.get(textKey(body));
+  const text = cut ? [cut, asks].filter(Boolean).join("\n\n") : stripped;
   if (text === e.props.text) return next(e);
   if (!text.trim()) {
     const { Box } = $.ui.resolve(e);
@@ -1307,7 +1293,12 @@ export async function tendReply(
   const ideas =
     e.surface === "terminal" &&
     latestCard([{ role: "assistant", text: e.props.text }]).ideas?.length;
-  const [first, ...rest] = ideas ? ideaSegments(text) : [];
+  const [first, ...rest]: Segment[] = ideas
+    ? [
+        ...ideaSegments(cut || body),
+        ...(asks ? (["", asks].map((md) => ({ md, tone: "plain" })) as Segment[]) : []),
+      ]
+    : [];
   if (!rest.length) return draw(text);
   // A reply that ends on ideas: Claude Code draws its first part, ⏺ and all; the rest
   // follows under it in tone, so the change stands out and the rest recedes.

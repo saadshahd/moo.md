@@ -1,5 +1,6 @@
 import { describe, expect, mock, test } from "claude-code/testing";
-import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepProject, PROJECTS_KEY, ASKS_KEY, ASKS_RULE, carriedLine, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepProject, PROJECTS_KEY, ASKS_KEY, ASKS_RULE, carriedLine, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, replayRows, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
+import { askLines, splitAsks, type Ask } from "./core/tend.ts";
 
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
 const block = (json: string) => `reply\n\`\`\`card\n${json}\n\`\`\`\n`;
@@ -953,6 +954,38 @@ test("a long reply is redrawn short once its turn ends, and /long shows it whole
   expect(shown).toContain("Three chains are worth building");
 });
 
+test("the Asks list stays whole, as written, under a reply redrawn short, and the redraw never sees it", async ($, on) => {
+  mock.store(on);
+  const clock = mock.clock(on);
+  const LIST = "Asks\n1. ✓ shape each lesson — 7 Pads, picks checked\n2. ◐ pick a chain — working\n3. ! say which chain — yours: pick one";
+  const answer = `${WALL}\n\n${LIST}`;
+  on("session.id", () => ({ value: "s1" }));
+  on("session.cwd", () => ({ value: "/p" }));
+  on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.usage", () => NO_MEMORY);
+  on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(answer)] }));
+  on("ui.invalidate", () => ({ value: undefined }));
+  on("ui.toast", () => ({ value: undefined }));
+  const prompts: string[] = [];
+  on("model.complete", (_, e) => {
+    prompts.push(e.prompt);
+    return { value: { isAnswered: true, text: "No tool checks sung words yet. Which chain do I build?", usage: {} } } as any;
+  });
+  let shown = "";
+  on("ui.render", (_, e) => {
+    shown = (e.props as any).text;
+    return { type: "Box", props: {} } as any;
+  });
+  on("turn.complete", (_, e) => ({ text: e.answer }));
+  await $.turn.complete({ answer, durationMs: 1, isAborted: false, turnId: "t", reason: "answer" });
+  await clock.settle();
+  expect(prompts[0]).toContain(WALL);
+  expect(prompts.filter((p) => p.includes("shape each lesson"))).toEqual([]);
+  const reply = await $.ui.mount({ plugin: "hunch", surface: "terminal", component: "AssistantMessage", props: { text: answer } as any });
+  await reply.drawn();
+  expect(shown).toBe(`No tool checks sung words yet. Which chain do I build?\n\n${LIST}`);
+});
+
 // Two real 7,000-character replies (a songs session, 2026-09-28) came back cut mid-table, their ask gone.
 test("a short form that fills its token cap is dropped, and the reply stays long", async ($, on) => {
   mock.store(on);
@@ -1111,7 +1144,7 @@ describe("asks", () => {
   const LAND = "did you land?";
   const TRY = "is try 3 ready yet?";
   const LONG = "continue, fix it and file the issue\nI'm just confused about the roundup rail listings I though they will be under the pre defined hum mode extension";
-  const asksBlock = (asks: unknown[]) => said(block(JSON.stringify({ asks })));
+  const asksList = (asks: Ask[]) => said(["On it.", "", "Asks", ...askLines(asks)].join("\n"));
 
   test("an ask needs the user's words, kept on one line and cut at 120 characters; where and proof are words, null none", () => {
     expect(cleanCard({ asks: [{ said: LONG, where: "working on it" }, { said: PHONE, where: " " }, { said: LAND, where: null, proof: null }, { where: "with #12" }, { said: TRY, proof: 12 }, { said: "" }] }).asks).toEqual([
@@ -1121,10 +1154,32 @@ describe("asks", () => {
     ]);
   });
 
-  test("the newest block with asks gives the list whole, done ones too; [] clears it", () => {
-    const list = [{ said: PHONE, where: "working on it" }, { said: LAND, proof: "#170" }];
-    expect(latestCard([asksBlock([{ said: TRY }]), asksBlock(list)]).asks).toEqual(list);
-    expect(latestCard([asksBlock(list), asksBlock([])]).asks).toEqual([]);
+  test("the newest Asks list is read whole, done and blocked ones too; an empty one clears it", () => {
+    const list = [{ said: PHONE, where: "working on it" }, { said: LAND, proof: "#170" }, { said: TRY, where: "yours: open the app", blocked: true }];
+    expect(latestCard([asksList([{ said: TRY }]), asksList(list)]).asks).toEqual(list);
+    expect(latestCard([asksList(list), asksList([])]).asks).toEqual([]);
+  });
+
+  test("asks an older hunch left in a hidden card are read until a newer Asks list", () => {
+    const old = said(block(JSON.stringify({ asks: [{ said: LAND }] })));
+    expect(latestCard([old]).asks).toEqual([{ said: LAND }]);
+    expect(latestCard([old, asksList([{ said: LAND, proof: "#170" }])]).asks).toEqual([{ said: LAND, proof: "#170" }]);
+  });
+
+  test("a compaction's card carries the asks as they stood", () => {
+    const asks = [{ said: PHONE, where: "working" }, { said: LAND, proof: "#170" }, { said: TRY, where: "yours: open the app", blocked: true }];
+    expect(latestCard([said(replayCard({ facts: ["f"], asks })!)])).toEqual({ facts: ["f"], asks });
+    expect(replayRows(replayCard({ asks })!).length).toBeGreaterThan(0);
+  });
+
+  test("a question inside the Asks list is not one the reply asks", () => {
+    const list = asksList([{ said: PHONE }]).text.replace("On it.", "Which phone?");
+    expect(proseQuestions(`${list}\n2. ◐ who lands it — is it you?`, [])).toEqual(["Which phone?"]);
+  });
+
+  test("an Asks heading inside a code fence is the reply's own text", () => {
+    const fenced = "It prints:\n```\nAsks\n1. ◐ x — working\n```";
+    expect(splitAsks(fenced)).toEqual({ body: fenced, asks: "" });
   });
 
   test("a session of no card skill carries the asks rule on its first prompt, and again after a compaction drops it; never on a peer's prompt or in a session nobody sees", async ($, on) => {
@@ -1149,10 +1204,10 @@ describe("asks", () => {
     expect(await enter(LAND)).toEqual([]);
   });
 
-  test("an ask open when `/clear` or a resume replaces a session is named to Claude in its successor until its card gives the proof", async ($, on) => {
+  test("an ask open when `/clear` or a resume replaces a session is named to Claude in its successor until its Asks list gives the proof", async ($, on) => {
     const store = cappedStore(on, 8 * MiB);
     let id = "s1";
-    let messages = [asksBlock([{ said: TRY, where: "with #12" }, { said: LAND, proof: "#170" }])];
+    let messages = [asksList([{ said: TRY, where: "with #12" }, { said: LAND, proof: "#170" }])];
     let api: unknown[] = [];
     on("session.id", () => ({ value: id }));
     on("session.cwd", () => ({ value: "/p" }));
@@ -1177,7 +1232,7 @@ describe("asks", () => {
     expect(await enter("go on")).toEqual([ASKS_RULE, named]);
     api = [{ role: "user", content: [{ type: "text", text: `go on\n\n${ASKS_RULE}\n${named}` }] }];
     expect(await enter("next")).toEqual([]);
-    messages = [asksBlock([{ said: TRY, proof: "#12" }])];
+    messages = [asksList([{ said: TRY, proof: "#12" }])];
     await turn();
     expect(store.get(ASKS_KEY)).toEqual([]);
     api = [];

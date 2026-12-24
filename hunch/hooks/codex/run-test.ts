@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LIST_ASKS_RULE, LIST_CARD_FORMAT } from "../core/tend.ts";
+import { ASKS_RULE, LIST_CARD_FORMAT } from "../core/tend.ts";
 import { writeJson } from "../core/hook-io.ts";
 
 const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
@@ -36,7 +36,7 @@ async function session() {
 
 test("the asks rule rides the first prompt of a context window only", async () => {
   const s = await session();
-  assert.equal(await s.prompt("hello"), LIST_ASKS_RULE);
+  assert.equal(await s.prompt("hello"), ASKS_RULE);
   assert.equal(await s.prompt("again"), "");
 });
 
@@ -44,7 +44,7 @@ test("a session start opens a new context window, so the asks rule shows again",
   const s = await session();
   await s.prompt("hello");
   await s.start();
-  assert.equal(await s.prompt("after compaction"), LIST_ASKS_RULE);
+  assert.equal(await s.prompt("after compaction"), ASKS_RULE);
 });
 
 test("a card a reply wrote is kept, and the next prompt owes its steps as skills to open", async () => {

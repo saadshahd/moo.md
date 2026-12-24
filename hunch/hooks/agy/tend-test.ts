@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import {
-  LIST_ASKS_RULE,
+  ASKS_RULE,
   LIST_CARD_FORMAT,
   latestListCard,
   openAsks,
@@ -40,7 +40,7 @@ describe("tend agy hooks", () => {
     };
 
     const first = await before(input);
-    assert.deepEqual(first, [LIST_ASKS_RULE]);
+    assert.deepEqual(first, [ASKS_RULE]);
 
     await writeFile(
       transcript,
@@ -112,7 +112,11 @@ describe("parseListCard & latestListCard", () => {
     assert.deepEqual(card, {
       asks: [
         { said: "Sync agy hooks", where: "#9333" },
-        { said: "Cut agy prompts", where: "yours: run installer" },
+        {
+          said: "Cut agy prompts",
+          where: "yours: run installer",
+          blocked: true,
+        },
         { said: "Allow URL reads", proof: "#9332" },
         { said: "Missing proof stays open" },
       ],

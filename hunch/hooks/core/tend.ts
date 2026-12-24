@@ -6,7 +6,12 @@ export type Idea = {
   test?: string;
   chosen?: boolean;
 };
-export type Ask = { said: string; where?: string; proof?: string };
+export type Ask = {
+  said: string;
+  where?: string;
+  proof?: string;
+  blocked?: boolean;
+};
 export type Step = { skill: string; when: string };
 export type Card = {
   facts?: string[];
@@ -34,10 +39,6 @@ const CITE_CARD =
   "The user cites items by 1-based position: `fact 2: …`, `q1: <option> — …`.";
 const IDEAS_BODY =
   "test: only where this idea's win differs from the one the reply names for all. chosen: true for an idea the reply chose, false for one it dropped, absent for one it left to the user. questions: only the picks the reply leaves to the user. The user cites an idea by its 1-based position: `idea 2: …`.";
-const ASKS_BODY =
-  "An ask is a message from the user that asks for work or an answer, one sent mid-turn included. An answer to a card question (`q1: …`) is none, nor is another agent's message (`From <name>:`, `Follow this instruction:`); an ask this reply finishes never enters. said: the user's words, verbatim, up to 120 characters, cut with …. where: where it stands now, as `working on it`, `with #N`, `with <agent>` or `yours: <what only the user can do>`. proof: the link, PR, Issue or path that shows it done; an ask has one only when you saw it done. List every ask when one changes, done ones too; a repeat of an open ask stays one entry, in its first words. An ask handed to an Issue stays open, `with #N`, until you see that Issue closed.";
-const LIST_ASKS_BODY =
-  "An ask is a user message requesting work or an answer (mid-turn included). A card answer (`q1: …`) or agent message (`From <name>:`, `Follow this instruction:`) is none; an ask this reply finishes never enters. Keep each line <= 80 chars in minimal words: `✓` done (right side must be the link, PR, Issue or path you saw done), `◐` working (`working`, `#N`, `<agent>`), `!` blocked (`yours: <step>` or blocker). List every ask when one changes, done ones too; a repeat stays one entry. An ask handed to an Issue stays `◐` (`#N`) until you see that Issue closed.";
 
 export const CARD_FORMAT = `End your reply with a \`\`\`card JSON block of what it settled; omit unchanged keys, [] clears a list:
 {"facts":["…"],"questions":[{"q":"…","options":["…"]}],"draft":"…","steps":[{"skill":"…","when":"…"}]}
@@ -47,10 +48,6 @@ ${CITE_CARD}`;
 export const IDEAS_FORMAT = `End your reply with a \`\`\`card JSON block of the ideas:
 {"ideas":[{"by":"<expert>","idea":"…","why":"…","test":"…","chosen":true}],"questions":[{"q":"…","options":["…"]}]}
 ${IDEAS_BODY}`;
-
-export const ASKS_RULE = `Keep the user's open asks in a \`\`\`card JSON block at the end of each reply where an ask comes in, moves or closes (the block may follow the last line, whatever the reply format says):
-{"asks":[{"said":"…","where":"…","proof":"…"}]}
-${ASKS_BODY}`;
 
 export const LIST_CARD_FORMAT = `End your reply with a compact list of what it settled; one line per item (<= 80 chars), minimal words. Omit unchanged sections; an empty heading clears it:
 Carried
@@ -73,10 +70,14 @@ Open
 q1. <question> — <option 1> / <option 2>
 ${IDEAS_BODY}`;
 
-export const LIST_ASKS_RULE = `Keep open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says):
+export const ASKS_RULE = `Keep the user's open asks in an Asks list at the end of each reply where an ask comes in, moves or closes (it may follow the last line, whatever the reply format says); a reply where none does prints no list:
 Asks
-1. <✓|◐|!> <short ask> — <state or proof>
-${LIST_ASKS_BODY}`;
+1. ✓ <short ask> — <the proof you saw>
+2. ◐ <short ask> — <who has it, or where it stands>
+3. ! <short ask> — <yours: the step only the user can do, or the blocker>
+An ask is a user message requesting work or an answer (mid-turn included). A card answer (\`q1: …\`) or agent message (\`From <name>:\`, \`Follow this instruction:\`) is none; an ask this reply finishes never enters. List every ask when one changes, done ones too; a repeat stays one entry. Keep each line <= 80 chars in minimal words, outside code fences.
+\`✓\` only with proof you saw: the link, PR, Issue or path, or what you checked (\`7 pages, links checked\`).
+\`◐\` names the job or agent that has it, else \`working\` or \`#N\`; an ask handed to an Issue stays \`◐\` until you see that Issue closed. Several jobs under one ask stay one line, counted: \`4 of 5 checked, <job> left\`, then \`✓\` with \`5 of 5 checked\`. Work called done without proof stays \`◐\`: \`no proof yet\`, and \`sent back to <job>\` once you sent it back.`;
 
 const SKILL_KEYS = [
   "hope:intent",
@@ -121,6 +122,7 @@ function cleanAsk(a: Ask): Ask {
     said: said.length > SAID_MAX ? `${said.slice(0, SAID_MAX - 1)}…` : said,
     ...(a.where?.trim() ? { where: a.where.trim() } : {}),
     ...(a.proof?.trim() ? { proof: a.proof.trim() } : {}),
+    ...(a.blocked === true ? { blocked: true } : {}),
   };
 }
 
@@ -158,13 +160,15 @@ export function cleanCard(c: any): Card {
   return card;
 }
 
-/** Each key from the newest block that has it: a clarify card keeps consult's ideas.
+/** Each key from the newest block that has it, the asks from the newest Asks list: a clarify card keeps consult's ideas.
  * Suggestions add up instead, oldest first: a later one never hides an earlier, and a repeat shows once. */
 export function latestCard(msgs: Msg[]): Card {
   const card: Card = {};
   const suggestions: string[] = [];
   for (let i = msgs.length - 1; i >= 0; i--) {
     if (msgs[i].role !== "assistant") continue;
+    const { asks } = parseListCard(msgs[i].text);
+    if (asks && !card.asks) card.asks = asks;
     for (const b of [...msgs[i].text.matchAll(CARD_RE)].reverse()) {
       let c: unknown;
       try {
@@ -183,7 +187,8 @@ export function latestCard(msgs: Msg[]): Card {
   return card;
 }
 
-const LIST_SECTIONS = new Set(["Carried", "Open", "Asks", "Next skills"]);
+export const ASKS_HEADING = "Asks";
+const LIST_SECTIONS = new Set(["Carried", "Open", ASKS_HEADING, "Next skills"]);
 const ITEM_RE = /^(?:[-*]|\d+[.)]|q\d+[.:])\s+(.*)$/;
 const ASK_SYM_RE = /^([✓✔◐●○▸!✗⊘])\s+(.*)$/;
 const DONE_SYMS = new Set(["✓", "✔"]);
@@ -203,9 +208,11 @@ function parseQuestionLine(body: string): Question {
 function parseAskLine(body: string): Ask {
   let rest = body.trim();
   let done = false;
+  let blocked = false;
   const sym = rest.match(ASK_SYM_RE);
   if (sym) {
     done = DONE_SYMS.has(sym[1]);
+    blocked = sym[1] === "!";
     rest = sym[2].trim();
   }
   let proof: string | undefined;
@@ -215,15 +222,51 @@ function parseAskLine(body: string): Ask {
     proof = proofMatch[2].trim();
   }
   const sep = rest.lastIndexOf(" — ");
-  if (sep < 0) return cleanAsk({ said: rest, ...(proof ? { proof } : {}) });
+  if (sep < 0) return cleanAsk({ said: rest, proof, blocked });
   const said = rest.slice(0, sep).trim();
   const right = rest.slice(sep + 3).trim();
   if (done && !proof) return cleanAsk({ said, proof: right });
   return cleanAsk({
     said,
     where: right,
-    ...(proof ? { proof } : {}),
+    proof,
+    blocked,
   });
+}
+
+/** An Asks line's words, past its number or bullet; undefined for a line that is no ask. */
+const askBody = (line: string): string | undefined =>
+  line.match(ITEM_RE)?.[1] ?? (ASK_SYM_RE.test(line) ? line : undefined);
+
+const askMark = (a: Ask) => (a.proof ? "✓" : a.blocked ? "!" : "◐");
+
+/** Each ask as its line in an Asks list. */
+export const askLines = (asks: Ask[]): string[] =>
+  asks.map((a, i) =>
+    [`${i + 1}. ${askMark(a)} ${a.said}`, a.proof ?? a.where]
+      .filter(Boolean)
+      .join(" — "),
+  );
+
+/** A reply without its Asks list, and that list as written, "" when it has none. */
+export function splitAsks(text: string): { body: string; asks: string } {
+  const lines = text.split("\n");
+  let fenced = false;
+  let from = -1;
+  for (const [i, raw] of lines.entries()) {
+    const l = raw.trim();
+    if (l.startsWith("```")) fenced = !fenced;
+    else if (!fenced && l === ASKS_HEADING) from = i;
+  }
+  if (from < 0) return { body: text, asks: "" };
+  const length = lines
+    .slice(from + 1)
+    .findIndex((l) => l.trim() && askBody(l.trim()) === undefined);
+  const to = length < 0 ? lines.length : from + 1 + length;
+  return {
+    body: [...lines.slice(0, from), ...lines.slice(to)].join("\n").trimEnd(),
+    asks: lines.slice(from, to).join("\n").trimEnd(),
+  };
 }
 
 function parseStepLine(body: string): Step | undefined {
@@ -249,7 +292,7 @@ export function parseListCard(text: string): Card {
       section = trimmed;
       if (section === "Carried") raw.facts = [];
       else if (section === "Open") raw.questions = [];
-      else if (section === "Asks") raw.asks = [];
+      else if (section === ASKS_HEADING) raw.asks = [];
       else if (section === "Next skills") raw.steps = [];
       continue;
     }
@@ -259,20 +302,18 @@ export function parseListCard(text: string): Card {
       continue;
     }
     if (!section) continue;
-    const item =
-      trimmed.match(ITEM_RE) ??
-      (section === "Asks" && ASK_SYM_RE.test(trimmed)
-        ? [trimmed, trimmed]
-        : null);
-    if (!item) {
+    const body = (
+      section === ASKS_HEADING ? askBody(trimmed) : trimmed.match(ITEM_RE)?.[1]
+    )?.trim();
+    if (body === undefined) {
       if (trimmed) section = undefined;
       continue;
     }
-    const body = item[1].trim();
     if (section === "Carried") (raw.facts as string[]).push(body);
     else if (section === "Open")
       (raw.questions as Question[]).push(parseQuestionLine(body));
-    else if (section === "Asks") (raw.asks as Ask[]).push(parseAskLine(body));
+    else if (section === ASKS_HEADING)
+      (raw.asks as Ask[]).push(parseAskLine(body));
     else if (section === "Next skills") {
       const step = parseStepLine(body);
       if (step) (raw.steps as Step[]).push(step);
@@ -292,13 +333,13 @@ export function latestListCard(msgs: Msg[]): Card {
   return card;
 }
 
-/** Lines of a reply that ask something, outside code and the card: each ends with `?`,
+/** Lines of a reply that ask something, outside code, the card and the Asks list: each ends with `?`,
  * list markers dropped. None already in `known`, none twice. */
 export function proseQuestions(text: string, known: string[]): string[] {
   const seen = new Set(known);
   const out: string[] = [];
   let fenced = false;
-  for (const raw of stripCards(text).split("\n")) {
+  for (const raw of splitAsks(stripCards(text)).body.split("\n")) {
     if (raw.trim().startsWith("```")) fenced = !fenced;
     const q = raw.trim().replace(/^(?:[-*+>]\s+|\d+[.)]\s+)+/, "");
     if (fenced || !q.endsWith("?") || seen.has(q)) continue;
@@ -371,7 +412,7 @@ export const openAsks = (asks: Ask[] | undefined): Ask[] =>
   (asks ?? []).filter((a) => !a.proof);
 
 export function carriedLine(asks: Ask[]): string {
-  return `Asks the user sent earlier in this session, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. List them in your card's asks, and give a proof for each one you see done.`;
+  return `Asks the user sent earlier in this session, which this conversation no longer shows, are still open: ${asks.map((a) => `"${a.said}"${a.where ? ` (${a.where})` : ""}`).join("; ")}. Keep them in your Asks list, each \`✓\` only with proof you saw.`;
 }
 
 export function slashName(text: string): string | undefined {
@@ -445,7 +486,7 @@ export function listTurnStart(
       ...(answered ? [answered] : []),
       ...owed,
       ...(missingAsks.length ? [carriedLine(missingAsks)] : []),
-      LIST_ASKS_RULE,
+      ASKS_RULE,
     ],
   };
 }
