@@ -1,9 +1,9 @@
 {
   "name": "hold",
-  "version": "5.2.2",
+  "version": "6.0.0",
   "dependencies": ["hope"],
   "description": "Comprehension at the human's pace. Grasp a change, drive a behavior, land one thing in an audience — until you can say how it works with the agent out of the room.",
-  "keywords": ["learn", "grasp", "toy", "land", "comprehension"],
+  "keywords": ["learn", "land", "moves", "comprehension"],
   "author": {
     "name": "Saad Shahd",
     "url": "https://saadshahd.github.io"

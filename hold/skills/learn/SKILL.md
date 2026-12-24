@@ -1,21 +1,23 @@
 ---
 name: learn
-description: Help the user understand something well enough to explain it. Use when the user needs to understand something and it is not yet clear what kind of understanding they need.
+description: Help the user understand something until they can explain it. Use when the user needs to understand something, be quizzed on it, or get a feel for how it behaves.
 ---
 
-Identify who must hold it and what they lack.
+Name who must hold it and what they lack. Then use **compose** skill on it, from the thing to held, with these moves, each on its condition:
 
-Route by what they lack, invoking the named skill:
+- **read-around** — the reader will meet the thing cold, without the world it lives in
+- **intuition-first** — the reader does not yet hold what the thing is for or its core idea
+- **conceptual-order** — the reader lacks what the thing is, and it has parts to explain one after another
+- **show-hidden-state** — how the thing behaves turns on state the reader cannot see
+- **learner-drives** — the reader lacks how the thing behaves, and reading has not made it intuitive
+- **commit-then-reveal** — every run: a quiz, or a prediction before each step
+- **fix-what-misled** — the reader missed
+- **held-check** — every run, once the reader finishes or stops
 
-- Something they must understand deeply and be quizzed on → use **grasp** skill.
-- How something behaves, and reading has not made it intuitive → use **toy** skill.
-- One thing an audience — the user counts — must keep → use **land** skill.
+**read-around** before **intuition-first**, both before the thing itself. After each **fix-what-misled**, the reader retries.
 
-Route again while a move's gate shows something else lacked.
+Build the run as one page outside the repo, `YYYY-MM-DD-<slug>.html`, opened for the reader, unless they ask for chat.
 
-End on one line, with what stays open:
-
-- Held — the reader said it back in their own words, or passed the move's gate. Never from silence, a half-done gate, or an opened artifact.
-- Not yet — the gate or their say-back showed what they still lack. Name what in the move's output misled them, re-run the move on that, and they try again. The user stopping before held is not yet, said so.
+One thing an audience — the user counts — must keep → use **land** skill.
 
 Nothing built yet → deciding comes first, not hold's. One view or one plain line would make the point, or the artifact is the product → not hold's. Say which and stop.

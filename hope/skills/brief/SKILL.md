@@ -22,4 +22,4 @@ Otherwise give these parts in order, each cut to what helps the reader decide:
 
 Each part says what exists now, never the work that made it: no "added", "refactored" or "investigated". Plain words first: names of files and items appear only in the areas table and the map. A proof line appears only for a video, a preview or a measured number that exists; "tests pass" is no proof line.
 
-The reader must understand the work deeply, not decide on it → use **grasp** skill. A verdict on whether the work is sound → use **judge** skill.
+The reader must understand the work deeply, not decide on it → use **learn** skill. A verdict on whether the work is sound → use **judge** skill.

@@ -35,7 +35,7 @@ Three domain-agnostic plugins, plus optional code taste (`sound`), craft moves f
 | Plugin | Does |
 | --- | --- |
 | **hope** | Decide & compose (`compose`, `intent`, `shape`, `consult`, `freeze`, `router`, …) |
-| **hold** | Own it at your pace (`learn`, `grasp`, `toy`, `land`) + `hold:Plain` short replies |
+| **hold** | Own it at your pace (`learn`, `land`, `read-around`, `commit-then-reveal`, `held-check`, …) + `hold:Plain` short replies |
 | **hunch** | Experimental moves & guards (`pin`, `statechart`, `tend`, …). Graduates or dies. |
 | **structure** | *(optional, communication)* Say it so a listener gets it (`say`) + a Pad sketch when a drawing lands it faster (`sketch`) |
 | **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
@@ -122,7 +122,7 @@ npx --yes skills@1.11.0 add ./hold --global --agent universal --skill '*' --yes
 npx --yes skills@1.11.0 add ./hunch --global --agent universal --skill '*' --yes
 ```
 
-`hope` and `hold` arrive whole (their skills call each other by name) as editable, unprefixed files (`intent`, `grasp`). Re-running replaces local edits.
+`hope` and `hold` arrive whole (their skills call each other by name) as editable, unprefixed files (`intent`, `learn`). Re-running replaces local edits.
 
 #### Other agents (Windsurf, Goose) or `sound`
 

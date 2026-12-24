@@ -970,90 +970,223 @@ export const MOVE_PAGES: Record<string, MovePage> = {
         note: "And who needs it.",
       },
       {
-        label: "Pick one format",
-        note: "Walkthrough, toy or deck.",
+        label: "Pick the moves",
+        note: "Read, drive, predict.",
       },
       {
-        label: "Retry on a miss",
+        label: "New case on a miss",
       },
       {
-        label: "You explain it back",
-        note: "Restate it or pass.",
+        label: "You say it back",
+        note: "Or report a pass.",
         you: true,
       },
     ],
     example: {
       cmd: "/hold:learn",
       input:
-        "I reviewed the token-bucket rate limiter PR and approved it, but I still can't explain burst behavior under sudden spikes.",
-      did: "Spots that you know the code but lack timing intuition, so it goes straight to a toy.",
+        "Walk me through commit 96d04268 before I accept it — I didn't write it.",
+      did: "Shows the world around the commit, its goal on toy data, then each idea in order, with a prediction before each step and a say-back at the end.",
       out: [
-        "Opens a single-behavior interactive rate-limiter toy with prediction prompts.",
-        "Status stays **Not yet** until you confirm your predictions land.",
+        "Opens one page, kept outside the repo.",
+        "A takeaway for your team goes to `/land` instead.",
+        "A typo fix gets one plain line, no page.",
       ],
     },
   },
-  "hold/grasp": {
+  "hold/read-around": {
     steps: [
       {
-        label: "Read the sources",
-      },
-      {
-        label: "Build one walkthrough",
-        note: "Diagrams, then a quiz.",
-      },
-      {
-        label: "Order by cause",
-        note: "Cuts what no question needs.",
-      },
-      {
-        label: "You take the quiz",
-        note: "Answers hide until you pick.",
+        label: "Place what you know",
+        note: "3 to 5 questions.",
         you: true,
       },
       {
-        label: "Rewrite what misled you",
+        label: "Show the world",
+        note: "Marked skippable.",
+      },
+      {
+        label: "Then the slice",
+        note: "Only what the thing touches.",
       },
     ],
     example: {
-      cmd: "/hold:grasp",
       input:
-        "Walk me through PR #418 on graceful shutdown and job retries before I sign off on it.",
-      did: "Orders the PR by cause (drain flag, lease, retry, test), draws a 3-job SVG trace, and builds 6 quiz questions.",
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Explains how a hook acts when you submit a message, marked skippable, then shows only the hook lists and the type the commit edits.",
       out: [
-        "Opens `/tmp/2026-12-09-shutdown-retries.html`.",
-        "One question asks what happens when a retry arrives mid-drain.",
-        "Missing it points back to Walkthrough §2, ungraded.",
+        "Background (skip it if you know how hope's hooks run)",
+        "The slice this commit touches",
       ],
     },
   },
-  "hold/toy": {
+  "hold/intuition-first": {
     steps: [
       {
-        label: "Isolate one behavior",
+        label: "Goal and core idea",
+        note: "One sentence each.",
       },
       {
-        label: "Pick the control",
-        note: "Stepper, sliders or drag.",
+        label: "Toy data",
+        note: "A few rows, one edge case.",
       },
       {
-        label: "You predict, then press",
-        you: true,
-      },
-      {
-        label: "Hand over the file",
-        note: "Names any approximation.",
+        label: "Named diagrams",
+        note: "The first shows what fails.",
       },
     ],
     example: {
-      cmd: "/hold:toy",
       input:
-        "I keep mis-dialing attack and release on my drum bus compressor; reading articles hasn't clicked.",
-      did: "Builds one HTML page with a kick-and-snare transient, live compressor sliders, gain-reduction overlay, and a prediction prompt.",
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Runs five toy messages, from “fix the login bug” to one whose answer comes too late, through four named diagrams.",
       out: [
-        "Opens `/tmp/2026-12-09-compressor-envelope.html`.",
-        "Labeled approximate: pure feed-forward envelope, no analog saturation.",
-        "You scrub attack from 1 ms to 30 ms until predicting transient snap feels obvious.",
+        "Goal: keep the agent aimed at what you want as your request grows over several messages.",
+        "Diagrams: Drift, Two gates, Standing advice, Late reply.",
+      ],
+    },
+  },
+  "hold/conceptual-order": {
+    steps: [
+      {
+        label: "List the ideas",
+      },
+      {
+        label: "Order by need",
+      },
+      {
+        label: "One part per idea",
+        note: "Quotes the thing.",
+      },
+    ],
+    example: {
+      input:
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Splits the commit into ten ideas, each quoting its lines, from the off switch to how Codex makes the call.",
+      out: [
+        "The version bump, renamed imports and tests share one closing line.",
+        "“The reason for being off by default is not recorded.”",
+      ],
+    },
+  },
+  "hold/show-hidden-state": {
+    steps: [
+      {
+        label: "List hidden values",
+      },
+      {
+        label: "One effect per step",
+      },
+      {
+        label: "You move through steps",
+        you: true,
+      },
+      {
+        label: "Name what's approximate",
+      },
+    ],
+    example: {
+      input:
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Runs the commit's own code in a page and shows three kept values at each step: the messages, the standing advice and the failures already shown.",
+      out: [
+        "A late answer adds nothing to your message, and the old advice stands.",
+        "The model's answers and the timeout are labeled as stand-ins.",
+      ],
+    },
+  },
+  "hold/learner-drives": {
+    steps: [
+      {
+        label: "Pick the world",
+        note: "Stepper, sliders, objects.",
+      },
+      {
+        label: "One behavior",
+        note: "A few steps from a surprise.",
+      },
+      {
+        label: "You fire each step",
+        you: true,
+      },
+    ],
+    example: {
+      input:
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Builds a page where you pick the next message, say what it will do, then send it.",
+      out: [
+        "Two sends reach the surprise: a request times out, then “ok, go ahead” makes no model call, so the request is never advised on.",
+      ],
+    },
+  },
+  "hold/commit-then-reveal": {
+    steps: [
+      {
+        label: "You commit first",
+        you: true,
+      },
+      {
+        label: "Then see why",
+        note: "Feedback per option.",
+      },
+      {
+        label: "No score",
+      },
+    ],
+    example: {
+      input:
+        "Commit 96d04268 of moo.md: a second model reads each message and advises the agent.",
+      did: "Writes six questions on cases the page never works through, with a reason for every option, hidden until you answer.",
+      out: [
+        "“You reply to the agent with `no, go ahead`. What happens?”",
+        "Two AI readers without the page got three of six right; one with it got all six.",
+      ],
+    },
+  },
+  "hold/fix-what-misled": {
+    steps: [
+      {
+        label: "Quote what misled",
+      },
+      {
+        label: "Name the cause",
+        note: "A gap, a wrong part, or too clever.",
+      },
+      {
+        label: "Rewrite that part",
+      },
+      {
+        label: "You try a new case",
+        you: true,
+      },
+    ],
+    example: {
+      input:
+        "A reader said that on Codex the second model gets “none” for finished work. It gets a pointer to the agent's last reply.",
+      did: "Quotes “Codex passes `files: []`” as a gap: the page never said what an empty list turns into. Adds that, then asks about a file changed by a shell command.",
+      out: [
+        "The page now says when the section reads `none`: only before any earlier message.",
+      ],
+    },
+  },
+  "hold/held-check": {
+    steps: [
+      {
+        label: "You say it back",
+        you: true,
+      },
+      {
+        label: "Match to the source",
+      },
+      {
+        label: "Held or not yet",
+      },
+    ],
+    example: {
+      input:
+        "“It re-sends the old advice with every message so the agent never forgets it. Let's move on, I'll merge it.”",
+      did: "Checks the say-back against the commit and quotes the line that decides it, without giving the answer away.",
+      out: [
+        "Not yet — what the planner decides on each message, and what it returns when nothing changed. Look in `core/planner.ts`, then say it back again before you merge.",
       ],
     },
   },
