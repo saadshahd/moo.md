@@ -1,0 +1,203 @@
+import type { MovePage } from "../move-pages";
+
+export const HUNCH_PAGES: Record<string, MovePage> = {
+  "hunch/fly": {
+    steps: [
+      {
+        label: "Check the setup",
+        note: "Parallel agents, shared log, live view.",
+      },
+      {
+        label: "Launch in parallel",
+      },
+      {
+        label: "Wait quietly",
+        note: "Silence proves nothing.",
+      },
+      {
+        label: "You check the result",
+        note: "After the merge.",
+        you: true,
+      },
+    ],
+    example: {
+      cmd: "/hunch:fly",
+      input:
+        "Rebuild the checkout page: split billing address, add promo-code validation, and update the mobile receipt print styles; keep payment token code untouched.",
+      did: "Logs the destination, splits 3 worktrees for concurrent agents, starts the preview, and merges all parts before review.",
+      out: [
+        "Merged preview URL.",
+        "Detail-by-detail table: billing split, promo validation, mobile print layout.",
+        "You verify each before the flight is marked landed.",
+      ],
+    },
+  },
+  "hunch/pin": {
+    steps: [
+      {
+        label: "Read the newest card",
+        calls: ["draft"],
+      },
+      {
+        label: "Keep only needed facts",
+      },
+      {
+        label: "Copy word for word",
+        note: "Nothing added.",
+      },
+    ],
+    example: {
+      input:
+        "Parent session is about to spawn a builder subagent to implement the webhook retry worker after settling two facts in the session card.",
+      did: "Picks the two retry-relevant card facts, skips unrelated UI facts, and appends them verbatim to the prompt.",
+      out: [
+        {
+          key: "Pinned",
+          items: [
+            'Retry worker runs in a single process; per-key DB rows lost to in-process coalescing, based on "one process only".',
+            "Vendor does not resend after a 500; failed batches must persist to `dead_letter_webhooks`.",
+          ],
+        },
+        {
+          key: "Draft",
+          items: ["`docs/drafts/webhook-retry-spec.md`"],
+        },
+      ],
+    },
+  },
+  "hunch/smooth": {
+    steps: [
+      {
+        label: "Scan the window",
+        note: "Transcripts, reverts, reviews.",
+      },
+      {
+        label: "Fix the top repeat",
+        note: "On its own branch.",
+      },
+      {
+        label: "You merge or delete",
+        you: true,
+      },
+    ],
+    example: {
+      cmd: "/hunch:smooth",
+      input: "week",
+      did: "Scans 7 days of transcripts and reverts; finds agents hit the missing `DATABASE_URL` error 11 times.",
+      out: [
+        "Creates branch `smooth/2026-12-09`.",
+        "Adds a two-line `## Testing` note to `CLAUDE.md` with the exact test command.",
+        "Leaves `main` untouched for you to keep or drop.",
+      ],
+    },
+  },
+  "hunch/raise": {
+    steps: [
+      {
+        label: "Find the cause",
+        note: "Often an example agents copy.",
+      },
+      {
+        label: "Climb the ladder",
+        note: "Code, check, skill, CLAUDE.md.",
+      },
+      {
+        label: "Say why not higher",
+      },
+    ],
+    example: {
+      input:
+        "Add to CLAUDE.md: never import from src/legacy/http.ts, use src/net/client.ts.",
+      did: "Would delete the legacy module's last callers or add a lint rule banning the import, and write no CLAUDE.md line.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/ablate": {
+    steps: [
+      {
+        label: "Name the rule",
+        note: "And the mistake it stops.",
+      },
+      {
+        label: "Tasks from history",
+        note: "Plus ones it must not touch.",
+      },
+      {
+        label: "Run with and without",
+        note: "Five runs or more per arm.",
+      },
+      {
+        label: "Delete, raise or keep",
+      },
+    ],
+    example: {
+      input: "The anti-pattern lines in this repo's CLAUDE.md.",
+      did: "Would run real tasks with and without each line, and delete any whose absence changes no pass rate.",
+      out: ["No result recorded: this skill has not been run on those lines."],
+    },
+  },
+  "hunch/rival": {
+    steps: [
+      { label: "Say what it gets done" },
+      { label: "Pick one real task", note: "With an outside source of truth." },
+      { label: "Build the cheapest rival", note: "By another route." },
+      { label: "Run both, item by item" },
+      { label: "Replace, borrow or keep" },
+    ],
+    example: {
+      input:
+        "An app that runs many agents, on one question: which agents need me now?",
+      did: "Built a short script that reads the running programs instead of the app's own record, and ran both.",
+      out: [
+        "The script raised two false alarms about waiting questions.",
+        "It listed nine idle agents still running that the app no longer had on record.",
+      ],
+    },
+  },
+  "hunch/statechart": {
+    steps: [
+      {
+        label: "Tie actions to code",
+      },
+      {
+        label: "Write plain-word rules",
+      },
+      {
+        label: "Check every event order",
+      },
+      {
+        label: "Prove it can fail",
+        note: "Plants a break, then reverts.",
+      },
+      {
+        label: "Replay each bug path",
+        note: "Against real code.",
+      },
+    ],
+    example: {
+      cmd: "/hunch:statechart",
+      input:
+        "Check our checkout retry and refund flow in src/billing/charge.ts for any event order that can refund twice.",
+      did: "Models checkout actions in `SPEC.tla` with `NoDoubleRefund`, runs `everystate` via `view.ts`, and replays the counterexample.",
+      out: [
+        {
+          key: "Chart",
+          items: ["Mermaid `chart.mmd`"],
+        },
+        {
+          key: "Bug path",
+          items: [
+            "Charge times out",
+            "Operator clicks refund",
+            "Delayed webhook arrives as settled",
+            "Second refund executes",
+          ],
+        },
+        {
+          key: "Check",
+          items: ["A failing unit test reproduces those exact 4 calls"],
+        },
+      ],
+    },
+  },
+};

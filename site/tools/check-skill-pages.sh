@@ -1,15 +1,15 @@
 #!/bin/bash
 # Fails when a skill of a plugin in .claude-plugin/marketplace.json has no
-# MOVES entry in site/src/move-registry.ts, or its entry names no page under
+# MOVES entry in site/src/move-registry/<plugin>.ts, or its entry names no page under
 # site/src/content/docs/. A skill is a <plugin>/skills/<name>/ folder that
 # holds SKILL.md.
 set -eu
 
 cd "$(dirname "$0")/../.."
-REGISTRY=site/src/move-registry.ts
+REGISTRY=site/src/move-registry
 DOCS=site/src/content/docs
 
-entries=$(awk -F'"' '/^    id: "/ { id = $2 } /^    slug: "/ { slug = $2 } /^    plugin: "/ { print $2 "/" slug, id }' "$REGISTRY")
+entries=$(awk -F'"' '/^    id: "/ { id = $2 } /^    slug: "/ { slug = $2 } /^    plugin: "/ { print $2 "/" slug, id }' "$REGISTRY"/*.ts)
 
 status=0
 for plugin in $(jq -r '.plugins[].name' .claude-plugin/marketplace.json); do
