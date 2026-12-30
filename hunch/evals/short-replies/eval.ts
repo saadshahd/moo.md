@@ -4,7 +4,7 @@
  * beside hunch's hooks runs every case headless (../headless.ts), and each run in --out is scored
  * against the cases' verdicts.
  *
- *   bun hunch/skills/short-replies/eval.ts <cases.jsonl> --out <folder> [--runs <n>] [--redraws <n>]
+ *   bun hunch/evals/short-replies/eval.ts <cases.jsonl> --out <folder> [--runs <n>] [--redraws <n>]
  *
  * A case is one JSON line: {"id", "cut": whether readers found the short form dropped something the
  * user needed, "answer": the reply as sent, card and all, "long": the reply tend redrew, "short": the

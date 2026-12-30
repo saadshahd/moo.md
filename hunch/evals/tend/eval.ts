@@ -3,10 +3,10 @@
  * Measures the card's `draft` key and its quoting facts on real past turns, in three steps that share one
  * folder outside the repo (the cases hold the user's words):
  *
- *   bun hunch/skills/tend/eval.ts extract <folder>            writes all.jsonl from ~/.claude/projects
- *   bun hunch/skills/tend/eval.ts sample <folder>             writes cases.jsonl: the first case of each of 40 sessions
- *   bun hunch/skills/tend/eval.ts run <folder> [--limit <n>]  replays each case twice in a clean-room `claude -p`
- *   bun hunch/skills/tend/eval.ts score <folder>              counts from the runs, by script
+ *   bun hunch/evals/tend/eval.ts extract <folder>            writes all.jsonl from ~/.claude/projects
+ *   bun hunch/evals/tend/eval.ts sample <folder>             writes cases.jsonl: the first case of each of 40 sessions
+ *   bun hunch/evals/tend/eval.ts run <folder> [--limit <n>]  replays each case twice in a clean-room `claude -p`
+ *   bun hunch/evals/tend/eval.ts score <folder>              counts from the runs, by script
  *
  * A case is a turn (sidechain lines skipped) in which a skill of `CARD_SKILLS` that asks for `CARD_FORMAT`
  * was asked for a card and the reply's card held facts. A replay gets the session's user turns up to the
