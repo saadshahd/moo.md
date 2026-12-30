@@ -338,8 +338,29 @@ installed_plugins() {
     sed -n "s/^ *\"\([a-z]*\)@$MARKETPLACE_NAME\" *:.*/\1/p"
   sed -n "s/^\[plugins\.\"\([a-z]*\)@$CODEX_MARKETPLACE_NAME\"\].*/\1/p" "$(codex_home)/config.toml" 2>/dev/null || :
   for plugin in $PLUGINS; do
-    ! grep -Fqs "${MARKETPLACE_SOURCE%%/*}" "$AGY_CONFIG/plugins/$plugin/.claude-plugin/plugin.json" || say "$plugin"
+    ! agy_holds "$plugin" || say "$plugin"
   done
+}
+
+agy_holds() {
+  grep -Fqs "${MARKETPLACE_SOURCE%%/*}" "$AGY_CONFIG/plugins/$1/.claude-plugin/plugin.json"
+}
+
+# Installers that kept no record hid every folder under an agy plugin's skills,
+# also one that holds no skill, and always turned on Codex's skill descriptions.
+# The install below replaces those folders, so their names are recorded first.
+record_earlier_install() {
+  [ ! -f "$MANIFEST" ] || return 0
+  hidden=$(for plugin in $PLUGINS; do
+    agy_holds "$plugin" || continue
+    for folder in "$AGY_CONFIG/plugins/$plugin"/skills/*/; do
+      [ ! -d "$folder" ] || basename "$folder"
+    done
+  done)
+  [ -z "$hidden" ] || record_owned add agy/excludedSkills "$hidden"
+  if grep -Fqs "@$CODEX_MARKETPLACE_NAME\"]" "$(codex_home)/config.toml" && codex_shows_skill_descriptions; then
+    record_owned mark codex/setSkillDescriptions ""
+  fi
 }
 
 # A marketplace at another commit is removed and added again, which uninstalls
@@ -542,8 +563,12 @@ copy_fresh_reader() {
   record_owned set codex/copiedFreshReaderSha256 "$(sha256_of "$agents/fresh-reader.toml")"
 }
 
+codex_shows_skill_descriptions() {
+  grep -Eqs '^omit_skill_descriptions *= *false' "$(codex_home)/config.toml"
+}
+
 show_skill_descriptions_in_codex() {
-  ! grep -Eqs '^omit_skill_descriptions *= *false' "$(codex_home)/config.toml" || return 0
+  ! codex_shows_skill_descriptions || return 0
   try_run codex features disable omit_skill_descriptions || return 1
   record_owned mark codex/setSkillDescriptions ""
 }
@@ -809,6 +834,7 @@ uninstall_moo() {
 
 install_moo() {
   keep_installed_plugins
+  record_earlier_install
   VERIFIED=$(mktemp -d)
   trap 'rm -rf "$VERIFIED"' EXIT
   if ! has_claude_code && ! has_agy && ! has_opencode && ! has_codex && ! has_other_agent; then

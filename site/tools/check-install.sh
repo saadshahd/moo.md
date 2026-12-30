@@ -539,6 +539,10 @@ case "$call" in
     done
     ;;
   "codex plugin add "*) printf '{"installedPath": "%s"}\n' "$unpacked/${3%@*}" ;;
+  "codex plugin remove "*)
+    config=$(sed "/^\[plugins\.\"$3\"\]$/,/^enabled/d" "$HOME/.codex/config.toml")
+    printf '%s\n' "$config" >"$HOME/.codex/config.toml"
+    ;;
   "codex features disable "*) printf '\n[features]\n%s = false\n' "$3" >>"$HOME/.codex/config.toml" ;;
   "opencode plugin add "*) edit "$opencode_config" '.plugins |= . - [$value] + [$value]' "$3" ;;
   "opencode plugin remove "*) edit "$opencode_config" '.plugins -= [$value]' "$3" ;;
@@ -659,7 +663,15 @@ check_earlier_install_taken_over() {
   printf 'install check, earlier install without a record taken over\n'
   before=$(home_files)
   hidden="$mock_home/.agents/skills/intent/SKILL.md"
-  printf '\n[[skills.config]]\npath = "%s"\nenabled = false\n' "$hidden" >>"$mock_home/dotfiles/config.toml"
+  {
+    printf '[plugins."hope@%s"]\nenabled = true\n' "$CODEX_MARKETPLACE_NAME"
+    printf '\n[[skills.config]]\npath = "%s"\nenabled = false\n' "$hidden"
+    printf '\n[features]\nomit_skill_descriptions = false\n'
+  } >>"$mock_home/dotfiles/config.toml"
+  mkdir -p "$mock_home/.gemini/config/plugins"
+  cp -R "$UNPACKED/hope" "$mock_home/.gemini/config/plugins/"
+  mkdir "$mock_home/.gemini/config/plugins/hope/skills/no-skill"
+  jq -n '{exclude: ["user-hidden", "no-skill"]}' >"$mock_home/.gemini/config/skills.json"
   opencode_config="$mock_home/.config/opencode/opencode.json"
   jq --arg spec "github:$MARKETPLACE_SOURCE" '.plugins += [$spec, $spec + "#old"]' "$opencode_config" >"$opencode_config.new"
   mv "$opencode_config.new" "$opencode_config"
