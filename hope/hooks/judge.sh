@@ -6,7 +6,8 @@
 #         "<file>:<line> | <preference> | <what is wrong>" followed by its fix as "- " / "+ " lines.
 #         Only a first line of exactly CLEAN is clean: a nonzero exit or empty stdout means not run.
 #         opencode's judge prints JSON events instead; hosts/core/judge.ts reads its reply from them.
-# Rubric: the project's discovered CLAUDE.md / TASTE.md hierarchy ONLY — ships no taste.
+# Rubric: the discovered CLAUDE.md / TASTE.md hierarchy ONLY, with the user's own CLAUDE.md on Claude
+#         Code — ships no taste.
 # CWD:    the judge discovers instructions from the current directory, so the CALLER chooses
 #         the taste context by its CWD — project root live.
 # Runtime: HOPE_RUNTIME names the CLI that judges, "claude" (default), "agy", "opencode" or "codex"; each
@@ -34,13 +35,14 @@ case $runtime in
   (claude)
     # Least-privilege read-only enforcement, matching agy/opencode/codex: dontAsk + Read/Grep/Glob
     # prevent a no-TTY permission prompt from hanging while denying edits, shell, and network tools.
-    # --setting-sources project loads the repo's CLAUDE.md/TASTE.md while skipping user settings/hooks;
+    # --setting-sources user,project loads the user's ~/.claude/CLAUDE.md beside the repo's own, and the
+    # user's settings with it, which the other flags outrank: --tools leaves out what those settings allow;
     # disableAllHooks is the recursion guard so the judge's own Stop is inert; outputStyle keeps the
     # person's reply style out of findings; --disable-slash-commands keeps skills inert; and
     # --strict-mcp-config + ENABLE_CLAUDEAI_MCP_SERVERS=false disable all MCP servers.
     ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --no-session-persistence \
       --settings '{"disableAllHooks":true,"outputStyle":"default"}' \
-      --setting-sources project \
+      --setting-sources user,project \
       --disable-slash-commands \
       --permission-mode dontAsk \
       --tools "Read,Grep,Glob" \

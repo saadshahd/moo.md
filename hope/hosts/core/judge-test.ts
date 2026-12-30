@@ -109,7 +109,7 @@ test("judge.sh contains zero bypassPermissions or dangerously-skip-permissions",
   assert.equal(source.includes("--dangerously-skip-permissions"), false);
 });
 
-test("claude's judge locks down to read-only dontAsk with project settings and no MCP", async () => {
+test("claude's judge locks down to read-only dontAsk with user and project settings and no MCP", async () => {
   const stub = await makeStubBin("claude", "CLEAN");
   try {
     const env: NodeJS.ProcessEnv = {
@@ -135,7 +135,7 @@ test("claude's judge locks down to read-only dontAsk with project settings and n
       "--settings",
       '{"disableAllHooks":true,"outputStyle":"default"}',
       "--setting-sources",
-      "project",
+      "user,project",
       "--disable-slash-commands",
       "--permission-mode",
       "dontAsk",
