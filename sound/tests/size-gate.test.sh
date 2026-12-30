@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Runs the size gate against throwaway repos, one case per behaviour it must keep.
 set -euo pipefail
-gate=$(cd "$(dirname "$0")/../corpus/placement" && pwd)/file-stays-under-a-size-cap.gate
-source "$(dirname "$0")/gate-lib.sh"
+source "$(dirname "$0")/gate-lib.sh" "$(cd "$(dirname "$0")/../corpus/placement" && pwd)/file-stays-under-a-size-cap.gate"
 
 big() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) print "a" }'; }
 

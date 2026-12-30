@@ -49,10 +49,10 @@ changed_sources() {
 }
 
 renamed_away() {
-  local status old new
+  local status old
   while IFS= read -r -d '' status; do
     IFS= read -r -d '' old
-    case $status in R*) IFS= read -r -d '' new ;; *) continue ;; esac
+    case $status in R*) IFS= read -r -d '' _ ;; *) continue ;; esac
     source_file "$old" && ! not_authored_here "$old" || continue
     case $old in */*) ;; *) continue ;; esac
     git cat-file -e ":$old" 2>/dev/null && continue
@@ -128,13 +128,13 @@ classify() {
 
 # Reads paths and prints those that nobody authors here: vendored, generated or built.
 unauthored_paths() {
-  local path attribute value rest=()
+  local path value rest=()
   while IFS= read -r path; do
     if built_or_vendored_path "$path"; then printf '%s\n' "$path"; else rest+=("$path"); fi
   done
   [ ${#rest[@]} -gt 0 ] || return 0
   printf '%s\0' "${rest[@]}" | git check-attr --cached -z --stdin linguist-vendored linguist-generated |
-    while IFS= read -r -d '' path && IFS= read -r -d '' attribute && IFS= read -r -d '' value; do
+    while IFS= read -r -d '' path && IFS= read -r -d '' _ && IFS= read -r -d '' value; do
       case $value in set | true) printf '%s\n' "$path" ;; esac
     done
   return 0

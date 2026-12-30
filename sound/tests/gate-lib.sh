@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Sourced by the gate tests: throwaway repos and one expectation per behaviour.
-# Set `gate` to the gate under test before calling expect.
+# $1 is the gate under test.
+gate=$1
 fails=0
 err=$(mktemp "${TMPDIR:-/tmp}/gate-err.XXXXXX")
 
 repo() {
-  cd "$(mktemp -d "${TMPDIR:-/tmp}/gate-repo.XXXXXX")"
+  cd "$(mktemp -d "${TMPDIR:-/tmp}/gate-repo.XXXXXX")" || exit
   git init -q && git config user.email t@t && git config user.name t
   git commit -q --allow-empty -m root
 }

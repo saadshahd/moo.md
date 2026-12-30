@@ -14,11 +14,12 @@ case "$days" in
   (day) days=1 ;; (week) days=7 ;; (month) days=30 ;;
   (*[!0-9]*|'') echo "count.sh: days must be a number, day, week or month, got $days" >&2; exit 2 ;;
 esac
-. "$(dirname "$0")/project.sh" "${2:-.}"
+. "$(dirname "$0")/project.sh"
+root=$(project_root "${2:-.}")
 
 # Transcript folders are named after the cwd, so a prefix finds the root, its subfolders and its worktrees;
 # the cwd check in pass 1 drops a sibling project that shares the prefix.
-files=$(find "$config/projects" -maxdepth 1 -type d -name "$key*" -print0 |
+files=$(find "$(claude_config)/projects" -maxdepth 1 -type d -name "$(transcript_key "$root")*" -print0 |
   xargs -0 -I{} find {} -name '*.jsonl' -mtime "-$((days + 1))")
 since=$(jq -rn --argjson d "$days" 'now - $d * 86400 | todate')
 

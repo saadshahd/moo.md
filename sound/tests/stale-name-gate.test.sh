@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Runs the stale-name gate against throwaway repos, one case per behaviour it must keep.
 set -euo pipefail
-gate=$(cd "$(dirname "$0")/../corpus/naming" && pwd)/rename-leaves-no-stale-name.gate
-source "$(dirname "$0")/gate-lib.sh"
+source "$(dirname "$0")/gate-lib.sh" "$(cd "$(dirname "$0")/../corpus/naming" && pwd)/rename-leaves-no-stale-name.gate"
 
 check() { # check <warn|quiet> <name>: the gate never blocks, so the outcome is whether it lists lines
   local status=0 got

@@ -9,7 +9,10 @@ set -euo pipefail
 command -v claude >/dev/null 2>&1 || { echo "smooth: claude not on PATH" >&2; exit 127; }
 here=$(cd "$(dirname "$0")/.." && pwd)
 window="${1:-day}"
-. "$here/scripts/project.sh" "${2:-.}"
+. "$here/scripts/project.sh"
+root=$(project_root "${2:-.}")
+config=$(claude_config)
+mem=$(memory_folder "$root")
 branch="smooth/$(date +%F)"
 
 if git -C "$root" rev-parse -q --verify "refs/heads/$branch" >/dev/null ||
@@ -88,7 +91,7 @@ if [ -d "$config/projects" ]; then
   while IFS= read -r -d '' d; do
     d=${d%/}
     allowed+=("Read(/$d/**)" "Grep(/$d/**)" "Glob(/$d/**)")
-  done < <(find "$config/projects" -maxdepth 1 -type d -name "$key*" -print0)
+  done < <(find "$config/projects" -maxdepth 1 -type d -name "$(transcript_key "$root")*" -print0)
 fi
 if [ -d "$work/mem" ]; then
   allowed+=(
