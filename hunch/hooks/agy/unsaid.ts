@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { isSdkSkipped } from "../core/hook-io.ts";
 import { foundQuestions, startCheck } from "../core/unsaid-check.ts";
 import { stateDir } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
@@ -24,9 +25,10 @@ async function transcriptParts(
 }
 
 export const before: Handler = async (input: Input) =>
-  foundQuestions(await stateDir(input));
+  isSdkSkipped() ? [] : foundQuestions(await stateDir(input));
 
 export const after: Handler = async (input: Input) => {
+  if (isSdkSkipped()) return [];
   if (input.conversationId !== input.rootConversationId) return [];
   const { answer, words } = await transcriptParts(input.transcriptPath);
   await startCheck(

@@ -54,7 +54,7 @@ const moo: Plugin.Plugin = {
     });
     const plain = frontmatter(await read("hold/output-styles/plain.md")).body;
     return serve(ctx, [
-      { name: "hold", every: [plain] },
+      { name: "hold", skipInSdk: true, every: [plain] },
       reach,
       slop,
       named,

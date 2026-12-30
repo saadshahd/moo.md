@@ -119,6 +119,7 @@ describe("after a turn that states a work order", () => {
     const toasts: string[] = [];
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: surfaces }));
+    on("env.get", () => ({ value: undefined }));
     on("session.cwd", () => ({ value: "/p" }));
     on("session.usage", () => ({
       value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] },

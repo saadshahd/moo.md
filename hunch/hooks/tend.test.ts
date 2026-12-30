@@ -203,6 +203,7 @@ describe("open questions", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.cwd", () => ({ value: "/p" }));
     const msgs = [said(block('{"facts":["i"],"questions":[{"q":"Which one?","options":["a"]}]}'))];
     on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? [] : msgs }) as any);
@@ -235,6 +236,7 @@ test("a compaction ends on the whole card, word for word, open questions only", 
   mock.store(on, { "tend:s1:open": open });
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   const summary = { role: "user" as const, text: "Summary: we talked about tend.", toolUses: [] };
   on("session.compact", () => ({ messages: [summary] }));
   const { messages } = await $.session.compact({ trigger: "manual", messages: [said(block(JSON.stringify(card)))] });
@@ -325,6 +327,7 @@ test("a new session keeps the newest sessions that fit in 3 MiB, however many", 
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   await $.session.start({ source: "startup", cwd: "/p" } as any);
   // The prune runs unawaited.
@@ -338,6 +341,7 @@ test("the live session keeps its keys past the budget; the older ones go", async
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   await $.session.start({ source: "resume", cwd: "/p" } as any);
   // The prune runs unawaited.
@@ -355,6 +359,7 @@ test("a store over its cap with no session list shrinks to the current session",
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   await $.session.start({ source: "startup", cwd: "/p" } as any);
   // The prune runs unawaited.
@@ -369,6 +374,7 @@ test("the projects' cards outlive the pruning of sessions", async ($, on) => {
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   await $.session.start({ source: "startup", cwd: "/p" } as any);
   await clock.settle();
@@ -393,6 +399,7 @@ test("/facts in a session without facts opens the project's last card; another p
   on("session.id", () => ({ value: id }));
   on("session.cwd", () => ({ value: cwd }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: messages }));
   on("ui.invalidate", () => ({ value: undefined }));
@@ -436,6 +443,7 @@ test("a full store leaves the band its card and a card skill its ask; the refusa
   mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.cwd", () => ({ value: "/p" }));
   on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? [] : [said(block('{"suggestions":["s"],"questions":[{"q":"q?","options":[]}]}'))] }) as any);
   on("command.list", () => ({ value: [{ name: "hope:intent" }] as any }));
@@ -464,6 +472,7 @@ test("a resumed session's replies draw short before the store is pruned", async 
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("ui.invalidate", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   let shown = "";
@@ -488,6 +497,7 @@ test("a headless session keeps nothing, so it pushes no live session out", async
   on("store.keys", () => ({ value: [...store.keys()] }));
   on("session.id", () => ({ value: "headless" }));
   on("session.surfaces", () => ({ value: [] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.start", (_, e) => e);
   await $.session.start({ source: "startup", cwd: "/p" } as any);
   expect(store.get("tend:recent")).toEqual(live);
@@ -506,6 +516,7 @@ test("clicking answers to two questions: each fills its own line once, a changed
   mock.store(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   const qs = [{ q: "Ship?", options: ["yes", "no"] }, { q: "Where?", options: ["main", "branch"] }];
   on("session.messages", () => ({ value: [said(block(JSON.stringify({ questions: qs })))] }));
   on("turn.complete", (_, e) => ({ text: e.answer }));
@@ -547,6 +558,7 @@ describe("a chip", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ questions: qs })))] }));
     on("turn.complete", (_: any, e: any) => ({ text: e.answer }));
@@ -610,6 +622,7 @@ describe("ideas", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("command.list", () => ({ value: [{ name: "hope:consult" }, { name: "hope:intent" }] as any }));
     on("session.append", (_, e, next) => next(e));
     expect(await loaded($, "/repos/moo.md/hope/skills/consult")).toEndWith(IDEAS_FORMAT);
@@ -621,6 +634,7 @@ describe("ideas", () => {
     on("session.id", () => ({ value: "s1" }));
     on("session.cwd", () => ({ value: "/p" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas })))] }));
     on("ui.invalidate", () => ({ value: undefined }));
@@ -641,6 +655,7 @@ describe("ideas", () => {
     mock.store(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ ideas })))] }));
     on("ui.invalidate", () => ({ value: undefined }));
     on("ui.open", () => ({ value: { isPlaced: true } }) as any);
@@ -708,6 +723,7 @@ describe("a reply that ends on ideas", () => {
     const clock = mock.clock(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.messages", () => ({ value: [{ role: "user", text: "/hope:consult", toolUses: [] }, said(CONSULT)] }));
     on("ui.invalidate", () => ({ value: undefined }));
     on("ui.toast", () => ({ value: undefined }));
@@ -874,6 +890,7 @@ describe("a redraw whose second pass drops a number", () => {
     const clock = mock.clock(on);
     on("session.id", () => ({ value: "s1" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [{ role: "user", text: "status?", toolUses: [] }, said(LONG)] }));
     on("ui.invalidate", () => ({ value: undefined }));
@@ -928,6 +945,7 @@ test("a long reply is redrawn short once its turn ends, and /long shows it whole
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(WALL)] }));
   on("ui.invalidate", () => ({ value: undefined }));
   on("ui.toast", () => ({ value: undefined }));
@@ -962,6 +980,7 @@ test("the Asks list stays whole, as written, under a reply redrawn short, and th
   on("session.id", () => ({ value: "s1" }));
   on("session.cwd", () => ({ value: "/p" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(answer)] }));
   on("ui.invalidate", () => ({ value: undefined }));
@@ -992,6 +1011,7 @@ test("a short form that fills its token cap is dropped, and the reply stays long
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(WALL)] }));
   on("ui.invalidate", () => ({ value: undefined }));
@@ -1024,6 +1044,7 @@ test("a short form that drops an idea is dropped, and the reply stays long", asy
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "/hope:consult A teammate wants to delete our unit tests", toolUses: [] }, said(CONSULT_TAKE)] }));
   on("ui.invalidate", () => ({ value: undefined }));
@@ -1051,6 +1072,7 @@ test("a short form no shorter than the reply is dropped, and the reply shows as 
   const clock = mock.clock(on);
   on("session.id", () => ({ value: "s1" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("session.messages", () => ({ value: [{ role: "user", text: "we need to research avalable tools", toolUses: [] }, said(WALL)] }));
   on("ui.invalidate", () => ({ value: undefined }));
@@ -1113,6 +1135,7 @@ test("the user's own prompt carries the steps the card still owes until each one
   on("session.id", () => ({ value: "s-steps" }));
   on("session.cwd", () => ({ value: "/p" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("session.usage", () => NO_MEMORY);
   on("ui.invalidate", () => ({ value: undefined }));
   on("command.list", () => ({ value: STEP_NAMES.map((name) => ({ name })) as any }));
@@ -1189,6 +1212,7 @@ describe("asks", () => {
     on("session.id", () => ({ value: "s1" }));
     on("session.cwd", () => ({ value: "/p" }));
     on("session.surfaces", () => ({ value: surfaces }));
+    on("env.get", () => ({ value: undefined }));
     on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : [] }) as any);
     on("ui.invalidate", () => ({ value: undefined }));
     on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
@@ -1212,6 +1236,7 @@ describe("asks", () => {
     on("session.id", () => ({ value: id }));
     on("session.cwd", () => ({ value: "/p" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.usage", () => NO_MEMORY);
     on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : messages }) as any);
     on("ui.invalidate", () => ({ value: undefined }));
@@ -1245,6 +1270,7 @@ describe("asks", () => {
     on("session.id", () => ({ value: "B" }));
     on("session.cwd", () => ({ value: "/p" }));
     on("session.surfaces", () => ({ value: ["terminal"] }));
+    on("env.get", () => ({ value: undefined }));
     on("session.messages", () => ({ value: [] }) as any);
     on("ui.invalidate", () => ({ value: undefined }));
     on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
@@ -1252,4 +1278,44 @@ describe("asks", () => {
     expect(context).toEqual([ASKS_RULE]);
     expect(store.get(ASKS_KEY)).toEqual([{ sid: "A", cwd: "/p", asks: [{ said: TRY }] }]);
   });
+});
+
+test("/cards with no pane to bring back says nothing", async ($, on) => {
+  mock.store(on);
+  const toasts: unknown[] = [];
+  on("ui.toast", (_, e) => (toasts.push(e), { value: undefined }));
+  await $.command.run({ command: "cards", args: "" } as any);
+  expect(toasts).toEqual([]);
+});
+
+test("when tend cannot run, a prompt enters unchanged, and the reason shows once", async ($, on) => {
+  const toasts: string[] = [];
+  on("ui.toast", (_, e) => (toasts.push(e.text), { value: undefined }));
+  on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+  for (let i = 0; i < 2; i++)
+    expect(
+      await $.prompt.submit({ text: "hello", origin: { kind: "composer" } } as any),
+    ).toEqual({ text: "hello", context: undefined } as any);
+  expect(toasts).toEqual(["hunch hook: no implementation for env.get"]);
+});
+
+test("an SDK session's prompt gets nothing from tend unless MOO_HOOKS_IN_SDK=1", async ($, on) => {
+  mock.store(on);
+  let env: Record<string, string | undefined> = {
+    CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
+  };
+  on("env.get", (_, e) => ({ value: env[e.name] }));
+  on("session.id", () => ({ value: "s-sdk" }));
+  on("session.cwd", () => ({ value: "/p" }));
+  on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("session.messages", () => ({ value: [] }) as any);
+  on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
+  const enter = async (kind = "composer") =>
+    ((await $.prompt.submit({ text: "hello", origin: { kind } } as any)) as any)
+      .context ?? [];
+  expect(await enter("composer")).toEqual([]);
+  env = {};
+  expect(await enter("sdk")).toEqual([]);
+  env = { CLAUDE_CODE_ENTRYPOINT: "sdk-ts", MOO_HOOKS_IN_SDK: "1" };
+  expect(await enter("composer")).toEqual([ASKS_RULE]);
 });

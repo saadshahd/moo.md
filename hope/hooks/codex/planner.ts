@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { failure, readJson, writeJson } from "../core/hook-io.ts";
+import { failure, isSdkSkipped, readJson, writeJson } from "../core/hook-io.ts";
 import { JUDGING } from "../core/judge.ts";
 import { findGitRoot, memoryDir } from "../core/memory.ts";
 import {
@@ -36,6 +36,7 @@ const askPath = (dir: string) => join(dir, "ask.json");
 
 const isUsers = (input: Input) =>
   HOPE_PLANNER === "1" &&
+  !isSdkSkipped() &&
   !input.agent_id &&
   !NOTICE.test(input.prompt?.trim() ?? "");
 

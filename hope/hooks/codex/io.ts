@@ -89,6 +89,10 @@ export async function run(
   const raw = await readStdin();
   try {
     const input: Input = JSON.parse(raw);
+    if (!input.session_id || !input.hook_event_name) {
+      process.stdout.write("{}");
+      return;
+    }
     const handlers = process.env[JUDGING]
       ? {}
       : (table[input.hook_event_name] ?? {});

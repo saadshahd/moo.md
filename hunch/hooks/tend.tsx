@@ -851,9 +851,22 @@ async function load($: any, id: string) {
   if (!(await headless($))) loud($, "tend", keepRecent($, id));
 }
 
+/** True in a session the SDK runs, whose origin or entrypoint says so, where nobody sees what a hook
+ * shows; `MOO_HOOKS_IN_SDK=1` turns the hooks back on there. */
+export async function isSdkSkipped(
+  $: any,
+  originKind?: string,
+): Promise<boolean> {
+  if ((await $.env.get("MOO_HOOKS_IN_SDK")) === "1") return false;
+  if (originKind === "sdk") return true;
+  const entry: string = (await $.env.get("CLAUDE_CODE_ENTRYPOINT")) ?? "";
+  return entry.startsWith("sdk-");
+}
+
 /** A `-p` run or the SDK draws nowhere, so nobody sees what it would keep. Hooks spawn many:
  * each one kept would push a live session out of the store. */
 export async function headless($: any): Promise<boolean> {
+  if (await isSdkSkipped($)) return true;
   return (await $.session.surfaces()).length === 0;
 }
 
@@ -1060,7 +1073,6 @@ export async function tendLong($: any) {
 
 export async function tendCards($: any) {
   if (lastPane) await showPane($, lastPane.item, lastPane.earlier);
-  else $.ui.toast("nothing to show");
   return {};
 }
 
@@ -1156,6 +1168,7 @@ export async function tendPromptSubmit(
   e: Args<"prompt.submit">,
   next: any,
 ) {
+  if (await isSdkSkipped($, e.origin?.kind)) return next(e);
   // A prompt that starts with a skill's command runs it, however the prompt arrived.
   const name = slashName(e.text);
   const asked = name ? cardAsk(commandFor(await commandNames($), name)) : [];
@@ -1190,7 +1203,7 @@ export async function tendPromptSubmit(
 
 /** After a turn of the session's own: its card and open questions, and a long reply redrawn short. */
 export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
-  if (e.agentId) return;
+  if (e.agentId || (await isSdkSkipped($))) return;
   // Each turn moves the session to the front, so a long one outlives the sessions opened since.
   if (!(await headless($)))
     await save($, "tend:recent", await recent($, await sid($)));
@@ -1216,7 +1229,7 @@ export async function tendCompact(
   next: any,
 ) {
   const r = await next(e);
-  if (e.agentId || !r.messages) return r;
+  if (e.agentId || !r.messages || (await isSdkSkipped($))) return r;
   try {
     await sid($);
     /* The skill rows that show which steps ran leave with the compaction, so it replays only the steps still owed. */

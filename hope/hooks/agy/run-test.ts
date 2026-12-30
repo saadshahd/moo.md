@@ -106,3 +106,23 @@ test("a node too old to run TypeScript is reported once with its version", async
   await writeFile(input.transcriptPath, JSON.stringify({ content: said[0] }));
   assert.equal(await hook(input, { ...env, PATH: path }), "{}");
 });
+
+test("a stdin that never ends gets {} once the watchdog fires", async () => {
+  const { env } = await turn();
+  const res = await new Promise<{ code: number | null; out: string; ms: number }>(
+    (done) => {
+      const started = Date.now();
+      const child = spawn("/bin/sh", [RUN], {
+        env: { ...process.env, ...env },
+      });
+      let out = "";
+      child.stdout.on("data", (c) => (out += c));
+      child.on("close", (code) =>
+        done({ code, out, ms: Date.now() - started }),
+      );
+    },
+  );
+  assert.equal(res.code, 0);
+  assert.equal(res.out, "{}");
+  assert.ok(res.ms < 4000, `took ${res.ms} ms`);
+});

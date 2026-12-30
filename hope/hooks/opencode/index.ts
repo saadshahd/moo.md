@@ -16,6 +16,7 @@ type Hashes = Record<string, string>;
 
 export const slop: Part = {
   name: "slop",
+  skipInSdk: true,
   async start(turn) {
     await turn.set("baseline", await snapshot(turn.root).catch(() => ({})));
     const runs = await turn.update<Judged[]>("judged", [], () => []);

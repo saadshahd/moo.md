@@ -24,6 +24,7 @@ export const named: Part = {
 
 export const tend: Part = {
   name: "tend",
+  skipInSdk: true,
   async start(turn) {
     const { state, texts } = listTurnStart(
       await turn.get<ListTend>("card", LIST_TEND_EMPTY),
@@ -46,6 +47,7 @@ export const tend: Part = {
 
 export const unsaid: Part = {
   name: "unsaid",
+  skipInSdk: true,
   async start(turn) {
     return { texts: await turn.update<string[]>("found", [], () => []) };
   },

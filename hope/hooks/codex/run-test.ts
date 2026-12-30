@@ -159,3 +159,39 @@ test("a planner that outlasts its time is stopped and the prompt goes through", 
   );
   assert.match(out.systemMessage, /no reply within 1 s$/);
 });
+
+test("CLAUDE_CODE_ENTRYPOINT=sdk-* skips planner unless MOO_HOOKS_IN_SDK=1", async () => {
+  const { says, asked } = await planning("echo 'Changed: new ask'");
+  await says(
+    "UserPromptSubmit",
+    { prompt: "fix it" },
+    { CLAUDE_CODE_ENTRYPOINT: "sdk-ts" },
+  );
+  assert.equal(await asked(), "");
+  const out = await says(
+    "UserPromptSubmit",
+    { prompt: "fix it" },
+    { CLAUDE_CODE_ENTRYPOINT: "sdk-ts", MOO_HOOKS_IN_SDK: "1" },
+  );
+  assert.match(out.hookSpecificOutput.additionalContext, /Changed: new ask$/m);
+});
+
+test("a stdin that never ends gets {} once the watchdog fires", async () => {
+  const { env } = await session();
+  const res = await new Promise<{ code: number | null; out: string; ms: number }>(
+    (done) => {
+      const started = Date.now();
+      const child = spawn("/bin/sh", [RUN], {
+        env: { ...process.env, ...env },
+      });
+      let out = "";
+      child.stdout.on("data", (c) => (out += c));
+      child.on("close", (code) =>
+        done({ code, out, ms: Date.now() - started }),
+      );
+    },
+  );
+  assert.equal(res.code, 0);
+  assert.equal(res.out, "{}");
+  assert.ok(res.ms < 4000, `took ${res.ms} ms`);
+});

@@ -29,6 +29,7 @@ const SKILLS_CLI = value("SKILLS_CLI");
 const SKILLS_AGENT = value("SKILLS_AGENT");
 
 export const INSTALL_LINE = "curl -fsSL https://roundup.sh/moo | sh";
+export const UNINSTALL_LINE = `${INSTALL_LINE} -s -- --uninstall`;
 export const INSTALL_SCRIPT_URL = INSTALL_LINE.split(" ").find((word) =>
   word.startsWith("https://"),
 )!;

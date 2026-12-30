@@ -10,6 +10,7 @@ function submit(
   const hooks: ((...a: any[]) => any)[] = [];
   register(((event: string, ...rest: any[]) => {
     if (event === "prompt.submit") hooks.push(rest[rest.length - 1]);
+    return { catch: () => {} };
   }) as any);
   const $ = { session: { messages: async () => read } };
   return hooks[0]($, { text: "go", context }, async (e: unknown) => e);

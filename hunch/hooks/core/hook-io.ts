@@ -7,13 +7,34 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import type { Readable } from "node:stream";
 
 /** What every host's command hook shares: its stdin, its handlers' texts and its JSON state files. */
 
-export async function readStdin(): Promise<string> {
+export const STDIN_TIMEOUT_MS = 2000;
+
+/** True when running inside an SDK entrypoint (`sdk-*`) unless `MOO_HOOKS_IN_SDK=1`. */
+export function isSdkSkipped(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.MOO_HOOKS_IN_SDK === "1") return false;
+  return (env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk-");
+}
+
+/** The hook's stdin as text, or `"{}"` when it has not ended within `limit` ms, so a stalled host
+ * passes the event on. */
+export async function readStdin(
+  limit = STDIN_TIMEOUT_MS,
+  stream: Readable = process.stdin,
+): Promise<string> {
+  const watchdog = setTimeout(() => stream.destroy(), limit);
   const chunks: Buffer[] = [];
-  for await (const c of process.stdin) chunks.push(c);
-  return Buffer.concat(chunks).toString("utf8");
+  try {
+    for await (const chunk of stream) chunks.push(chunk);
+    return Buffer.concat(chunks).toString("utf8");
+  } catch {
+    return "{}";
+  } finally {
+    clearTimeout(watchdog);
+  }
 }
 
 /** The text that names `what` as failed, for the user to see. */
