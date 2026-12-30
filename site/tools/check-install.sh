@@ -48,7 +48,7 @@ MARKETPLACE_REF=$(script_value MARKETPLACE_REF)
 SKILLS_CLI=$(script_value SKILLS_CLI)
 MARKETPLACE_NAME=$(script_value MARKETPLACE_NAME)
 CODEX_MARKETPLACE_NAME=$(script_value CODEX_MARKETPLACE_NAME)
-PLUGINS=$(script_value PLUGINS)
+CORE_PACK=$(script_value CORE_PACK)
 OUTPUT_STYLE=$(script_value OUTPUT_STYLE)
 OTHER_AGENT_HOME=".codex"
 PINNED_REF="57a9814c1b07c2248c2a30967e3cfef8b5c9a70e"
@@ -179,7 +179,7 @@ stage_releases() {
 
 verify_clean_room_state() {
   plugins=$(installed_plugins)
-  for plugin in $PLUGINS; do
+  for plugin in $CORE_PACK; do
     id="$plugin@$MARKETPLACE_NAME"
     printf '%s\n' "$plugins" | jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled)' >/dev/null ||
       fail "$id is not enabled"
@@ -196,7 +196,7 @@ verify_clean_room_state() {
 
   if command -v agy >/dev/null 2>&1; then
     agy_plugins=$(in_room agy plugin list)
-    for plugin in $PLUGINS; do
+    for plugin in $CORE_PACK; do
       printf '%s\n' "$agy_plugins" | grep -q "^- $plugin (enabled" || fail "agy has no enabled $plugin"
       for skill in "$room/.gemini/config/plugins/$plugin"/skills/*/SKILL.md; do
         name=$(basename "$(dirname "$skill")")
@@ -269,7 +269,7 @@ EOF
 
   grep -Fq "claude plugin marketplace update $MARKETPLACE_NAME" "$trace" ||
     fail "re-add did not run marketplace update"
-  for plugin in $PLUGINS; do
+  for plugin in $CORE_PACK; do
     grep -Fq "claude plugin install $plugin@$MARKETPLACE_NAME --scope user" "$trace" ||
       fail "re-add did not install $plugin@$MARKETPLACE_NAME"
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
@@ -324,7 +324,7 @@ EOF
     fail "the refused Codex add did not remove the marketplace"
   [ "$(grep -Fc "codex plugin marketplace add $MARKETPLACE_SOURCE --ref $MARKETPLACE_REF" "$trace")" -eq 2 ] ||
     fail "Codex marketplace was not added again at $MARKETPLACE_REF after the remove"
-  for plugin in $PLUGINS; do
+  for plugin in $CORE_PACK; do
     grep -Fq "codex plugin add $plugin@$CODEX_MARKETPLACE_NAME --json" "$trace" ||
       fail "re-add did not install $plugin@$CODEX_MARKETPLACE_NAME in Codex"
   done
@@ -379,7 +379,7 @@ EOF
   if grep -Fq "claude plugin marketplace remove" "$trace"; then
     fail "a failed add for another reason removed the marketplace"
   fi
-  for plugin in $PLUGINS; do
+  for plugin in $CORE_PACK; do
     grep -Eq "^agy plugin install .*/$plugin$" "$trace" ||
       fail "agy install did not continue for $plugin after Claude failure"
     grep -Eq "^npx --yes $SKILLS_CLI add .*/$plugin " "$trace" ||
@@ -400,8 +400,10 @@ check_tampered_release_installs_nothing() {
   tampered="$sim_dir/releases"
   mkdir -p "$mock_bin" "$mock_home/$OTHER_AGENT_HOME"
   cp -R "$STAGED" "$tampered"
-  set -- $(pins | head -n 1)
-  printf 'x' >>"$tampered/$1@$2/$1-$2.tar"
+  read -r plugin version _ <<EOF
+$(pins)
+EOF
+  printf 'x' >>"$tampered/$plugin@$version/$plugin-$version.tar"
   trace_stub "$mock_bin" "$trace" agy
   trace_stub "$mock_bin" "$trace" npx
 
@@ -409,13 +411,13 @@ check_tampered_release_installs_nothing() {
   rc=0
   env -i HOME="$mock_home" PATH="$mock_bin:$TOOLS" MOO_RELEASE_URL="file://$tampered" sh "$script_file" >"$out" 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || fail "expected non-zero exit when an archive does not match its pin"
-  grep -Fq "$1 $2 release archive does not match its pinned sha256" "$out" ||
-    fail "the mismatch for $1 was not reported"
-  if grep -Eq "^(agy plugin install|npx .* add) .*/$1( |$)" "$trace"; then
-    fail "$1 was installed from an archive that does not match its pin"
+  grep -Fq "$plugin $version release archive does not match its pinned sha256" "$out" ||
+    fail "the mismatch for $plugin was not reported"
+  if grep -Eq "^(agy plugin install|npx .* add) .*/$plugin( |$)" "$trace"; then
+    fail "$plugin was installed from an archive that does not match its pin"
   fi
   grep -Eq "^agy plugin install .*/$(pins | sed -n 2p | cut -d' ' -f1)$" "$trace" ||
-    fail "the other plugins were not installed after $1 failed its pin"
+    fail "the other plugins were not installed after $plugin failed its pin"
 }
 
 check_nonblocking_single_plugin_failure() {
@@ -465,7 +467,7 @@ EOF
   if grep -Fq "claude plugin update hope@$MARKETPLACE_NAME" "$trace"; then
     fail "dependent hope update ran after hope install failed"
   fi
-  for plugin in ${PLUGINS#hope }; do
+  for plugin in ${CORE_PACK#hope }; do
     grep -Fq "claude plugin install $plugin@$MARKETPLACE_NAME --scope user" "$trace" ||
       fail "independent plugin $plugin was not installed after hope failed"
     grep -Fq "claude plugin update $plugin@$MARKETPLACE_NAME" "$trace" ||
@@ -586,7 +588,7 @@ check_uninstall_restores_home() {
   printf 'install check, uninstall restores the home, without %s\n' "$3"
   before=$(home_files)
 
-  run_installer || fail "install exited with an error: $(cat "$out")"
+  run_installer --plugins all || fail "install exited with an error: $(cat "$out")"
   after_install=$(home_files)
   manifest '(.plugins | length) == 7 and .version == 1 and .ref == $ref and (.installedAt | length) == 20
     and .claude == {plugins: .plugins, setOutputStyle: true, setMarketplacePin: true}
@@ -679,6 +681,20 @@ check_plugins_selection() {
     ! run_installer $refused || fail "$refused was accepted"
     [ "$(home_files)" = "$before" ] && [ ! -e "$trace" ] || fail "$refused changed something before it failed"
   done
+  while IFS=: read -r option expected; do
+    make_home "$1/pack${option#* }"
+    run_installer $option || fail "${option:-no option} exited with an error: $(cat "$out")"
+    manifest ".plugins == ($expected | split(\" \"))" || fail "${option:-no option} did not install just $expected"
+  done <<EOF
+:"hope hold structure"
+--plugins core:"hope hold structure"
+--plugins eng:"hope hold hunch structure sound"
+--plugins ui:"hope hold structure design"
+--plugins media:"hope hold craft structure"
+--plugins all:"hope hold hunch craft structure design sound"
+--plugins sound,ui:"hope hold structure design sound"
+EOF
+  make_home "$1/plugin"
   run_installer --plugins sound || fail "--plugins sound exited with an error: $(cat "$out")"
   grep -Fq "adding hope" "$out" || fail "--plugins sound did not say it adds hope"
   manifest '.plugins == ["hope", "sound"] and .claude.setOutputStyle == false' ||
@@ -686,6 +702,21 @@ check_plugins_selection() {
   ! grep -Eq '(hold|hunch|craft|structure|design)(@|$| )' "$trace" || fail "--plugins sound installed another plugin"
   jq -e 'has("outputStyle") | not' "$mock_home/.claude/settings.json" >/dev/null ||
     fail "--plugins sound set hold's output style"
+}
+
+check_earlier_plugins_kept() {
+  script_file="$2"
+  make_home "$1"
+  printf 'install check, plugins of an earlier install without a record kept\n'
+  settings="$mock_home/.claude/settings.json"
+  jq '.enabledPlugins = {"theme@other": true, "hunch@moo.md": true}' "$settings" >"$settings.new"
+  mv "$settings.new" "$settings"
+  printf '\n[plugins."sound@moo-md"]\nenabled = true\n' >>"$mock_home/dotfiles/config.toml"
+  mkdir -p "$mock_home/.gemini/config/plugins"
+  cp -R "$UNPACKED/craft" "$mock_home/.gemini/config/plugins/"
+  run_installer || fail "install exited with an error: $(cat "$out")"
+  manifest '.plugins == ["hope", "hold", "hunch", "craft", "structure", "sound"]' ||
+    fail "a run without --plugins dropped a plugin an earlier install added"
 }
 
 check_node_warning() {
@@ -722,6 +753,7 @@ run_stub_checks() {
   check_uninstall_keeps_user_changes_and_retries "$work/sim-user-changes" "$1"
   check_earlier_install_taken_over "$work/sim-earlier" "$1"
   check_plugins_selection "$work/sim-plugins" "$1"
+  check_earlier_plugins_kept "$work/sim-kept" "$1"
   check_node_warning "$work/sim-node" "$1"
 }
 
@@ -803,4 +835,4 @@ verify_clean_room_uninstalled
 
 run_stub_checks "$fetched_script"
 
-printf 'install check passed: %s enabled, marketplace pinned, style %s, skill files in .agents only, older-ref re-run, uninstall, --plugins, release archives pinned and attested, and failure isolation verified\n' "$PLUGINS" "$OUTPUT_STYLE"
+printf 'install check passed: %s enabled, marketplace pinned, style %s, skill files in .agents only, older-ref re-run, uninstall, --plugins, release archives pinned and attested, and failure isolation verified\n' "$CORE_PACK" "$OUTPUT_STYLE"

@@ -17,12 +17,15 @@
 # its config hides them from Codex alone.
 # Run it again to update them all.
 #
-#   curl -fsSL https://roundup.sh/moo | sh -s -- --plugins hope,hold
+#   curl -fsSL https://roundup.sh/moo | sh -s -- --plugins eng
+#   curl -fsSL https://roundup.sh/moo | sh -s -- --plugins ui,sound
 #   curl -fsSL https://roundup.sh/moo | sh -s -- --uninstall
 #
-# --plugins installs only the named plugins, plus hope, which the others depend
-# on. Each install is recorded in $XDG_STATE_HOME/moo.md/installed.json (by
-# default under ~/.local/state), and --uninstall removes only what is recorded.
+# With no option it installs the core pack. --plugins takes packs and plugins,
+# and adds hope, which the others depend on. A run also updates every moo.md
+# plugin an earlier run installed, so it never removes one. Each install is
+# recorded in $XDG_STATE_HOME/moo.md/installed.json (by default under
+# ~/.local/state), and --uninstall removes only what is recorded.
 # On Windows, run it inside WSL2.
 #
 # Independent steps isolate failures: a non-blocking step that fails is recorded
@@ -36,6 +39,11 @@ set -eu
 MARKETPLACE_SOURCE="saadshahd/moo.md"
 MARKETPLACE_NAME="moo.md"
 PLUGINS="hope hold hunch craft structure design sound"
+CORE_PACK="hope hold structure"
+ENG_PACK="hope hold structure sound hunch"
+UI_PACK="hope hold structure design"
+MEDIA_PACK="hope hold structure craft"
+PACKS="core eng ui media all"
 RELEASE_URL="${MOO_RELEASE_URL:-https://github.com/$MARKETPLACE_SOURCE/releases/download}"
 OUTPUT_STYLE="hold:Plain"
 OTHER_AGENT_HOMES=".codex .cursor .copilot .gemini"
@@ -61,6 +69,7 @@ SUCCEEDED=""
 FAILED=""
 SKIPPED=""
 ACTION=""
+SELECTED="$CORE_PACK"
 
 say() {
   printf '%s\n' "$*"
@@ -108,21 +117,46 @@ has_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
+includes() {
+  case " $1 " in *" $2 "*) return 0 ;; *) return 1 ;; esac
+}
+
 selected() {
-  case " $PLUGINS " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+  includes "$SELECTED" "$1"
+}
+
+# Prints the named plugins once each, in the order of $PLUGINS, hope first.
+in_install_order() {
+  ordered=""
+  for known in $PLUGINS; do
+    ! includes "$*" "$known" || ordered="${ordered:+$ordered }$known"
+  done
+  say "$ordered"
+}
+
+plugins_named_by() {
+  case "$1" in
+    core) say "$CORE_PACK" ;;
+    eng) say "$ENG_PACK" ;;
+    ui) say "$UI_PACK" ;;
+    media) say "$MEDIA_PACK" ;;
+    all) say "$PLUGINS" ;;
+    *) includes "$PLUGINS" "$1" && say "$1" ;;
+  esac
 }
 
 select_plugins() {
-  requested=$(printf '%s' "$1" | tr ',' ' ')
-  [ -n "$requested" ] || die "--plugins needs a comma-separated list from: $PLUGINS"
-  for plugin in $requested; do
-    selected "$plugin" || die "unknown plugin $plugin; choose from: $PLUGINS"
+  requested=""
+  for name in $(printf '%s' "$1" | tr ',' ' '); do
+    requested="$requested $(plugins_named_by "$name")" ||
+      die "unknown pack or plugin $name; choose from the packs $PACKS or the plugins $PLUGINS"
   done
-  PLUGINS=$requested
-  if ! selected hope; then
+  [ -n "$requested" ] ||
+    die "--plugins needs a comma-separated list from the packs $PACKS or the plugins $PLUGINS"
+  if ! includes "$requested" hope; then
     say "Note: adding hope, which every other moo.md plugin depends on."
-    PLUGINS="hope $PLUGINS"
   fi
+  SELECTED=$(in_install_order hope $requested)
 }
 
 parse_args() {
@@ -135,7 +169,7 @@ parse_args() {
         shift
         ;;
       --uninstall) ACTION=uninstall ;;
-      *) die "unknown option $1; use --plugins <name,name> or --uninstall" ;;
+      *) die "unknown option $1; use --plugins <pack or plugin,...> or --uninstall" ;;
     esac
     shift
   done
@@ -296,6 +330,27 @@ has_codex() {
   has_command codex
 }
 
+# Prints the moo.md plugins this machine already holds: the recorded ones, and
+# those of an installer that kept no record, as each CLI's own files name them.
+installed_plugins() {
+  owned plugins 2>/dev/null || :
+  tr ',{' '[\n*]' 2>/dev/null <"$(claude_config_dir)/settings.json" |
+    sed -n "s/^ *\"\([a-z]*\)@$MARKETPLACE_NAME\" *:.*/\1/p"
+  sed -n "s/^\[plugins\.\"\([a-z]*\)@$CODEX_MARKETPLACE_NAME\"\].*/\1/p" "$(codex_home)/config.toml" 2>/dev/null || :
+  for plugin in $PLUGINS; do
+    ! grep -Fqs "${MARKETPLACE_SOURCE%%/*}" "$AGY_CONFIG/plugins/$plugin/.claude-plugin/plugin.json" || say "$plugin"
+  done
+}
+
+# A marketplace at another commit is removed and added again, which uninstalls
+# its plugins, so a run installs the earlier ones beside the selected ones.
+keep_installed_plugins() {
+  asked=$SELECTED
+  installed=$(installed_plugins)
+  SELECTED=$(in_install_order $asked $installed)
+  [ "$SELECTED" = "$asked" ] || say "Installing $SELECTED: $asked, and the plugins installed earlier."
+}
+
 has_other_agent() {
   for agent_home in $OTHER_AGENT_HOMES; do
     if [ -e "$HOME/$agent_home" ]; then
@@ -344,7 +399,7 @@ ensure_claude_marketplace() {
   fi
   if [ "$add_rc" -ne 0 ]; then
     record_failure "Claude Code marketplace: claude plugin marketplace add $MARKETPLACE_SOURCE#$MARKETPLACE_REF"
-    record_skip "Claude Code plugins ($PLUGINS): skipped because marketplace $MARKETPLACE_NAME is not configured"
+    record_skip "Claude Code plugins ($SELECTED): skipped because marketplace $MARKETPLACE_NAME is not configured"
     return 1
   fi
 }
@@ -360,7 +415,7 @@ install_claude_code() {
   fi
 
   claude_ok=""
-  for plugin in $PLUGINS; do
+  for plugin in $SELECTED; do
     if try_run claude plugin install "$plugin@$MARKETPLACE_NAME" --scope user; then
       record_owned add plugins "$plugin" add claude/plugins "$plugin"
       if try_run claude plugin update "$plugin@$MARKETPLACE_NAME"; then
@@ -383,9 +438,9 @@ install_claude_code() {
 
   style_note=""
   ! selected hold || style_note=", output style $OUTPUT_STYLE"
-  if [ "$claude_ok" = "$PLUGINS" ] && [ "$style_ok" -eq 1 ]; then
-    say "Claude Code: $PLUGINS installed at $MARKETPLACE_REF$style_note. In an open session, run /reload-plugins."
-    record_success "Claude Code: $PLUGINS installed at $MARKETPLACE_REF$style_note"
+  if [ "$claude_ok" = "$SELECTED" ] && [ "$style_ok" -eq 1 ]; then
+    say "Claude Code: $SELECTED installed at $MARKETPLACE_REF$style_note. In an open session, run /reload-plugins."
+    record_success "Claude Code: $SELECTED installed at $MARKETPLACE_REF$style_note"
   else
     if [ -n "$claude_ok" ]; then
       say "Claude Code: $claude_ok installed. In an open session, run /reload-plugins."
@@ -399,7 +454,7 @@ install_claude_code() {
 
 install_agy_plugins() {
   agy_ok=""
-  for plugin in $PLUGINS; do
+  for plugin in $SELECTED; do
     if verified_plugin_dir "$plugin" && try_run agy plugin install "$VERIFIED/$plugin"; then
       record_owned add plugins "$plugin" add agy/plugins "$plugin"
       agy_ok="${agy_ok:+$agy_ok }$plugin"
@@ -407,9 +462,9 @@ install_agy_plugins() {
       record_failure "Antigravity plugin install: agy plugin install $VERIFIED/$plugin"
     fi
   done
-  if [ "$agy_ok" = "$PLUGINS" ]; then
-    say "Antigravity: $PLUGINS installed."
-    record_success "Antigravity: $PLUGINS installed"
+  if [ "$agy_ok" = "$SELECTED" ]; then
+    say "Antigravity: $SELECTED installed."
+    record_success "Antigravity: $SELECTED installed"
   elif [ -n "$agy_ok" ]; then
     say "Antigravity: $agy_ok installed."
     record_success "Antigravity plugins: $agy_ok"
@@ -422,7 +477,7 @@ install_agy_plugins() {
 # prefixed name. The names come from the plugins as agy installed them.
 hide_skill_files_from_agy() {
   hidden="$AGY_CONFIG/skills.json"
-  names=$(for plugin in $PLUGINS; do skill_names "$AGY_CONFIG/plugins/$plugin"; done)
+  names=$(for plugin in $SELECTED; do skill_names "$AGY_CONFIG/plugins/$plugin"; done)
   if [ -z "$names" ]; then
     record_skip "Antigravity skill-file hiding: no installed agy plugin skills found under $AGY_CONFIG/plugins"
     return 1
@@ -519,7 +574,7 @@ add_codex_marketplace() {
 install_codex_plugins() {
   if ! add_codex_marketplace; then
     record_failure "Codex marketplace: codex plugin marketplace add $MARKETPLACE_SOURCE --ref $MARKETPLACE_REF"
-    record_skip "Codex plugins ($PLUGINS): skipped because marketplace $CODEX_MARKETPLACE_NAME is not configured"
+    record_skip "Codex plugins ($SELECTED): skipped because marketplace $CODEX_MARKETPLACE_NAME is not configured"
     return 1
   fi
   if ! try_run codex plugin marketplace upgrade "$CODEX_MARKETPLACE_NAME"; then
@@ -527,7 +582,7 @@ install_codex_plugins() {
   fi
   codex_ok=""
   copies=""
-  for plugin in $PLUGINS; do
+  for plugin in $SELECTED; do
     installed=$(codex plugin add "$plugin@$CODEX_MARKETPLACE_NAME" --json </dev/null) || {
       record_failure "Codex plugin install: codex plugin add $plugin@$CODEX_MARKETPLACE_NAME"
       continue
@@ -551,7 +606,7 @@ install_codex_plugins() {
     record_failure "Codex skill-file hiding: could not hide the file copies in $(codex_home)/config.toml"
   fi
   if [ -n "$codex_ok" ]; then
-    say "Codex: $codex_ok installed. Open /hooks in Codex once to trust the hope, hold and hunch hooks."
+    say "Codex: $codex_ok installed. Open /hooks in Codex once to trust the hooks."
     record_success "Codex: $codex_ok installed"
   fi
 }
@@ -565,7 +620,7 @@ install_other_agents() {
     return 1
   fi
   skills_ok=""
-  for plugin in $PLUGINS; do
+  for plugin in $SELECTED; do
     if verified_plugin_dir "$plugin" && try_run npx --yes "$SKILLS_CLI" add "$VERIFIED/$plugin" \
       --global --agent "$SKILLS_AGENT" --skill '*' --yes; then
       record_owned add plugins "$plugin" add skillFiles "$(skill_names "$VERIFIED/$plugin")"
@@ -574,9 +629,9 @@ install_other_agents() {
       record_failure "Other agents skill files ($plugin): npx --yes $SKILLS_CLI add $VERIFIED/$plugin --global --agent $SKILLS_AGENT --skill '*' --yes"
     fi
   done
-  if [ "$skills_ok" = "$PLUGINS" ]; then
+  if [ "$skills_ok" = "$SELECTED" ]; then
     say "Other agents: skill files copied. They drop the plugin prefix: hope:intent is intent."
-    record_success "Other agents: skill files copied ($PLUGINS)"
+    record_success "Other agents: skill files copied ($SELECTED)"
   elif [ -n "$skills_ok" ]; then
     say "Other agents: skill files copied for $skills_ok. They drop the plugin prefix: hope:intent is intent."
     record_success "Other agents: skill files copied ($skills_ok)"
@@ -753,6 +808,7 @@ uninstall_moo() {
 }
 
 install_moo() {
+  keep_installed_plugins
   VERIFIED=$(mktemp -d)
   trap 'rm -rf "$VERIFIED"' EXIT
   if ! has_claude_code && ! has_agy && ! has_opencode && ! has_codex && ! has_other_agent; then

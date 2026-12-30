@@ -41,12 +41,12 @@ export const skillSourceUrl = (plugin: string, skill: string) =>
   `${REPO_URL}/blob/main/${plugin}/skills/${skill}/SKILL.md`;
 
 /** The plugins the one line installs. */
-export const PLUGINS = value("PLUGINS").split(" ");
+export const CORE_PACK = value("CORE_PACK").split(" ");
+/** The one line for another pack or plugin, beside what is already installed. */
+export const packLine = (pack: string) => `${INSTALL_LINE} -s -- --plugins ${pack}`;
 
 export const MARKETPLACE_ADD = `claude plugin marketplace add ${MARKETPLACE_SOURCE}#${MARKETPLACE_REF}`;
 export const MARKETPLACE_UPDATE = `claude plugin marketplace update ${MARKETPLACE_NAME}`;
-export const pluginInstall = (plugin: string) =>
-  `claude plugin install ${plugin} --marketplace ${MARKETPLACE_SOURCE} --scope user`;
 export const pluginInstallFromMarketplace = (plugin: string) =>
   `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
 /** A plugin's release archive, installed only if its sha256 matches the pin. */

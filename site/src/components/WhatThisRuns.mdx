@@ -5,7 +5,7 @@ import {
   MARKETPLACE_ADD,
   MARKETPLACE_UPDATE,
   OUTPUT_STYLE_SETTING,
-  PLUGINS,
+  CORE_PACK,
   SKILL_PICKER,
   UNINSTALL_LINE,
   verifiedPluginInstall,
@@ -25,7 +25,7 @@ import {
 
 When the `claude` command is on your machine:
 
-<Code lang="sh" code={[MARKETPLACE_ADD, MARKETPLACE_UPDATE, ...PLUGINS.map(pluginInstallFromMarketplace), ...PLUGINS.map(pluginUpdate)].join("\n")} />
+<Code lang="sh" code={[MARKETPLACE_ADD, MARKETPLACE_UPDATE, ...CORE_PACK.map(pluginInstallFromMarketplace), ...CORE_PACK.map(pluginUpdate)].join("\n")} />
 
 Then it sets two keys in `~/.claude/settings.json` and keeps the rest. The second pins the marketplace to the release commit, so Claude Code changes it only when the line runs again:
 
@@ -33,19 +33,19 @@ Then it sets two keys in `~/.claude/settings.json` and keeps the rest. The secon
 
 When the `agy` command is on your machine, each plugin's release archive installs only if its sha256 matches the pin in install.sh:
 
-<Code lang="sh" code={PLUGINS.map(verifiedPluginInstall).join("\n")} />
+<Code lang="sh" code={CORE_PACK.map(verifiedPluginInstall).join("\n")} />
 
 Antigravity reads `~/.agents/skills` too. When that folder gets the files below, the line also lists their names under `exclude` in `~/.gemini/config/skills.json`, so each skill shows once, with its plugin prefix.
 
 When the `codex` command is on your machine, after the files below land:
 
-<Code lang="sh" code={[CODEX_MARKETPLACE_ADD, CODEX_MARKETPLACE_UPGRADE, ...PLUGINS.map(codexPluginInstall), CODEX_SKILL_DESCRIPTIONS].join("\n")} />
+<Code lang="sh" code={[CODEX_MARKETPLACE_ADD, CODEX_MARKETPLACE_UPGRADE, ...CORE_PACK.map(codexPluginInstall), CODEX_SKILL_DESCRIPTIONS].join("\n")} />
 
-It copies `fresh-reader` to `~/.codex/agents`, which a plugin cannot fill, and adds a disabled `[[skills.config]]` entry to `~/.codex/config.toml` for each file copy, so each skill shows once, with its plugin prefix. Codex omits skill descriptions unless that feature is off, and moo's skills are picked by them. Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
+It copies `fresh-reader` to `~/.codex/agents`, which a plugin cannot fill, and adds a disabled `[[skills.config]]` entry to `~/.codex/config.toml` for each file copy, so each skill shows once, with its plugin prefix. Codex omits skill descriptions unless that feature is off, and moo's skills are picked by them. Open `/hooks` in Codex once to trust the hooks.
 
 When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
 
-<Code lang="sh" code={PLUGINS.map(skillFiles).join("\n")} />
+<Code lang="sh" code={CORE_PACK.map(skillFiles).join("\n")} />
 
 It records what it added in `~/.local/state/moo.md/installed.json`. To remove only that, and keep what you had or changed:
 
