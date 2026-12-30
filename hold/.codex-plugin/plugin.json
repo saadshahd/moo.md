@@ -2,5 +2,15 @@
   "name": "hold",
   "version": "6.0.0",
   "description": "Comprehension at the human's pace. Grasp a change, drive a behavior, land one thing in an audience — until you can say how it works with the agent out of the room.",
-  "hooks": "./hooks/codex.json"
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "hold",
+    "shortDescription": "Understand the work at your own pace",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "$hold:learn <a change, paper or system>",
+      "$hold:land <one thing an audience must keep>"
+    ]
+  }
 }

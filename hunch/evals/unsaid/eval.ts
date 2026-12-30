@@ -4,7 +4,7 @@
  * a command beside hunch's hooks labels every case headless (../headless.ts), and each run in --out is
  * scored against the labels in the cases file.
  *
- *   bun hunch/skills/unsaid/eval.ts <cases.jsonl> --out <folder> [--runs <n>]
+ *   bun hunch/evals/unsaid/eval.ts <cases.jsonl> --out <folder> [--runs <n>]
  *
  * A case is one JSON line: {"id", "messages": SessionMessage[] up to the order, "lines": [{"kind",
  * "text", "label"?}]}. The model labels the kinds unsaid checks; a line the cases leave unlabelled counts

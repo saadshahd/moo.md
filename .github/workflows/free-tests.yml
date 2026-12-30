@@ -41,7 +41,9 @@ jobs:
           node --test \
             hope/hooks/*/*-test.ts \
             hunch/hooks/*/*-test.ts \
-            opencode/host-test.ts
+            hope/evals/judge-controls/score-test.ts \
+            opencode/host-test.ts \
+            opencode/index-test.ts
       - name: Run Bun-only tests
         run: |
           bun test \

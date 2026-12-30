@@ -2,9 +2,10 @@
   "name": "moo.md",
   "private": true,
   "type": "module",
-  "description": "moo's plugins as one opencode plugin: every skill under its plugin's name, and hope's and hunch's hooks.",
+  "description": "moo's plugins as one opencode plugin: every skill under its folder's name, and hope's and hunch's hooks.",
   "exports": {
-    ".": "./opencode/index.ts"
+    ".": "./opencode/index.ts",
+    "./server": "./opencode/index.ts"
   },
   "files": [
     "opencode",
@@ -17,6 +18,7 @@
     "sound"
   ],
   "devDependencies": {
+    "@opencode-ai/plugin": "^1.19.6",
     "@opencode/plugin": "^2.5.1"
   }
 }

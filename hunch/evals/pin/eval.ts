@@ -3,10 +3,10 @@
  * Measures the pin move on real past handoffs, in three steps that share one folder outside the repo
  * (the cases hold the user's words):
  *
- *   bun hunch/skills/pin/eval.ts extract <folder>            writes all.jsonl from ~/.claude/projects
- *   bun hunch/skills/pin/eval.ts sample <folder>             writes cases.jsonl: one case per session, plus every read-only kind
- *   bun hunch/skills/pin/eval.ts run <folder> [--limit <n>]  replays each case in a clean-room `claude -p`
- *   bun hunch/skills/pin/eval.ts score <folder>              counts from the runs and labels.json
+ *   bun hunch/evals/pin/eval.ts extract <folder>            writes all.jsonl from ~/.claude/projects
+ *   bun hunch/evals/pin/eval.ts sample <folder>             writes cases.jsonl: one case per session, plus every read-only kind
+ *   bun hunch/evals/pin/eval.ts run <folder> [--limit <n>]  replays each case in a clean-room `claude -p`
+ *   bun hunch/evals/pin/eval.ts score <folder>              counts from the runs and labels.json
  *
  * A case is one `Agent`, `Task` or `mcp__roundup__agent_spawn` call (sidechain lines skipped) made while
  * the session's latest card, by tend's `latestCard`, held a non-empty `facts` list. labels.json maps a

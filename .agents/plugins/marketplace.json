@@ -1,5 +1,8 @@
 {
   "name": "moo-md",
+  "interface": {
+    "displayName": "moo.md"
+  },
   "plugins": [
     {
       "name": "hope",
