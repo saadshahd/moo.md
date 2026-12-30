@@ -52,7 +52,7 @@
   },
   {
     "name": "reach",
-    "source": "hope/hooks/core/reach.ts",
+    "source": "hope/hosts/core/reach.ts",
     "topic": "Write the standing instructions that tell a coding agent when to turn to its user, how to plan and check its work, and when to use the skills it has.",
     "words": 450,
     "items": [
