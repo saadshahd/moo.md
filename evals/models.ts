@@ -91,11 +91,16 @@ const COMMANDS: Record<string, (name: string, q: Question, dir: string) => Comma
   },
   agy: (name, q) => ({
     args: [
-      "-p", q.prompt, "--model", name, "--mode", "plan", "--sandbox", "--disable-slash-commands",
-      ...(q.schema ? ["--json-schema", JSON.stringify(q.schema)] : []),
+      "-p", q.prompt, "--model", name, "--sandbox", "--disable-slash-commands",
+      ...(q.schema ? ["--output-format", "json", "--json-schema", JSON.stringify(q.schema)] : []),
     ],
     stdin: "",
-    read: (stdout) => stdout.trim(),
+    read: (stdout) => {
+      if (!q.schema) return stdout.trim();
+      const reply = JSON.parse(stdout);
+      if (reply.status !== "SUCCESS") throw new Error(stdout.slice(0, 600));
+      return JSON.stringify(reply.structured_output);
+    },
   }),
 };
 
@@ -107,7 +112,7 @@ function run(cli: string, { args, stdin }: Command, cwd: string) {
       args,
       { cwd, env, timeout: TIMEOUT_MS, maxBuffer: 1 << 26 },
       (error, stdout, stderr) =>
-        error ? reject(new Error(`${cli}: ${stderr || stdout || error.message}`.slice(0, 600))) : resolve(stdout),
+        error ? reject(new Error(`${cli}: ${error.killed ? `stopped after ${TIMEOUT_MS / 1000} s` : stderr || stdout || error.message}`.slice(0, 600))) : resolve(stdout),
     );
     child.stdin?.end(stdin);
   });
