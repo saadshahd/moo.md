@@ -40,15 +40,9 @@ Method — DEEP by design; spend the tokens. Use **judge** skill on each candida
 
 ## Phase 3 — Confirm
 
-Present compactly: the extracted facts (each with file evidence), the proposed tag set, and the proposed rule set — each rule as name + citation + its one-line statement (the user must see what each rule requires) — plus the rejected candidates grouped with their reasons, plus the hook wiring change for each rule with a gate (Phase 4), plus the tool each rule's measure needs (Phase 4), plus one row per rule with a check. Get the rows from the install output — when confirming before writing, run `node ../../lint/cli.mjs install <repo> --rule <name>=<cite> …` without `--write`: it measures and restores every file:
+Present compactly: the extracted facts (each with file evidence), the proposed tag set, and the proposed rule set — each rule as name + citation + its one-line statement (the user must see what each rule requires) — plus the rejected candidates grouped with their reasons, plus any gate hook wiring, linter check dry-run rows, and external measure tools (see `wiring.md`).
 
-| Row status | Show | Result |
-|---|---|---|
-| `would-install` | linter and config, severity, repo hits, repo rules that flag the check's valid code | installs |
-| `covered` | the repo rule and config file that already flag every invalid case | installs nothing |
-| `no-linter`, `manual`, `cannot-run`, `reverted` | the note | stays prose; the rule's prose still installs |
-
-The statement is the rule's opening mandate: the file's first sentence, extended to the next only when the first merely scopes or defines without stating the mandate (e.g. `derive-dont-sync`, `module-is-the-noun-functions-are-bare-verbs`). Never `_Avoid_`, `Detect:`, or `Not-when:`. A corrected set replaces yours without argument; redo the affected phases. When the invocation already asks to install, that request confirms the rules: write them (Phase 4) and present this for correction. Otherwise write only after explicit confirmation. A gate's hook wiring is asked first either way.
+The statement is the rule's opening mandate: the file's first sentence, extended to the next only when the first merely scopes or defines without stating the mandate (e.g. `derive-dont-sync`, `module-is-the-noun-functions-are-bare-verbs`). Never `_Avoid_`, `Detect:`, or `Not-when:`. A corrected set replaces yours without argument; redo the affected phases. When the invocation already asks to install, that request confirms the rules: write them (Phase 4) and present this for correction. Otherwise write only after explicit confirmation. A gate's hook wiring and any external measure-tool install require explicit confirmation first either way.
 
 **Propose-only mode:** if the invocation asks for a proposal only (evals, dry runs), read `propose-only.md` and follow it instead of confirming or writing.
 
@@ -56,26 +50,7 @@ The statement is the rule's opening mandate: the file's first sentence, extended
 
 Copy each confirmed rule's file verbatim to `.claude/sound/<topic>/<rule-name>.md`, a plain reference file. `<topic>` is the rule's parent directory in the corpus. These live OUTSIDE `.claude/rules/`, so they never auto-load; the browsable `.claude/sound/` tree IS the map `sound:prime` points at. No marker, manifest, or hash anywhere.
 
-A rule with a `<rule-name>.gate` beside it in the corpus installs that file too, verbatim and executable, and is wired as a pre-commit hook through the hook manager the repo already uses. `<gate>` below is `.claude/sound/<topic>/<rule-name>.gate`, from the repo root. The probe's `hook.manager` names the row.
-
-| `hook.manager` | Wire |
-|---|---|
-| `lefthook` | `pre-commit: commands: <rule-name>: run: <gate>` |
-| `pre-commit` | a `repo: local` hook: `id: <rule-name>`, `entry: <gate>`, `language: script`, `pass_filenames: false` |
-| `husky` | a `<gate>` line in `.husky/pre-commit` |
-| `husky-v4` | `<gate>` chained with `&&` onto `husky.hooks.pre-commit` in `package.json`; absent → set it to `<gate>` |
-| `hooks-path` | a `<gate>` line in that folder's `pre-commit`; folder missing → say so, wire nothing |
-| `git` | a `<gate>` line in `.git/hooks/pre-commit`, created executable if absent |
-
-An entry already naming `<gate>` stays as it is. A declined wiring leaves the gate installed but unrun — say so.
-
-A rule with a `<rule-name>.check.mjs` beside it runs as a lint rule inside the repo's own linter. Install with `node ../../lint/cli.mjs install <repo> --write --rule <name>=<cite> …` (`<cite>` is the Phase 2 file). The script copies each check to `.claude/sound/<topic>/`, generates `.claude/sound/plugin.mjs` (the linter's entry point, not a record), wires it into the config the cited file falls under, then verifies: the check's own cases through the repo's config, and the whole lint before and after. A failed verification restores every touched file byte-for-byte and says why. It adds no dependency, linter, or hook manager. A `manual` row carries the exact lines to add by hand: print them and leave the config alone.
-
-A rule whose `Detect:` reads a measure from a tool needs that tool on `PATH`. Missing → install it; a failed install leaves the rule's prose installed and says why.
-
-| Measure | Tool | Install |
-|---|---|---|
-| cognitive complexity | `moznion/cccc` | `cargo install cccc-cli`; no `cargo` → the release archive for this platform, checked with `gh attestation verify <archive> --repo moznion/cccc`, its `cccc` binary into a folder on `PATH` |
+If any confirmed rule carries a `.gate`, `.check.mjs`, or external measure tool, read `wiring.md` and follow it.
 
 ## Re-runs
 

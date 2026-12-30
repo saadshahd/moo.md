@@ -1,0 +1,77 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "hope",
+      "description": "Thinking moves for framing asks, testing plans, and deciding.",
+      "skills": [
+        "anchor", "brief", "clarify", "compose", "consult", "deepen", "dig",
+        "dissolve", "draft", "elicit", "explain", "freeze", "goodhart", "intent",
+        "interrogate", "inversion", "isolate", "judge", "premortem", "readback",
+        "reduce", "reframe", "regime", "router", "shape", "shift", "target", "widen"
+      ]
+    },
+    {
+      "title": "hold",
+      "description": "Teaching moves so readers hold an idea and can test it.",
+      "skills": [
+        "commit-then-reveal", "conceptual-order", "fix-what-misled", "held-check",
+        "intuition-first", "land", "learn", "learner-drives", "read-around",
+        "show-hidden-state"
+      ]
+    },
+    {
+      "title": "hunch",
+      "description": "Workflow moves for multi-agent work, diffs, models, and friction.",
+      "skills": [
+        "ablate", "concept-review", "fly", "hammock", "pin", "prior-art",
+        "problem", "raise", "rival", "smooth", "statechart", "stress-test",
+        "tradeoffs", "walk"
+      ]
+    },
+    {
+      "title": "sound",
+      "description": "Repo taste rules, soundness reviews, and tool selection.",
+      "skills": ["find", "prime", "review", "setup", "stack"]
+    },
+    {
+      "title": "craft",
+      "description": "Moves for visual, audio, motion, and 3D craft.",
+      "skills": [
+        "ban-fakes", "beat-budget", "build-from-causes", "cause-each-cut",
+        "code-owns-exact", "critique-rounds", "detail-where-seen", "find-causes",
+        "inspect-off-default", "lock-anchor", "make", "measure-delivered",
+        "name-moves", "one-clock", "own-band", "preview-ladder",
+        "split-reference", "vary-slots"
+      ]
+    },
+    {
+      "title": "design",
+      "description": "Interface design, critique, and motion repair moves.",
+      "skills": [
+        "cite-evidence", "cut-until-break", "decide-states", "design",
+        "explore-one-axis", "fix-design", "fix-in-order", "gate-motion",
+        "judge-at-size", "picture-goal", "ratchet-count", "read-host-system",
+        "step-motion", "test-sameness"
+      ]
+    },
+    {
+      "title": "structure",
+      "description": "Sharpening prose and sketching structure.",
+      "skills": ["say", "sketch"]
+    }
+  ],
+  "redirects": {
+    "toy": "learner-drives",
+    "grasp": "read-around",
+    "soloflow": "fly",
+    "bond": "target",
+    "full": "rival"
+  },
+  "hidden": [
+    "bond", "bro", "browser", "catch", "complain", "cross-check", "dream", "harvest",
+    "openspec-apply-change", "openspec-archive-change", "openspec-explore",
+    "openspec-propose", "plain", "portless", "product", "provocation", "watch"
+  ]
+}
