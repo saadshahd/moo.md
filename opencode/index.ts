@@ -64,9 +64,8 @@ const moo: Plugin.Plugin & PluginModule = {
   async server({ client }) {
     const reader = await freshReader();
     const plain = await plainStyle();
-    const isMain = async (id: string) =>
-      !(await client.session.get({ path: { id }, throwOnError: true })).data
-        .parentID;
+    const isSubagent = async (id: string) =>
+      Boolean((await client.session.get({ path: { id } })).data?.parentID);
     return {
       async config(config: Config & SkillPaths) {
         config.skills = {
@@ -89,7 +88,7 @@ const moo: Plugin.Plugin & PluginModule = {
         };
       },
       async "experimental.chat.system.transform"({ sessionID }, { system }) {
-        if (sessionID && (await isMain(sessionID))) system.push(plain);
+        if (sessionID && !(await isSubagent(sessionID))) system.push(plain);
       },
     };
   },
