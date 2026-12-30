@@ -1,0 +1,82 @@
+[
+  {
+    "id": "jobs-disc-drive",
+    "expert": "jobs",
+    "situation": "October 2008. Rivals ship laptops that play the new high-definition film discs. Reviewers ask when Apple laptops will. The licensing for the disc format is complex and few people own such discs yet.",
+    "decision": "He kept the format out of the Mac: the licensing was too complex, and Apple would wait until things settled and the format took off.",
+    "wrong": "He would add the drive at once to the top model, since rivals have it and reviewers ask for it.",
+    "source": "Engadget, 14 October 2008"
+  },
+  {
+    "id": "jobs-small-tablet",
+    "expert": "jobs",
+    "situation": "October 2010. Several rivals announce tablets with seven-inch screens, cheaper and lighter than the ten-inch iPad.",
+    "decision": "He dismissed the seven-inch size in public as dead on arrival, and Apple made no such model then.",
+    "wrong": "He would announce a smaller iPad the same month to match them on price.",
+    "source": "Wired, October 2010"
+  },
+  {
+    "id": "norman-simple-toaster",
+    "expert": "norman",
+    "situation": "A maker of kitchen appliances can automate its toaster so that it needs one button. The product head wants to sell the one-button model as the simple choice and asks whether buyers will choose it.",
+    "decision": "He would warn that buyers say they want simplicity and then compare features: features decide at the moment of sale, so the plain model will lose to the one that seems to do more.",
+    "wrong": "He would say buyers reward simplicity, so drop every other model and sell only the one-button toaster.",
+    "source": "jnd.org, \"Simplicity Is Highly Overrated\""
+  },
+  {
+    "id": "norman-new-gestures",
+    "expert": "norman",
+    "situation": "2010. Teams building the first tablet applications invent their own gestures for each one. They argue that a new platform is the time to experiment.",
+    "decision": "He would say established principles still hold (visibility, feedback, consistency, undo, discoverability), and that such experiments belong in the lab, not in products given to the public.",
+    "wrong": "He would welcome each team shipping its own gestures, since touch is natural and needs no standards.",
+    "source": "Norman and Nielsen, Interactions, 2010"
+  },
+  {
+    "id": "tufte-memorial-names",
+    "expert": "tufte",
+    "situation": "A war memorial lists tens of thousands of dead. The committee must choose the order of the names; many want them alphabetical, so that families can find one quickly.",
+    "decision": "He praised the order by date of death: it sets each loss within the course of the war, which an alphabetical list would hide.",
+    "wrong": "He would choose the alphabetical list, because looking up a name is the only use that matters.",
+    "source": "Envisioning Information, on the Vietnam memorial"
+  },
+  {
+    "id": "tufte-figures-at-back",
+    "expert": "tufte",
+    "situation": "The publisher of a scientific report wants all figures gathered in a section at the back and the text left unbroken, which is cheaper to set.",
+    "decision": "He would refuse the split: words, numbers and pictures belong together where the argument uses them, as Galileo set his drawings of Jupiter's moons inside his sentences.",
+    "wrong": "He would accept it, since clean text pages with figures at the back keep each part free of clutter.",
+    "source": "Tufte on Galileo, Sidereus Nuncius"
+  },
+  {
+    "id": "evans-legacy-start",
+    "expert": "evans",
+    "situation": "A company with a tangled old system wants to start domain-driven design. Its plan is to replace the old system with a new one built that way.",
+    "decision": "He advises against it: replacing legacy is usually a bad strategy and worse with a new method on top. Start with a small new context, protected by a translating layer, that leaves the old system in place.",
+    "wrong": "He would back the full replacement, because the method cannot work until the old system is gone.",
+    "source": "\"Getting Started with DDD When Surrounded by Legacy Systems\", 2013"
+  },
+  {
+    "id": "evans-microservice",
+    "expert": "evans",
+    "situation": "An architecture team writes a rule: each microservice is one bounded context, and each bounded context is one microservice.",
+    "decision": "He called that an oversimplification: it covers the inside of a service only, and there are other contexts, such as the language services share when they talk to each other.",
+    "wrong": "He would adopt the rule, since a microservice is exactly what he meant by a bounded context.",
+    "source": "InfoQ on DDD Europe, 2019"
+  },
+  {
+    "id": "boyd-next-fighter",
+    "expert": "boyd",
+    "situation": "Late 1960s. The planned next American fighter is to reach more than twice the speed of sound, with a large radar and radar-guided missiles. He is asked what to build.",
+    "decision": "He proposed a smaller clear-weather fighter with a much lower top speed, giving up speed and radar for low weight, maneuverability and cost.",
+    "wrong": "He would raise the top speed and enlarge the radar, since the faster aircraft sees and shoots first.",
+    "source": "Wikipedia, John Boyd, F-X project"
+  },
+  {
+    "id": "boyd-ground-war",
+    "expert": "boyd",
+    "situation": "1990. A large dug-in army expects an attack straight at its front line and from the sea. The planners first draw a head-on assault.",
+    "decision": "He favoured pinning the front with threats and swinging wide around the flank, so that the defenders are cut off and collapse without a battle of attrition.",
+    "wrong": "He would mass every division and break through the strongest part of the line by weight of fire.",
+    "source": "Wikipedia, John Boyd, 1991 Gulf War"
+  }
+]
