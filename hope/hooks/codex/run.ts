@@ -1,3 +1,4 @@
+import { isSdkSkipped } from "../core/hook-io.ts";
 import { endTurn, judgedTexts, startTurn } from "../core/judged.ts";
 import { memoryDir, memoryPrompt } from "../core/memory.ts";
 import { RULE } from "../core/reach.ts";
@@ -16,11 +17,13 @@ const memory: Handler = async (input) => {
 };
 
 const slopBefore: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   await startTurn(dir, input.cwd);
   return judgedTexts(dir);
 };
 
 const slopAfter: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   await endTurn(dir, input.cwd, "codex");
   return [];
 };

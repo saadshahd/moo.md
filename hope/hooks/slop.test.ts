@@ -433,14 +433,17 @@ describe("fixReport", () => {
 
 function harness(judgeOut: string, stored: Record<string, unknown> = {}) {
   const handlers: Record<string, ((...a: any[]) => any)[]> = {};
-  const on = (...args: any[]) =>
+  const on = (...args: any[]) => {
     (handlers[args[0]] ??= []).push(args[args.length - 1]);
+    return { catch: () => {} };
+  };
   register(on as any);
 
   const state: Record<string, { value: unknown; version: number }> = {};
   const runs: { argv: string[]; stdin?: string }[] = [];
   const store = new Map(Object.entries(stored));
   const picks: string[] = [];
+  const env: Record<string, string> = {};
   let messages: any[] = [];
 
   const $ = {
@@ -489,6 +492,7 @@ function harness(judgeOut: string, stored: Record<string, unknown> = {}) {
       },
     },
     ui: { toast: () => {} },
+    env: { get: async (name: string) => env[name] },
   };
 
   const slop = async () =>
@@ -505,7 +509,7 @@ function harness(judgeOut: string, stored: Record<string, unknown> = {}) {
   };
   const submit = (text: string) =>
     handlers["prompt.submit"][0]($, { text }, async (e: unknown) => e);
-  return { $, handlers, runs, store, picks, slop, editTurn, submit };
+  return { $, env, handlers, runs, store, picks, slop, editTurn, submit };
 }
 
 const FOUND = "/r/a.ts:3 | rule | wrong here.\n- old\n+ new";
@@ -1040,4 +1044,40 @@ test("/fix-slops writes every waiting finding it can, hands the rest to Claude a
 test("/fix-slops with nothing waiting says so", async ($, on) => {
   slopState(on, waiting([]));
   expect((await $.command.run(fixSlops)).text).toBe(NONE);
+});
+
+test("no judge runs after an SDK session's turn unless MOO_HOOKS_IN_SDK=1", async () => {
+  const h = harness("CLEAN");
+  h.editTurn("/r/a.ts");
+  h.env.CLAUDE_CODE_ENTRYPOINT = "sdk-ts";
+  await afterTurn(h.$);
+  expect(h.runs).toEqual([]);
+  h.env.MOO_HOOKS_IN_SDK = "1";
+  await afterTurn(h.$);
+  expect(h.runs.map((r) => r.argv[0])).toContain("/plugin/hooks/judge.sh");
+});
+
+test("a prompt hook that fails lets the prompt enter unchanged and shows why once; a command that fails answers why", async ($, on) => {
+  const toasts: string[] = [];
+  const entered: string[] = [];
+  on("session.messages", () => ({ value: [] }));
+  on("ui.toast", (_, e) => {
+    toasts.push(e.text);
+    return { value: undefined };
+  });
+  on("prompt.submit", (_, e) => {
+    entered.push(e.text);
+    return { text: e.text };
+  });
+  const text = `${FIX_STEM}now`;
+  for (let i = 0; i < 2; i++)
+    await $.prompt.submit({
+      text,
+      wait: false,
+      origin: { kind: "composer" },
+    });
+  expect(entered).toEqual([text, text]);
+  expect(toasts).toEqual(["hope hook: no implementation for env.get"]);
+  const forgot = await $.command.run({ ...fixSlops, command: FORGET_REJECTS });
+  expect(forgot.text).toContain("no implementation for session.root");
 });

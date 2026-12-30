@@ -7,7 +7,10 @@ const ON = { planner: true, planner_model: "some-model", planner_timeout: 7 };
 function planner(options: object, replies: object[] = []) {
   const hooks: any[][] = [];
   register(
-    ((_: string, ...rest: any[]) => hooks.push(rest)) as any,
+    ((_: string, ...rest: any[]) => {
+      hooks.push(rest);
+      return { catch: () => {} };
+    }) as any,
     options as any,
   );
   const requests: any[] = [];
@@ -44,8 +47,19 @@ function planner(options: object, replies: object[] = []) {
     },
     ui: { toast: (text: string) => toasts.push(text) },
   };
-  const submit = (text: string) =>
-    hooks[0]![1]($, { text, context: ["mine"] }, async (e: unknown) => e);
+  const submit = (
+    text: string,
+    origin: { kind: string } = { kind: "composer" },
+    env: Record<string, string | undefined> = {},
+  ) =>
+    hooks[0]![1](
+      {
+        ...$,
+        env: { get: async (name: string) => env[name] },
+      },
+      { text, origin, context: ["mine"] },
+      async (e: unknown) => e,
+    );
   return { hooks, requests, toasts, submit };
 }
 
@@ -58,6 +72,28 @@ describe("planner", () => {
     expect(planner(ON).hooks.map(([matcher]) => matcher)).toEqual([
       { origin: [{ kind: "composer" }, { kind: "bridge" }, { kind: "sdk" }] },
     ]);
+  });
+
+  test("skips sdk origin and sdk-* entrypoints unless MOO_HOOKS_IN_SDK=1", async () => {
+    const { submit, requests } = planner(ON, [
+      { isAnswered: true, text: "Changed: new ask" },
+    ]);
+    expect((await submit("fix it", { kind: "sdk" })).context).toEqual(["mine"]);
+    expect(
+      (
+        await submit("fix it", { kind: "composer" }, {
+          CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
+        })
+      ).context,
+    ).toEqual(["mine"]);
+    expect(requests.length).toBe(0);
+
+    const optedIn = await submit("fix it", { kind: "sdk" }, {
+      CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
+      MOO_HOOKS_IN_SDK: "1",
+    });
+    expect(optedIn.context.length).toBe(2);
+    expect(requests.length).toBe(1);
   });
 
   test("adds the advice after the context other hooks attached, from the model and time the user set", async () => {

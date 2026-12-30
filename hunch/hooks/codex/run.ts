@@ -6,7 +6,7 @@ import {
   type ListTend,
 } from "../core/tend.ts";
 import { foundQuestions, startCheck } from "../core/unsaid-check.ts";
-import { readJson, writeJson } from "../core/hook-io.ts";
+import { isSdkSkipped, readJson, writeJson } from "../core/hook-io.ts";
 import { run } from "./io.ts";
 import type { Handler } from "./io.ts";
 
@@ -24,6 +24,7 @@ const paths = (dir: string) => ({
 });
 
 const tendBefore: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   const p = paths(dir);
   const [was, replies] = await Promise.all([
     readJson<ListTend>(p.tend, LIST_TEND_EMPTY),
@@ -36,6 +37,7 @@ const tendBefore: Handler = async (input, dir) => {
 };
 
 const tendAfter: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   const p = paths(dir);
   const [was, before] = await Promise.all([
     readJson<ListTend>(p.tend, LIST_TEND_EMPTY),
@@ -48,6 +50,7 @@ const tendAfter: Handler = async (input, dir) => {
 };
 
 const unsaidBefore: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   const p = paths(dir);
   const words = await readJson<string[]>(p.words, []);
   await writeJson(p.words, [...words, input.prompt ?? ""]);
@@ -55,6 +58,7 @@ const unsaidBefore: Handler = async (input, dir) => {
 };
 
 const unsaidAfter: Handler = async (input, dir) => {
+  if (isSdkSkipped()) return [];
   const words = await readJson<string[]>(paths(dir).words, []);
   await startCheck(
     dir,

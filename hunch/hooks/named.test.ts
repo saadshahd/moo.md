@@ -52,6 +52,7 @@ test("a prompt has each skill it names that Claude does not hold named to Claude
   on("session.id", () => ({ value: "s1" }));
   on("session.cwd", () => ({ value: "/p" }));
   on("session.surfaces", () => ({ value: ["terminal"] }));
+  on("env.get", () => ({ value: undefined }));
   on("ui.invalidate", () => ({ value: undefined }));
   on("command.list", () => ({ value: [{ name: "hope:compose" }] as any }));
   const listing = ["hope:compose", "hope:widen", "hope:deepen", "hope:consult"].map((name) => ({ name, source: "plugin", pluginName: "hope", tokens: 1 }));

@@ -7,6 +7,7 @@ import {
   OUTPUT_STYLE_SETTING,
   PLUGINS,
   SKILL_PICKER,
+  UNINSTALL_LINE,
   verifiedPluginInstall,
   CODEX_MARKETPLACE_ADD,
   CODEX_MARKETPLACE_UPGRADE,
@@ -45,6 +46,10 @@ It copies `fresh-reader` to `~/.codex/agents`, which a plugin cannot fill, and a
 When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
 
 <Code lang="sh" code={PLUGINS.map(skillFiles).join("\n")} />
+
+It records what it added in `~/.local/state/moo.md/installed.json`. To remove only that, and keep what you had or changed:
+
+<Code lang="sh" code={UNINSTALL_LINE} />
 
 From the folders unpacked above, the files land in `~/.agents/skills`, which Claude Code does not read. Running the line again replaces them, your edits included.
 

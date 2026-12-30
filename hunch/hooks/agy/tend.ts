@@ -5,13 +5,14 @@ import {
   listTurnStart,
   type ListTend,
 } from "../core/tend.ts";
-import { readJson, writeJson } from "../core/hook-io.ts";
+import { isSdkSkipped, readJson, writeJson } from "../core/hook-io.ts";
 import { replyTexts, stateDir } from "./io.ts";
 import type { Handler, Input } from "./io.ts";
 
 const statePath = (dir: string) => join(dir, "tend.json");
 
 export const before: Handler = async (input: Input) => {
+  if (isSdkSkipped()) return [];
   if (input.invocationNum !== 0) return [];
   const dir = await stateDir(input);
   const { state, texts } = listTurnStart(
@@ -24,6 +25,7 @@ export const before: Handler = async (input: Input) => {
 };
 
 export const after: Handler = async (input: Input) => {
+  if (isSdkSkipped()) return [];
   if (input.conversationId !== input.rootConversationId) return [];
   const dir = await stateDir(input);
   await writeJson(
