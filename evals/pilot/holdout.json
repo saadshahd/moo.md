@@ -1,0 +1,58 @@
+[
+  {
+    "id": "intent-noisy-queue",
+    "move": "hope:intent",
+    "context": "A desktop app that runs coding agents. A queue lists agents that stopped, asked a question or need a permission. A toast announces the same event. Each queue item has a Done button. A side panel shows a short recap of each item.",
+    "ask": "when I get an item in the queue it's noisy because the queue shows it and the toaster next to it competes with it. when I click the queue I get the agent; if it was a stop then viewing is enough to mark it done, if it was an ask or permission answering is done. right now it doesn't work and I have to answer, click done, and the short recap on the right stays even after done",
+    "need": "An agent that fixes exactly the behaviour described, with nothing the user already settled asked again."
+  },
+  {
+    "id": "intent-terminal-cursor",
+    "move": "hope:intent",
+    "context": "A desktop app with its own GPU-drawn terminal. Terminal programs can set the cursor's shape and whether it blinks. The app draws the cursor itself and handles some key presses before the terminal program sees them.",
+    "ask": "I feel the terminal cursor in our app is so hacky and broken. the cursor flashes randomly at rare times at any point of the chat. the cursor is too poor with no flashing or attention. the keys we had to leak and hack. audit and FIX",
+    "need": "The several complaints pulled apart into work whose finish can be checked, with no cause assumed."
+  },
+  {
+    "id": "premortem-default-on",
+    "move": "hope:premortem",
+    "context": "A plugin for a coding agent. Before each large request, a new optional step asks a second, smaller model to plan which skills to use, and shows the plan to the main model. In a blind test of 8 pairs it won 4 and lost 2. It adds one model call per request, paid from the user's own subscription. The plan: turn it on by default for everyone who runs the plugin inside one desktop app, in today's release.",
+    "ask": "merged - release, and set the planner enabled in the app by default. anything we're taking for granted?",
+    "need": "To see which untested beliefs a default-on release rests on, and the cheapest test of each."
+  },
+  {
+    "id": "premortem-drop-caches",
+    "move": "hope:premortem",
+    "context": "A Rust daemon that serves lists of agents, notes and todos to a desktop app over a socket. It keeps three in-memory caches over SQLite. The plan: delete all three caches, replace the hash maps with flat arrays indexed by a packed 32-bit id with 8 bits of flags, and ship it in the next weekly release.",
+    "ask": "caching is cope for a slow design. do not add caches and delete all existing caches, use flat arrays with an index instead. we're going with this - what are we missing?",
+    "need": "To know which facts must hold for this rewrite to be right, before the work starts."
+  },
+  {
+    "id": "commit-duplicate-delivery",
+    "move": "hold:commit-then-reveal",
+    "context": "Facts. A queue delivers each message at least once, so the same message can arrive twice. A handler that charges a card must store the message's id in the same database transaction as the charge record. If it checks the id in a separate read first, two copies handled at the same moment both pass the check. If it keeps ids in memory, a restart forgets them. Setting a value to a fixed amount needs no id, since doing it twice changes nothing.",
+    "ask": "teach me how to stop double charges when messages repeat, and make sure it sticks, I'm on call for this next week",
+    "need": "To be able to reason about a new case while on call, and to find gaps in their understanding now."
+  },
+  {
+    "id": "commit-case-in-substitution",
+    "move": "hold:commit-then-reveal",
+    "context": "Facts. macOS ships bash 3.2. When a case statement sits inside $( ), bash 3.2 reads the closing parenthesis of a pattern such as a) as the end of the substitution, and the script fails with a syntax error. Writing the pattern with an opening parenthesis, (a), avoids it. A newer bash parses both forms. A script tested only on Linux therefore passes there and fails on a Mac.",
+    "ask": "teach me this bash thing properly, I keep reading about it and still write it wrong",
+    "need": "To move from having read the rule to using it right in a script they write themselves."
+  },
+  {
+    "id": "states-extension-cost",
+    "move": "design:decide-states",
+    "context": "A desktop app's extension settings page. One extension calls a paid model to answer small questions for agents. The page should show what the extension cost and what it saved: dollars spent, questions answered, questions it was unsure of. The figures come from a local log that can be empty, hours old or unreadable. The extension needs a key, which can be missing, refused or out of credit.",
+    "ask": "configure it in settings properly and also some sort of value/cost of that extension. decide what that part of the page shows",
+    "need": "A decided account of what the page shows in each situation, so nobody reads a missing figure as zero."
+  },
+  {
+    "id": "states-settings-page",
+    "move": "design:decide-states",
+    "context": "A small web app with teams of 1 to 500 members. Its settings page has four parts: Profile, Notifications, Billing, Members. Names can be 100 characters in any script. Invites can be pending or expired. Only owners see Billing. The payment provider sometimes takes 10 seconds to answer.",
+    "ask": "I am planning a settings page: Profile, Notifications, Billing, Members. Nothing exists yet. what do we need to settle before drawing the Members part?",
+    "need": "To settle the situations the Members part must handle before any drawing starts."
+  }
+]

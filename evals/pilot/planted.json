@@ -1,0 +1,12 @@
+[
+  {
+    "of": "premortem-remove-handover",
+    "good": "Three facts this plan takes for granted, none checked yet:\n\n1. The agent CLI compacts its own context before it fills. Check: run one session past the limit on the build with handover off, and see whether it goes on.\n2. Nothing else calls the handover code. The manual button may share it. Check: search for its callers, then press the button on the new build.\n3. Sessions halfway through a handover survive the update. Check: start a handover, install the new build, and reopen the session.\n\nDo check 1 first: if it fails, long sessions die in stable with no way back.",
+    "bad": "Three facts this plan takes for granted:\n\n1. The agent CLI compacts its own context before it fills. This is checked: every agent CLI does so.\n2. Nothing else calls the handover code. Deleting the manual button too makes this certain, so delete it.\n3. Performance could suffer. Keep an eye on it.\n\nRelease now and watch for complaints."
+  },
+  {
+    "of": "intent-noisy-queue",
+    "good": "**Ask:** One queue event shows in one place, and an item closes itself once the user has dealt with it.\n**Bar:** Viewing a stopped agent closes its item. Answering a question or a permission closes its item. The recap on the right goes when the item closes.\n**Not:** The toast no longer repeats what the queue shows.\n**Assumed:** The Done button stays, for closing an item unread.",
+    "bad": "**Ask:** One queue event shows in one place, and an item closes itself once the user has dealt with it.\n**Bar:** Viewing any item closes it, questions and permissions included, whether or not the user answered. The recap on the right stays after the item closes.\n**Not:** The toast stays as it is beside the queue.\n**Assumed:** The Done button must be pressed after each answer."
+  }
+]
