@@ -7,8 +7,8 @@ import {
   plan,
   skillLine,
   tasteIn,
-} from "./core/planner.ts";
-import type { Brief, NamedText } from "./core/planner.ts";
+} from "../hosts/core/planner.ts";
+import type { Brief, NamedText } from "../hosts/core/planner.ts";
 import { passOn, showFailure } from "./fail-open.ts";
 import { isSdkSkipped } from "./sdk.ts";
 

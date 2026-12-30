@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { judge } from "./judge.ts";
 
-const REAL_JUDGE_SH = fileURLToPath(new URL("../judge.sh", import.meta.url));
+const REAL_JUDGE_SH = fileURLToPath(new URL("../../hooks/judge.sh", import.meta.url));
 
 /** Event lines recorded from `opencode run --format json` 2.5.1, trimmed to the fields read. */
 const events = (reply: string) =>

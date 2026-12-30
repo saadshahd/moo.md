@@ -1,6 +1,6 @@
 import type { Register } from "claude-code";
-import { holds } from "./core/holds.ts";
-import { RULE } from "./core/reach.ts";
+import { holds } from "../hosts/core/holds.ts";
+import { RULE } from "../hosts/core/reach.ts";
 import { passOn, showFailure } from "./fail-open.ts";
 import { SKETCH_RULE } from "./sketch.ts";
 

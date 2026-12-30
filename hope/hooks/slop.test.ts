@@ -1,4 +1,4 @@
-import { describe, expect, test } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
 import type { On } from "claude-code";
 import {
   ADDRESSED,
@@ -24,12 +24,13 @@ import {
   touchedFiles,
 } from "./slop.tsx";
 import {
+  EMPTY,
   addFindings,
   findingKey,
   isRepoBound,
   parseFindings,
   verdict,
-} from "./core/slop.ts";
+} from "../hosts/core/slop.ts";
 import type { Finding, Slop } from "../state.d.ts";
 
 // ---- pure ----
@@ -181,27 +182,16 @@ describe("findingKey", () => {
 });
 
 describe("addFindings", () => {
-  const none: Slop = {
-    findings: [],
-    cursor: 0,
-    marks: [],
-    reviewing: false,
-    editing: false,
-    chosen: [],
-    applied: [],
-    seen: [],
-    offset: 0,
-  };
   const odd: Finding = { rule: "", claim: "odd", before: [], after: [] };
   const b = F({ file: "b.ts" });
   test("drops findings already seen and decided, keeps keyless ones", () => {
-    const decided = { ...addFindings(none, [F()]), findings: [] };
+    const decided = { ...addFindings(EMPTY, [F()]), findings: [] };
     expect(
       addFindings(decided, [F({ line: 9, claim: "y" }), odd, b]).findings,
     ).toEqual([odd, b]);
   });
   test("a waiting finding takes the newer change in its place", () => {
-    const first = addFindings(none, [F({ before: ["x"] }), b]);
+    const first = addFindings(EMPTY, [F({ before: ["x"] }), b]);
     const newer = F({ line: 4, before: ["x2"] });
     expect(
       addFindings(first, [newer, F({ line: 9, before: ["x3"] })]).findings,
@@ -209,7 +199,7 @@ describe("addFindings", () => {
   });
   test("a finding decided this review keeps its change", () => {
     const first = {
-      ...addFindings(none, [F({ before: ["x"] }), b]),
+      ...addFindings(EMPTY, [F({ before: ["x"] }), b]),
       cursor: 1,
     };
     expect(addFindings(first, [F({ before: ["x2"] })]).findings).toEqual(
@@ -254,8 +244,10 @@ describe("sortRepeats", () => {
   test("a finding this session showed goes on as shown, never to the model or the hidden list", () => {
     const s = { ...empty, seen: [findingKey(F({ rule: "naming" }))!] };
     expect(
-      sortRepeats([F({ rule: "naming", line: 9 })], [reject], s, repo)[0].kind,
-    ).toBe("show");
+      sortRepeats([F({ rule: "naming", line: 9 })], [reject], s, repo).map(
+        (r) => r.kind,
+      ),
+    ).toEqual(["show"]);
   });
 });
 
@@ -319,17 +311,7 @@ describe("decide", () => {
   const a = F({ before: ["x"] });
   const b = F({ file: "b.ts" });
   const c = F({ file: "c.ts" });
-  const s: Slop = {
-    findings: [a, b, c],
-    cursor: 0,
-    marks: [],
-    reviewing: true,
-    editing: false,
-    chosen: [],
-    applied: [],
-    seen: [],
-    offset: 0,
-  };
+  const s: Slop = { ...EMPTY, findings: [a, b, c], reviewing: true };
   test("a decision before the last moves the cursor, keeps the mark and ends an edit", () => {
     expect(decide({ ...s, editing: true }, { kind: "reject" })).toEqual({
       ...s,
@@ -437,7 +419,12 @@ function harness(judgeOut: string, stored: Record<string, unknown> = {}) {
     (handlers[args[0]] ??= []).push(args[args.length - 1]);
     return { catch: () => {} };
   };
-  register(on as any);
+  register(on as any, {});
+  const hookOn = (event: string) => {
+    const [hook] = handlers[event] ?? [];
+    if (!hook) throw new Error(`slop registered no ${event} hook`);
+    return hook;
+  };
 
   const state: Record<string, { value: unknown; version: number }> = {};
   const runs: { argv: string[]; stdin?: string }[] = [];
@@ -508,8 +495,8 @@ function harness(judgeOut: string, stored: Record<string, unknown> = {}) {
     ];
   };
   const submit = (text: string) =>
-    handlers["prompt.submit"][0]($, { text }, async (e: unknown) => e);
-  return { $, env, handlers, runs, store, picks, slop, editTurn, submit };
+    hookOn("prompt.submit")($, { text }, async (e: unknown) => e);
+  return { $, env, hookOn, runs, store, picks, slop, editTurn, submit };
 }
 
 const FOUND = "/r/a.ts:3 | rule | wrong here.\n- old\n+ new";
@@ -547,7 +534,7 @@ describe("after a turn", () => {
   test("a subagent's turn end starts no judge", async () => {
     const h = harness(FOUND);
     h.editTurn("/r/a.ts");
-    await h.handlers["turn.complete"][0](h.$, { agentId: "a1" }, async () => ({
+    await h.hookOn("turn.complete")(h.$, { agentId: "a1" }, async () => ({
       text: "",
     }));
     expect(h.runs).toEqual([]);
@@ -753,20 +740,7 @@ function fileSystem(on: On, files: Record<string, string>) {
   });
   return files;
 }
-const waiting = (findings: Finding[]): Slop => ({
-  findings,
-  cursor: 0,
-  marks: [],
-  reviewing: true,
-  editing: false,
-  chosen: [],
-  applied: [],
-  seen: [],
-  offset: 0,
-  unjudged: [],
-  hidden: [],
-});
-const settle = () => new Promise((r) => setTimeout(r, 10));
+const waiting = (findings: Finding[]): Slop => ({ ...EMPTY, findings, reviewing: true });
 // The engine redraws on a state set; the state here is the test's, so the test redraws.
 
 test("the review: the pane draws the finding under the cursor as one whole diff", async ($, on) => {
@@ -802,6 +776,7 @@ test("the review: the pane says when the file moved under the diff", async ($, o
 });
 
 test("the review: edit keeps the person's words for Claude; reject drops the last one", async ($, on) => {
+  const { settle } = mock.clock(on);
   const now = slopState(on, waiting([F(), F({ file: "b.ts" })]));
   const box = promptBox(on);
   const row = await $.ui.mount({
@@ -825,6 +800,7 @@ test("the review: edit keeps the person's words for Claude; reject drops the las
 });
 
 test("the review: accept writes the change into the file and moves on", async ($, on) => {
+  const { settle } = mock.clock(on);
   const now = slopState(
     on,
     waiting([F({ line: 2, before: ["b"], after: ["B"] }), F({ file: "b.ts" })]),
@@ -843,6 +819,7 @@ test("the review: accept writes the change into the file and moves on", async ($
 });
 
 test("the review: a review that wrote a change ends with the addressed line under the draft", async ($, on) => {
+  const { settle } = mock.clock(on);
   const fixed = F({ line: 2, before: ["b"], after: ["B"] });
   const now = slopState(on, waiting([fixed]));
   const files = fileSystem(on, { "/r/a.ts": "a\nb\nc" });
@@ -862,6 +839,7 @@ test("the review: a review that wrote a change ends with the addressed line unde
 });
 
 test("the review: accept on lines the file no longer holds sends the finding to Claude", async ($, on) => {
+  const { settle } = mock.clock(on);
   const moved = F({ line: 2, before: ["b"], after: ["B"] });
   const now = slopState(on, waiting([moved]));
   const files = fileSystem(on, { "/r/a.ts": "a\nb changed\nc" });
@@ -881,6 +859,7 @@ test("the review: accept on lines the file no longer holds sends the finding to 
 });
 
 test("the review: accept on a file that is gone sends the finding to Claude", async ($, on) => {
+  const { settle } = mock.clock(on);
   const gone = F({ line: 2, before: ["b"], after: ["B"] });
   const now = slopState(on, waiting([gone]));
   const files = fileSystem(on, {});
@@ -926,6 +905,7 @@ function repoStore(
 }
 
 test("the review: reject stores the finding for the repo, its file relative to the repo", async ($, on) => {
+  const { settle } = mock.clock(on);
   const rejected = F({ file: "/r/a.ts", line: 2 });
   slopState(on, waiting([rejected]));
   fileSystem(on, {});
@@ -944,6 +924,7 @@ test("the review: reject stores the finding for the repo, its file relative to t
 });
 
 test("the review: a reject the store refuses shows once and keeps the review going", async ($, on) => {
+  const { settle } = mock.clock(on);
   const now = slopState(on, waiting([F(), F({ file: "b.ts" })]));
   fileSystem(on, {});
   promptBox(on);

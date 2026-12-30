@@ -1,5 +1,5 @@
 import type { Plugin, Skill } from "@opencode/plugin";
-import { isSdkSkipped } from "../hope/hooks/core/hook-io.ts";
+import { isSdkSkipped } from "../hope/hosts/core/hook-io.ts";
 
 /** One message of a session, as the user or the model said it. */
 export type Said = { role: "user" | "assistant"; text: string };

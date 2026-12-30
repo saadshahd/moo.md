@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { lastReply } from "../../hooks/core/judge.ts";
+import { lastReply } from "../../hosts/core/judge.ts";
 import {
   evaluateClaimGate,
   guardExecutionEnv,

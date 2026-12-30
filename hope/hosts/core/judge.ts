@@ -37,7 +37,7 @@ const REPLY: Record<Runtime, (stdout: string) => string> = {
   codex: (stdout) => stdout,
 };
 
-const JUDGE_SH = fileURLToPath(new URL("../judge.sh", import.meta.url));
+const JUDGE_SH = fileURLToPath(new URL("../../hooks/judge.sh", import.meta.url));
 const TIMEOUT_MS = 600_000;
 
 /** judge.sh run to its end: the files go in on stdin, `runtime` judges them headless in `root`. */

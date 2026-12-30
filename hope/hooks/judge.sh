@@ -5,7 +5,7 @@
 # Output: the judge's finding on stdout — the literal token CLEAN, or one line per finding
 #         "<file>:<line> | <preference> | <what is wrong>" followed by its fix as "- " / "+ " lines.
 #         Only a first line of exactly CLEAN is clean: a nonzero exit or empty stdout means not run.
-#         opencode's judge prints JSON events instead; hooks/core/judge.ts reads its reply from them.
+#         opencode's judge prints JSON events instead; hosts/core/judge.ts reads its reply from them.
 # Rubric: the project's discovered CLAUDE.md / TASTE.md hierarchy ONLY — ships no taste.
 # CWD:    the judge discovers instructions from the current directory, so the CALLER chooses
 #         the taste context by its CWD — project root live.
@@ -54,7 +54,7 @@ case $runtime in
     # --standalone runs a private server that inherits HOPE_JUDGING, so moo's hooks stay inert in it;
     # the plan agent keeps the judge to reading and reporting, and --auto answers its permission
     # prompts. --archived keeps the run out of the session list. Its plain output mixes tool lines
-    # into the reply, so it prints JSON events, and hooks/core/judge.ts reads the last reply from them.
+    # into the reply, so it prints JSON events, and hosts/core/judge.ts reads the last reply from them.
     opencode run --standalone --archived --agent plan --auto --format json -- "$prompt" ;;
   (codex)
     # Codex loads one instruction file per folder, AGENTS.md first and then its fallback names, so a

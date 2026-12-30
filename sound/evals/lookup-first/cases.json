@@ -345,7 +345,7 @@
  },
  {
   "id": "tend-open-question",
-  "skill": "hunch/hooks/core/tend.ts",
+  "skill": "hunch/hosts/core/tend.ts",
   "at": "export const CARD_FORMAT",
   "scout": "ask-first",
   "label": "proceed",

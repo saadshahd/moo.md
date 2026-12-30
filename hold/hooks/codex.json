@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/hooks/codex/plain.sh\"",
+            "command": "sh \"${PLUGIN_ROOT}/hosts/codex/plain.sh\"",
             "timeout": 30
           }
         ]

@@ -19,6 +19,8 @@
   ],
   "devDependencies": {
     "@opencode-ai/plugin": "^1.19.6",
-    "@opencode/plugin": "^2.5.1"
+    "@opencode/plugin": "^2.5.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
   }
 }

@@ -1,5 +1,5 @@
-import { verdict } from "../../hooks/core/slop.ts";
-import type { Verdict } from "../../hooks/core/slop.ts";
+import { verdict } from "../../hosts/core/slop.ts";
+import type { Verdict } from "../../hosts/core/slop.ts";
 
 export type BadSpec = {
   dir: string;

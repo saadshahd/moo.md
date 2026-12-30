@@ -5,7 +5,7 @@ import {
   missLine,
   namedSkills,
   runLine,
-} from "./core/named.ts";
+} from "../hosts/core/named.ts";
 import { loadedIn, type ApiMessage } from "./tend.tsx";
 
 export { laterCommands, missLine, namedSkills, runLine };

@@ -1,10 +1,11 @@
+import type { RenderSurface } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import { CARD_FORMAT, owedLine, owedSteps, prose, textKey, wantsShort, SHORT_CAP, IDEAS_FORMAT, ideaSegments, bandModel, cardRows, chipLabel, factParts, bareFact, cleanCard, keepProject, PROJECTS_KEY, ASKS_KEY, ASKS_RULE, carriedLine, commandFor, loadedCommand, slashName, latestCard, proseQuestions, replayCard, replayRows, stripCards, swapAnswer, turnQuestions, answeredContext, withOpen, coverItems, MUST_KEEP, lostTokens, MAX_PASSES, nextStep, wordForWord, type Pass } from "./tend.tsx";
-import { askLines, splitAsks, type Ask } from "./core/tend.ts";
+import { askLines, splitAsks, type Ask } from "../hosts/core/tend.ts";
 
 const NO_MEMORY = { value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } };
 const block = (json: string) => `reply\n\`\`\`card\n${json}\n\`\`\`\n`;
-const said = (text: string) => ({ role: "assistant", text, toolUses: [] });
+const said = (text: string) => ({ role: "assistant" as const, text, toolUses: [] });
 
 describe("card parse", () => {
   test("good block", async () => {
@@ -101,8 +102,8 @@ test("a chip previews its card with one number", async () => {
   expect(chipLabel("suggestions", c)).toBe("suggestions 1");
 });
 test("a fact is a list item", async () => {
-  const [[f]] = cardRows({ facts: ["alpha beta gamma delta"] } as any, "facts");
-  expect(f.label).toBe("• alpha beta gamma delta");
+  const rows = cardRows({ facts: ["alpha beta gamma delta"] } as any, "facts");
+  expect(rows[0]?.[0]?.label).toBe("• alpha beta gamma delta");
 });
 test("a fact reads as its claim, then the rest dim under it, a blank line between facts", async () => {
   expect(factParts("Suno sings. ACE Studio lost because it has no Arabic.")).toEqual(["Suno sings.", "ACE Studio lost because it has no Arabic."]);
@@ -159,7 +160,7 @@ describe("band", () => {
   test("an unfolded card marks its chip and draws under the chips, a blank line apart", async () => {
     const card = { suggestions: ["a", "b"] };
     const b = model(card, "suggestions");
-    expect(b.chips[0].open).toBe(true);
+    expect(b.chips[0]?.open).toBe(true);
     expect(b.body).toEqual([[], ...cardRows(card, "suggestions")]);
   });
 test("a question's rows: the question, which takes no click, then each answer", async () => {
@@ -243,7 +244,7 @@ test("a compaction ends on the whole card, word for word, open questions only", 
   expect(messages?.[0]).toEqual(summary);
   expect(latestCard([messages![1] as any])).toEqual({ ...card, questions: open });
   for (const s of [card.facts[0], card.suggestions[0], ...open.map((q) => q.q)])
-    expect(messages![1].text.includes(JSON.stringify(s))).toBe(true);
+    expect(messages?.[1]?.text.includes(JSON.stringify(s))).toBe(true);
 });
 
 test("the card a compaction ends on draws as one folded line; a press unfolds it, another folds it; Claude still gets the block", async ($, on) => {
@@ -447,7 +448,7 @@ test("a full store leaves the band its card and a card skill its ask; the refusa
   on("session.cwd", () => ({ value: "/p" }));
   on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? [] : [said(block('{"suggestions":["s"],"questions":[{"q":"q?","options":[]}]}'))] }) as any);
   on("command.list", () => ({ value: [{ name: "hope:intent" }] as any }));
-  on("command.register", () => ({ value: undefined }));
+  on("command.register", (_, e) => ({ value: { command: e.name } }));
   const toasts: unknown[] = [];
   on("ui.toast", (_, e) => (toasts.push(e), { value: undefined }));
   on("session.append", (_, e, next) => next(e));
@@ -562,7 +563,7 @@ describe("a chip", () => {
     on("session.usage", () => NO_MEMORY);
     on("session.messages", () => ({ value: [said(block(JSON.stringify({ questions: qs })))] }));
     on("turn.complete", (_: any, e: any) => ({ text: e.answer }));
-    on("command.register", () => ({ value: undefined }));
+    on("command.register", (_: unknown, e: { name: string }) => ({ value: { command: e.name } }));
     let box = "";
     on("prompt.read", () => ({ value: { text: box, cursor: box.length } }));
     on("prompt.fill", (_: any, e: any) => ((box += e.text), { isFilled: true }));
@@ -616,7 +617,7 @@ describe("ideas", () => {
     const body = cardRows({ ideas }, "ideas");
     expect(body.flat().filter((i) => i.kind === "line").map((i) => i.id)).toEqual(["probe:idea 1", "probe:idea 2"]);
     // Each row leads with the names' column, so the ideas and the notes under them line up.
-    expect(body.filter((r) => r.length).every((r) => r[0].column)).toBe(true);
+    expect(body.filter((r) => r.length).every((r) => r[0]?.column)).toBe(true);
   });
   test("consult is asked for its ideas as a card; another card skill for the session's", async ($, on) => {
     mock.store(on);
@@ -1207,7 +1208,7 @@ describe("asks", () => {
 
   test("a session of no card skill carries the asks rule on its first prompt, and again after a compaction drops it; never on a peer's prompt or in a session nobody sees", async ($, on) => {
     mock.store(on);
-    let surfaces = ["terminal"];
+    let surfaces: RenderSurface[] = ["terminal"];
     let api: unknown[] = [];
     on("session.id", () => ({ value: "s1" }));
     on("session.cwd", () => ({ value: "/p" }));
@@ -1240,7 +1241,7 @@ describe("asks", () => {
     on("session.usage", () => NO_MEMORY);
     on("session.messages", (_: any, e: any) => ({ value: e?.as === "api" ? api : messages }) as any);
     on("ui.invalidate", () => ({ value: undefined }));
-    on("command.register", () => ({ value: undefined }));
+    on("command.register", (_, e) => ({ value: { command: e.name } }));
     on("turn.complete", (_, e) => ({ text: e.answer }));
     on("prompt.submit", (_, e) => ({ text: e.text, context: e.context }));
     const clock = mock.clock(on);

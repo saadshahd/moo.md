@@ -8,8 +8,8 @@ import {
   isRepoBound,
   located,
   verdict,
-} from "./core/slop.ts";
-import type { Verdict } from "./core/slop.ts";
+} from "../hosts/core/slop.ts";
+import type { Verdict } from "../hosts/core/slop.ts";
 import { passOn, reason } from "./fail-open.ts";
 import { isSdkSkipped } from "./sdk.ts";
 

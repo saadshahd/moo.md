@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/hooks/codex/run.sh\"",
+            "command": "sh \"${PLUGIN_ROOT}/hosts/codex/run.sh\"",
             "timeout": 60
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/hooks/codex/run.sh\"",
+            "command": "sh \"${PLUGIN_ROOT}/hosts/codex/run.sh\"",
             "timeout": 60
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/hooks/codex/run.sh\"",
+            "command": "sh \"${PLUGIN_ROOT}/hosts/codex/run.sh\"",
             "timeout": 60
           }
         ]

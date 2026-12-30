@@ -162,17 +162,17 @@ export function cleanCard(c: any): Card {
 
 /** Each key from the newest block that has it, the asks from the newest Asks list: a clarify card keeps consult's ideas.
  * Suggestions add up instead, oldest first: a later one never hides an earlier, and a repeat shows once. */
-export function latestCard(msgs: Msg[]): Card {
+export function latestCard(msgs: readonly Msg[]): Card {
   const card: Card = {};
   const suggestions: string[] = [];
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i].role !== "assistant") continue;
-    const { asks } = parseListCard(msgs[i].text);
+  for (const { role, text } of msgs.toReversed()) {
+    if (role !== "assistant") continue;
+    const { asks } = parseListCard(text);
     if (asks && !card.asks) card.asks = asks;
-    for (const b of [...msgs[i].text.matchAll(CARD_RE)].reverse()) {
+    for (const [, json = ""] of [...text.matchAll(CARD_RE)].reverse()) {
       let c: unknown;
       try {
-        c = JSON.parse(b[1]);
+        c = JSON.parse(json);
       } catch {
         continue;
       }
@@ -211,15 +211,17 @@ function parseAskLine(body: string): Ask {
   let blocked = false;
   const sym = rest.match(ASK_SYM_RE);
   if (sym) {
-    done = DONE_SYMS.has(sym[1]);
-    blocked = sym[1] === "!";
-    rest = sym[2].trim();
+    const [, mark = "", marked = ""] = sym;
+    done = DONE_SYMS.has(mark);
+    blocked = mark === "!";
+    rest = marked.trim();
   }
   let proof: string | undefined;
   const proofMatch = rest.match(/^(.*?)\s*\(proof:\s*(.+?)\)\s*$/);
   if (proofMatch) {
-    rest = proofMatch[1].trim();
-    proof = proofMatch[2].trim();
+    const [, claimed = "", shown = ""] = proofMatch;
+    rest = claimed.trim();
+    proof = shown.trim();
   }
   const sep = rest.lastIndexOf(" — ");
   if (sep < 0) return cleanAsk({ said: rest, proof, blocked });
@@ -324,9 +326,9 @@ export function parseListCard(text: string): Card {
 
 export function latestListCard(msgs: Msg[]): Card {
   const card: Card = {};
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i].role !== "assistant") continue;
-    const clean = parseListCard(msgs[i].text);
+  for (const { role, text } of msgs.toReversed()) {
+    if (role !== "assistant") continue;
+    const clean = parseListCard(text);
     for (const k of Object.keys(clean) as (keyof Card)[])
       if (!(k in card)) (card as any)[k] = clean[k];
   }

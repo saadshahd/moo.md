@@ -39,8 +39,9 @@ jobs:
       - name: Run Node hook tests
         run: |
           node --test \
-            hope/hooks/*/*-test.ts \
-            hunch/hooks/*/*-test.ts \
+            hope/hosts/*/*-test.ts \
+            hunch/hosts/*/*-test.ts \
+            hold/hosts/*/*-test.ts \
             hope/evals/judge-controls/score-test.ts \
             opencode/host-test.ts \
             opencode/index-test.ts

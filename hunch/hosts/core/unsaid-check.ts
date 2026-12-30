@@ -60,7 +60,7 @@ function ask(
     child.stdin?.on("error", () => {});
     child.stdin?.end(stdin);
     const out: Buffer[] = [];
-    child.stdout.on("data", (c) => out.push(c));
+    child.stdout?.on("data", (c) => out.push(c));
     child.on("error", () => done(undefined));
     child.on("close", (code) =>
       done(code === 0 ? Buffer.concat(out).toString() : undefined),

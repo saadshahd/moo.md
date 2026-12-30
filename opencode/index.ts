@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Config, PluginModule } from "@opencode-ai/plugin";
 import type { Plugin, Skill } from "@opencode/plugin";
-import { named, tend, unsaid } from "../hunch/hooks/opencode/index.ts";
-import { reach, slop } from "../hope/hooks/opencode/index.ts";
+import { named, tend, unsaid } from "../hunch/hosts/opencode/index.ts";
+import { reach, slop } from "../hope/hosts/opencode/index.ts";
 import { agentOf, frontmatter, PLUGINS, skills } from "./assets.ts";
 import { serve } from "./host.ts";
 

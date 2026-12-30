@@ -1,6 +1,6 @@
 import type { Args, RenderInput } from "claude-code";
 import { drawBand } from "./band.tsx";
-import { MEASURE, type Band, type Item } from "./core/band.ts";
+import { MEASURE, type Band, type Item } from "../hosts/core/band.ts";
 
 import {
   ASKS_HEADING,
@@ -27,7 +27,7 @@ import {
   type Idea,
   type Question,
   type Step,
-} from "./core/tend.ts";
+} from "../hosts/core/tend.ts";
 
 export {
   ASKS_RULE,
@@ -492,7 +492,7 @@ export function sentences(text: string): string[] {
 
 /** A fact's first sentence, then the rest of it: the claim, then what lost and why. */
 export function factParts(f: string): [string, string] {
-  const [head, ...rest] = sentences(bareFact(f));
+  const [head = "", ...rest] = sentences(bareFact(f));
   return [head, rest.join(" ")];
 }
 
@@ -898,6 +898,8 @@ async function recent($: any, id: string): Promise<string[]> {
 // itself whatever its size: the last MiB is its room to grow.
 const KEPT_BYTES = 3 * 2 ** 20;
 
+const sessionOf = (key: string) => key.split(":")[1] ?? "";
+
 async function keepRecent($: any, id: string) {
   const order = await recent($, id);
   const keys = ((await $.store.keys()) as string[]).filter(
@@ -906,7 +908,7 @@ async function keepRecent($: any, id: string) {
   const values = await Promise.all(keys.map((k) => $.store.get(k)));
   const bytes = new Map<string, number>();
   keys.forEach((k, i) => {
-    const s = k.split(":")[1];
+    const s = sessionOf(k);
     bytes.set(
       s,
       (bytes.get(s) ?? 0) + k.length + JSON.stringify(values[i] ?? null).length,
@@ -921,7 +923,7 @@ async function keepRecent($: any, id: string) {
     kept.push(s);
   }
   // Delete first: a store already over its cap refuses every set, the list's included.
-  for (const k of keys.filter((k) => !kept.includes(k.split(":")[1])))
+  for (const k of keys.filter((k) => !kept.includes(sessionOf(k))))
     await $.store.delete(k);
   await save($, "tend:recent", kept);
 }
@@ -1040,10 +1042,12 @@ async function act($: any, id: string) {
   if (kind === "chip") toggleChip(arg);
   else if (kind === "probe") await fill($, `${arg}: `);
   else if (kind === "answer") {
-    const [i, j] = rest.map(Number);
+    const [i = -1, j = -1] = rest.map(Number);
     const q = withUnheard(card, unheard).questions?.[i];
     // Answered once sent, not on the click: an abandoned answer leaves the question up.
-    if (q) await setAnswer($, i + 1, q.options, q.options[j]);
+    const answer = q?.options[j];
+    if (q && answer !== undefined)
+      await setAnswer($, i + 1, q.options, answer);
   } else if (kind === "close") await closePane($);
   $.ui.invalidate("ui.render");
 }
@@ -1233,7 +1237,7 @@ export async function tendCompact(
   try {
     await sid($);
     /* The skill rows that show which steps ran leave with the compaction, so it replays only the steps still owed. */
-    const kept = withSteps(latestCard(e.messages as Msg[]), card.steps ?? []);
+    const kept = withSteps(latestCard(e.messages), card.steps ?? []);
     const text = replayCard(withOpen(kept, open));
     return text
       ? {
@@ -1277,9 +1281,8 @@ export async function tendReply(
     const key = textKey(e.props.text);
     const isOpen = openReplays.has(key);
     const label = `${isOpen ? "▾" : "▸"} ${REPLAY_LINE}`;
-    const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE);
     return (
-      <Box flexDirection="column" width={width} paddingLeft={GUTTER}>
+      <Box flexDirection="column" width={MEASURE} paddingLeft={GUTTER}>
         <Button
           key={`replay:${key}`}
           label={label}
@@ -1312,7 +1315,7 @@ export async function tendReply(
         ...(asks ? (["", asks].map((md) => ({ md, tone: "plain" })) as Segment[]) : []),
       ]
     : [];
-  if (!rest.length) return draw(text);
+  if (!first || !rest.length) return draw(text);
   // A reply that ends on ideas: Claude Code draws its first part, ⏺ and all; the rest
   // follows under it in tone, so the change stands out and the rest recedes.
   const { Box, Text, Markdown } = $.ui.resolve(e);

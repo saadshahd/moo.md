@@ -1,5 +1,5 @@
 import { describe, expect, test } from "claude-code/testing";
-import { RULE } from "./core/reach.ts";
+import { RULE } from "../hosts/core/reach.ts";
 import { register } from "./reach.ts";
 import { SKETCH_RULE } from "./sketch.ts";
 
@@ -11,9 +11,11 @@ function submit(
   register(((event: string, ...rest: any[]) => {
     if (event === "prompt.submit") hooks.push(rest[rest.length - 1]);
     return { catch: () => {} };
-  }) as any);
+  }) as any, {});
   const $ = { session: { messages: async () => read } };
-  return hooks[0]($, { text: "go", context }, async (e: unknown) => e);
+  const [hook] = hooks;
+  if (!hook) throw new Error("reach registered no prompt.submit hook");
+  return hook($, { text: "go", context }, async (e: unknown) => e);
 }
 
 describe("reach", () => {

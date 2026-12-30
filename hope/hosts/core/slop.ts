@@ -30,10 +30,11 @@ export function verdict(r: {
   stdout: string;
   stderr: string;
 }): Verdict {
+  const [firstError = ""] = r.stderr.trim().split("\n");
   if (r.exitCode !== 0)
     return {
       kind: "not run",
-      why: `judge.sh exited ${r.exitCode}: ${r.stderr.trim().split("\n")[0].slice(0, 200)}`,
+      why: `judge.sh exited ${r.exitCode}: ${firstError.slice(0, 200)}`,
     };
   if (r.stdout.trim() === "")
     return { kind: "not run", why: "judge.sh printed nothing" };
@@ -50,18 +51,19 @@ export function parseFindings(stdout: string): Finding[] {
   const found: Finding[] = [];
   for (const l of lines) {
     const last = found.at(-1);
-    const m = HEADER.exec(l.trim());
+    const header = HEADER.exec(l.trim());
     const d = /^\s*([-+])( |$)/.exec(l);
-    if (m)
+    if (header) {
+      const [, file, line, rule = "", claim = ""] = header;
       found.push({
-        file: m[1],
-        line: Number(m[2]),
-        rule: m[3],
-        claim: m[4],
+        file,
+        line: Number(line),
+        rule,
+        claim,
         before: [],
         after: [],
       });
-    else if (!last?.file)
+    } else if (!last?.file)
       found.push({ rule: "", claim: l.trim(), before: [], after: [] });
     else if (d)
       (d[1] === "-" ? last.before : last.after).push(l.slice(d[0].length));
