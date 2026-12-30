@@ -4,7 +4,7 @@
    does. A part the one line leaves out says so. The whole card takes the
    click. */
 import { getEntry } from "astro:content";
-import { PLUGINS } from "../install";
+import { CORE_PACK } from "../install";
 import { href } from "../link";
 
 type Props = { part: string };
@@ -16,7 +16,7 @@ if (!page) throw new Error(`PartCard: no page at parts/${part}`);
 <article class="part">
   <h2><a href={href(page.id)}>{page.data.title}: {page.data.move}.</a></h2>
   <slot />
-  {!PLUGINS.includes(part) && <p class="apart">Not in the one-line install. Its page shows how to get it.</p>}
+  {!CORE_PACK.includes(part) && <p class="apart">Not in the core install. The install page shows how to add it.</p>}
 </article>
 
 <style>

@@ -1,4 +1,5 @@
 import type { Plugin, Skill } from "@opencode/plugin";
+import { isSdkSkipped } from "../hope/hosts/core/hook-io.ts";
 
 /** One message of a session, as the user or the model said it. */
 export type Said = { role: "user" | "assistant"; text: string };
@@ -24,9 +25,11 @@ export type Session = {
 export type Turn = Session & { prompt: string; skills(): Promise<string[]> };
 
 /** A plugin part: texts the model reads on every call, what a turn's start adds to that turn's
- * calls (texts, and skills it loads), and work at a turn's end. */
+ * calls (texts, and skills it loads), and work at a turn's end. `skipInSdk` leaves the part out of a
+ * session the SDK runs. */
 export type Part = {
   name: string;
+  skipInSdk?: true;
   every?: string[];
   start?: (turn: Turn) => Promise<{ texts?: string[]; skills?: string[] }>;
   end?: (session: Session) => Promise<void>;
@@ -66,6 +69,7 @@ export async function serve(
   parts: Part[],
 ): Promise<() => void> {
   if (process.env[JUDGING]) return () => {};
+  const active = parts.filter((part) => !(part.skipInSdk && isSdkSkipped()));
   const mains = new Map<string, Promise<boolean>>();
   const turns = new Map<string, string[]>();
   const notices = new Map<string, string[]>();
@@ -142,7 +146,7 @@ export async function serve(
   await ctx.session.hook("prompt", async (event) => {
     if (!(await isMain(event.sessionID))) return;
     const id = event.sessionID;
-    const started = parts.filter((p) => p.start);
+    const started = active.filter((p) => p.start);
     const results = await Promise.allSettled(
       started.map(async (p) =>
         p.start!({
@@ -182,7 +186,7 @@ export async function serve(
   await ctx.session.hook("context", async (event) => {
     if (!(await isMain(event.sessionID))) return;
     for (const text of [
-      ...parts.flatMap((p) => p.every ?? []),
+      ...active.flatMap((p) => p.every ?? []),
       ...(turns.get(event.sessionID) ?? []),
     ])
       event.system.push({ type: "text", text });
@@ -200,7 +204,7 @@ export async function serve(
     })) {
       const id = event.data.sessionID;
       if (!(await isMain(id))) continue;
-      const ended = parts.filter((p) => p.end);
+      const ended = active.filter((p) => p.end);
       const results = await Promise.allSettled(
         ended.map(async (p) => p.end!(await session(id, p.name))),
       );

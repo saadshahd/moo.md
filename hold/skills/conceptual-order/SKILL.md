@@ -1,6 +1,6 @@
 ---
 name: conceptual-order
-description: Explain the thing in the order its ideas build on each other, one idea per part, as prose that carries its key passages. Use when the thing's own order, such as files, commits or a paper's sections, would make the reader meet an idea before the ideas it needs.
+description: Explain a paper, diff or files in the order ideas build.
 ---
 
 1. List the ideas the thing holds, one line each; split a diff by meaning, never by file or commit. Beside each, write the ideas it needs.

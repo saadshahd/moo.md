@@ -8,8 +8,10 @@ import {
   isRepoBound,
   located,
   verdict,
-} from "./core/slop.ts";
-import type { Verdict } from "./core/slop.ts";
+} from "../hosts/core/slop.ts";
+import type { Verdict } from "../hosts/core/slop.ts";
+import { passOn, reason } from "./fail-open.ts";
+import { isSdkSkipped } from "./sdk.ts";
 
 /** After a main-thread turn that edited repo-bound files, judge.sh judges them off the turn.
  * A finding that repeats one the person rejected in that file, in any session, never shows.
@@ -429,6 +431,7 @@ async function judge($: any, files: string[]): Promise<void> {
 }
 
 export async function afterTurn($: any): Promise<void> {
+  if (await isSdkSkipped($)) return;
   const messages = await $.session.messages();
   const { offset, unjudged } = await readSlop($);
   await change($, (s) => ({ ...s, offset: messages.length }));
@@ -566,14 +569,12 @@ export const register: Register = (on) => {
   });
 
   on("command.run", { command: FIX_SLOPS }, async ($) => ({
-    text: await fixAll($).catch((err) => `hope slop: ${err?.message ?? err}`),
-  }));
+    text: await fixAll($),
+  })).catch((_$, _e, next) => ({ text: `hope slop: ${reason(next.error)}` }));
 
   on("command.run", { command: FORGET_REJECTS }, async ($) => ({
-    text: await forgetRejects($).catch(
-      (err) => `hope slop: ${err?.message ?? err}`,
-    ),
-  }));
+    text: await forgetRejects($),
+  })).catch((_$, _e, next) => ({ text: `hope slop: ${reason(next.error)}` }));
 
   on("turn.complete", async ($, e, next) => {
     const r = await next(e);
@@ -588,6 +589,7 @@ export const register: Register = (on) => {
     "prompt.submit",
     { text: new RegExp(`^${FIX_STEM.trim()}|${ADDRESSED}`) },
     async ($, e, next) => {
+      if (await isSdkSkipped($, e.origin?.kind)) return next(e);
       const s = await readSlop($);
       const fix = s.chosen.length > 0 && e.text.startsWith(FIX_STEM.trim());
       const told = s.applied.length > 0 && e.text.includes(ADDRESSED);
@@ -606,7 +608,7 @@ export const register: Register = (on) => {
         ],
       });
     },
-  );
+  ).catch(($, e, next) => passOn($, e, next));
 
   on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
     const below = await next(e);
@@ -686,7 +688,7 @@ export const register: Register = (on) => {
     if (e.id === PANE)
       await change($, (s) => ({ ...s, reviewing: false, editing: false }));
     return r;
-  });
+  }).catch(($, e, next) => passOn($, e, next));
 
   // The review's pane holds the finding under the cursor, whole: where it is, what is wrong, and the
   // diff that fixes it, or that the file moved under that diff since the judge read it.

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Runs the role-name gate against throwaway repos, one case per behaviour it must keep.
 set -euo pipefail
-gate=$(cd "$(dirname "$0")/../corpus/naming" && pwd)/no-role-named-modules.gate
-source "$(dirname "$0")/gate-lib.sh"
+source "$(dirname "$0")/gate-lib.sh" "$(cd "$(dirname "$0")/../corpus/naming" && pwd)/no-role-named-modules.gate"
 
 add() { mkdir -p "$(dirname "$1")"; echo "${2:-export {}}" >"$1"; git add "$1"; }
 commit() { git commit -qm c; }

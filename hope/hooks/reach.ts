@@ -1,7 +1,7 @@
 import type { Register } from "claude-code";
-import { holds } from "./core/holds.ts";
-import { RULE } from "./core/reach.ts";
-import { showFailure } from "./fail-open.ts";
+import { holds } from "../hosts/core/holds.ts";
+import { RULE } from "../hosts/core/reach.ts";
+import { passOn, showFailure } from "./fail-open.ts";
 import { SKETCH_RULE } from "./sketch.ts";
 
 export const register: Register = (on) => {
@@ -18,5 +18,5 @@ export const register: Register = (on) => {
       showFailure($, "reach", err);
     }
     return next(e);
-  });
+  }).catch(($, e, next) => passOn($, e, next));
 };

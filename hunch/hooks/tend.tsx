@@ -1,6 +1,6 @@
 import type { Args, RenderInput } from "claude-code";
 import { drawBand } from "./band.tsx";
-import { MEASURE, type Band, type Item } from "./core/band.ts";
+import { MEASURE, type Band, type Item } from "../hosts/core/band.ts";
 
 import {
   ASKS_HEADING,
@@ -27,7 +27,7 @@ import {
   type Idea,
   type Question,
   type Step,
-} from "./core/tend.ts";
+} from "../hosts/core/tend.ts";
 
 export {
   ASKS_RULE,
@@ -492,7 +492,7 @@ export function sentences(text: string): string[] {
 
 /** A fact's first sentence, then the rest of it: the claim, then what lost and why. */
 export function factParts(f: string): [string, string] {
-  const [head, ...rest] = sentences(bareFact(f));
+  const [head = "", ...rest] = sentences(bareFact(f));
   return [head, rest.join(" ")];
 }
 
@@ -851,9 +851,22 @@ async function load($: any, id: string) {
   if (!(await headless($))) loud($, "tend", keepRecent($, id));
 }
 
+/** True in a session the SDK runs, whose origin or entrypoint says so, where nobody sees what a hook
+ * shows; `MOO_HOOKS_IN_SDK=1` turns the hooks back on there. */
+export async function isSdkSkipped(
+  $: any,
+  originKind?: string,
+): Promise<boolean> {
+  if ((await $.env.get("MOO_HOOKS_IN_SDK")) === "1") return false;
+  if (originKind === "sdk") return true;
+  const entry: string = (await $.env.get("CLAUDE_CODE_ENTRYPOINT")) ?? "";
+  return entry.startsWith("sdk-");
+}
+
 /** A `-p` run or the SDK draws nowhere, so nobody sees what it would keep. Hooks spawn many:
  * each one kept would push a live session out of the store. */
 export async function headless($: any): Promise<boolean> {
+  if (await isSdkSkipped($)) return true;
   return (await $.session.surfaces()).length === 0;
 }
 
@@ -885,6 +898,8 @@ async function recent($: any, id: string): Promise<string[]> {
 // itself whatever its size: the last MiB is its room to grow.
 const KEPT_BYTES = 3 * 2 ** 20;
 
+const sessionOf = (key: string) => key.split(":")[1] ?? "";
+
 async function keepRecent($: any, id: string) {
   const order = await recent($, id);
   const keys = ((await $.store.keys()) as string[]).filter(
@@ -893,7 +908,7 @@ async function keepRecent($: any, id: string) {
   const values = await Promise.all(keys.map((k) => $.store.get(k)));
   const bytes = new Map<string, number>();
   keys.forEach((k, i) => {
-    const s = k.split(":")[1];
+    const s = sessionOf(k);
     bytes.set(
       s,
       (bytes.get(s) ?? 0) + k.length + JSON.stringify(values[i] ?? null).length,
@@ -908,7 +923,7 @@ async function keepRecent($: any, id: string) {
     kept.push(s);
   }
   // Delete first: a store already over its cap refuses every set, the list's included.
-  for (const k of keys.filter((k) => !kept.includes(k.split(":")[1])))
+  for (const k of keys.filter((k) => !kept.includes(sessionOf(k))))
     await $.store.delete(k);
   await save($, "tend:recent", kept);
 }
@@ -1027,10 +1042,12 @@ async function act($: any, id: string) {
   if (kind === "chip") toggleChip(arg);
   else if (kind === "probe") await fill($, `${arg}: `);
   else if (kind === "answer") {
-    const [i, j] = rest.map(Number);
+    const [i = -1, j = -1] = rest.map(Number);
     const q = withUnheard(card, unheard).questions?.[i];
     // Answered once sent, not on the click: an abandoned answer leaves the question up.
-    if (q) await setAnswer($, i + 1, q.options, q.options[j]);
+    const answer = q?.options[j];
+    if (q && answer !== undefined)
+      await setAnswer($, i + 1, q.options, answer);
   } else if (kind === "close") await closePane($);
   $.ui.invalidate("ui.render");
 }
@@ -1060,7 +1077,6 @@ export async function tendLong($: any) {
 
 export async function tendCards($: any) {
   if (lastPane) await showPane($, lastPane.item, lastPane.earlier);
-  else $.ui.toast("nothing to show");
   return {};
 }
 
@@ -1156,6 +1172,7 @@ export async function tendPromptSubmit(
   e: Args<"prompt.submit">,
   next: any,
 ) {
+  if (await isSdkSkipped($, e.origin?.kind)) return next(e);
   // A prompt that starts with a skill's command runs it, however the prompt arrived.
   const name = slashName(e.text);
   const asked = name ? cardAsk(commandFor(await commandNames($), name)) : [];
@@ -1190,7 +1207,7 @@ export async function tendPromptSubmit(
 
 /** After a turn of the session's own: its card and open questions, and a long reply redrawn short. */
 export async function tendTurnEnd($: any, e: Args<"turn.complete">) {
-  if (e.agentId) return;
+  if (e.agentId || (await isSdkSkipped($))) return;
   // Each turn moves the session to the front, so a long one outlives the sessions opened since.
   if (!(await headless($)))
     await save($, "tend:recent", await recent($, await sid($)));
@@ -1216,11 +1233,11 @@ export async function tendCompact(
   next: any,
 ) {
   const r = await next(e);
-  if (e.agentId || !r.messages) return r;
+  if (e.agentId || !r.messages || (await isSdkSkipped($))) return r;
   try {
     await sid($);
     /* The skill rows that show which steps ran leave with the compaction, so it replays only the steps still owed. */
-    const kept = withSteps(latestCard(e.messages as Msg[]), card.steps ?? []);
+    const kept = withSteps(latestCard(e.messages), card.steps ?? []);
     const text = replayCard(withOpen(kept, open));
     return text
       ? {
@@ -1264,9 +1281,8 @@ export async function tendReply(
     const key = textKey(e.props.text);
     const isOpen = openReplays.has(key);
     const label = `${isOpen ? "▾" : "▸"} ${REPLAY_LINE}`;
-    const width = Math.min(e.props.bodyColumns ?? MEASURE, MEASURE);
     return (
-      <Box flexDirection="column" width={width} paddingLeft={GUTTER}>
+      <Box flexDirection="column" width={MEASURE} paddingLeft={GUTTER}>
         <Button
           key={`replay:${key}`}
           label={label}
@@ -1299,7 +1315,7 @@ export async function tendReply(
         ...(asks ? (["", asks].map((md) => ({ md, tone: "plain" })) as Segment[]) : []),
       ]
     : [];
-  if (!rest.length) return draw(text);
+  if (!first || !rest.length) return draw(text);
   // A reply that ends on ideas: Claude Code draws its first part, ⏺ and all; the rest
   // follows under it in tone, so the change stands out and the rest recedes.
   const { Box, Text, Markdown } = $.ui.resolve(e);

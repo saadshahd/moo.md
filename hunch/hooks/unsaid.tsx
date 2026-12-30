@@ -15,7 +15,7 @@ import {
   type Label,
   type Line,
   type Order,
-} from "./core/unsaid.ts";
+} from "../hosts/core/unsaid.ts";
 import { addQuestions, headless, loud } from "./tend.tsx";
 
 export {

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when reviewing a staged diff or a commit range for soundness against the project's taste rules, or sweeping a path's tests or comments against them, including a pre-commit pass, an explicit "sound review", or a request to prune or audit tests or comments.
+description: Review a diff, commits, tests or comments against taste rules.
 ---
 
 ## What to read
@@ -17,7 +17,7 @@ Run `node ../../lint/cli.mjs hits <repo>` (add `--range <range>` for a range). E
 
 The project's taste rules live under `.claude/sound/`. Read the ones that bear on the code the diff touches, and apply each rule's `Detect:` and `Not-when:` **verbatim**. If `.claude/sound/` is absent, say so and stop.
 
-A rule whose `Detect:` reads cognitive complexity reads it from `cccc --format json <file>`.
+A rule whose `Detect:` reads cognitive complexity reads it from `cccc --format json <file>` (`moznion/cccc`, installed and attested via `sound:setup`). If `cccc` is absent from `PATH`, skip the complexity check and report it unrun.
 
 Surface every rule the changes violate, and the enhancements that genuinely matter for this diff's kind. Ground every finding in the diff and the intent behind it. Stay silent where a rule's `Not-when:` applies. Each finding carries one exact fix at its cause, never a move that hides it: a suppression, a cast, a rename the check misses. Before reporting, use **judge** skill on each finding: drop it when a guard, a test or a comment makes it intended, or when two fixes fit equally; merge findings that share a root. A rule's `Unbraids: <A> from <B>` line names the braid its finding is about. A diff that claims to simplify is judged by the braids it removes (braid-count-not-line-count).
 

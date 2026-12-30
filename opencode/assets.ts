@@ -1,6 +1,17 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+/** The plugins opencode loads, each a folder at the repo's root. */
+export const PLUGINS = [
+  "hope",
+  "hold",
+  "hunch",
+  "craft",
+  "structure",
+  "design",
+  "sound",
+];
+
 /** Frontmatter written as flat `key: value` lines of plain YAML scalars, the only form moo's
  * files use. The plugin runs on Node and Bun and loads by path without `node_modules`, so no
  * YAML library is in reach; any other YAML throws rather than being read wrong. */

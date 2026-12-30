@@ -5,7 +5,7 @@
 # capture, then both prompts of each page by rule 2, then every pane for
 # machine paths and the sandbox, then each pane of the built site's demos
 # for idle stands.
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit
 OUT=${TMPDIR:-/tmp}/moo-docs-gen
 R=$HOME/moo-rec-tools
 fail=0

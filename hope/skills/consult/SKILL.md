@@ -1,6 +1,6 @@
 ---
 name: consult
-description: Bring how named experts would think about the question. Use when the user wants expert thinking on a tradeoff, choice, or stuck problem — not a verdict.
+description: Bring named experts' thinking to a tradeoff or stuck choice.
 ---
 
 ## Pick

@@ -1,6 +1,6 @@
 ---
 name: inversion
-description: Find the route to guaranteed failure, negate it. Use when a goal keeps not being reached head-on.
+description: Find what guarantees failure when a goal keeps being missed.
 ---
 
 1. Ask: what would make this goal certain to fail? List the fewest actions that guarantee it — things being done or skipped today count double. Prefer the certain small saboteur over the dramatic unlikely one.

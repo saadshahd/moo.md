@@ -2,7 +2,7 @@
 
 ## What This Is
 
-moo — *mind on output*. A Claude Code plugin that helps humans stay present and think clearly while working with AI.
+moo — *mind on outcome*. A Claude Code plugin that helps humans stay present and think clearly while working with AI.
 
 ## Conventions
 

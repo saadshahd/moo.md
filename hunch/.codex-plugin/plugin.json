@@ -2,5 +2,16 @@
   "name": "hunch",
   "version": "0.54.0",
   "description": "A grab bag of hunches — experimental skills and plugin features tried here before they earn a place in hope or sound. Everything graduates or dies.",
-  "hooks": "./hooks/codex.json"
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "hunch",
+    "shortDescription": "Experimental moves for agents",
+    "category": "Developer Tools",
+    "defaultPrompt": [
+      "$hunch:fly <one goal to split across agents>",
+      "$hunch:walk <a commit, branch or pull request>",
+      "$hunch:statechart <a flow to check>"
+    ]
+  }
 }

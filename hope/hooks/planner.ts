@@ -7,9 +7,10 @@ import {
   plan,
   skillLine,
   tasteIn,
-} from "./core/planner.ts";
-import type { Brief, NamedText } from "./core/planner.ts";
-import { showFailure } from "./fail-open.ts";
+} from "../hosts/core/planner.ts";
+import type { Brief, NamedText } from "../hosts/core/planner.ts";
+import { passOn, showFailure } from "./fail-open.ts";
+import { isSdkSkipped } from "./sdk.ts";
 
 /** Before a message the user sent enters, a model reads it with the ask so far and may add advice
  * beside it. `$.model` answers without a session, so no hook hears the planner's own call. */
@@ -142,6 +143,7 @@ export const register: Register = (on, options) => {
 
   on("prompt.submit", USER_SENT, async ($, e, next) => {
     try {
+      if (await isSdkSkipped($, e.origin.kind)) return next(e);
       const messages: Message[] = await $.session.messages();
       const { value = UNSTARTED } = await $.state.get(ASK);
       const { ask, context, failure } = await plan(
@@ -160,5 +162,5 @@ export const register: Register = (on, options) => {
       showFailure($, "planner", err);
     }
     return next(e);
-  });
+  }).catch(($, e, next) => passOn($, e, next));
 };

@@ -1,6 +1,6 @@
 ---
 name: own-band
-description: Give each layer that shares a space its own band, and make the lesser layers yield to the dominant one. Use when two or more layers share one space and blur together — sounds in one mix, planes in one frame, elements in one view.
+description: Separate layers that blur together in a mix, frame or view.
 ---
 
 1. List the layers sharing the space.

@@ -1,6 +1,6 @@
 # Codex native port of moo.md
 
-**Verdict:** Codex runs all seven plugins' skills as-is, and its hook JSON matches Claude Code's closely enough for an adapter over the existing `hooks/core/` logic. Bands, panes, buttons, the output style and the `fresh-reader` agent have no plugin-level home and stay gaps.
+**Verdict:** Codex runs all seven plugins' skills as-is, and its hook JSON matches Claude Code's closely enough for an adapter over the existing `hosts/core/` logic. Bands, panes, buttons, the output style and the `fresh-reader` agent have no plugin-level home and stay gaps.
 
 Facts come from Codex CLI 0.177.3 (source tag `rust-v0.177.3`, commit 58a34cde) and the official docs. Items marked **probe** I confirmed by a headless run of `gpt-5.6-luna` at low effort against a scratch `CODEX_HOME`; each states the command shape so the builder can repeat it. A probe is a check, not a citation.
 
@@ -19,7 +19,7 @@ Facts come from Codex CLI 0.177.3 (source tag `rust-v0.177.3`, commit 58a34cde) 
 
 ## Feature table
 
-Fit: **native** = works with no code change; **adapter** = new code over `hooks/core/`; **gap** = no Codex equivalent.
+Fit: **native** = works with no code change; **adapter** = new code over `hosts/core/`; **gap** = no Codex equivalent.
 
 | Claude Code feature (plugin) | Codex mechanism | Fit |
 | --- | --- | --- |
@@ -71,12 +71,12 @@ Layout the builder adds to each plugin, beside the existing folders:
 <plugin>/
 ├── .codex-plugin/plugin.json   # name, version, description only
 ├── hooks/codex.json            # named by the manifest; hope, hunch, hold
-└── hooks/codex/                # adapter: run.sh, run.ts, io.ts
+└── hosts/codex/                # adapter: run.sh, run.ts, io.ts
 ```
 
 - **Manifest.** `.codex-plugin/plugin.json` carries `name`, `version`, `description`, the same trio as `.antigravity-plugin/plugin.json`, plus `"hooks": "./hooks/codex.json"` where the plugin has hooks (**probe**: the key loads that file; `hooks/hooks.json` stays free for other hosts). Skills in `skills/` are found by directory [plugins].
 - **Why not reuse `.claude-plugin`.** Codex reads its `hooks: ./hooks/claude.json` and fails with `unknown field \`modules\`` on every session (**probe**, hope and hunch). A `.codex-plugin` manifest without `hooks` ends the problem: Codex then loads `hooks/hooks.json` by default [plugins l.875; **probe**].
-- **Hook file shape.** `{"hooks":{"<Event>":[{"matcher":"…","hooks":[{"type":"command","command":"sh ${PLUGIN_ROOT}/hooks/codex/run.sh","timeout":60}]}]}}`. Handler types `prompt` and `agent` are parsed and skipped; use `command` [hooks].
+- **Hook file shape.** `{"hooks":{"<Event>":[{"matcher":"…","hooks":[{"type":"command","command":"sh ${PLUGIN_ROOT}/hosts/codex/run.sh","timeout":60}]}]}}`. Handler types `prompt` and `agent` are parsed and skipped; use `command` [hooks].
 - **Marketplace file.** `.agents/plugins/marketplace.json`: `name:"moo-md"`, one entry per plugin with `source:{"source":"local","path":"./hope"}`, `policy:{"installation":"AVAILABLE","authentication":"ON_INSTALL"}`, `category` [plugins]. **Probe**: all seven list and install from it.
 - **Install commands.**
 
@@ -94,7 +94,7 @@ codex plugin list
 2. **Marketplace.** Add `.agents/plugins/marketplace.json` (`moo-md`, seven entries). Repeat the add/list/add probe.
 3. **Skills only first.** Ship steps 1–2 alone. All seven plugins then work for skills, namespaced as in Claude Code. This is the first release.
 4. **Installer.** In `site/public/install.sh` and the README, replace the skills.sh copy for `.codex` with the two commands above. Remove the old copies: the unnamespaced duplicates (e.g. `grasp` beside `hold:grasp`) show in the same skill list (**probe**).
-5. **Adapter.** Add `hope/hooks/codex/` and `hunch/hooks/codex/` beside `agy/`, reusing `hooks/core/`. Map agy `PreInvocation` → Codex `UserPromptSubmit` (and `SessionStart` for `memory`), agy `Stop` → `Stop`. Keep `run.sh`'s node check and fail-open message. Replace transcript reads with `PLUGIN_DATA` state.
+5. **Adapter.** Add `hope/hosts/codex/` and `hunch/hosts/codex/` beside `agy/`, reusing `hosts/core/`. Map agy `PreInvocation` → Codex `UserPromptSubmit` (and `SessionStart` for `memory`), agy `Stop` → `Stop`. Keep `run.sh`'s node check and fail-open message. Replace transcript reads with `PLUGIN_DATA` state.
 6. **Judge.** In `hope/hooks/judge.sh` add a `codex` branch beside `claude -p` and `agy -p`: `codex exec --ephemeral --ignore-user-config --ignore-rules -s read-only -m <small model> -` [exec]. **Probe**: `--ignore-user-config` loads no user plugins, so judge runs fire no hooks; keep `HOPE_JUDGING=1` anyway.
 7. **Text adjustments.** tend's owed-step line says "by opening its SKILL.md" on Codex; there is no Skill tool. Slop findings ride the next prompt, so a turn's end is never held.
 8. **Style and agent.** Inject Plain through `SessionStart` `additionalContext` in `hold` (new `hooks/hooks.json` there). Have the installer copy `fresh-reader` to `~/.codex/agents/fresh-reader.toml` (`name`, `description`, `developer_instructions` required [subagents]); generate it from the agy copy as `sync-agy-agents.sh` does.

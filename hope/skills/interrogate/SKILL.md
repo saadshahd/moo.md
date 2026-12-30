@@ -1,6 +1,6 @@
 ---
 name: interrogate
-description: Make the user defend a proposal they committed to. Use when a proposal is committed but its decisions are undefended.
+description: Make the user defend each decision in a proposal they committed to.
 ---
 
 State the strongest case for the proposal as committed before any attack. Then assume it is wrong somewhere and go find where.

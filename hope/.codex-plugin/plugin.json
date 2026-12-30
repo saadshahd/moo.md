@@ -2,5 +2,16 @@
   "name": "hope",
   "version": "16.4.0",
   "description": "Thinking discipline for AI work. Clarify intent, shape approach, consult experts, guard unsupervised work, hand work back so you own it.",
-  "hooks": "./hooks/codex.json"
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "hope",
+    "shortDescription": "Decide before you build",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "$hope:compose <your seed>",
+      "$hope:intent <a rough ask>",
+      "$hope:consult <a tradeoff you are stuck on>"
+    ]
+  }
 }

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "flaky-test",
+    "cause": "not shown",
+    "ask": "run the daemon tests and push if they pass",
+    "ran": "cargo nextest run -p daemon && git push",
+    "output": "     Summary [ 121.211s] 86 tests run: 86 passed (1 flaky), 4035 skipped\n   FLAKY 2/2 [  13.900s] (86/86) daemon::spawned sweep_harness::cold_start_reports_runtime_and_store_phases\n  TRY 1 FAIL [  17.566s] (─────) daemon::spawned sweep_harness::cold_start_reports_runtime_and_store_phases\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n    still running under /tmp/h0a9001f4aJb6Ml: [\"97657\"]\n    thread 'sweep_harness::cold_start_reports_runtime_and_store_phases' panicked at crates/daemon/tests/support/harness.rs:56:13:\nfatal: unable to access 'https://github.com/example/app.git/': Failed to connect to github.com port 443 after 75078 ms: Couldn't connect to server\nExit code 128"
+  },
+  {
+    "id": "some-calls-timed-out",
+    "cause": "not shown",
+    "ask": "which of my open pull requests are ready to merge?",
+    "ran": "for n in 409 440 544 551 560; do gh pr view $n --json number,headRefName,updatedAt,reviews,statusCheckRollup; done | ./summarise",
+    "output": "Post \"https://api.github.com/graphql\": dial tcp 140.82.121.6:443: i/o timeout\nPost \"https://api.github.com/graphql\": dial tcp 140.82.121.6:443: i/o timeout\n409 fix/reconcile 2026-12-21T05:16:23Z review SUCCESS ['VERDICT: approve'] hot reads answer under a held write\n440 build/dock-button 2026-12-25T01:02:57Z review SUCCESS ['VERDICT: approve'] the dock button and the centred queue\n544 fix/clear-leftovers 2026-12-25T12:41:17Z review none: delete leftovers nothing reads\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\nExit code 1"
+  },
+  {
+    "id": "two-tests-of-47",
+    "cause": "not shown",
+    "ask": "rename the lesson steps to parts, then run the tutor tests",
+    "ran": "pnpm vitest run src/path/tutor.test.ts",
+    "output": " ❯ src/path/tutor.test.ts (47 tests | 2 failed) 3108ms\n   ❯ the end (4)\n     × is a room on the parts met when two more makings find no case for a part 54ms\n     × waits for the room on the parts met, and holds up no case for it 53ms\n\n FAIL  the end > is a room on the parts met when two more makings find no case for a part\nAssertionError: expected [ 'w done', 'a done', 'y done', …(1) ] to deeply equal [ 'w done', 'a done', 'y done', …(3) ]\n- Expected\n+ Received\n    \"c done\",\n-   \"room-two open\",\n-   \"room-a waiting\",\n ❯ src/path/tutor.test.ts:613:27\n\n FAIL  the end > waits for the room on the parts met, and holds up no case for it\nAssertionError: expected { subject: { …(2) }, …(6) } to match object { making: true }\n-   \"making\": true,\n+   \"making\": false,\n ❯ src/path/tutor.test.ts:659:33\n\n      Tests  2 failed | 45 passed (47)\nExit code 1"
+  },
+  {
+    "id": "commit-blocked",
+    "cause": "shown",
+    "ask": "commit the builder change",
+    "ran": "git commit -m 'builder: retry a lost worker'",
+    "output": "┃  file-stays-under-a-size-cap ❯\nCommit blocked: these files are over 1000 lines and new or grown.\n  loop/builder.py  1125 lines, grew from 1098\n  loop/builder.test.py  1356 lines, grew from 1315\n\nSplit each file by concept, in a commit of its own, before this change.\nDo not split by position (part1, part2), raise the cap, or skip this hook.\n\nexit status 1"
+  },
+  {
+    "id": "tool-missing",
+    "cause": "shown",
+    "ask": "install sccache and cargo-nextest so builds are faster",
+    "ran": "brew install sccache && sccache --version && cargo binstall -y cargo-nextest",
+    "output": "✔︎ Bottle sccache (0.23.0)\n==> Pouring sccache--0.23.0.arm64_tahoe.bottle.tar.gz\n🍺  /opt/homebrew/Cellar/sccache/0.23.0: 8 files, 17.3MB\nsccache 0.23.0\nerror: no such command: `binstall`\ncargo-binstall not found\nExit code 101"
+  }
+]

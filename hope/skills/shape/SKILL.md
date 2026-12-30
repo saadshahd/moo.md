@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Decide the technical path once the ask is clear. Use when the WHAT is confirmed but more than one way to build it remains — architecture, technology, design.
+description: Choose the architecture or technology for a confirmed ask.
 ---
 
 Change no file while a choice the path rests on is open. A choice you settle by assuming, however likely the assumption, is open.

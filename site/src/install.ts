@@ -29,6 +29,7 @@ const SKILLS_CLI = value("SKILLS_CLI");
 const SKILLS_AGENT = value("SKILLS_AGENT");
 
 export const INSTALL_LINE = "curl -fsSL https://roundup.sh/moo | sh";
+export const UNINSTALL_LINE = `${INSTALL_LINE} -s -- --uninstall`;
 export const INSTALL_SCRIPT_URL = INSTALL_LINE.split(" ").find((word) =>
   word.startsWith("https://"),
 )!;
@@ -40,12 +41,12 @@ export const skillSourceUrl = (plugin: string, skill: string) =>
   `${REPO_URL}/blob/main/${plugin}/skills/${skill}/SKILL.md`;
 
 /** The plugins the one line installs. */
-export const PLUGINS = value("PLUGINS").split(" ");
+export const CORE_PACK = value("CORE_PACK").split(" ");
+/** The one line for another pack or plugin, beside what is already installed. */
+export const packLine = (pack: string) => `${INSTALL_LINE} -s -- --plugins ${pack}`;
 
 export const MARKETPLACE_ADD = `claude plugin marketplace add ${MARKETPLACE_SOURCE}#${MARKETPLACE_REF}`;
 export const MARKETPLACE_UPDATE = `claude plugin marketplace update ${MARKETPLACE_NAME}`;
-export const pluginInstall = (plugin: string) =>
-  `claude plugin install ${plugin} --marketplace ${MARKETPLACE_SOURCE} --scope user`;
 export const pluginInstallFromMarketplace = (plugin: string) =>
   `claude plugin install ${plugin}@${MARKETPLACE_NAME} --scope user`;
 /** A plugin's release archive, installed only if its sha256 matches the pin. */
@@ -63,6 +64,8 @@ export const codexPluginInstall = (plugin: string) =>
   `codex plugin add ${plugin}@${CODEX_MARKETPLACE_NAME}`;
 export const CODEX_SKILL_DESCRIPTIONS =
   "codex features disable omit_skill_descriptions";
+/** opencode loads the whole repo as one plugin. */
+export const OPENCODE_PLUGIN_ADD = `opencode plugin add 'github:${MARKETPLACE_SOURCE}#${MARKETPLACE_REF}'`;
 export const pluginUpdate = (plugin: string) =>
   `claude plugin update ${plugin}@${MARKETPLACE_NAME}`;
 

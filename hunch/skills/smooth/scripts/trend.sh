@@ -4,6 +4,8 @@
 # folder. Prints one line, `<signal>, <group>: <then> → <now>`, or nothing when no fix was kept.
 set -euo pipefail
 . "$(dirname "$0")/project.sh"
+root=$(project_root "${1:-.}")
+mem=$(memory_folder "$root")
 last=$(for g in "$root" "$mem"; do
          [ "$g" = "$root" ] || [ -d "$g/.git" ] || continue
          git -C "$g" log HEAD --grep '^smooth:' -1 --format="%ct%x09$g%x09%H" 2>/dev/null || true

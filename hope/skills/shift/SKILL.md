@@ -1,6 +1,6 @@
 ---
 name: shift
-description: Restate the problem in a distant domain's terms. Use when a problem circles inside its own vocabulary.
+description: Restate a circling problem in a distant field's terms.
 ---
 
 Shift only after the home vocabulary has failed more than once.

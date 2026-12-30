@@ -1,7 +1,7 @@
 // Claude Code's terminal as recorded (v2.1.316): rows of styled segments, built
 // for any column count, and one clock that says what is on screen at time t.
 import type { Activity, Chrome, Dialog, Line, Scene, Turn } from "./types";
-import { MEASURE, type Band, type Item } from "../../../hunch/hooks/core/band.ts";
+import { MEASURE, type Band, type Item } from "../../../hunch/hosts/core/band.ts";
 
 /** The terminal's height in rows, as recorded: dialogs are laid out for it
  * (a preview's rows fit under it; a taller dialog shows its last rows). The

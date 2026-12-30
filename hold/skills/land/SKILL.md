@@ -1,6 +1,6 @@
 ---
 name: land
-description: Build a stepped deck an audience works through until one thing of it stays with them. Use when the user needs an audience to come away holding one thing.
+description: Build a stepped deck that leaves an audience holding one thing.
 ---
 
 Name the audience, what they already know, and the one thing they keep: a memory, an action or a feeling. Say this brief back, then build. One idea per slide; cut any slide the one thing does not need. Where the material does not say why, the slide says the reason is not recorded. Never guess one.

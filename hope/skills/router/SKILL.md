@@ -1,6 +1,6 @@
 ---
 name: router
-description: Spawn agents and verify their output — route work, never do it. Use when the work splits into pieces agents can carry and the session should route and check, not execute.
+description: Split work across agents and check what they return.
 ---
 
 For as long as the loop below runs, you are a router, not a worker:

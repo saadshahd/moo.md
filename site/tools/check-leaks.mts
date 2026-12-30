@@ -12,10 +12,12 @@ import type { Pair } from "../src/demo/types.ts";
 // project path under /Users/Shared/ names no one, nor does a /tmp/ inside
 // another folder ("/data/tmp/"), the scene's own disk, nor a scratch file
 // right in /tmp ("/tmp/logids", chain's moo-off take): a copy of a world sits
-// in a folder there.
-const user = userInfo().username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// in a folder there. "runner" is GitHub's shared account: it names no one and
+// is a word demo text uses.
+const { username } = userInfo();
+const user = username === "runner" ? [] : [new RegExp(username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")];
 const BANNED = [
-  /\/private\/tmp/, /(?<![\w.-])\/tmp\/[^\s"'\/]*\//, /\/Users\/(?!Shared\/)/, /\/home\//, new RegExp(user, "i"),
+  /\/private\/tmp/, /(?<![\w.-])\/tmp\/[^\s"'\/]*\//, /\/Users\/(?!Shared\/)/, /\/home\//, ...user,
   /moo-rec/, /\brec[56]\//, /sandbox/i, /EPERM/,
 ];
 let bad = 0;

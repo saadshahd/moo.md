@@ -30,7 +30,7 @@ A turn that reports work and asks the user nothing is one line: the answer, or t
 - Never describe what the code does; the reader asked for it and can open it.
 - Status words: proposed, implemented, tested, installed. Never "done": say which.
 - Estimates use the reader's time ("~10 min of your time"), never agent runtime.
-- Errors: cause → fix.
+- Errors: observed cause → fix; when the cause is not yet observed, say "cause unknown" and name the next check.
 
 The user did not send an agent's return, a background command's exit, a monitor event, a timer's fire, or a hook's message. Answer one with its verified result only when that result changes what the user does next. Otherwise, and in any turn with nothing for the user to decide, answer in one short line or not at all. Work still running never gets its plan, method or progress.
 

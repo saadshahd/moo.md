@@ -1,6 +1,6 @@
 ---
 name: name-moves
-description: Keep a named set of moves, each with what it changes and when, and build every shot, cut or section from them. Use when directing a camera, an edit, an arrangement or any sequence a viewer or listener feels change by change.
+description: Name the camera, edit or arrangement moves a piece may use.
 ---
 
 Before making the sequence, write the move set where the owner reads it:

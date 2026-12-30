@@ -14,11 +14,12 @@ case "$days" in
   (day) days=1 ;; (week) days=7 ;; (month) days=30 ;;
   (*[!0-9]*|'') echo "count.sh: days must be a number, day, week or month, got $days" >&2; exit 2 ;;
 esac
-. "$(dirname "$0")/project.sh" "${2:-.}"
+. "$(dirname "$0")/project.sh"
+root=$(project_root "${2:-.}")
 
 # Transcript folders are named after the cwd, so a prefix finds the root, its subfolders and its worktrees;
 # the cwd check in pass 1 drops a sibling project that shares the prefix.
-files=$(find "$config/projects" -maxdepth 1 -type d -name "$key*" -print0 |
+files=$(find "$(claude_config)/projects" -maxdepth 1 -type d -name "$(transcript_key "$root")*" -print0 |
   xargs -0 -I{} find {} -name '*.jsonl' -mtime "-$((days + 1))")
 since=$(jq -rn --argjson d "$days" 'now - $d * 86400 | todate')
 
@@ -59,11 +60,11 @@ reverts=$(git -C "$root" log --since="$since" --grep='^Revert "' --format=%H | w
       'select(. != "") | {k: "revert", u: ($h + .), s: $h[0:12], t: $t, g: ., cmd: $c, r: {txt: $r}}'
 done)
 
-# Review comments by people, not bots, on the repo's pull requests. A repo with no GitHub remote has none to read.
+# Review comments by repo maintainers (not bots or outside contributors) on the repo's pull requests. A repo with no GitHub remote has none to read.
 reviews=""
 if git -C "$root" remote -v | grep 'github\.com' >/dev/null; then
   reviews=$(cd "$root" && repo=$(gh repo view --json nameWithOwner -q .nameWithOwner) &&
-    gh api --paginate "repos/$repo/pulls/comments?since=$since&per_page=100" --jq '.[] | select(.user.type != "Bot")
+    gh api --paginate "repos/$repo/pulls/comments?since=$since&per_page=100" --jq '.[] | select(.user.type != "Bot" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR")))
       | {k: "review", u: ("review-" + (.id | tostring)), s: (.pull_request_url | split("/") | last), t: .created_at, g: .path,
          cmd: (.body | gsub("\\s+"; " ") | .[0:200]), r: {txt: (.path + ":" + ((.line // .original_line // 0) | tostring))}} | tojson') ||
     { echo "count.sh: review comments skipped: gh could not read this repo's pull requests" >&2; reviews=""; }

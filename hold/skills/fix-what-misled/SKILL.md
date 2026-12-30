@@ -1,6 +1,6 @@
 ---
 name: fix-what-misled
-description: Find the sentence, diagram or control that misled the reader and rewrite it in the view, then the reader retakes it. Use when the reader has a miss.
+description: Rewrite the sentence or diagram that misled the reader.
 ---
 
 1. Write the miss: the question or prediction, the reader's answer, the right one.

@@ -1,5 +1,15 @@
 {
   "name": "structure",
   "version": "0.2.0",
-  "description": "Say it so a listener gets it. Find the point and shape, split what happened from your story, hand back sentences that land; sketch a point in a Pad when a drawing lands it faster."
+  "description": "Say it so a listener gets it. Find the point and shape, split what happened from your story, hand back sentences that land; sketch a point in a Pad when a drawing lands it faster.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "structure",
+    "shortDescription": "Say it so a listener gets it",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "$structure:say <your notes or draft>",
+      "$structure:sketch <a point to draw>"
+    ]
+  }
 }

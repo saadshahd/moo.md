@@ -1,7 +1,7 @@
 // The band's and the pane's items, drawn with the surface's own elements: a chip or a line is a
 // Button, so the terminal, the desktop and a cloud session's page each press it their own way.
 
-import { MEASURE, type Band, type Item } from "./core/band.ts";
+import { MEASURE, type Band, type Item } from "../hosts/core/band.ts";
 
 const pressable = (i: Item) => i.kind === "chip" || i.kind === "line";
 

@@ -1,11 +1,11 @@
 ---
 name: anchor
-description: Rewrite a rule so anyone applies it the same way. Use when a stated rule or claim takes the reader's judgment to apply.
+description: Rewrite a rule that takes judgment so each reader applies it alike.
 ---
 
 Find where the judgment hides: the word or clause two readers would apply differently. Replace it with something mechanical — a question with a yes/no answer, a check a machine could run, a fixture with win conditions anyone reads off the same way. Prefer the trigger a machine could evaluate over the one a careful reader could.
 
-Silently audit the rewrite: it must decide every case the original decided, the same way. Each case it loses means you narrowed — back off by the minimum until every case fits again.
+Before replying, check the rewrite against every case the original decided: it must decide each one the same way. Each case it loses means you narrowed — back off by the minimum until every case fits again.
 
 Ask first about any judgment that resisted going mechanical. Then hand back the rule, deciding one of the cases it came from.
 

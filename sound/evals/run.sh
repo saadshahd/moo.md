@@ -12,7 +12,7 @@ shift || true
 SKILL="$(cd ../skills/setup && pwd)/SKILL.md"
 LINT_CLI="$(cd ../lint && pwd)/cli.mjs"
 FIXTURES=("$@")
-[ ${#FIXTURES[@]} -eq 0 ] && FIXTURES=($(ls fixtures))
+if [ ${#FIXTURES[@]} -eq 0 ]; then FIXTURES=(fixtures/*); FIXTURES=("${FIXTURES[@]#fixtures/}"); fi
 
 RUN_DIR="runs/$(date +%Y%m%d-%H%M%S)-$MODEL"
 mkdir -p "$RUN_DIR"

@@ -1,6 +1,6 @@
 ---
 name: draft
-description: Build the thing the user can't specify, choices surfaced. Use when the user needs something to react to before they can choose.
+description: Build something to react to when the user can't specify it.
 ---
 
 Build the smallest complete version. For code others call — a package, an API — that version is the README or tutorial its caller reads; the code comes after, checked against it. One version, unless the choices genuinely fork; then the fewest versions that show the fork, differing in structure one factor at a time, today's version among them when one exists. Prefer the version the user can mark up over the one they can only accept or reject.

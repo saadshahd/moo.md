@@ -1,6 +1,6 @@
 ---
 name: ratchet-count
-description: Count one kind of fault, freeze the count as a baseline, and fail any change that raises it. Use when a design system is being adopted or migrated, or a fault such as a hard-coded value or a lint or type suppression is too widespread to fix at once.
+description: Freeze a count of a widespread code or design fault; block rises.
 ---
 
 1. Name the one fault to count, such as a raw value where a token exists or an `eslint-disable`, and the way to detect it in code.
@@ -10,7 +10,7 @@ description: Count one kind of fault, freeze the count as a baseline, and fail a
 5. After each fix, lower that area's baseline to the new count in the same change. A baseline at zero stays at zero.
 6. Raise a baseline only with a written reason on the change that raises it.
 
-The detector needs a rule for what counts as a fault and none is written → use **read-host-system** skill.
+The detector needs a rule for what counts as a fault and none is written → use **read-host-system** skill (reads the project's existing design system and token files).
 
 ## Check
 
