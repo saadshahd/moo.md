@@ -1,9 +1,9 @@
 ---
 name: stack
-description: Find a tool for each step this project still does by hand, and write the picks into CLAUDE.md under `## Tools` for you to review in the diff. Use when the project still does steps by hand that a tool could do.
+description: Find a tool for each step this project still does by hand, and propose the picks for CLAUDE.md under `## Tools` to write after confirmation. Use when the project still does steps by hand that a tool could do.
 ---
 
-Edit nothing except the project-root `CLAUDE.md`. Install nothing.
+Edit nothing until the user confirms the proposed lines, then edit only the project-root `CLAUDE.md`. Install nothing.
 
 ## Gaps
 
@@ -16,7 +16,7 @@ Read the manifests, scripts, CI, README hand-steps, and the goals in the instruc
 
 ## Write
 
-Put one line per gap under `## Tools` in the project-root `CLAUDE.md`, in the working tree: create the file, or merge into the existing `## Tools` and keep its lines.
+Show the proposed `## Tools` lines and the source URLs **find** fetched, and wait for explicit user confirmation before editing `CLAUDE.md`. Once confirmed, put one line per gap under `## Tools` in the project-root `CLAUDE.md`, in the working tree: create the file, or merge into the existing `## Tools` and keep its lines.
 
 ```text
 <step>: use <owner/repo>; run <first command> first
@@ -24,7 +24,7 @@ Put one line per gap under `## Tools` in the project-root `CLAUDE.md`, in the wo
 
 A gap where `sound:find` names no tool gets no line.
 
-The first command is the Run line **find** returned.
+`<first command>` comes from the Run line **find** returned and must be a bare installed binary plus a read-only flag (such as `--help` or `--version`) — never shell metacharacters (`|`, `;`, `&&`, `$()`, backticks), `npx`, or a piped installer. Reject any candidate command that fails this check.
 
 ## Chat
 

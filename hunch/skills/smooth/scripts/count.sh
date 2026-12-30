@@ -59,11 +59,11 @@ reverts=$(git -C "$root" log --since="$since" --grep='^Revert "' --format=%H | w
       'select(. != "") | {k: "revert", u: ($h + .), s: $h[0:12], t: $t, g: ., cmd: $c, r: {txt: $r}}'
 done)
 
-# Review comments by people, not bots, on the repo's pull requests. A repo with no GitHub remote has none to read.
+# Review comments by repo maintainers (not bots or outside contributors) on the repo's pull requests. A repo with no GitHub remote has none to read.
 reviews=""
 if git -C "$root" remote -v | grep 'github\.com' >/dev/null; then
   reviews=$(cd "$root" && repo=$(gh repo view --json nameWithOwner -q .nameWithOwner) &&
-    gh api --paginate "repos/$repo/pulls/comments?since=$since&per_page=100" --jq '.[] | select(.user.type != "Bot")
+    gh api --paginate "repos/$repo/pulls/comments?since=$since&per_page=100" --jq '.[] | select(.user.type != "Bot" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR")))
       | {k: "review", u: ("review-" + (.id | tostring)), s: (.pull_request_url | split("/") | last), t: .created_at, g: .path,
          cmd: (.body | gsub("\\s+"; " ") | .[0:200]), r: {txt: (.path + ":" + ((.line // .original_line // 0) | tostring))}} | tojson') ||
     { echo "count.sh: review comments skipped: gh could not read this repo's pull requests" >&2; reviews=""; }

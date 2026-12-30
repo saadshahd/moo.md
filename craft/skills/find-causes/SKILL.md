@@ -5,13 +5,13 @@ description: Turn a vague reaction to made work into ranked candidate causes and
 
 1. Sort the note: a dial asks how much or when, an edit asks what. A dial changes a value; an edit changes a part.
 2. List 3 to 8 candidate mechanisms that produce the reaction, each in the medium's own term, with one line on what it does.
-3. Use **inspect-off-default** skill on the work for each candidate, and read the value it sets. Mark each found, absent or unread.
+3. Use **inspect-off-default** skill (inspects the work's rendered settings and isolated layers) on the work for each candidate, and read the value it sets. Mark each found, absent or unread.
 4. Rank the found ones by how much of the reaction each explains.
 5. State one fix for the top cause, as a change a rerun can show.
 
 Hand the owner the term with the cause, so the next note can name it.
 
-The owner has not reacted; you are checking the work → use **inspect-off-default** skill.
+The owner has not reacted; you are checking the work → use **inspect-off-default** skill (read-only inspection).
 
 ## Check
 
