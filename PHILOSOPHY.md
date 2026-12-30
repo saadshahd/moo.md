@@ -2,7 +2,7 @@
 
 ## Core Identity
 
-moo — mind on output. Thinking infrastructure for AI work.
+moo — mind on outcome. Thinking infrastructure for AI work.
 
 Three layers:
 - **Structure** — Pipeline that turns vague intent into shaped approach (intent → shape → target → execute)
@@ -32,3 +32,6 @@ A plugin may define its own beliefs, principles, and constraints serving the mis
 - **hold** — Comprehension at the human's pace: grasp a change, drive a behavior, land one thing in an audience, until they can say how it works with the agent out of the room. See `hold/PHILOSOPHY.md`.
 - **hunch** — Experimental staging ground. Cheap to enter, honest to exit: every experiment graduates or dies. See `hunch/PHILOSOPHY.md`.
 - **sound** — Code taste as installable rules, and tools found live: a corpus selected against a repo's real surfaces, delivered as user-owned reference files; and the current best tool for a need, named only when an agent can run it end to end and its author passes a check.
+- **structure** — Being understood: the point and shape of what the user will say, in full sentences, or one sketch when a drawing lands it faster.
+- **craft** — Moves for film, 3D, music and motion, each ending on a check. No style ships inside.
+- **design** — Moves for interfaces, motion and design systems, each ending on a check an agent can read back. No style, preset or palette ships inside.

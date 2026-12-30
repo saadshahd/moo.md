@@ -1,6 +1,6 @@
 ---
 title: Install
-description: One-line install for Claude Code, Antigravity, and universal skill files (Codex, Cursor, Copilot, Gemini CLI, opencode), plus optional sound, structure, craft and design.
+description: One-line install for Claude Code, Antigravity, Codex and opencode, and as skill files for Cursor, Copilot and Gemini CLI, or one plugin at a time.
 tableOfContents: false
 ---
 import Copy from "../../components/Copy.astro";
@@ -21,31 +21,34 @@ import { href } from "../../link";
     <p><strong>Claude Code:</strong> the <code>hope</code>, <code>hold</code>, <code>hunch</code>, <code>craft</code>, <code>structure</code>, <code>design</code>, and <code>sound</code> plugins, the <code>hold:Plain</code> output style, pinned to one release.</p>
     <p><strong>Antigravity:</strong> the same native plugins via <code>agy plugin install</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> rule.</p>
     <p><strong>Codex:</strong> the same native plugins via <code>codex plugin add</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> style at session start. Open <code>/hooks</code> once to trust the hooks.</p>
-    <p><strong>Codex, Cursor, Copilot, Gemini CLI, opencode:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>learn</code>).</p>
+    <p><strong>opencode:</strong> the same skills as one native plugin, each a <code>/&lt;skill&gt;</code> command, with <code>fresh-reader</code> and the <code>hold:Plain</code> style.</p>
+    <p><strong>Codex, Cursor, Copilot, Gemini CLI:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>learn</code>).</p>
   </section>
 </div>
 
-## Optional: `sound` for any codebase
+The one line installs every plugin. To take only one in Claude Code, run its command below; `hope` comes with it.
 
-`sound` is an optional code-taste plugin. It probes any codebase's stack, cites real source files, and installs only the rules and checks you confirm. See <a href={href("parts/sound")}><code>sound</code></a> for details.
+## Only `sound`, for any codebase
+
+`sound` is a code-taste plugin. It probes any codebase's stack, cites real source files, and installs only the rules and checks you confirm. See <a href={href("parts/sound")}><code>sound</code></a> for details.
 
 <Copy command={pluginInstall("sound")} />
 
-## Optional: `structure` for saying it so a listener gets it
+## Only `structure`, for saying it so a listener gets it
 
-`structure` is an optional communication plugin. `say` hands back full sentences to say or send; `sketch` draws a point in a Pad when a drawing lands it faster. See <a href={href("parts/structure")}><code>structure</code></a> for details.
+`structure` is a communication plugin. `say` hands back full sentences to say or send; `sketch` draws a point in a Pad when a drawing lands it faster. See <a href={href("parts/structure")}><code>structure</code></a> for details.
 
 <Copy command={pluginInstall("structure")} />
 
-## Optional: `craft` for film, 3D, music and motion
+## Only `craft`, for film, 3D, music and motion
 
-`craft` is an optional plugin of craft skills that each end on a check, plus `/craft:make` to plan the ones a piece needs. No style ships inside. See <a href={href("parts/craft")}><code>craft</code></a> for details.
+`craft` is a plugin of craft skills that each end on a check, plus `/craft:make` to plan the ones a piece needs. No style ships inside. See <a href={href("parts/craft")}><code>craft</code></a> for details.
 
 <Copy command={pluginInstall("craft")} />
 
-## Optional: `design` for interfaces, motion and design systems
+## Only `design`, for interfaces, motion and design systems
 
-`design` is an optional plugin of design skills that each end on a check an agent can read back, plus `/design` and `/fix-design` to run the ones a job needs. No style, preset or palette ships inside. See <a href={href("parts/design")}><code>design</code></a> for details.
+`design` is a plugin of design skills that each end on a check an agent can read back, plus `/design` and `/fix-design` to run the ones a job needs. No style, preset or palette ships inside. See <a href={href("parts/design")}><code>design</code></a> for details.
 
 <Copy command={pluginInstall("design")} />
 
@@ -53,7 +56,7 @@ import { href } from "../../link";
 
 A second model reads each message you send. When the message starts or changes your ask, it adds short advice for the agent; otherwise it stays silent. Each message it reads costs one model call from your plan and waits for the answer, 10 seconds at most. In Claude Code, turn on "Planner" in `/config`. In Codex, start it with `HOPE_PLANNER=1` in the environment. Antigravity has no planner: its command line takes longer to answer than a message should wait.
 
-For Windsurf, Goose, or choosing an optional plugin on other agents, run the interactive picker:
+For Windsurf, Goose, or choosing single skills on other agents, run the interactive picker:
 
 <Copy command={SKILL_PICKER} />
 

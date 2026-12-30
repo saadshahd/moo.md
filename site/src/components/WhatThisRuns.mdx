@@ -4,6 +4,7 @@ import {
   INSTALL_SCRIPT_URL,
   MARKETPLACE_ADD,
   MARKETPLACE_UPDATE,
+  OPENCODE_PLUGIN_ADD,
   OUTPUT_STYLE_SETTING,
   PLUGINS,
   SKILL_PICKER,
@@ -42,7 +43,11 @@ When the `codex` command is on your machine, after the files below land:
 
 It copies `fresh-reader` to `~/.codex/agents`, which a plugin cannot fill, and adds a disabled `[[skills.config]]` entry to `~/.codex/config.toml` for each file copy, so each skill shows once, with its plugin prefix. Codex omits skill descriptions unless that feature is off, and moo's skills are picked by them. Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
 
-When your home folder holds `.codex`, `.cursor`, `.copilot`, `.gemini` or `.config/opencode`:
+When the `opencode` command is on your machine, one plugin brings every skill:
+
+<Code lang="sh" code={OPENCODE_PLUGIN_ADD} />
+
+When your home folder holds `.codex`, `.cursor`, `.copilot` or `.gemini`:
 
 <Code lang="sh" code={PLUGINS.map(skillFiles).join("\n")} />
 

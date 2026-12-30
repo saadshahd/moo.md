@@ -30,7 +30,7 @@ Start with a raw `<seed>`. Divide thinking into small moves, plug only what fits
 
 ## The marketplace
 
-Three domain-agnostic plugins, plus optional code taste (`sound`), craft moves for film, 3D and music (`craft`) and design moves for interfaces (`design`).
+`hope`, `hold` and `hunch` fit any work. The rest each serve one kind: saying it so a listener gets it (`structure`), code taste (`sound`), film, 3D and music (`craft`) and interfaces (`design`).
 
 | Plugin | Does |
 | --- | --- |
@@ -65,9 +65,17 @@ claude plugin marketplace update moo.md
 claude plugin install hope@moo.md --scope user
 claude plugin install hold@moo.md --scope user
 claude plugin install hunch@moo.md --scope user
+claude plugin install craft@moo.md --scope user
+claude plugin install structure@moo.md --scope user
+claude plugin install design@moo.md --scope user
+claude plugin install sound@moo.md --scope user
 claude plugin update hope@moo.md
 claude plugin update hold@moo.md
 claude plugin update hunch@moo.md
+claude plugin update craft@moo.md
+claude plugin update structure@moo.md
+claude plugin update design@moo.md
+claude plugin update sound@moo.md
 ```
 
 Edits `~/.claude/settings.json` (keeping every other key) to set `"outputStyle": "hold:Plain"` and pin `moo.md` to the release commit that `site/public/install.sh` names.
@@ -98,6 +106,10 @@ codex plugin marketplace upgrade moo-md
 codex plugin add hope@moo-md
 codex plugin add hold@moo-md
 codex plugin add hunch@moo-md
+codex plugin add craft@moo-md
+codex plugin add structure@moo-md
+codex plugin add design@moo-md
+codex plugin add sound@moo-md
 codex features disable omit_skill_descriptions
 ```
 
@@ -105,7 +117,7 @@ Skills are called `$hope:intent`; Codex does not resolve a bare `$intent`. If `~
 
 #### opencode
 
-Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band.
+Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band, and need opencode 2.
 
 ```bash
 opencode plugin add 'github:saadshahd/moo.md#<release commit>'
@@ -120,11 +132,15 @@ When your home folder holds `.codex`, `.cursor`, `.copilot`, or `.gemini`, copie
 npx --yes skills@1.11.0 add ./hope --global --agent universal --skill '*' --yes
 npx --yes skills@1.11.0 add ./hold --global --agent universal --skill '*' --yes
 npx --yes skills@1.11.0 add ./hunch --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./craft --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./structure --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./design --global --agent universal --skill '*' --yes
+npx --yes skills@1.11.0 add ./sound --global --agent universal --skill '*' --yes
 ```
 
 `hope` and `hold` arrive whole (their skills call each other by name) as editable, unprefixed files (`intent`, `learn`). Re-running replaces local edits.
 
-#### Other agents (Windsurf, Goose) or `sound`
+#### Other agents (Windsurf, Goose)
 
 ```bash
 npx skills@1.11.0 add saadshahd/moo.md

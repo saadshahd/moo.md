@@ -63,6 +63,8 @@ export const codexPluginInstall = (plugin: string) =>
   `codex plugin add ${plugin}@${CODEX_MARKETPLACE_NAME}`;
 export const CODEX_SKILL_DESCRIPTIONS =
   "codex features disable omit_skill_descriptions";
+/** opencode loads the whole repo as one plugin. */
+export const OPENCODE_PLUGIN_ADD = `opencode plugin add 'github:${MARKETPLACE_SOURCE}#${MARKETPLACE_REF}'`;
 export const pluginUpdate = (plugin: string) =>
   `claude plugin update ${plugin}@${MARKETPLACE_NAME}`;
 
