@@ -1,21 +1,19 @@
 ---
 name: concept-review
-description: Assemble a pre-code peer review card from problem, options, chosen shape, and open questions, checked by a cold reader. Use when aligning peers on an approach before writing code.
+description: Build a cold-checked pre-code review card. Use when aligning peers on an approach before writing code.
 ---
 
-Assemble a pre-code review artifact from what is settled so far, short enough for a peer to scan without the session in the room:
+Build a pre-code review card a peer can scan cold:
 
 - **Stated problem** — one-line problem and binding constraints.
-- **Options and tradeoffs** — the 2+ candidates considered, with attributes and deficits.
-- **Chosen shape** — what is proposed and why it wins over the alternatives.
-- **Unknowns and open questions** — unresolved items with owners and what each answer changes.
+- **Options and tradeoffs** — the 2+ candidates, with attributes and deficits.
+- **Chosen shape** — what is proposed and why it wins.
+- **Unknowns and open questions** — unresolved items, owners, and what each answer changes.
 
-Check the card before handing it over:
+1. Use **readback** skill on the card; fix any wording the cold reader misread or guessed at.
+2. Use **interrogate** skill on any chosen decision that stands undefended; record its defense or amend it.
 
-1. Use **readback** skill on the card so a cold reader who never saw the session restates it; fix any wording they misread or guessed at.
-2. Where a chosen decision stands undefended or rests on unexamined assumptions, use **interrogate** skill to record its defense or amend it.
-
-Hand back the checked review card.
+Hand back the checked card.
 
 Code or commits already exist and need a post-build decision summary → use **brief** skill.
 

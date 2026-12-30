@@ -1,9 +1,9 @@
 ---
 name: hammock
-description: Guide solo thinking from problem framing through concept review and stress-testing with peer-ready output. Use when working through a non-trivial engineering problem alone with AI, typed as /hammock followed by the ask.
+description: Use when working through a non-trivial engineering problem from framing through stress-testing.
 ---
 
-Use **compose** skill on the problem or build, across optional stages (`New -> Discovery -> Design -> Concept Review -> Implementation -> Code review -> Done`), skipping any stage or move that does not apply. Humans hold problem framing, prior art, tradeoffs, concept review, and the mental model; machines verify implementation, blinded review, and deterministic gates where applicable — skip line-by-line diff reading only when a gate proves behavior, never comprehension of the shape:
+Use **compose** skill on the problem or build, skipping any stage or move that does not apply. Keep framing, prior art, tradeoffs, concept review, and the mental model human-held; use machines for implementation, blinded review, and deterministic gates — skip line-by-line diff reading only when a gate proves behavior, never comprehension of the shape.
 
 ### New
 
@@ -62,7 +62,7 @@ Use **compose** skill on the problem or build, across optional stages (`New -> D
 - **rival** — a built solution needs testing against the cheapest alternative on one real task
 - **ablate** — one rule or part is in doubt and needs measuring by removal
 
-Skip any stage or move that does not apply; run **problem** before **tradeoffs** when the ask arrived as a feature list, and **concept-review** before writing code when peers must align first.
+Run **problem** before **tradeoffs** when the ask arrived as a feature list, and **concept-review** before writing code when peers must align first.
 
 ## The experiment
 
