@@ -1,6 +1,6 @@
 ---
 name: detail-where-seen
-description: Size detail by how much of it the viewer or listener gets at the closest approach, and fade it as that shrinks. Use when deciding how much detail, resolution or effort to spend on a part.
+description: Spend detail and resolution by how close the viewer gets.
 ---
 
 1. For each part, find its closest approach: the largest it gets on screen, or the loudest it gets in the mix.

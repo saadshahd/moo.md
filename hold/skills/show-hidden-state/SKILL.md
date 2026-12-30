@@ -1,6 +1,6 @@
 ---
 name: show-hidden-state
-description: Show what the thing hides at every step, movable forward and back, each effect beside its cause. Use when the reader cannot follow the thing because its working state, such as a stack, a queue, a cursor or an intermediate value, is not visible.
+description: Step through a hidden stack, queue or cursor, back and forth.
 ---
 
 1. List the values the thing holds between steps and its output never shows. Keep only those the behavior turns on.

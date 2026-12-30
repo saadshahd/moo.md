@@ -1,6 +1,6 @@
 ---
 name: smooth
-description: Count what slowed the agents down in this project and leave one fix for the friction that recurred most, on a smooth/YYYY-MM-DD branch you keep or drop. Costs one Sonnet call on a day with a fix, none otherwise. Use when asked to find what keeps slowing agents down, or from a scheduled run.
+description: Find what keeps slowing agents down here and fix the top one.
 ---
 
 Reads Claude Code's transcripts only; where it finds none, stop and report that.

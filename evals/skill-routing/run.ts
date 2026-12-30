@@ -38,7 +38,7 @@ const instructions = (skills: string) => `You are a coding agent. Before you ans
 
 ${skills}
 
-You will get numbered-by-id user messages, each from a separate conversation. For each, name the one skill you would load before answering, by its full plugin:name, or null when you would answer without one. Reply with one JSON object from message id to skill or null, and nothing else.`;
+You will get user messages, each from a separate conversation and each opening with its id. For each, name the one skill you would load before answering, by its full plugin:name, or null when you would answer without one. Reply with one JSON object whose keys are the message ids as given and whose values are a skill or null, and nothing else.`;
 
 async function ask(skills: string, batch: readonly Prompt[]): Promise<Picks> {
   const { stdout } = await promisify(execFile)(

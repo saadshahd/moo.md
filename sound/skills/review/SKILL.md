@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when reviewing a staged diff or a commit range for soundness against the project's taste rules, or sweeping a path's tests or comments against them, including a pre-commit pass, an explicit "sound review", or a request to prune or audit tests or comments.
+description: Review a diff, commits, tests or comments against taste rules.
 ---
 
 ## What to read

@@ -1,6 +1,6 @@
 ---
 name: fix-in-order
-description: Repair a screen in passes, ordered so that each pass does not undo the next, and finish a pass across the whole screen before starting another. Use when repairing several kinds of fault on one screen, palette or layout.
+description: Order the repair passes for a screen with many known faults.
 ---
 
 1. List the fault kinds present, such as spacing, contrast or alignment, one line each.

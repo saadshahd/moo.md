@@ -1,6 +1,6 @@
 ---
 name: read-around
-description: Read around the thing before reading it, so the reader meets it already holding the world it lives in. Use when the reader will meet the thing cold and may lack the world around it.
+description: Give the background a reader needs before meeting a thing cold.
 ---
 
 1. Where what the reader holds is unknown, ask 3 to 5 short questions, each on what one part of the world does. Skip what they hold.

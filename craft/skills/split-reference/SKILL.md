@@ -1,6 +1,6 @@
 ---
 name: split-reference
-description: Split each reference into the roles it supplies and derive this piece from the brief, never copy it. Use when references, examples or a style to reuse arrive with the work.
+description: Take roles from references or examples without copying them.
 ---
 
 Tag every part of each reference by the role it plays, named by role, never by source:

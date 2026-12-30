@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Show one settled thing so the user holds it. Use when the user does not hold something already settled.
+description: Explain one settled thing the user does not follow.
 ---
 
 Explain only what the user has said or shown they don't hold, and only from what you have read: explain what it holds, and name what it leaves out as a gap. Nothing in reach holds it → name what's missing, ask for it, and wait. Why something is this way is also read from the commits and PR threads that brought it in and changed it: quote the reason given there, and mark your own inference as one.

@@ -1,6 +1,6 @@
 ---
 name: find-causes
-description: Turn a vague reaction to made work into ranked candidate causes and one testable fix. Use when the owner reacts to a picture, motion, scene or sound with a feeling word ("floaty", "muddy", "looks fake", "off") instead of a cause.
+description: Trace a feeling about made work (floaty, muddy, off) to causes.
 ---
 
 1. Sort the note: a dial asks how much or when, an edit asks what. A dial changes a value; an edit changes a part.

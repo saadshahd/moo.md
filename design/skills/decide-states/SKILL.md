@@ -1,6 +1,6 @@
 ---
 name: decide-states
-description: Decide every state a screen can be in before styling it, and see each one with worst-case data. Use when starting or reviewing a screen, form, list or data view.
+description: Decide a screen's empty, error and worst-case states first.
 ---
 
 1. List the states beyond the one on the mock: waiting, empty, failed, partial, one item, many items, long or odd values, and for each control hover, focus, pressed, disabled.

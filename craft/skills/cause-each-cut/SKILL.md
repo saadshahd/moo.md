@@ -1,6 +1,6 @@
 ---
 name: cause-each-cut
-description: Give each join between two parts a stated reason and carry motion across it. Use when placing a cut, transition, section change or other join between two parts of a piece.
+description: Give each cut, transition or section change a reason.
 ---
 
 1. State the reason for the join in one line: a new place, a new view, a new idea, a change of state.

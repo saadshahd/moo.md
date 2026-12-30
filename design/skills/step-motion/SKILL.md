@@ -1,6 +1,6 @@
 ---
 name: step-motion
-description: Replay an animation frame by frame, interrupt it midway, and name the first broken frame. Use when motion flashes, jumps, ghosts, clips or stalls, or when a motion can be re-triggered while it runs.
+description: Find the broken frame when motion flashes, jumps or stalls.
 ---
 
 1. Pick the one interaction and the one element or feature to follow: the one in the reported defect, or the one under review.

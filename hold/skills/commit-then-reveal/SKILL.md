@@ -1,6 +1,6 @@
 ---
 name: commit-then-reveal
-description: Have the reader commit to a prediction or a choice before they see the answer or result, then show why. Use when the reader must test what they hold, not only read it.
+description: Have the reader predict before they see the answer.
 ---
 
 1. Ask for a prediction or a choice before any answer or result shows. In a world, the reader says what a step will do before firing it.

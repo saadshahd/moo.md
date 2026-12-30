@@ -1,6 +1,6 @@
 ---
 name: prior-art
-description: Survey existing solutions before designing. Use when starting a design without knowing what others solved or broke.
+description: Survey what others built or broke before designing.
 ---
 
 Survey existing solutions inside the codebase, across teams, in other products, or in literature before designing.

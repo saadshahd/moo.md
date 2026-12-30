@@ -1,6 +1,6 @@
 ---
 name: premortem
-description: Assume a concrete unshipped plan already shipped and failed quietly, then surface the assumed facts that broke. Use when a plan is chosen or loved — especially if irreversible or high-stakes — and its hidden assumptions have not been checked.
+description: Find the hidden assumptions in a chosen plan before it ships.
 ---
 
 Imagine the plan shipped as written and failed quietly six months later — no crash, no loud alert, just the wrong outcome.

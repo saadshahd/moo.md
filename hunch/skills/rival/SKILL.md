@@ -1,6 +1,6 @@
 ---
 name: rival
-description: Build the cheapest working thing that would replace something you made, run both on one real task, and keep what only the rival got right. Use when a product, tool, process or document keeps being improved and nothing has tested whether it should be built this way.
+description: Build a cheap rival to test whether a product is built right.
 ---
 
 1. Say what the thing gets done for one person, without saying how it does it.

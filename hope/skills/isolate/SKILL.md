@@ -1,6 +1,6 @@
 ---
 name: isolate
-description: Separate true cause from coincidence before declaring why an observed failure or change happened. Use when an observed symptom has competing explanations, observational data, or a guessed cause — not when a clean repro already points to the failing line.
+description: Find the true cause of a failure with rival explanations and no clean repro.
 ---
 
 State the **symptom** apart from any guessed cause, then run the three gates in order:
