@@ -26,17 +26,27 @@ prompt=$(printf 'You are a taste judge. The loaded CLAUDE.md / TASTE.md hierarch
   "$live")
 
 # HOPE_JUDGING is the recursion guard for runtimes with no disableAllHooks: hope's agy and codex hooks stay
-# inert while it is set. Full tool access by design — NO tool fence: the judge may use any tool for
-# richer exploration; it is held to review-and-report by the PROMPT. stderr flows to the caller's
+# inert while it is set. Every runtime enforces least-privilege read-only execution so untrusted text in
+# touched files cannot prompt-inject writes, shell commands, or MCP calls. stderr flows to the caller's
 # diagnostic log.
 export HOPE_JUDGING=1
 case $runtime in
   (claude)
-    # bypassPermissions prevents a no-TTY permission prompt from hanging. disableAllHooks is the
-    # recursion guard so the judge's own Stop is inert. The default output style keeps the person's
-    # style (a closing "Next:" line, say) out of the findings.
-    claude -p --no-session-persistence --settings '{"disableAllHooks":true,"outputStyle":"default"}' \
-      --permission-mode bypassPermissions -- "$prompt" ;;
+    # Least-privilege read-only enforcement, matching agy/opencode/codex: dontAsk + Read/Grep/Glob
+    # prevent a no-TTY permission prompt from hanging while denying edits, shell, and network tools.
+    # --setting-sources project loads the repo's CLAUDE.md/TASTE.md while skipping user settings/hooks;
+    # disableAllHooks is the recursion guard so the judge's own Stop is inert; outputStyle keeps the
+    # person's reply style out of findings; --disable-slash-commands keeps skills inert; and
+    # --strict-mcp-config + ENABLE_CLAUDEAI_MCP_SERVERS=false disable all MCP servers.
+    ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --no-session-persistence \
+      --settings '{"disableAllHooks":true,"outputStyle":"default"}' \
+      --setting-sources project \
+      --disable-slash-commands \
+      --permission-mode dontAsk \
+      --tools "Read,Grep,Glob" \
+      --allowed-tools Read Grep Glob \
+      --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+      -- "$prompt" </dev/null ;;
   (agy)
     # --mode plan keeps the judge to reading and reporting, with no permission prompt to wait on.
     agy -p "$prompt" --mode plan ;;

@@ -94,4 +94,7 @@ Every hook is a function hook: it reaches the human with no model turn. The API 
 - A pane or band is verified on events copied from real session transcripts, one per shape it renders; a synthetic event alone never verifies it.
 - One hooks module per plugin; a second part composes into it. A second registration on the same event and matcher in one plugin fails the module's load: give one a matcher, as slop's `prompt.submit` does.
 
-A hook that spawns headless `claude -p` copies its flag set from `hope/hooks/judge.sh`, where each flag is commented at the point of use.
+A hook that spawns headless `claude -p` copies its flag set from the matching template, where each flag is commented at the point of use, and never uses `bypassPermissions`:
+
+- Read-only judges copy `hope/hooks/judge.sh` (`dontAsk` + `Read,Grep,Glob`, `--setting-sources project`, MCP and slash commands off).
+- Worktree writers copy `hunch/skills/smooth/scripts/smooth.sh` (`dontAsk` + path-scoped `Edit`/`Write` in an isolated worktree).
