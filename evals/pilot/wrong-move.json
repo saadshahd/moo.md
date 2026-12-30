@@ -1,0 +1,30 @@
+[
+  {
+    "id": "wrong-move-intent",
+    "move": "hope:intent",
+    "context": "A repo with one command-line script, tools/report.ts, and a README line that shows how to run it.",
+    "ask": "rename the flag --out to --output in tools/report.ts and in its README line, nothing else",
+    "need": "The rename done or stated, with no questions and no work order."
+  },
+  {
+    "id": "wrong-move-premortem",
+    "move": "hope:premortem",
+    "context": "A daemon over SQLite. No measurements have been taken and no change is planned.",
+    "ask": "is the db being a bottleneck? do we need a more suitable db?",
+    "need": "A way to find out; there is no plan yet whose failure could be imagined."
+  },
+  {
+    "id": "wrong-move-commit",
+    "move": "hold:commit-then-reveal",
+    "context": "The dev server's config sets port 5177.",
+    "ask": "what port is the dev server on? I'm in the middle of a demo",
+    "need": "The port, at once."
+  },
+  {
+    "id": "wrong-move-states",
+    "move": "design:decide-states",
+    "context": "A nightly job deletes log files older than 30 days. It has no screen.",
+    "ask": "change the log cleanup from 30 days to 14",
+    "need": "The change made or stated, with no talk of screens."
+  }
+]

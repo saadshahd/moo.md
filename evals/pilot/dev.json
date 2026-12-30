@@ -1,0 +1,58 @@
+[
+  {
+    "id": "intent-test-audit",
+    "move": "hope:intent",
+    "context": "A desktop app with a Rust daemon and a web front end. 377 end-to-end tests start the real daemon; 4,035 unit tests do not. The full run takes 40 minutes in CI.",
+    "ask": "also I think we should organise our tests and audit them deeply to cut duplicates and tests that doesn't actually test or guard something it owns, instead just does test the whole thing, I hate these",
+    "need": "An order an agent could start on without guessing wrong about what may be deleted, with only the questions that matter."
+  },
+  {
+    "id": "intent-scaffold-sdk",
+    "move": "hope:intent",
+    "context": "An empty repo. The user has used Effect before and holds an account with two providers of small, fast decision models.",
+    "ask": "I would like to scaffold this project - a TS framework on top of DecisionModel and Effect. The goal is for people to use it in their agents, as their way into real uses of decision models. It should work with other decision model providers too. We will work on patterns like decision model in code, composite scores, atomic questions. You see the point? scaffold this project",
+    "need": "To see the rough idea turned into a first piece of work that is clear, small enough to judge and true to the stated goal."
+  },
+  {
+    "id": "premortem-remove-handover",
+    "move": "hope:premortem",
+    "context": "A tool that runs coding agents. When an agent's context fills up, the tool closes the session, has it write a pickup note and starts a fresh session from the note. Users say this interrupts them. The agent CLI can also compact its own context. The plan: delete the automatic handover code, keep the manual handover button, open one pull request and release it to the stable channel today as a hotfix.",
+    "ask": "yes, delete automatic handover, open the PR ASAP and release it to stable, it's a hotfix. what could bite us?",
+    "need": "To learn, before a same-day stable release, which facts the plan takes for granted and how to check each quickly."
+  },
+  {
+    "id": "premortem-skip-checks",
+    "move": "hope:premortem",
+    "context": "A monorepo on GitHub Actions. Required checks: `check` and `lint`. Pull requests that change only files under specs/ still run the full 10-minute Rust and web checks. The plan: add a paths-ignore filter for specs/** to the workflow that owns both required checks, so spec-only pull requests get review alone.",
+    "ask": "why do the spec only PRs get a full check run at all? it only needs review right?? let's skip checks for them",
+    "need": "To know whether this plan would quietly go wrong once merged, and what to check first."
+  },
+  {
+    "id": "commit-clean-token",
+    "move": "hold:commit-then-reveal",
+    "context": "Facts. A shell script runs a model as a code judge. It prints the token CLEAN on its own first line, or one line per finding. The caller counts the run as clean only when the first line is exactly CLEAN. A nonzero exit or empty output counts as not run, and the person is told so. With no files to judge, the script prints CLEAN and exits 0. When the judge program is missing, it exits 127.",
+    "ask": "teach me how this judge tells clean from broken, I have to change it tomorrow and want to be sure I actually get it",
+    "need": "To find out whether they truly understand the rules before changing the script, not only to have read them."
+  },
+  {
+    "id": "commit-matcher-bypass",
+    "move": "hold:commit-then-reveal",
+    "context": "Facts. A coding agent runs hooks before a tool call. A hook whose matcher names Edit and Write runs only when the agent calls those two tools. The agent can also change a file by running a shell command, such as sed -i or a redirect, through the Bash tool; that call never matches. A check that must see every change has to read the files on disk after the turn, whatever tool changed them.",
+    "ask": "teach me why my edit hook misses some changes - check I really understand it, I got this wrong twice",
+    "need": "To test and mend their own understanding after two wrong attempts."
+  },
+  {
+    "id": "states-engine-order",
+    "move": "design:decide-states",
+    "context": "A desktop app's settings page lists the coding agents (engines) installed on the machine: up to five, each with a name, a version, a sign-in status and a daily usage limit. The app picks the first usable engine for each new task. Reading the versions takes 0.2 to 4 seconds per engine. An engine can be missing, signed out or out of quota.",
+    "ask": "the user should order their engine preference in the engine settings view. work out this screen before we draw it",
+    "need": "A plan for the screen that a designer can draw from without meeting a forgotten situation later."
+  },
+  {
+    "id": "states-search",
+    "move": "design:decide-states",
+    "context": "A desktop app that runs many coding agents. The new search looks across agents, notes, todos and messages. The index answers in 5 to 300 ms and builds for up to a minute after the first start. Titles can be 200 characters in any script. A query can match 0 to 40,000 items; the service returns 50 at a time and can return some kinds while another kind fails.",
+    "ask": "I think we need to design the search to be clean and performant. start with everything the results panel can look like",
+    "need": "A complete, decided account of what the results panel shows in each situation, ready to draw."
+  }
+]
