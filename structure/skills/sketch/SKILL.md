@@ -1,6 +1,6 @@
 ---
 name: sketch
-description: Draw one hand-placed sketch in a Pad that lands a point faster than text. Use when the point of a reply is how parts sit, differ, move or count.
+description: Draw one sketch in a Pad when parts sit, differ or move.
 ---
 
 # Sketch

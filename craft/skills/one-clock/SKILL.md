@@ -1,6 +1,6 @@
 ---
 name: one-clock
-description: Derive picture, sound and motion from one time value, so the same time always gives the same result. Use when parts that play over time must stay in step, or a render must repeat exactly.
+description: Keep picture, sound and motion in step from one time value.
 ---
 
 1. Name the clock: one time value `t`, or a frame index `n` at `t = n / rate`.

@@ -1,6 +1,6 @@
 ---
 name: freeze
-description: Freeze the state the work reads into one snapshot. Use when the work depends on the current state of a service, database, queue, third party, or live logs, or reads a repo tree that moves while the work runs.
+description: Snapshot live data, logs or a moving repo before reading it.
 ---
 
 ## Observe

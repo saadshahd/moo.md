@@ -1,6 +1,6 @@
 ---
 name: walk
-description: Walk the user through a code change in short steps, in the order it makes sense, and list what the steps leave out. Use when the user asks to be walked through a diff, commit, branch or pull request.
+description: Walk the user through a diff, commit, branch or pull request.
 ---
 
 A walk gives no verdict, names no defect and proposes no fix.

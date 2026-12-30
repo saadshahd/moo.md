@@ -1,6 +1,6 @@
 ---
 name: learner-drives
-description: Build a world the reader drives, so they learn how the thing behaves by causing it. Use when the reader lacks how the thing behaves and reading has not made it intuitive.
+description: Build a world the reader plays with to learn how it behaves.
 ---
 
 1. Name the one behavior the reader lacks, and pick its world from the table.

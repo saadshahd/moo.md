@@ -1,6 +1,6 @@
 ---
 name: picture-goal
-description: Make a picture of a screen at its best in the same frame as today's, put the two side by side, and trace each difference to its cause. Use when a screen works but falls short and no one can say what it should look like instead.
+description: Picture a dull but working screen at its best, beside today's.
 ---
 
 1. Capture the screen as it renders today, with real content, in one state at one size.

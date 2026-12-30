@@ -1,6 +1,6 @@
 ---
 title: Install
-description: One-line install for Claude Code, Antigravity, and universal skill files (Codex, Cursor, Copilot, Gemini CLI, opencode), plus packs for engineering, interface design and media.
+description: One-line install for Claude Code, Antigravity, Codex and opencode, and as skill files for Cursor, Copilot and Gemini CLI, plus packs for engineering, interface design and media.
 tableOfContents: false
 ---
 import Copy from "../../components/Copy.astro";
@@ -21,7 +21,8 @@ import { href } from "../../link";
     <p><strong>Claude Code:</strong> the <code>hope</code>, <code>hold</code>, and <code>structure</code> plugins, the <code>hold:Plain</code> output style, pinned to one release.</p>
     <p><strong>Antigravity:</strong> the same native plugins via <code>agy plugin install</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> rule.</p>
     <p><strong>Codex:</strong> the same native plugins via <code>codex plugin add</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> style at session start. Open <code>/hooks</code> once to trust the hooks.</p>
-    <p><strong>Codex, Cursor, Copilot, Gemini CLI, opencode:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>learn</code>).</p>
+    <p><strong>opencode:</strong> the same skills as one native plugin, each a <code>/&lt;skill&gt;</code> command, with <code>fresh-reader</code> and the <code>hold:Plain</code> style.</p>
+    <p><strong>Codex, Cursor, Copilot, Gemini CLI:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>learn</code>).</p>
   </section>
 </div>
 
@@ -49,7 +50,7 @@ Each line installs the three plugins above and one pack. A later run keeps what 
 
 A second model reads each message you send. When the message starts or changes your ask, it adds short advice for the agent; otherwise it stays silent. Each message it reads costs one model call from your plan and waits for the answer, 10 seconds at most. In Claude Code, turn on "Planner" in `/config`. In Codex, start it with `HOPE_PLANNER=1` in the environment. Antigravity has no planner: its command line takes longer to answer than a message should wait.
 
-For Windsurf, Goose, or choosing an optional plugin on other agents, run the interactive picker:
+For Windsurf, Goose, or choosing single skills on other agents, run the interactive picker:
 
 <Copy command={SKILL_PICKER} />
 

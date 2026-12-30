@@ -1,6 +1,6 @@
 ---
 name: build-from-causes
-description: Build a look or feel from the sources that cause it in the world, never from a filter laid over the result. Use when making a condition — night, distance, age, weather, a room's sound, a mood — that a filter or effect could fake.
+description: Build night, age, weather or mood from causes, not filters.
 ---
 
 1. Name the condition and list its causes: the light sources, the real scale, the materials, the space, the medium.

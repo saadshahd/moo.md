@@ -1,6 +1,6 @@
 ---
 name: measure-delivered
-description: Measure the file that ships against the plan's numbers, never trusting that the export ran. Use when a media file — video, audio, image, model — is exported or encoded for delivery.
+description: Measure an exported video, audio or image file against plan.
 ---
 
 1. Take the plan's numbers: length, frame rate, size, loudness, peaks, codec, color range.

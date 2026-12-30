@@ -1,6 +1,6 @@
 ---
 name: read-host-system
-description: Read the existing system and its history, then bind new work to it by role. Use when adding to a set that already exists — an icon to a family, a component to a library, a value to a stylesheet or token file.
+description: Match a new icon, component or token to its existing set.
 ---
 
 1. Name the host: the set, library or token file the new piece joins.

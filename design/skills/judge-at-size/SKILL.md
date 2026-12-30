@@ -1,6 +1,6 @@
 ---
 name: judge-at-size
-description: Judge an output on the render people see, at the size they see it, never on its source. Use when checking an icon, color, contrast, spacing or hierarchy that ships scaled, blended or beside other things.
+description: Judge an icon, contrast or spacing at the size people see.
 ---
 
 1. Name the use: the rendered size, the density, the real background in each appearance, and the neighbours it sits beside.

@@ -1,6 +1,6 @@
 ---
 name: hammock
-description: Use when working through a non-trivial engineering problem from framing through stress-testing.
+description: Work a hard engineering problem from framing to a design that survives attack.
 ---
 
 Use **compose** skill on the problem or build, skipping any stage or move that does not apply. Keep framing, prior art, tradeoffs, concept review, and the mental model human-held; use machines for implementation, blinded review, and deterministic gates — skip line-by-line diff reading only when a gate proves behavior, never comprehension of the shape.

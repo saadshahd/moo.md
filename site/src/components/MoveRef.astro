@@ -16,6 +16,11 @@ const move = getMove(id);
 const hasDemoSlot = Astro.slots.has("demo");
 const sigParts = signatureParts(move.signature);
 const { input: sigIn, output: sigOut } = signatureEnds(move.signature);
+const invocations = [
+  ["Claude / Antigravity", move.claudeInvoke],
+  ["Codex", `$${move.plugin}:${move.slug}`],
+  ["opencode", `/${move.slug}`],
+];
 const page = MOVE_PAGES[move.id];
 if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
 
@@ -83,15 +88,17 @@ if (!page) throw new Error(`No MOVE_PAGES entry for ${move.id}`);
     )}
 
     <dl class="ref-spec">
-      <div class="ref-spec-row">
-        <dt>Claude / Antigravity</dt>
-        <dd class="ref-cmd-line">
-          <code class="ref-cmd-code">{move.claudeInvoke}</code>
-          <button type="button" class="ref-copy-btn" data-copy-cmd={move.claudeInvoke}>
-            Copy
-          </button>
-        </dd>
-      </div>
+      {invocations.map(([agent, command]) => (
+        <div class="ref-spec-row">
+          <dt>{agent}</dt>
+          <dd class="ref-cmd-line">
+            <code class="ref-cmd-code">{command}</code>
+            <button type="button" class="ref-copy-btn" data-copy-cmd={command}>
+              Copy
+            </button>
+          </dd>
+        </div>
+      ))}
 
       <div class="ref-spec-row">
         <dt>skills.sh (file copy)</dt>

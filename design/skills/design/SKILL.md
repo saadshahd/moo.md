@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design a new interface surface from a brief and run the design moves it needs, typed as /design followed by the brief.
+description: Design a new interface or screen from a brief.
 ---
 
 Use **compose** skill on the surface, from brief to where the ask stops: drafts to pick from, a design, or the running surface, with these moves, each on its condition:

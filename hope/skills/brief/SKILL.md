@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Brief finished work so whoever decides on it knows in ten seconds what it does, how big it is and where it lands. Use when someone must decide on work they did not watch being made.
+description: Brief finished work for someone who must decide on it.
 ---
 
 Read the work itself, never a report about it: an agent's summary or a suggested rerun proves nothing. For code, that is the commits since the merge base and the lines changed per file.

@@ -1,6 +1,6 @@
 ---
 name: critique-rounds
-description: Refine in rounds that each fix the worst few problems, and stop when a full round finds nothing blocking. Use when refining a made thing over several passes.
+description: Refine a made piece in rounds, fixing the worst faults first.
 ---
 
 1. Use **inspect-off-default** skill on the whole thing.

@@ -1,6 +1,6 @@
 ---
 name: vary-slots
-description: Split a style into fixed house values and slots that each piece fills fresh, so a series stays one style without repeating itself. Use when one style is reused across a series of pieces — reels, episodes, posts, tracks.
+description: Keep a series of reels, posts or tracks in style, not repetitive.
 ---
 
 1. Write the style's thesis in one sentence: what every piece in it gives the viewer or listener.

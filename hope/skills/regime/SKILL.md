@@ -1,6 +1,6 @@
 ---
 name: regime
-description: Classify how predictably actions produce results before choosing how to work. Use when you must pick between applying a recipe, analyzing a plan, running a small probe, or stabilizing live harm — not when a clean repro or known procedure already tells you how to act.
+description: Pick recipe, analysis, probe or stabilizing when unsure how to act.
 ---
 
 Classify the situation into one row by cause-effect predictability today:

@@ -1,6 +1,6 @@
 ---
 name: cut-until-break
-description: Remove each element or moving part in turn and keep it only if a task breaks without it. Use when a screen, layout or animation feels crowded, or before adding to one that already works.
+description: Cut elements from a crowded screen until a task breaks.
 ---
 
 1. List the tasks a person does here and the order they do them in.

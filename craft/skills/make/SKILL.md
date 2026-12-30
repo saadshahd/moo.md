@@ -1,6 +1,6 @@
 ---
 name: make
-description: Plan and run the craft moves a film, 3D, music or motion piece needs, typed as /craft:make followed by the brief.
+description: Make a film, 3D, music or motion piece from a brief.
 ---
 
 Use **compose** skill on the piece, from brief to delivery, with these moves, each on its condition:

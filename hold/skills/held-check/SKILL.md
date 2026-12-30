@@ -1,6 +1,6 @@
 ---
 name: held-check
-description: End a run on one line, held or not yet. Use when the reader has finished, or stopped, working through the thing.
+description: Close a learning run on one line, held or not yet.
 ---
 
 1. Ask the reader to say in their own words how the thing works, or to report that they passed the questions or that their predictions land. A reported pass is held; do not judge it.

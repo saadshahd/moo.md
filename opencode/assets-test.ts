@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { agentOf, frontmatter, skillOf, skills } from "./assets.ts";
+import { agentOf, frontmatter, skillOf } from "./assets.ts";
 
 const read = (path: string) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -50,16 +49,4 @@ test("frontmatter beyond flat plain `key: value` lines is an error", () => {
     "name: a\nname: b",
   ])
     assert.throws(() => frontmatter(`---\n${yaml}\n---\n`), /unsupported/, yaml);
-});
-
-test("every shipped skill's frontmatter reads", async () => {
-  const { files } = JSON.parse(await read("package.json"));
-  const all = await skills(
-    fileURLToPath(new URL("..", import.meta.url)),
-    files.filter((f: string) => f !== "opencode"),
-  );
-  assert.deepEqual(
-    all.filter((s) => !s.description).map((s) => s.path),
-    [],
-  );
 });

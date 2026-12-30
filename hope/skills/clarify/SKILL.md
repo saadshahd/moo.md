@@ -1,6 +1,6 @@
 ---
 name: clarify
-description: Turn words with two readings into one confirmed ask. Use when the user's words admit two readings that would build different things.
+description: Settle an ask whose words have two readings, two builds.
 ---
 
 Name the readings apart, each ending in what it would build or do differently. Use **reduce** skill on them, the set being what tells them apart; plain words. Drop each reading a source in reach rules out, and name the source. Then ask the user to pick from those left; one left is the confirmed ask.

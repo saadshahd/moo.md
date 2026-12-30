@@ -1,6 +1,6 @@
 ---
 name: stack
-description: Find a tool for each step this project still does by hand, and propose the picks for CLAUDE.md under `## Tools` to write after confirmation. Use when the project still does steps by hand that a tool could do.
+description: Find tools for the steps a project still does by hand.
 ---
 
 Edit nothing until the user confirms the proposed lines, then edit only the project-root `CLAUDE.md`. Install nothing.

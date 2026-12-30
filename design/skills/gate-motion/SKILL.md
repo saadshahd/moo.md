@@ -1,6 +1,6 @@
 ---
 name: gate-motion
-description: Decide whether an element animates at all, from how often it fires and what the motion is for. Use when about to add a transition, keyframe or animation to an interaction.
+description: Decide whether an interaction should animate, by how often it fires.
 ---
 
 1. List each interaction that would move. For each, find how often one person fires it: per session or per day, from usage data, or from what the action is (a keyboard shortcut, a menu opened all day, a one-time onboarding step).

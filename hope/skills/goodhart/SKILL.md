@@ -1,6 +1,6 @@
 ---
 name: goodhart
-description: Pair a proxy metric with an opposing counter-metric and check how optimizing it breaks the real goal. Use when optimizing, ranking, targeting, or scoring against any proxy metric — human-watched or unsupervised.
+description: Check how chasing a metric, score or ranking backfires.
 ---
 
 Name the **real goal** apart from the **proxy metric** being optimized, then fill every row:
