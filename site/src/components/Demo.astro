@@ -23,46 +23,54 @@ import "@fontsource/fira-code/symbols2-400.css";
 
 type Props = { scene: Pair; summary: string; modal?: boolean; moves?: string[] };
 const { scene: pair, summary, modal = false, moves } = Astro.props;
-const { entry } = Astro.locals.starlightRoute;
-const names = moves ?? demoMoves(entry);
-const fail = (why: string): never => {
-  throw new Error(`${entry.id}: ${why}`);
-};
+let entry;
+try {
+  entry = Astro.locals.starlightRoute.entry;
+} catch {
+  entry = undefined;
+}
+if (entry) {
+  const names = moves ?? demoMoves(entry);
+  const fail = (why: string): never => {
+    throw new Error(`${entry.id}: ${why}`);
+  };
 
-// moo off types words, not a command, and tend draws nothing there: moo's
-// plugins were off. moo on runs the page's first move with its first prompt,
-// and every move the page names, by a prompt or a Skill call.
-const last = (skill: string) => skill.split(":").pop();
-const { off, on } = pair;
-if (off.turns.some((t) => t.user.startsWith("/")))
-  fail(`its moo-off pane types a command: ${off.turns.find((t) => t.user.startsWith("/"))!.user}`);
-if (off.turns.some((t) => t.toast || t.panes || t.chrome.some(([, c]) => c.band?.length)))
-  fail("its moo-off pane draws tend's band, toast or card");
-if (last(on.turns[0]?.user.match(/^\/(\S+)/)?.[1] ?? "") !== names[0])
-  fail(`its moo-on pane's first prompt must run /${names[0]}`);
-const launched = new Set(
-  on.turns.flatMap((t) => [t.user.match(/^\/(\S+)/)?.[1], ...(t.launches ?? []).map((l) => l.skill)].filter(Boolean).map((x) => last(x!))),
-);
-const missed = names.filter((n) => !launched.has(n));
-if (missed.length) fail(`its moo-on pane never runs ${missed.map((n) => `/${n}`).join(", ")}`);
-// Draw each pane here at each second and each wait, at each count the
-// player can pick, at the fewest rows it draws and at twice the recorded
-// terminal's (taller than a 1440px screen gives), so a scene the player
-// cannot draw fails the build, not the page.
-const drawn = (scene: Scene) => {
-  if (!scene.turns.length) return;
-  const { length } = phases(scene);
-  for (const s of [...Array.from({ length: Math.ceil(length) }, (_, k) => k), ...waits(scene).map((w) => w.at), length])
-    for (const cols of COLS) for (const rows of [PANE.rows, 2 * ROWS]) frame(scene, s, cols, undefined, rows);
-};
-drawn(off);
-drawn(on);
+  // moo off types words, not a command, and tend draws nothing there: moo's
+  // plugins were off. moo on runs the page's first move with its first prompt,
+  // and every move the page names, by a prompt or a Skill call.
+  const last = (skill: string) => skill.split(":").pop();
+  const { off, on } = pair;
+  if (off.turns.some((t) => t.user.startsWith("/")))
+    fail(`its moo-off pane types a command: ${off.turns.find((t) => t.user.startsWith("/"))!.user}`);
+  if (off.turns.some((t) => t.toast || t.panes || t.chrome.some(([, c]) => c.band?.length)))
+    fail("its moo-off pane draws tend's band, toast or card");
+  if (last(on.turns[0]?.user.match(/^\/(\S+)/)?.[1] ?? "") !== names[0])
+    fail(`its moo-on pane's first prompt must run /${names[0]}`);
+  const launched = new Set(
+    on.turns.flatMap((t) => [t.user.match(/^\/(\S+)/)?.[1], ...(t.launches ?? []).map((l) => l.skill)].filter(Boolean).map((x) => last(x!))),
+  );
+  const missed = names.filter((n) => !launched.has(n));
+  if (missed.length) fail(`its moo-on pane never runs ${missed.map((n) => `/${n}`).join(", ")}`);
+  // Draw each pane here at each second and each wait, at each count the
+  // player can pick, at the fewest rows it draws and at twice the recorded
+  // terminal's (taller than a 1440px screen gives), so a scene the player
+  // cannot draw fails the build, not the page.
+  const drawn = (scene: Scene) => {
+    if (!scene.turns.length) return;
+    const { length } = phases(scene);
+    for (const s of [...Array.from({ length: Math.ceil(length) }, (_, k) => k), ...waits(scene).map((w) => w.at), length])
+      for (const cols of COLS) for (const rows of [PANE.rows, 2 * ROWS]) frame(scene, s, cols, undefined, rows);
+  };
+  drawn(off);
+  drawn(on);
+}
 const sides = [
   ["off", "moo off"],
   ["on", "moo on"],
 ] as const;
 ---
 
+{!entry ? <p>{summary}</p> : (
 <div
   class:list={["demo", "not-content", { "demo-in-modal": modal }]}
   style={`--rows: ${PANE.rows}`}
@@ -109,6 +117,7 @@ const sides = [
     <div class="probe" data-probe aria-hidden="true"><span>0000000000</span></div>
   </div>
 </div>
+)}
 
 <script>
   import { mount } from "../demo/player";

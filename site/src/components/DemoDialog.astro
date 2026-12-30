@@ -26,11 +26,17 @@ const {
   triggerId,
   moves,
 } = Astro.props;
-const { entry } = Astro.locals.starlightRoute;
-const modalTitle = heading ?? `${entry.data.title} · recorded session`;
-const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ?? "main"}`;
+let entry;
+try {
+  entry = Astro.locals.starlightRoute.entry;
+} catch {
+  entry = undefined;
+}
+const modalTitle = heading ?? `${entry?.data.title ?? ""} · recorded session`;
+const uid = `demo-dialog-${(entry?.id ?? "demo").replace(/[^a-z0-9]+/gi, "-")}-${triggerId ?? "main"}`;
 ---
 
+{!entry ? <p>{summary}</p> : (
 <div class:list={["demo-trigger-wrap", `variant-${variant}`, "not-content"]} data-demo-dialog-wrap>
   {variant === "card" ? (
     <div class="demo-card">
@@ -98,6 +104,7 @@ const uid = `demo-dialog-${entry.id.replace(/[^a-z0-9]+/gi, "-")}-${triggerId ??
     </div>
   </dialog>
 </div>
+)}
 
 <script>
   import { mount } from "../demo/player";
