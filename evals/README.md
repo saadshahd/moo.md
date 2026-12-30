@@ -11,6 +11,11 @@ kept in `evals/workspace/`, which git ignores, so a rerun on the same machine sp
 | Do four moves beat no skill? | `bun evals/pilot/run.ts --run` | 2 clear, 1 split, 1 loses |
 | Do richer consult profiles predict better? | `bun hope/evals/consult-fidelity.ts --run` | no |
 
+## Plain's errors line
+
+One invented cause in nine replies against none in nine is too few to show that the new line helps.
+codex judged these replies; Sonnet wrote them.
+
 ## Four moves
 
 Share of blind comparisons won by replies written with the skill. 50% is a tie.
@@ -25,7 +30,8 @@ Share of blind comparisons won by replies written with the skill. 50% is a tie.
 - `hope:intent` passes on two judges of three. codex marks it down for asking before it acts.
 - `hold:commit-then-reveal` works over two turns, and the run shows one: judges never see the reveal.
 - agy scored 12 of 16 cases; four calls gave no answer. It scored one case of `commit-then-reveal`.
-- Neither arm had tools or the sibling skills. Sonnet wrote every reply and is one of the judges.
+- Sonnet wrote every reply, so the claude column is Sonnet judging its own work. Give it less weight.
+- Neither arm had tools or the sibling skills.
 
 ## Rules models follow unprompted
 
@@ -43,3 +49,4 @@ delete.
 Average score from 0 to 3 on ten sealed decisions, two trials, one judge: no profile 2.95, old profile
 2.85, rewritten profile 2.7. The model already knows these decisions, so the test leaves no room to
 show a gain. It needs less famous ones.
+The rewritten profiles are not in use; commit 10554b8b holds them.
