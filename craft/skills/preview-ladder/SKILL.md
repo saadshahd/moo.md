@@ -1,6 +1,6 @@
 ---
 name: preview-ladder
-description: Climb from cheap previews to the full render, getting approval at each step. Use when the full render, bounce or build is slow or costly and its look is not yet approved.
+description: Approve cheap previews before a slow or costly render.
 ---
 
 1. Lay out the rungs from cheapest up: sketch, still frames, a sheet of stills, a rough timed cut, then the full render.

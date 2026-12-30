@@ -1,6 +1,6 @@
 ---
 name: reduce
-description: Re-derive something written into the shortest version that still covers everything. Use when something already written should get shorter and nothing it covers can be lost.
+description: Re-derive written text shorter without losing what it covers.
 ---
 
 Reduce only against a closed set: what the text must cover is in hand and nothing unseen is coming.

@@ -1,6 +1,6 @@
 ---
 name: deepen
-description: Hold an ask to the bar a top professional in its field would set — a deeper ask, never a bigger one. Use when an ask is clear but nothing yet names the sources, methods, target, or outside check the work will meet.
+description: Raise a clear ask to a top professional's bar and sources.
 ---
 
 Before the ask is rewritten, name the field it overlaps — a practice, as "SRE incident response", "investigative journalism" or "clinical pharmacology". Then answer for that field:

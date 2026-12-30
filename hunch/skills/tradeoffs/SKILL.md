@@ -1,6 +1,6 @@
 ---
 name: tradeoffs
-description: Compare two or more real designs. Use when shaping a design with only one option or an unexamined comparison.
+description: Compare real designs when only one is on the table.
 ---
 
 Refuse single-option design; generate at least one distinct alternative first.

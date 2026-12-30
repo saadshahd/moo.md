@@ -1,6 +1,6 @@
 ---
 name: dissolve
-description: Find a design that keeps both sides of a trade-off. Use when a trade-off is taken as forced — getting one thing is said to mean giving up another.
+description: Keep both sides of a trade-off taken as forced.
 ---
 
 1. State the trade-off in one line: what is gained, and what is given up for it.

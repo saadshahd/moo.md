@@ -1,6 +1,6 @@
 ---
 name: elicit
-description: Draw out what the user holds but can't say. Use when the user knows something they cannot yet express.
+description: Draw out what the user knows but can't put into words.
 ---
 
 Offer one concrete thing the user can react to — a candidate, a contrast, a small set laid side by side. Make every option something the user has lived, described in what it looks like, does, or feels like in their situation.

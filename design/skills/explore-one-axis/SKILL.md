@@ -1,6 +1,6 @@
 ---
 name: explore-one-axis
-description: Explore design variants that differ on one named axis, made apart from each other, then pick by pairs. Use when a design has several workable directions and the person has not yet chosen.
+description: Compare design variants when several directions could work.
 ---
 
 1. Name the one unsettled axis, such as layout, density or tone; when several are open, take the one the person's open question hangs on. List the settled ones and lock them: real data, existing tokens, the same copy.

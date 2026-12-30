@@ -1,6 +1,6 @@
 ---
 name: readback
-description: Have a fresh reader restate what the agent wrote, and fix the text where the restatement goes wrong. Use when the agent wrote text that a reader who never saw the chat will act on — an order for another agent, a work order, a memory, a Pad.
+description: Test text for a reader who never saw the chat by restating it.
 ---
 
 Give the reader exactly what the text's next reader will have: start a **hope:fresh-reader** agent — fresh, never a fork — and pass the text alone, with no summary of the chat.

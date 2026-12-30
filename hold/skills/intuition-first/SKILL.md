@@ -1,6 +1,6 @@
 ---
 name: intuition-first
-description: Give the goal and the core idea on toy data before the thing itself. Use when the reader must see why the thing exists before they read how it works.
+description: Show why a thing exists on toy data before how it works.
 ---
 
 1. State what the thing is for in one sentence, and its core idea in one more.

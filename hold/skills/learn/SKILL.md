@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Help the user understand something until they can explain it. Use when the user needs to understand something, be quizzed on it, or get a feel for how it behaves.
+description: Teach or quiz the user until they can explain a subject.
 ---
 
 Name who must hold it and what they lack. Then use **compose** skill on it, from the thing to held, with these moves, each on its condition:

@@ -1,6 +1,6 @@
 ---
 name: ban-fakes
-description: List the cheap stand-ins for a quality this work needs, ban them, and build the quality from its cause. Use when a quality — light, detail, weight, space, energy — has a lazy imitation that reads as done at a glance.
+description: Ban the cheap stand-ins for light, depth, weight or detail.
 ---
 
 For each quality the brief asks for, name the stand-in that imitates it without its cause:

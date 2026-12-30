@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use when installing or refreshing sound taste rules in a project — an explicit "sound setup", starting work in a repo with no .claude/sound/, or a taste-not-defined nudge. Also use to re-run after a stack change (new framework, new package in a monorepo).
+description: Install or refresh sound taste rules in a project.
 ---
 
 Corpus: `../../corpus/` relative to this SKILL.md, laid out as `<topic>/<rule>.md`: the directory is the rule's topic, the file is the pure rule body — no frontmatter, no metadata. Sibling `../../corpus-optin/` (same layout) holds opt-in rules.

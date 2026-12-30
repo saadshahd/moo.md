@@ -1,6 +1,6 @@
 ---
 name: reframe
-description: Restate a problem off the framing it arrived in. Use when a framing came by default, not by choice — every option inside it loses, or an ask names a step or an artifact and leaves the outcome it serves unnamed.
+description: Restate a problem whose given framing makes each option lose.
 ---
 
 1. Name what the current framing fixes: its subject, its level, its scope.

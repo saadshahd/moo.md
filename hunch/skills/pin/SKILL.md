@@ -1,6 +1,6 @@
 ---
 name: pin
-description: Pins the settled card facts a task depends on, word for word, and the link of the draft the user approved into the prompt for another agent. Use when writing the prompt or order for another agent, a Claude Code subagent (the Agent tool) or a roundup agent_spawn order.
+description: Pin settled facts and the approved draft into an agent's prompt.
 ---
 
 A pin is the part of the session's card that one agent's task needs. It goes in that agent's prompt, so the agent starts with what the user settled.

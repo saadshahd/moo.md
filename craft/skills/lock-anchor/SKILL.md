@@ -1,6 +1,6 @@
 ---
 name: lock-anchor
-description: Fix the one output that constrains the rest, then derive every other output from it. Use when several outputs of one piece must agree with each other — shots of one scene, sections of one song, views of one model, states of one screen.
+description: Fix one shot, section or view first so the others agree with it.
 ---
 
 1. List the outputs that must agree.

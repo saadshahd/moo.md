@@ -1,6 +1,6 @@
 ---
 name: stress-test
-description: Stress-test a build against its stated problem. Use when implementation is done and needs testing beyond shipped features.
+description: Test a finished build against the problem it should solve.
 ---
 
 Test the built result against the stated problem, not the feature list. Machine-gate passes prove checks ran, not that the problem is solved or that the team holds the shape.

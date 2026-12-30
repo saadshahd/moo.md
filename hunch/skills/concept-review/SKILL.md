@@ -1,6 +1,6 @@
 ---
 name: concept-review
-description: Build a cold-checked pre-code review card. Use when aligning peers on an approach before writing code.
+description: Build a card to align peers on an approach before code.
 ---
 
 Build a pre-code review card a peer can scan cold:

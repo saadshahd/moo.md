@@ -1,6 +1,6 @@
 ---
 name: say
-description: Find the point and shape of what the user will say or send, split what happened from their story, and hand back full sentences that land. Use when the user has notes, a draft, or words they said plus the listener's reaction, and a listener must understand them or act on them.
+description: Word what the user must say or send from notes or a draft.
 ---
 
 Work from the user's words as said or drafted, word for word, and the listener's reaction if there was one. No words yet → ask for them, typed as the user would say them.

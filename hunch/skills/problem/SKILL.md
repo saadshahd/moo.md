@@ -1,6 +1,6 @@
 ---
 name: problem
-description: Turn a feature ask into a problem card. Use when an ask arrives as a feature, UI, or pre-chosen solution.
+description: Turn a feature or UI ask into the problem behind it.
 ---
 
 Do not treat a proposed feature as the goal.

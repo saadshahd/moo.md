@@ -1,6 +1,6 @@
 ---
 name: statechart
-description: Model a flow that moves between states in TLA+, check the rules its reader agrees to with the everystate model checker over every order of events, and chart it in the reader's words with the shortest path to each rule that breaks. Use when a flow, protocol, retry loop or state machine needs its rules checked, state hides in flags that no named machine owns, a bug shown as a path through states, or formal verification is asked for.
+description: Model-check a flow, protocol, retry loop or state machine in TLA+.
 ---
 
 The reader is the person who decides whether the behavior is right.

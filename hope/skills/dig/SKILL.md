@@ -1,6 +1,6 @@
 ---
 name: dig
-description: Gain an insight into a subject by building a way to work it and using that on the real problem. Use when the work needs an understanding of the subject that no source in reach holds — answers keep coming without a why, or the problem stays hard in the form it is written in.
+description: Build a way to work a subject no source explains.
 ---
 
 Work the real problem in reach — the failing case, the data, the running system — never a made-up one: a representation built for a toy problem misses what matters.

@@ -1,6 +1,6 @@
 ---
 name: compose
-description: Plan the skills an ask needs, invoke each as its condition arrives. Use when the ask has multiple aspects that different skills carry, or the user named multiple skills.
+description: Plan and chain skills when an ask has several parts or names several.
 ---
 
 ## Plan
@@ -13,7 +13,7 @@ Before stage 1, write a compact stage plan: `stage -> skill -> input artifact ->
 
 ## Invoke
 
-Work the ask, invoking one skill per step as the conversation reaches its condition, in dependency order. Pass an explicit handoff artifact from each stage to the next; never merge two skills into a single unseparated pass:
+Work the ask, invoking one skill per step as the conversation reaches its condition, in dependency order. Pass an explicit handoff artifact from each stage to the next. When a subagent runs a stage, have it write its artifact to a file and return the path, and give the next stage that path, never a retelling. Never merge two skills into a single unseparated pass:
 
 1. Invoke the stage's skill. As its body loads, conclude its wrong-if — the conditions under which it refuses.
 2. Before answering, check the wrong-if against what came out; if it trips, correct the output in the same turn. When a skill's check fails, fix the work, never the check — unless the check tests the wrong layer or cannot fail on a planted break; fix the check first.

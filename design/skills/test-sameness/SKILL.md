@@ -1,6 +1,6 @@
 ---
 name: test-sameness
-description: Test whether an interface could belong to any product, by swapping its identity and by reducing it to its outline. Use when judging a page, screen or component for genericness, or after a flagged default look was replaced.
+description: Test whether a page looks generic or like other products.
 ---
 
 1. Name the product in one line: who uses it and for what.

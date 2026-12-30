@@ -1,6 +1,6 @@
 ---
 name: ablate
-description: Keep a rule only if taking it out makes agents' work worse on real tasks, measured over repeated runs. Use when a rule, skill line or prompt section costs attention or tokens and nothing shows it earns its place.
+description: Test whether a rule or prompt line earns its place.
 ---
 
 1. Name one to three rules to test, each by file and line, and the mistake each one prevents.
