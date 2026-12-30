@@ -6,7 +6,7 @@
   "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "hope",
-    "shortDescription": "Decide and compose before you build",
+    "shortDescription": "Decide before you build",
     "category": "Productivity",
     "defaultPrompt": [
       "$hope:compose <your seed>",

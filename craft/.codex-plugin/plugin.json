@@ -5,7 +5,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "craft",
-    "shortDescription": "Craft moves for film, 3D, music and motion",
+    "shortDescription": "Moves for film, 3D and music",
     "category": "Creativity",
     "defaultPrompt": [
       "$craft:make <your brief>",

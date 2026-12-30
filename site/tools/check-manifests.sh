@@ -10,14 +10,15 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 SHARED_FIELDS='{name, version, description}'
-# Codex caps defaultPrompt at 3 entries of 512 characters.
+# Codex caps defaultPrompt at 3 entries of 512 characters, and OpenAI's plugin
+# directory caps shortDescription at 30.
 CODEX_LISTING='
   def text: type == "string" and length > 0;
   .name as $name
   | .skills == "./skills/"
     and (.interface
       | .displayName == $name
-        and (.shortDescription | text)
+        and (.shortDescription | text and length <= 30)
         and (.category | text)
         and (.defaultPrompt
           | type == "array"
@@ -42,7 +43,7 @@ for plugin in $(jq -r '.plugins[].name' .claude-plugin/marketplace.json); do
   done
   codex="$plugin/.codex-plugin/plugin.json"
   if ! jq -e "$CODEX_LISTING" "$codex" >/dev/null; then
-    echo "$codex: skills must be ./skills/, and interface needs displayName (the plugin's name), shortDescription, category and 1 to 3 defaultPrompt entries"
+    echo "$codex: skills must be ./skills/, and interface needs displayName (the plugin's name), shortDescription (30 characters at most), category and 1 to 3 defaultPrompt entries"
     status=1
   fi
 done

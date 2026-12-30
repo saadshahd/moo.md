@@ -5,7 +5,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "sound",
-    "shortDescription": "Code taste rules and a live tool finder",
+    "shortDescription": "Code taste and a tool finder",
     "category": "Developer Tools",
     "defaultPrompt": [
       "$sound:setup",

@@ -6,7 +6,7 @@
   "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "hold",
-    "shortDescription": "Understand the work at your own pace",
+    "shortDescription": "Understand work at your pace",
     "category": "Productivity",
     "defaultPrompt": [
       "$hold:learn <a change, paper or system>",

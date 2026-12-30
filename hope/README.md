@@ -34,7 +34,7 @@ claude plugin install hope@moo.md --scope user
 Then run `/reload-plugins` in any open session.
 
 For Codex, Antigravity, opencode and other agents, see the
-[install page](https://saadshahd.github.io/moo.md/install/). Its one-line script installs every moo plugin.
+[install page](https://saadshahd.github.io/moo.md/install/). Its one-line script installs this plugin with the core pack.
 
 ## Example
 

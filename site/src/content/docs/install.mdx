@@ -11,7 +11,7 @@ import { href } from "../../link";
 <div class="ways not-content">
   <section>
     <h2>One line (30 seconds)</h2>
-    <p>Detects your agent and installs <code>hope</code>, <code>hold</code>, and <code>structure</code>. Re-run to update them and every moo plugin you added.</p>
+    <p>Detects your agent and installs <code>hope</code>, <code>hold</code>, and <code>structure</code>. A re-run updates every moo plugin you installed earlier and removes none.</p>
     <Copy command={INSTALL_LINE} />
     <p class="optional">Grow a seed across coding, writing, thinking, or music (open Claude Code sessions need <code>/reload-plugins</code> first; drop <code>hope:</code> on file-copy agents):</p>
     <Copy command="/hope:compose <your seed> /your-domain-skill" />
@@ -21,14 +21,14 @@ import { href } from "../../link";
     <p><strong>Claude Code:</strong> the <code>hope</code>, <code>hold</code>, and <code>structure</code> plugins, the <code>hold:Plain</code> output style, pinned to one release.</p>
     <p><strong>Antigravity:</strong> the same native plugins via <code>agy plugin install</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> rule.</p>
     <p><strong>Codex:</strong> the same native plugins via <code>codex plugin add</code>, with <code>fresh-reader</code> and the <code>hold:Plain</code> style at session start. Open <code>/hooks</code> once to trust the hooks.</p>
-    <p><strong>opencode:</strong> the same skills as one native plugin, each a <code>/&lt;skill&gt;</code> command, with <code>fresh-reader</code> and the <code>hold:Plain</code> style.</p>
+    <p><strong>opencode:</strong> every moo plugin, as one native plugin, whatever <code>--plugins</code> names: each skill is a <code>/&lt;skill&gt;</code> command, with <code>fresh-reader</code> and the <code>hold:Plain</code> style.</p>
     <p><strong>Codex, Cursor, Copilot, Gemini CLI:</strong> the same skills copied into <code>~/.agents/skills</code> via skills.sh as editable, unprefixed files (<code>intent</code>, <code>learn</code>).</p>
   </section>
 </div>
 
 ## Packs: add skills for your work
 
-Each line installs the three plugins above and one pack. A later run keeps what an earlier one added.
+The one line installs the core pack: `hope`, `hold` and `structure`. Each line below installs the core pack and adds to it.
 
 **Engineering** adds <a href={href("parts/sound")}>`sound`</a>, code rules picked from your own codebase, and <a href={href("parts/hunch")}>`hunch`</a>, for work split across agents.
 

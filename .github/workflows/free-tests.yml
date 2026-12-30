@@ -30,12 +30,14 @@ jobs:
       - name: Validate Claude Code plugins
         run: |
           while IFS= read -r plugin; do
-            claude plugin validate "$plugin"
+            claude plugin validate --profile directory --strict "$plugin"
           done < <(jq -r '.plugins[].name' .claude-plugin/marketplace.json)
       - name: Run Claude Code plugin tests
         run: |
           claude plugin test hope
           claude plugin test hunch
+      - name: Type-check Node hooks
+        run: npm ci && npx tsc -p tsconfig.json
       - name: Run Node hook tests
         run: |
           node --test \
@@ -46,6 +48,8 @@ jobs:
             opencode/host-test.ts \
             opencode/index-test.ts \
             evals/skill-routing/score-test.ts
+      - name: Run eval scoring tests
+        run: node --test evals/quote-test.ts evals/pilot/score-test.ts hold/evals/plain/score-test.ts
       - name: Run Bun-only tests
         run: |
           bun test \
@@ -125,6 +129,10 @@ jobs:
         run: |
           sh site/tools/pin-release.sh --check
           bun site/tools/check-skill-budget.mts
+      - name: Lint shell scripts
+        run: git ls-files -z '*.sh' '*.gate' | xargs -0 shellcheck -S warning
+      - name: Build the Codex store zips
+        run: sh site/tools/codex-store-zip.sh
       - name: Check skill files and the plugin lists on the pages
         run: bun site/tools/check-skills.mts
       - name: Run demo prompt and leak checks

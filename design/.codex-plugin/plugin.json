@@ -5,7 +5,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "design",
-    "shortDescription": "Design moves for interfaces and design systems",
+    "shortDescription": "Moves for interface design",
     "category": "Creativity",
     "defaultPrompt": [
       "$design:design <your brief>",

@@ -36,8 +36,8 @@ Start with a raw `<seed>`. Divide thinking into small moves, plug only what fits
 | --- | --- |
 | **hope** | Decide & compose (`compose`, `intent`, `shape`, `consult`, `freeze`, `router`, …) |
 | **hold** | Own it at your pace (`learn`, `land`, `read-around`, `commit-then-reveal`, `held-check`, …) + `hold:Plain` short replies |
-| **hunch** | Experimental moves & guards (`pin`, `statechart`, `tend`, …). Graduates or dies. |
-| **structure** | *(optional, communication)* Say it so a listener gets it (`say`) + a Pad sketch when a drawing lands it faster (`sketch`) |
+| **hunch** | *(optional)* Experimental moves & guards (`pin`, `statechart`, `tend`, …). Graduates or dies. |
+| **structure** | Say it so a listener gets it (`say`) + a Pad sketch when a drawing lands it faster (`sketch`) |
 | **sound** | *(optional, code)* Repo-matched code taste rules + live tool finder (`find`, `stack`) |
 | **craft** | *(optional, film, 3D, music, motion)* Composable craft moves, no packed style (`make`, `split-reference`, `lock-anchor`, `preview-ladder`, `measure-delivered`, …) |
 | **design** | *(optional, interfaces, motion, systems)* Composable design moves, no packed style (`design`, `fix-design`, `gate-motion`, `decide-states`, …) |
@@ -50,14 +50,30 @@ Full catalog & demos: [saadshahd.github.io/moo.md](https://saadshahd.github.io/m
 curl -fsSL https://roundup.sh/moo | sh
 ```
 
-Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs `hope`, `hold`, `hunch`, `craft`, `structure`, `design`, and `sound`. Re-run to update.
+Detects your agent (Claude Code, Antigravity, Codex, Cursor, Copilot, Gemini CLI, opencode) and installs the core pack. To add packs or single plugins, name them, separated by commas:
+
+```sh
+curl -fsSL https://roundup.sh/moo | sh -s -- --plugins eng,design
+```
+
+| Pack | Installs |
+| --- | --- |
+| `core` (default) | `hope`, `hold`, `structure` |
+| `eng` | core + `sound`, `hunch` |
+| `ui` | core + `design` |
+| `media` | core + `craft` |
+| `all` | all seven |
+
+A re-run updates every moo plugin you installed earlier and removes none. opencode always gets every moo plugin, as one plugin, whatever `--plugins` names.
 
 <details>
 <summary><strong>What this runs (per agent)</strong></summary>
 
+The command blocks show all seven plugins, as `--plugins all` installs them. The core pack runs the same commands for `hope`, `hold` and `structure` only.
+
 #### Claude Code
 
-Installs `hope`, `hold`, `hunch`, `craft`, `structure`, `design`, and `sound` [plugins](https://code.claude.com/docs/en/plugins) + `hold:Plain`. Open sessions need `/reload-plugins`.
+Installs the [plugins](https://code.claude.com/docs/en/plugins) you chose + `hold:Plain`. Open sessions need `/reload-plugins`. Shown for all seven plugins:
 
 ```bash
 claude plugin marketplace add saadshahd/moo.md#<release commit>
@@ -98,7 +114,7 @@ If `~/.agents/skills` copies also land on the same machine, adds their names to 
 
 #### Codex
 
-Installs the same plugins natively from the repo's `moo-md` marketplace, with `fresh-reader` copied to `~/.codex/agents` and skill descriptions turned on (Codex omits them by default, and moo's skills are picked by them). Open `/hooks` in Codex once to trust the hope, hold and hunch hooks.
+Installs the same plugins natively from the repo's `moo-md` marketplace, with `fresh-reader` copied to `~/.codex/agents` and skill descriptions turned on (Codex omits them by default, and moo's skills are picked by them). Open `/hooks` in Codex once to trust moo's hooks. Shown for all seven plugins:
 
 ```bash
 codex plugin marketplace add saadshahd/moo.md --ref <release commit>
@@ -117,7 +133,7 @@ Skills are called `$hope:intent`; Codex does not resolve a bare `$intent`. If `~
 
 #### opencode
 
-Installs the same plugins as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band, and need opencode 2.
+Installs every moo plugin, whatever `--plugins` names, as one [opencode plugin](https://opencode.ai/docs/plugins), with `fresh-reader`, a `/<skill>` command per skill, and the `hold:Plain` rule. hope's and hunch's hooks answer in the chat, not in a band, and need opencode 2.
 
 ```bash
 opencode plugin add 'github:saadshahd/moo.md#<release commit>'
@@ -125,7 +141,7 @@ opencode plugin add 'github:saadshahd/moo.md#<release commit>'
 
 #### Codex, Cursor, Copilot, Gemini CLI
 
-When your home folder holds `.codex`, `.cursor`, `.copilot`, or `.gemini`, copies skills into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md):
+When your home folder holds `.codex`, `.cursor`, `.copilot`, or `.gemini`, copies the skills of the plugins you chose into `~/.agents/skills` via [skills.sh](https://skills.sh/saadshahd/moo.md). Shown for all seven plugins:
 
 ```bash
 # after unpacking each verified release archive, as in the Antigravity steps

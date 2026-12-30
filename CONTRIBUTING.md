@@ -21,7 +21,7 @@ You need the Claude Code CLI, Node 22 and Bun. Validate the plugin you touched a
 its tests:
 
 ```sh
-claude plugin validate hope
+claude plugin validate --profile directory --strict hope
 claude plugin test hope
 bash site/tools/check-manifests.sh
 bash site/tools/check-skill-pages.sh

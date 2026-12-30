@@ -6,7 +6,7 @@
   "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "hunch",
-    "shortDescription": "Experimental moves for work across agents",
+    "shortDescription": "Experimental moves for agents",
     "category": "Developer Tools",
     "defaultPrompt": [
       "$hunch:fly <one goal to split across agents>",
