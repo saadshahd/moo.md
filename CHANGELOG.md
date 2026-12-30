@@ -6,6 +6,7 @@ plugin has its own version. Archives and build attestations are on the
 
 ## 2026-12
 
+- hope 17.0.0, hold 6.1.0, hunch 0.55.0, craft 0.8.1, structure 0.2.1, design 0.6.2, sound 0.16.0: shorter skill descriptions, safer runs, a Codex listing
 - hunch 0.54.0: add hammock entry and 5 problem-led moves (#226)
 - hope 16.4.0: add regime, premortem, goodhart, isolate and tighten routing (#225)
 - hunch 0.53.0: walk takes the user through a code change
