@@ -4,7 +4,15 @@
 
 So you don't sit mooing and stamping the agent's mediocre average choice.
 
-https://github.com/user-attachments/assets/30c1ab90-5620-4e0f-ba9e-ccdfc6dc7665
+![A Claude Code session on a sample shop: /hope:compose names its skill order, runs freeze, deepen, widen and anchor, then reports why seven orders were charged twice](assets/compose.gif)
+
+*One real run on a sample shop, 161 seconds cut to 14: `/hope:compose` names the order, then runs the four skills the request lists.*
+
+```sh
+curl -fsSL https://roundup.sh/moo | sh
+```
+
+Have your own skills? [Run them with moo](https://saadshahd.github.io/moo.md/chains/bring-your-own-skills/).
 
 > **Why friction?** Because **YOU** are the world model. The agent is just your hands.
 > One idea across every plugin: **agents at the pace you think.**
@@ -27,6 +35,8 @@ Don't copy intent and shaping blocks into every skill until maintaining them cos
 Start with a raw `<seed>`. Divide thinking into small moves, plug only what fits, compose on demand. Every choice comes back previewed; every branch is yours.
 
 ![Entries and moves: plug only what fits](assets/moves-and-entries.png)
+
+https://github.com/user-attachments/assets/30c1ab90-5620-4e0f-ba9e-ccdfc6dc7665
 
 ## The marketplace
 
