@@ -1,15 +1,36 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { YAML } from "bun";
+
+/** Frontmatter written as flat `key: value` lines of plain YAML scalars, the only form moo's
+ * files use. The plugin runs on Node and Bun and loads by path without `node_modules`, so no
+ * YAML library is in reach; any other YAML throws rather than being read wrong. */
+function fields(yaml: string) {
+  const meta: Record<string, string | boolean> = {};
+  for (const line of yaml.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const [, key, value] = /^([\w-]+): +(.*?) *$/.exec(line) ?? [];
+    if (!key || key in meta || !PLAIN.test(value!))
+      throw new Error(`unsupported frontmatter line: ${line}`);
+    meta[key] = /^(true|false)$/i.test(value!)
+      ? value!.toLowerCase() === "true"
+      : value!;
+  }
+  return meta;
+}
+
+/** A value YAML reads as itself: it opens no quote, block, collection, anchor, tag or comment,
+ * holds no nested mapping or trailing comment, and is not null. */
+const PLAIN =
+  /^(?!(?:null|~)$)(?![-?:,[\]{}#&*!|>'"%@`])(?!.*(?:: |:$|\t| #)).+$/i;
 
 /** A markdown file split into its frontmatter and its body. */
 export function frontmatter(text: string): {
-  meta: Record<string, unknown>;
+  meta: Record<string, string | boolean>;
   body: string;
 } {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
   return m
-    ? { meta: YAML.parse(m[1]!) ?? {}, body: text.slice(m[0].length).trimStart() }
+    ? { meta: fields(m[1]!), body: text.slice(m[0].length).trimStart() }
     : { meta: {}, body: text };
 }
 
