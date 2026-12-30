@@ -43,7 +43,8 @@ jobs:
             hunch/hooks/*/*-test.ts \
             hope/evals/judge-controls/score-test.ts \
             opencode/host-test.ts \
-            opencode/index-test.ts
+            opencode/index-test.ts \
+            evals/skill-routing/score-test.ts
       - name: Run Bun-only tests
         run: |
           bun test \
@@ -94,6 +95,7 @@ jobs:
           bash site/tools/sync-codex-agents.sh --check
           bash site/tools/check-skill-pages.sh
           sh site/tools/pin-release.sh --check
+          bun site/tools/check-skill-budget.mts
       - name: Run demo prompt and leak checks
         run: |
           bun site/tools/check-prompts.mts
