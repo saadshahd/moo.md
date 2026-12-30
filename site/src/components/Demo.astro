@@ -14,6 +14,7 @@
 import type { Pair, Scene } from "../demo/types";
 import { COLS, frame, PANE, phases, ROWS, waits } from "../demo/render";
 import { demoMoves } from "../moves";
+import { starlightEntry } from "../lib/starlight-entry";
 import { SPEEDS } from "../demo/speed";
 // The terminal font: Fira Code, as in the Solo terminal the demos are checked
 // against. Its glyphs for box drawing come from the symbols subset.
@@ -23,12 +24,7 @@ import "@fontsource/fira-code/symbols2-400.css";
 
 type Props = { scene: Pair; summary: string; modal?: boolean; moves?: string[] };
 const { scene: pair, summary, modal = false, moves } = Astro.props;
-let entry;
-try {
-  entry = Astro.locals.starlightRoute.entry;
-} catch {
-  entry = undefined;
-}
+const entry = starlightEntry(Astro.locals);
 if (entry) {
   const names = moves ?? demoMoves(entry);
   const fail = (why: string): never => {

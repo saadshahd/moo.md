@@ -4,6 +4,7 @@
 // render instantly and never auto-play or hijack scrolling.
 import type { Pair } from "../demo/types";
 import Demo from "./Demo.astro";
+import { starlightEntry } from "../lib/starlight-entry";
 
 type Props = {
   scene: Pair;
@@ -26,12 +27,7 @@ const {
   triggerId,
   moves,
 } = Astro.props;
-let entry;
-try {
-  entry = Astro.locals.starlightRoute.entry;
-} catch {
-  entry = undefined;
-}
+const entry = starlightEntry(Astro.locals);
 const modalTitle = heading ?? `${entry?.data.title ?? ""} · recorded session`;
 const uid = `demo-dialog-${(entry?.id ?? "demo").replace(/[^a-z0-9]+/gi, "-")}-${triggerId ?? "main"}`;
 ---

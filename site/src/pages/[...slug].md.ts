@@ -10,15 +10,9 @@ import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { remove } from "unist-util-remove";
+import { PAGE_FURNITURE } from "../lib/page-furniture";
 
 export const prerender = true;
-
-const STRIP_SELECTORS = [
-  "aside.ref-sidebar",
-  "button[data-copy]",
-  "button[data-copy-cmd]",
-  ".sl-anchor-link",
-];
 
 const container = await experimental_AstroContainer.create({
   renderers: [{ name: "astro:jsx", ssr: mdxServer }],
@@ -31,7 +25,7 @@ const htmlToMarkdown = unified()
       remove(tree, (node) => {
         if (node.type === "comment") return true;
         const content = node as RootContent;
-        return STRIP_SELECTORS.some((selector) => matches(selector, content));
+        return PAGE_FURNITURE.some((selector) => matches(selector, content));
       });
     };
   })

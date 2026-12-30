@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightLlmsTxt from "starlight-llms-txt";
+import { PAGE_FURNITURE } from "./src/lib/page-furniture";
 
 const OG_IMAGE = "https://saadshahd.github.io/moo.md/og-image.jpg";
 
@@ -24,14 +25,7 @@ export default defineConfig({
           description:
             "mind on outcome. A marketplace of composable skills that sits above coding, writing, thinking, and music.",
           exclude: ["404"],
-          customSelectors: {
-            all: [
-              "aside.ref-sidebar",
-              "button[data-copy]",
-              "button[data-copy-cmd]",
-              ".sl-anchor-link",
-            ],
-          },
+          customSelectors: { all: PAGE_FURNITURE },
         }),
       ],
       components: {
