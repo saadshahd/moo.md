@@ -7,14 +7,14 @@ description: Plan the skills an ask needs, invoke each as its condition arrives.
 
 Use a subagent for exploratory reading, keeping the main thread's context for the composition itself.
 
-Choose the skills that matter to the ask, scaled to it — one skill per outcome. Define the stages the ask needs, within this session or across sessions; a single skill can fire more than once, at different stages. For each chosen skill, conclude its useful-when: the condition in this conversation that will call for it.
+Choose the skills that matter to the ask, scaled to it — one skill per outcome. Split mixed asks into invariant (provable/mechanical), empirical (falsifiable rate), and value (human choice) parts — invariants first, value definitions before empirical targets. When how to act isn't obvious (recipe vs analysis vs probe vs stabilize), make **regime** skill stage 1 before picking planning or probing stages. Define the stages the ask needs, within this session or across sessions; a single skill can fire more than once, at different stages. For each chosen skill, conclude its useful-when: the condition in this conversation that will call for it.
 
 ## Invoke
 
 Work the ask, invoking each skill as the conversation reaches its condition, in dependency order:
 
 1. Invoke it. As its body loads, conclude its wrong-if — the conditions under which it refuses.
-2. After the output, silently check the wrong-if against what came out; if it trips, correct the output in the same turn. When a skill's check fails, fix the work, never the check.
+2. After the output, silently check the wrong-if against what came out; if it trips, correct the output in the same turn. When a skill's check fails, fix the work, never the check — unless the check tests the wrong layer or cannot fail on a planted break; fix the check first.
 
 When the user adds to the ask, changes it or makes it more exact, plan again over the whole ask as it now stands, and keep the finished work that still fits it.
 

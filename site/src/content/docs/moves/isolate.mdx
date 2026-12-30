@@ -1,0 +1,26 @@
+---
+title: /isolate
+move: separates cause from coincidence
+description: "Runs IS / IS-NOT contrast, confounder checks, and one controlled test before naming a cause."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="moves/isolate">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>An observed symptom has competing explanations, observational data, or an untested guessed cause.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>A clean repro pins the failing line, you lack a system model (<code>dig</code>), or nothing has failed yet (<code>premortem</code>).</p>
+  </div>
+</div>
+
+
+</MoveRef>

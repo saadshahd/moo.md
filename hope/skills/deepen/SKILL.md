@@ -13,7 +13,7 @@ Silently, before the ask is rewritten, name the field it overlaps — a practice
 
 Name the actual thing, not its category.
 
-Keep the user's goal and scope. Drop any answer that adds a deliverable, a feature or a side quest, or that makes the job larger and costlier rather than better. Nothing survives → the ask already meets its field's bar; say so in one line.
+Keep the user's goal and scope. Drop any answer that adds a deliverable, a feature or a side quest, or that makes the job larger and costlier rather than better. State when meeting the pass mark suffices instead of reaching past it. Nothing survives → the ask already meets its field's bar; say so in one line.
 
 Ask first about each kept item that spends the user's money or time or changes what ships; the rest stand without asking. Then hand back the field and one line per kept item, as the bar the work will meet:
 
@@ -25,4 +25,4 @@ Bar, as <field> would set it:
 - right if: <the outside check>
 ```
 
-The ask is still rough — deepening it would mean inventing what the user means → use **intent** skill. The user wants more options to pick from, not a higher bar for this ask → use **consult** skill.
+The ask is still rough — deepening it would mean inventing what the user means → use **intent** skill. The user wants more options to pick from, not a higher bar for this ask → use **consult** skill. The target (item 4) is a proxy number that can be gamed → pair it via **goodhart** skill before raising the bar. Cause-effect is complex or chaotic — raising an analytical bar assumes predictability → use **regime** skill first.

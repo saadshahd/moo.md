@@ -8,7 +8,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "seed -> work order",
     claudeInvoke: "/hope:intent",
-    routedBy: ["shape", "deepen", "compose"],
+    routedBy: ["shape", "deepen", "compose", "regime"],
     summary: "Turn a rough ask into a clear work order.",
     whenShort: "rough ask, unspoken goal, ambiguous request, before planning",
     hasDemo: true,
@@ -22,7 +22,12 @@ export const HOPE_MOVES: MoveMeta[] = [
       },
       { id: "moves/deepen", why: "raise the work order to an expert bar" },
       { id: "moves/readback", why: "check the work order with a fresh reader" },
+      { id: "moves/regime", why: "how to act isn't obvious yet" },
       { id: "start/shape", why: "what is settled; pick the path next" },
+      {
+        id: "moves/isolate",
+        why: "confirmed ask explains an observed failure",
+      },
     ],
   },
   {
@@ -45,6 +50,18 @@ export const HOPE_MOVES: MoveMeta[] = [
       {
         id: "moves/judge",
         why: "a claim about an existing option needs a verdict",
+      },
+      {
+        id: "moves/regime",
+        why: "probe or stabilize before shaping a full path",
+      },
+      {
+        id: "moves/isolate",
+        why: "choice turns on what caused a failure",
+      },
+      {
+        id: "moves/premortem",
+        why: "surface unchecked assumptions before shipping",
       },
       {
         id: "moves/inversion",
@@ -87,6 +104,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     shown: false,
     pairs: [
       { id: "moves/clarify", why: "the ask reads two ways before composing" },
+      { id: "moves/regime", why: "classify predictability as stage 1" },
       { id: "start/intent", why: "start by sharpening a single rough ask" },
     ],
   },
@@ -198,6 +216,11 @@ export const HOPE_MOVES: MoveMeta[] = [
         id: "start/consult",
         why: "you want more options to pick from, not a higher bar",
       },
+      {
+        id: "moves/goodhart",
+        why: "target is a proxy number that can be gamed",
+      },
+      { id: "moves/regime", why: "cause-effect is complex or chaotic" },
       { id: "moves/target", why: "lock the bar into a mechanical contract" },
     ],
   },
@@ -285,7 +308,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "rule -> checks",
     claudeInvoke: "/hope:anchor",
-    routedBy: ["target", "compose", "hunch/ablate"],
+    routedBy: ["target", "compose", "hunch/ablate", "goodhart"],
     summary: "Rewrite a subjective rule so anyone applies it the same way.",
     whenShort:
       "subjective rule, vague criterion, clean, reasonable, checkable, falsifiable",
@@ -326,12 +349,59 @@ export const HOPE_MOVES: MoveMeta[] = [
 
   // ── hope · Angles ─────────────────────────────────────────────────────────
   {
+    id: "moves/regime",
+    slug: "regime",
+    plugin: "hope",
+    signature: "situation -> method",
+    claudeInvoke: "/hope:regime",
+    routedBy: ["compose", "intent", "shape", "deepen"],
+    summary:
+      "Classify how predictably actions produce results before picking how to work.",
+    whenShort:
+      "clear, complicated, complex, chaotic, cynefin, recipe vs probe, stabilize",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      { id: "start/intent", why: "the outcome itself is still rough" },
+      { id: "start/shape", why: "analyzable problem with open path choices" },
+      {
+        id: "moves/deepen",
+        why: "raise the analytical bar once predictable",
+      },
+    ],
+  },
+  {
+    id: "moves/premortem",
+    slug: "premortem",
+    plugin: "hope",
+    signature: "path -> checks",
+    claudeInvoke: "/hope:premortem",
+    routedBy: ["shape"],
+    summary:
+      "Assume a chosen plan failed quietly after shipping, then surface each unchecked assumption and its pre-ship check.",
+    whenShort:
+      "pre-mortem, hidden assumptions, irreversible plan, silent failure, pre-ship check",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      {
+        id: "moves/interrogate",
+        why: "no concrete plan yet, or defend choices interactively",
+      },
+      {
+        id: "moves/inversion",
+        why: "a goal keeps failing head-on and needs negated rules",
+      },
+      { id: "moves/isolate", why: "a live failure already happened" },
+    ],
+  },
+  {
     id: "moves/inversion",
     slug: "inversion",
     plugin: "hope",
     signature: "work order -> constraints",
     claudeInvoke: "/hope:inversion",
-    routedBy: ["shape"],
+    routedBy: ["shape", "premortem"],
     summary:
       "List the actions that guarantee failure; each negated becomes a constraint.",
     whenShort:
@@ -379,7 +449,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "path -> defended decisions",
     claudeInvoke: "/hope:interrogate",
-    routedBy: ["intent", "clarify", "consult", "judge"],
+    routedBy: ["intent", "clarify", "consult", "judge", "premortem"],
     summary:
       "Press each decision of a plan you committed to until you can defend it.",
     whenShort:
@@ -431,7 +501,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "problem -> model",
     claudeInvoke: "/hope:dig",
-    routedBy: ["shape"],
+    routedBy: ["shape", "isolate"],
     summary: "Build a working model of the problem and test claims on it.",
     whenShort:
       "no source has the answer, answers without why, build notation, experiment, insight",
@@ -492,6 +562,10 @@ export const HOPE_MOVES: MoveMeta[] = [
     hasDemo: true,
     shown: false,
     pairs: [
+      {
+        id: "moves/goodhart",
+        why: "pair a proxy metric with a veto counter-metric",
+      },
       {
         id: "moves/anchor",
         why: "replace subjective pass criteria with mechanical checks",
@@ -586,6 +660,62 @@ export const HOPE_MOVES: MoveMeta[] = [
     ],
   },
   {
+    id: "moves/goodhart",
+    slug: "goodhart",
+    plugin: "hope",
+    signature: "proxy -> guarded pair",
+    claudeInvoke: "/hope:goodhart",
+    routedBy: ["target", "deepen"],
+    summary:
+      "Pair a proxy metric with an opposing counter-metric and check how optimizing it breaks the real goal.",
+    whenShort:
+      "proxy metric, goodhart, counter-metric, reward hacking, gaming, ranking, scoring",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      {
+        id: "moves/anchor",
+        why: "the rule is fuzzy rather than gameable; anchor first",
+      },
+      {
+        id: "moves/judge",
+        why: "rule on a past measurement instead of guarding optimization",
+      },
+      {
+        id: "moves/target",
+        why: "embed the guarded pair in an unwatched contract",
+      },
+    ],
+  },
+  {
+    id: "moves/isolate",
+    slug: "isolate",
+    plugin: "hope",
+    signature: "symptom -> cause",
+    claudeInvoke: "/hope:isolate",
+    routedBy: ["intent", "shape", "judge", "premortem"],
+    summary:
+      "Separate true cause from coincidence before declaring why an observed failure or change happened.",
+    whenShort:
+      "root cause, IS IS-NOT, confounder, correlation, competing explanations, live bug",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      {
+        id: "moves/dig",
+        why: "you lack a mental model of how the system works",
+      },
+      {
+        id: "moves/premortem",
+        why: "nothing failed yet; check pre-ship assumptions",
+      },
+      {
+        id: "moves/judge",
+        why: "rule on a causal claim after isolating it",
+      },
+    ],
+  },
+  {
     id: "moves/judge",
     slug: "judge",
     plugin: "hope",
@@ -600,6 +730,7 @@ export const HOPE_MOVES: MoveMeta[] = [
       "target",
       "freeze",
       "brief",
+      "goodhart",
     ],
     summary: "Inspect the real artifact and commit to one cited verdict.",
     whenShort:
@@ -612,6 +743,10 @@ export const HOPE_MOVES: MoveMeta[] = [
       {
         id: "moves/interrogate",
         why: "you committed to it and want decisions pressed",
+      },
+      {
+        id: "moves/isolate",
+        why: "isolate cause before ruling X caused Y",
       },
     ],
   },

@@ -1,0 +1,26 @@
+---
+title: /premortem
+move: finds broken assumptions early
+description: "Assumes a chosen plan failed quietly after shipping, then lists each unchecked assumption and its pre-ship check."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="moves/premortem">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>A concrete plan is chosen — especially irreversible or high-stakes — and its hidden assumptions are unchecked.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>No plan exists yet (<code>interrogate</code>), a goal keeps failing head-on (<code>inversion</code>), or a failure is live (<code>isolate</code>).</p>
+  </div>
+</div>
+
+
+</MoveRef>

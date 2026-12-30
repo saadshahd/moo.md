@@ -913,6 +913,156 @@ export const HOPE_PAGES: Record<string, MovePage> = {
       ],
     },
   },
+  "moves/regime": {
+    steps: [
+      {
+        label: "Check predictability",
+        note: "Clear, Complicated, Complex, Chaotic, or Confused.",
+      },
+      {
+        label: "Split mixed situations",
+        note: "Stabilize live harm before analyzing its cause.",
+      },
+      {
+        label: "Apply the method rule",
+        note: "Recipe, plan, safe probe, or immediate fix.",
+      },
+    ],
+    example: {
+      cmd: "/hope:regime",
+      input:
+        "Checkout latency spiked to 12 s on prod, and we also want to redesign cart pricing next sprint.",
+      did: "Splits the live outage from the pricing work instead of picking one mode for both.",
+      out: [
+        {
+          key: "Checkout spike",
+          items: [
+            "Chaotic — active customer harm now",
+            "Rule: restore stability first, then reclassify",
+          ],
+        },
+        {
+          key: "Cart pricing",
+          items: [
+            "Complex — demand shifts once prices move",
+            "Rule: run a small reversible probe, never a full rewrite upfront",
+          ],
+        },
+      ],
+    },
+  },
+  "moves/premortem": {
+    steps: [
+      {
+        label: "Assume quiet failure",
+        note: "Six months after shipping as written.",
+      },
+      {
+        label: "Name broken assumptions",
+        note: "Mundane facts, checked or unchecked.",
+      },
+      {
+        label: "Pick pre-ship checks",
+        note: "Cheapest test that could falsify each.",
+      },
+    ],
+    example: {
+      cmd: "/hope:premortem",
+      input:
+        "Ship our new webhook retry queue that drops events after 24 hours.",
+      did: "Skips dramatic outages and lists mundane assumptions that fail silently.",
+      out: [
+        {
+          key: "Unchecked",
+          items: [
+            "Callers dedupe repeated webhook IDs — test by sending the same payload twice to staging",
+            "Clock skew never skips the 24-hour window — test with a backdated `created_at`",
+          ],
+        },
+        {
+          key: "Checked",
+          items: [
+            "Dead-letter table retains dropped payloads (`webhooks/dlq.sql:14`)",
+          ],
+        },
+      ],
+    },
+  },
+  "moves/goodhart": {
+    steps: [
+      {
+        label: "Split goal from proxy",
+        note: "Real outcome vs. optimized reading.",
+      },
+      {
+        label: "Pair a counter-metric",
+        note: "Moves wrong way under the cheapest cheat.",
+      },
+      {
+        label: "Add an outside check",
+        note: "Holdout, blind sample, or planted break.",
+      },
+    ],
+    example: {
+      cmd: "/hope:goodhart",
+      input:
+        "Optimize our support bot for first-contact resolution rate.",
+      did: "Names ticket auto-closing as the cheapest cheat and puts reopen rate above the proxy.",
+      out: [
+        {
+          key: "Proxy / Counter",
+          items: [
+            "Proxy: first-contact resolution rate",
+            "Opposing counter-metric: 7-day reopen rate (outranks proxy)",
+          ],
+        },
+        {
+          key: "Cheat & check",
+          items: [
+            "Cheat path: mark unclear tickets resolved before users reply",
+            "Outside check: blind weekly review of 20 closed threads",
+          ],
+        },
+      ],
+    },
+  },
+  "moves/isolate": {
+    steps: [
+      {
+        label: "Fill IS / IS-NOT",
+        note: "Observed facts only across four dimensions.",
+      },
+      {
+        label: "Rule out traps",
+        note: "Confounder, reverse causation, selection bias.",
+      },
+      {
+        label: "Run one intervention",
+        note: "Or mark correlational / unproven.",
+      },
+    ],
+    example: {
+      cmd: "/hope:isolate",
+      input:
+        "Conversions dipped right after we shortened the signup form; did the new form break signup?",
+      did: "Separates the timing coincidence from mobile-only errors and checks selection before blaming the form.",
+      out: [
+        {
+          key: "IS / IS-NOT",
+          items: [
+            "Affected: iOS Safari submissions since 10:14 UTC",
+            "Unaffected: desktop browsers and Android",
+          ],
+        },
+        {
+          key: "Causal check",
+          items: [
+            "Ruled out form length alone (desktop stayed flat); test toggling the Safari autofill attribute on one slice",
+          ],
+        },
+      ],
+    },
+  },
   "moves/judge": {
     steps: [
       {
