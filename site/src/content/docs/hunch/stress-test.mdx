@@ -1,0 +1,25 @@
+---
+title: /stress-test
+move: checks a build against its problem
+description: "Checks a built result back against the original stated problem across edge, multi-team, replay, and perf cases, and hunts newly introduced problems."
+tableOfContents: false
+refPage: true
+---
+import MoveRef from "../../../components/MoveRef.astro";
+
+<MoveRef id="hunch/stress-test">
+
+## When to use it
+
+<div class="use-grid not-content">
+  <div class="use-col is-use">
+    <span class="use-tag">Use</span>
+    <p>Implementation is done and you need to verify the real problem is solved, not just that CI or features pass.</p>
+  </div>
+  <div class="use-col is-skip">
+    <span class="use-tag">Skip</span>
+    <p>Nothing is built yet (use <code>concept-review</code> or <code>premortem</code>).</p>
+  </div>
+</div>
+
+</MoveRef>

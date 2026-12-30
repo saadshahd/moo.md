@@ -228,4 +228,84 @@ export const HUNCH_PAGES: Record<string, MovePage> = {
       ],
     },
   },
+  "hunch/problem": {
+    steps: [
+      { label: "Refuse the feature list", note: "Reframes to the underlying outcome." },
+      { label: "Pin live facts", calls: ["freeze"] },
+      { label: "Bound problem and unknowns" },
+      { label: "Hand back peer-ready card" },
+    ],
+    example: {
+      input:
+        "Teams asked us to add a visual approval calendar for logged-out pages.",
+      did: "Would reframe the calendar ask into who loses context during multi-team edits, separate facts from guesses, and list unknowns with owners.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/prior-art": {
+    steps: [
+      { label: "Gather primary sources" },
+      { label: "Inspect deficits and tradeoffs" },
+      { label: "Map connections" },
+      { label: "List remaining unknowns" },
+    ],
+    example: {
+      input: "How do other content systems handle multi-team page ownership?",
+      did: "Would survey existing systems from primary sources, note what each solved and broke, and list questions still open.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/tradeoffs": {
+    steps: [
+      { label: "Require 2+ real options" },
+      { label: "Show each in any clear shape", calls: ["draft", "sketch"] },
+      { label: "Find internal problems", calls: ["dissolve", "consult"] },
+      { label: "List resolving questions" },
+    ],
+    example: {
+      input: "Compare ownership models for shared logged-out pages.",
+      did: "Would lay out two or more distinct models with attributes, deficits, solved internal flaws, and open questions.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/concept-review": {
+    steps: [
+      { label: "Pack problem, options, shape" },
+      { label: "Run cold readback", note: "Checks what a peer misreads." },
+      { label: "Pressure-test weak choices", note: "Records defense or amends." },
+      { label: "Hand back checked card" },
+    ],
+    example: {
+      input: "Review our page-ownership design before writing code.",
+      did: "Would build a two-minute pre-code card, run a cold reader check, and record defenses for any unexamined choice.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/stress-test": {
+    steps: [
+      { label: "Check problem fit", calls: ["judge"] },
+      { label: "Test edge, sim, and perf cases" },
+      { label: "Hunt new problems", calls: ["premortem"], note: "Also tests a simpler rival." },
+      { label: "Hand back peer-ready verdict" },
+    ],
+    example: {
+      input: "The new ownership rules pass CI — stress-test them before rollout.",
+      did: "Would check whether the stated problem is solved, test worst and multi-team cases, and list newly introduced burdens.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
+  "hunch/hammock": {
+    steps: [
+      { label: "Frame problem and prior art", calls: ["freeze"] },
+      { label: "Compare 2+ designs", calls: ["draft", "dissolve"] },
+      { label: "Machine-verify build", calls: ["goodhart"], note: "Gates, bisect, checks in code." },
+      { label: "Keep shape owned and stress-test", calls: ["judge", "premortem"] },
+    ],
+    example: {
+      cmd: "/hunch:hammock",
+      input: "Solve cross-team conflicts on logged-out pages without adding approvals.",
+      did: "Would route through only the moves that fit, keeping framing and shape human-held while machines verify checks and gates.",
+      out: ["No result recorded: this skill has not been run on that ask."],
+    },
+  },
 };

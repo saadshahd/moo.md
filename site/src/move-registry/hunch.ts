@@ -168,4 +168,112 @@ export const HUNCH_MOVES: MoveMeta[] = [
       { id: "moves/judge", why: "get a verdict on the change" },
     ],
   },
+  {
+    id: "hunch/problem",
+    slug: "problem",
+    plugin: "hunch",
+    signature: "feature ask -> problem card",
+    claudeInvoke: "/hunch:problem",
+    routedBy: ["hunch/hammock"],
+    summary:
+      "Flip a feature list or specified solution into a peer-ready problem card.",
+    whenShort:
+      "feature list, customer asked for a solution, state the problem, unknowns",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      { id: "moves/reframe", why: "shift a stuck step or artifact framing" },
+      { id: "moves/freeze", why: "pin live facts separately from guesses" },
+    ],
+  },
+  {
+    id: "hunch/prior-art",
+    slug: "prior-art",
+    plugin: "hunch",
+    signature: "problem -> input sheet",
+    claudeInvoke: "/hunch:prior-art",
+    routedBy: ["hunch/hammock"],
+    summary:
+      "Survey existing solutions and their deficits before designing.",
+    whenShort:
+      "more input, prior art, other solutions, primary sources, survey space",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      { id: "sound/find", why: "pick an installable tool or library" },
+      { id: "moves/dig", why: "work the real problem in a small model" },
+    ],
+  },
+  {
+    id: "hunch/tradeoffs",
+    slug: "tradeoffs",
+    plugin: "hunch",
+    signature: "problem -> comparison card",
+    claudeInvoke: "/hunch:tradeoffs",
+    routedBy: ["hunch/hammock"],
+    summary:
+      "Compare two or more distinct designs with deficits and internal fixes.",
+    whenShort:
+      "tradeoffs, two options, compare solutions, attributes and deficits",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      { id: "moves/dissolve", why: "keep both sides of a forced tradeoff" },
+      { id: "start/consult", why: "add expert lenses to sharpen a choice" },
+    ],
+  },
+  {
+    id: "hunch/concept-review",
+    slug: "concept-review",
+    plugin: "hunch",
+    signature: "design -> review card",
+    claudeInvoke: "/hunch:concept-review",
+    routedBy: ["hunch/hammock", "hunch/stress-test"],
+    summary:
+      "Package a pre-code decision for fast peer critique with cold readback.",
+    whenShort:
+      "concept review, pre-code review, align peers before coding",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      { id: "moves/readback", why: "check the card with a cold reader" },
+      { id: "moves/brief", why: "summarize finished commits after coding" },
+    ],
+  },
+  {
+    id: "hunch/stress-test",
+    slug: "stress-test",
+    plugin: "hunch",
+    signature: "build -> verdict",
+    claudeInvoke: "/hunch:stress-test",
+    routedBy: ["hunch/hammock"],
+    summary:
+      "Check a built result back against the stated problem and worst cases.",
+    whenShort:
+      "stress test, solved vs avoided, edge cases, new problems, post-build",
+    hasDemo: false,
+    shown: false,
+    pairs: [
+      { id: "moves/judge", why: "rule on one claim with cited evidence" },
+      { id: "hunch/rival", why: "test against the cheapest alternative" },
+    ],
+  },
+  {
+    id: "hunch/hammock",
+    slug: "hammock",
+    plugin: "hunch",
+    signature: "ask -> peer-ready artifacts",
+    claudeInvoke: "/hunch:hammock",
+    routedBy: [],
+    summary:
+      "Guide solo problem-led thinking from framing through stress-testing.",
+    whenShort:
+      "hammock, team autonomy, problem-first flow, human shape, machine gate",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      { id: "start/compose", why: "compose any set of moves without stages" },
+      { id: "hunch/problem", why: "start by flipping a feature ask" },
+    ],
+  },
 ];

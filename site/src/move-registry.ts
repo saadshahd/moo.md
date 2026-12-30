@@ -106,6 +106,10 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "shift",
       "dig",
       "compose",
+      "hammock",
+      "problem",
+      "prior-art",
+      "tradeoffs",
     ],
   },
   {
@@ -122,6 +126,8 @@ const SECTION_ORDER: { label: string; moves: string[]; entry?: false }[] = [
       "statechart",
       "ablate",
       "rival",
+      "concept-review",
+      "stress-test",
     ],
   },
   {
