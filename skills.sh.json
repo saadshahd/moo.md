@@ -70,7 +70,7 @@
     "full": "rival"
   },
   "hidden": [
-    "bro", "browser", "catch", "complain", "cross-check", "dream", "harvest",
+    "bond", "bro", "browser", "catch", "complain", "cross-check", "dream", "harvest",
     "openspec-apply-change", "openspec-archive-change", "openspec-explore",
     "openspec-propose", "plain", "portless", "product", "provocation", "watch"
   ]
