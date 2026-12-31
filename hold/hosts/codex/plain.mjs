@@ -21,6 +21,11 @@ const STYLE = fileURLToPath(
 );
 const STATES = process.env.PLUGIN_DATA || join(tmpdir(), "hold-codex");
 
+/** True inside an SDK entrypoint (`sdk-*`) unless `MOO_HOOKS_IN_SDK=1`. */
+const isSdkSkipped = () =>
+  process.env.MOO_HOOKS_IN_SDK !== "1" &&
+  (process.env.CLAUDE_CODE_ENTRYPOINT || "").startsWith("sdk-");
+
 /** The hook's stdin, or `"{}"` when it has not ended within the timeout. */
 async function readStdin() {
   const watchdog = setTimeout(() => process.stdin.destroy(), STDIN_TIMEOUT_MS);
@@ -70,7 +75,9 @@ async function isOff({ session_id, source }) {
 
 /** What the hook prints. A resumed or forked session already holds the style. */
 async function answer() {
-  const event = JSON.parse(await readStdin());
+  const raw = await readStdin();
+  if (isSdkSkipped()) return "{}";
+  const event = JSON.parse(raw);
   if (!event.session_id || (await isOff(event))) return "{}";
   if (event.source === "resume" || event.source === "fork") return "{}";
   const style = await readFile(STYLE, "utf8");

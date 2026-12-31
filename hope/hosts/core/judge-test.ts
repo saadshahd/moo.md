@@ -54,6 +54,7 @@ const runJudgeSh = (
         stderr: Buffer.concat(err).toString("utf8"),
       }),
     );
+    child.stdin.on("error", reject);
     child.stdin.end(stdin);
   });
 
@@ -199,11 +200,11 @@ test("judge.sh exits 2 on unknown HOPE_RUNTIME", async () => {
   }
 });
 
-test("judge.sh exits 127 when the runtime binary is missing from PATH", async () => {
+test("judge.sh exits 127 when the runtime binary is missing from PATH, once it has read all of stdin", async () => {
   const dir = await mkdtemp(join(tmpdir(), "judge-missing-"));
   try {
     const res = await runJudgeSh(
-      "a.ts\n",
+      "a.ts\n".repeat(2 ** 18),
       {
         ...process.env,
         PATH: "/usr/bin:/bin",

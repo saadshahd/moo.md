@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readdir, utimes, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,7 +12,7 @@ function runPlain(
   input: object | null,
   env: Record<string, string> = {},
 ): Promise<{ code: number | null; stdout: string; ms: number }> {
-  return new Promise((done) => {
+  return new Promise((done, reject) => {
     const started = Date.now();
     const child = spawn("/bin/sh", [PLAIN], {
       env: { ...process.env, ...env },
@@ -20,6 +20,7 @@ function runPlain(
     let stdout = "";
     child.stdout.on("data", (c) => (stdout += c));
     child.on("close", (code) => done({ code, stdout, ms: Date.now() - started }));
+    child.stdin.on("error", reject);
     if (input !== null) child.stdin.end(JSON.stringify(input));
   });
 }
@@ -104,6 +105,23 @@ test("CLAUDE_CODE_ENTRYPOINT=sdk-* skips Plain unless MOO_HOOKS_IN_SDK=1", async
     },
   );
   assert.match(allowed.stdout, /^Answer in the hold:Plain style/);
+});
+
+test("every path that skips Plain reads all of a stdin larger than the pipe holds", async () => {
+  const data = await mkdtemp(join(tmpdir(), "hold-plain-"));
+  const bin = await mkdtemp(join(tmpdir(), "hold-bin-"));
+  await symlink("/bin/cat", join(bin, "cat"));
+  const input = { session_id: "s", source: "startup", pad: "x".repeat(2 ** 20) };
+  const sdk = { CLAUDE_CODE_ENTRYPOINT: "sdk-ts" };
+  for (const env of [
+    sdk,
+    { ...sdk, PATH: bin },
+    { HOLD_PLAIN: "0", PATH: bin },
+  ]) {
+    const res = await runPlain(input, { PLUGIN_DATA: data, ...env });
+    assert.equal(res.code, 0);
+    assert.equal(res.stdout, "{}");
+  }
 });
 
 test("14-day GC removes stale session state files while keeping recent ones", async () => {
