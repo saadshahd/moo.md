@@ -113,11 +113,12 @@ test("every path that skips Plain reads all of a stdin larger than the pipe hold
   await symlink("/bin/cat", join(bin, "cat"));
   const input = { session_id: "s", source: "startup", pad: "x".repeat(2 ** 20) };
   const sdk = { CLAUDE_CODE_ENTRYPOINT: "sdk-ts" };
-  for (const env of [
+  const skips: Record<string, string>[] = [
     sdk,
     { ...sdk, PATH: bin },
     { HOLD_PLAIN: "0", PATH: bin },
-  ]) {
+  ];
+  for (const env of skips) {
     const res = await runPlain(input, { PLUGIN_DATA: data, ...env });
     assert.equal(res.code, 0);
     assert.equal(res.stdout, "{}");
