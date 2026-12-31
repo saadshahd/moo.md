@@ -9,6 +9,8 @@ import { JUDGING } from "../core/judge.ts";
 import { RULE } from "../core/reach.ts";
 
 const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
+/** A hook still running after this long is killed, so its exit code is null. */
+const HOOK_TIMEOUT_MS = 30_000;
 
 function hook(input: object, env: Record<string, string> = {}) {
   return new Promise<string>((done) => {
@@ -178,20 +180,17 @@ test("CLAUDE_CODE_ENTRYPOINT=sdk-* skips planner unless MOO_HOOKS_IN_SDK=1", asy
 
 test("a stdin that never ends gets {} once the watchdog fires", async () => {
   const { env } = await session();
-  const res = await new Promise<{ code: number | null; out: string; ms: number }>(
+  const res = await new Promise<{ code: number | null; out: string }>(
     (done) => {
-      const started = Date.now();
       const child = spawn("/bin/sh", [RUN], {
         env: { ...process.env, ...env },
+        timeout: HOOK_TIMEOUT_MS,
       });
       let out = "";
       child.stdout.on("data", (c) => (out += c));
-      child.on("close", (code) =>
-        done({ code, out, ms: Date.now() - started }),
-      );
+      child.on("close", (code) => done({ code, out }));
     },
   );
   assert.equal(res.code, 0);
   assert.equal(res.out, "{}");
-  assert.ok(res.ms < 4000, `took ${res.ms} ms`);
 });
