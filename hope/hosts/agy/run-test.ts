@@ -11,7 +11,7 @@ import { JUDGING } from "../core/judge.ts";
 const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
 const runHook = hookRunner(RUN);
 
-const hook = async (input: object, env: Record<string, string> = {}) =>
+const hook = async (input: object, env: Record<string, string>) =>
   (await runHook(input, env)).out;
 
 async function turn(transcript: string[] = []) {
