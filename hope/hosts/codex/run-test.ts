@@ -1,31 +1,15 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { hookRunner } from "../core/hook-runner.ts";
 import { JUDGING } from "../core/judge.ts";
 import { RULE } from "../core/reach.ts";
 
 const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
-/** A hook still running after this long is killed, so its exit code is null. */
-const HOOK_TIMEOUT_MS = 30_000;
-
-/** Runs the hook on `input`; a null input leaves its stdin open. */
-function runHook(input: object | null, env: Record<string, string>) {
-  return new Promise<{ code: number | null; out: string }>((done, reject) => {
-    const child = spawn("/bin/sh", [RUN], {
-      env: { ...process.env, ...env },
-      timeout: HOOK_TIMEOUT_MS,
-    });
-    let out = "";
-    child.stdout.on("data", (c) => (out += c));
-    child.on("close", (code) => done({ code, out }));
-    child.stdin.on("error", reject);
-    if (input !== null) child.stdin.end(JSON.stringify(input));
-  });
-}
+const runHook = hookRunner(RUN);
 
 const hook = async (input: object, env: Record<string, string> = {}) =>
   (await runHook(input, env)).out;
