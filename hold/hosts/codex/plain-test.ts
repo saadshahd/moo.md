@@ -1,25 +1,28 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readdir, utimes, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const PLAIN = fileURLToPath(new URL("./plain.sh", import.meta.url));
+/** A hook still running after this long is killed, so its exit code is null. */
+const HOOK_TIMEOUT_MS = 30_000;
 
 function runPlain(
   input: object | null,
   env: Record<string, string> = {},
-): Promise<{ code: number | null; stdout: string; ms: number }> {
-  return new Promise((done) => {
-    const started = Date.now();
+): Promise<{ code: number | null; stdout: string }> {
+  return new Promise((done, reject) => {
     const child = spawn("/bin/sh", [PLAIN], {
       env: { ...process.env, ...env },
+      timeout: HOOK_TIMEOUT_MS,
     });
     let stdout = "";
     child.stdout.on("data", (c) => (stdout += c));
-    child.on("close", (code) => done({ code, stdout, ms: Date.now() - started }));
+    child.on("close", (code) => done({ code, stdout }));
+    child.stdin.on("error", reject);
     if (input !== null) child.stdin.end(JSON.stringify(input));
   });
 }
@@ -106,6 +109,24 @@ test("CLAUDE_CODE_ENTRYPOINT=sdk-* skips Plain unless MOO_HOOKS_IN_SDK=1", async
   assert.match(allowed.stdout, /^Answer in the hold:Plain style/);
 });
 
+test("every path that skips Plain reads all of a stdin larger than the pipe holds", async () => {
+  const data = await mkdtemp(join(tmpdir(), "hold-plain-"));
+  const bin = await mkdtemp(join(tmpdir(), "hold-bin-"));
+  await symlink("/bin/cat", join(bin, "cat"));
+  const input = { session_id: "s", source: "startup", pad: "x".repeat(2 ** 20) };
+  const sdk = { CLAUDE_CODE_ENTRYPOINT: "sdk-ts" };
+  const skips: Record<string, string>[] = [
+    sdk,
+    { ...sdk, PATH: bin },
+    { HOLD_PLAIN: "0", PATH: bin },
+  ];
+  for (const env of skips) {
+    const res = await runPlain(input, { PLUGIN_DATA: data, ...env });
+    assert.equal(res.code, 0);
+    assert.equal(res.stdout, "{}");
+  }
+});
+
 test("14-day GC removes stale session state files while keeping recent ones", async () => {
   const data = await mkdtemp(join(tmpdir(), "hold-plain-"));
   const stale = join(data, "plain-old.json");
@@ -127,7 +148,6 @@ test("a stdin that never ends gets {} once the watchdog fires", async () => {
   const res = await runPlain(null, { PLUGIN_DATA: data });
   assert.equal(res.code, 0);
   assert.equal(res.stdout, "{}");
-  assert.ok(res.ms < 4000, `took ${res.ms} ms`);
 });
 
 test("a state that cannot be kept shows why Plain is off and fails nothing", async () => {

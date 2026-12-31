@@ -96,5 +96,5 @@ Every hook is a function hook: it reaches the human with no model turn. The API 
 
 A hook that spawns headless `claude -p` copies its flag set from the matching template, where each flag is commented at the point of use, and never uses `bypassPermissions`:
 
-- Read-only judges copy `hope/hooks/judge.sh` (`dontAsk` + `Read,Grep,Glob`, `--setting-sources project`, MCP and slash commands off).
+- Read-only judges copy `hope/hooks/judge.sh` (`dontAsk` + `Read,Grep,Glob`, `--setting-sources user,project`, MCP and slash commands off).
 - Worktree writers copy `hunch/skills/smooth/scripts/smooth.sh` (`dontAsk` + path-scoped `Edit`/`Write` in an isolated worktree).

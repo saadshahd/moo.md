@@ -54,6 +54,7 @@ const runJudgeSh = (
         stderr: Buffer.concat(err).toString("utf8"),
       }),
     );
+    child.stdin.on("error", reject);
     child.stdin.end(stdin);
   });
 
@@ -109,7 +110,7 @@ test("judge.sh contains zero bypassPermissions or dangerously-skip-permissions",
   assert.equal(source.includes("--dangerously-skip-permissions"), false);
 });
 
-test("claude's judge locks down to read-only dontAsk with project settings and no MCP", async () => {
+test("claude's judge locks down to read-only dontAsk with user and project settings and no MCP", async () => {
   const stub = await makeStubBin("claude", "CLEAN");
   try {
     const env: NodeJS.ProcessEnv = {
@@ -135,7 +136,7 @@ test("claude's judge locks down to read-only dontAsk with project settings and n
       "--settings",
       '{"disableAllHooks":true,"outputStyle":"default"}',
       "--setting-sources",
-      "project",
+      "user,project",
       "--disable-slash-commands",
       "--permission-mode",
       "dontAsk",
@@ -199,11 +200,11 @@ test("judge.sh exits 2 on unknown HOPE_RUNTIME", async () => {
   }
 });
 
-test("judge.sh exits 127 when the runtime binary is missing from PATH", async () => {
+test("judge.sh exits 127 when the runtime binary is missing from PATH, once it has read all of stdin", async () => {
   const dir = await mkdtemp(join(tmpdir(), "judge-missing-"));
   try {
     const res = await runJudgeSh(
-      "a.ts\n",
+      "a.ts\n".repeat(2 ** 18),
       {
         ...process.env,
         PATH: "/usr/bin:/bin",
