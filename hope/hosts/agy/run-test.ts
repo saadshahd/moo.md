@@ -12,15 +12,23 @@ const RUN = fileURLToPath(new URL("./run.sh", import.meta.url));
 /** A hook still running after this long is killed, so its exit code is null. */
 const HOOK_TIMEOUT_MS = 30_000;
 
-function hook(input: object, env: Record<string, string> = {}) {
-  return new Promise<string>((done) => {
-    const child = spawn("/bin/sh", [RUN], { env: { ...process.env, ...env } });
+/** Runs the hook on `input`; a null input leaves its stdin open. */
+function runHook(input: object | null, env: Record<string, string>) {
+  return new Promise<{ code: number | null; out: string }>((done, reject) => {
+    const child = spawn("/bin/sh", [RUN], {
+      env: { ...process.env, ...env },
+      timeout: HOOK_TIMEOUT_MS,
+    });
     let out = "";
     child.stdout.on("data", (c) => (out += c));
-    child.on("close", () => done(out));
-    child.stdin.end(JSON.stringify(input));
+    child.on("close", (code) => done({ code, out }));
+    child.stdin.on("error", reject);
+    if (input !== null) child.stdin.end(JSON.stringify(input));
   });
 }
+
+const hook = async (input: object, env: Record<string, string> = {}) =>
+  (await runHook(input, env)).out;
 
 async function turn(transcript: string[] = []) {
   const dir = await mkdtemp(join(tmpdir(), "hope-"));
@@ -111,17 +119,7 @@ test("a node too old to run TypeScript is reported once with its version", async
 
 test("a stdin that never ends gets {} once the watchdog fires", async () => {
   const { env } = await turn();
-  const res = await new Promise<{ code: number | null; out: string }>(
-    (done) => {
-      const child = spawn("/bin/sh", [RUN], {
-        env: { ...process.env, ...env },
-        timeout: HOOK_TIMEOUT_MS,
-      });
-      let out = "";
-      child.stdout.on("data", (c) => (out += c));
-      child.on("close", (code) => done({ code, out }));
-    },
-  );
+  const res = await runHook(null, env);
   assert.equal(res.code, 0);
   assert.equal(res.out, "{}");
 });
