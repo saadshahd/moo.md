@@ -3,7 +3,7 @@ name: hammock
 description: Work a hard engineering problem from framing to a design that survives attack.
 ---
 
-Use **compose** skill on the problem or build, skipping any stage or move that does not apply. Keep framing, prior art, tradeoffs, concept review, and the mental model human-held; use machines for implementation, blinded review, and deterministic gates — skip line-by-line diff reading only when a gate proves behavior, never comprehension of the shape.
+Use **compose** skill on the problem or build, skipping any stage or move that does not apply or is not installed. Keep framing, prior art, tradeoffs, concept review, and the mental model human-held; use machines for implementation, blinded review, and deterministic gates — skip line-by-line diff reading only when a gate proves behavior, never comprehension of the shape.
 
 ### New
 
@@ -62,10 +62,4 @@ Use **compose** skill on the problem or build, skipping any stage or move that d
 - **rival** — a built solution needs testing against the cheapest alternative on one real task
 - **ablate** — one rule or part is in doubt and needs measuring by removal
 
-Run **problem** before **tradeoffs** when the ask arrived as a feature list, and **concept-review** before writing code when peers must align first.
-
-## The experiment
-
-- **Better looks like**: a solo engineer moves from a vague or solution-first ask to peer-ready artifacts without rigid ceremony or skipped thinking.
-- **Graduates** to hope when three engineers use it end-to-end on real changes and skip moves cleanly without breaking flow.
-- **Dies** when people either follow every stage as a checklist or ignore it for individual moves by 2027-01-30.
+When installed, run **problem** before **tradeoffs** when the ask arrived as a feature list, and **concept-review** before writing code when peers must align first.

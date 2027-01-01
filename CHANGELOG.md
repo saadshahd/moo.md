@@ -4,6 +4,10 @@ Release commits of the plugins, newest month first, taken from the git history. 
 plugin has its own version. Archives and build attestations are on the
 [releases page](https://github.com/saadshahd/moo.md/releases).
 
+## 2027-01
+
+- hope 17.1.0, hunch 0.56.0: fly and hammock graduate into hope, fly reports progress on every turn and runs on router, and router sends a failed piece back to its builder, for three fixes at most
+
 ## 2026-12
 
 - hope 17.0.0, hold 6.1.0, hunch 0.55.0, craft 0.8.1, structure 0.2.1, design 0.6.2, sound 0.16.0: shorter skill descriptions, safer runs, a Codex listing

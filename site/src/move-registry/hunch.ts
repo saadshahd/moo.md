@@ -3,27 +3,6 @@ import type { MoveMeta } from "../move-registry";
 export const HUNCH_MOVES: MoveMeta[] = [
   // ── hunch · Agents ──────────────────────────────────────────────────
   {
-    id: "hunch/fly",
-    slug: "fly",
-    plugin: "hunch",
-    signature: "work order -> work",
-    claudeInvoke: "/hunch:fly",
-    routedBy: [],
-    summary:
-      "Split one goal across agents that run at once. It ends only when you confirm each part.",
-    whenShort:
-      "parallel agents, worktrees, swarm, concurrent work, multi-agent flight",
-    hasDemo: false,
-    shown: true,
-    pairs: [
-      {
-        id: "moves/router",
-        why: "dispatch and verify pieces turn by turn in chat",
-      },
-      { id: "moves/brief", why: "brief the merged result for a decider" },
-    ],
-  },
-  {
     id: "hunch/pin",
     slug: "pin",
     plugin: "hunch",
@@ -174,7 +153,7 @@ export const HUNCH_MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "feature ask -> problem card",
     claudeInvoke: "/hunch:problem",
-    routedBy: ["hunch/hammock"],
+    routedBy: ["moves/hammock"],
     summary:
       "Flip a feature list or specified solution into a peer-ready problem card.",
     whenShort:
@@ -192,7 +171,7 @@ export const HUNCH_MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "problem -> input sheet",
     claudeInvoke: "/hunch:prior-art",
-    routedBy: ["hunch/hammock"],
+    routedBy: ["moves/hammock"],
     summary:
       "Survey existing solutions and their deficits before designing.",
     whenShort:
@@ -210,7 +189,7 @@ export const HUNCH_MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "problem -> comparison card",
     claudeInvoke: "/hunch:tradeoffs",
-    routedBy: ["hunch/hammock"],
+    routedBy: ["moves/hammock"],
     summary:
       "Compare two or more distinct designs with deficits and internal fixes.",
     whenShort:
@@ -228,7 +207,7 @@ export const HUNCH_MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "design -> review card",
     claudeInvoke: "/hunch:concept-review",
-    routedBy: ["hunch/hammock", "hunch/stress-test"],
+    routedBy: ["moves/hammock", "hunch/stress-test"],
     summary:
       "Package a pre-code decision for fast peer critique with cold readback.",
     whenShort:
@@ -246,7 +225,7 @@ export const HUNCH_MOVES: MoveMeta[] = [
     plugin: "hunch",
     signature: "build -> verdict",
     claudeInvoke: "/hunch:stress-test",
-    routedBy: ["hunch/hammock"],
+    routedBy: ["moves/hammock"],
     summary:
       "Check a built result back against the stated problem and worst cases.",
     whenShort:
@@ -256,24 +235,6 @@ export const HUNCH_MOVES: MoveMeta[] = [
     pairs: [
       { id: "moves/judge", why: "rule on one claim with cited evidence" },
       { id: "hunch/rival", why: "test against the cheapest alternative" },
-    ],
-  },
-  {
-    id: "hunch/hammock",
-    slug: "hammock",
-    plugin: "hunch",
-    signature: "ask -> peer-ready artifacts",
-    claudeInvoke: "/hunch:hammock",
-    routedBy: [],
-    summary:
-      "Guide solo problem-led thinking from framing through stress-testing.",
-    whenShort:
-      "hammock, team autonomy, problem-first flow, human shape, machine gate",
-    hasDemo: false,
-    shown: true,
-    pairs: [
-      { id: "start/compose", why: "compose any set of moves without stages" },
-      { id: "hunch/problem", why: "start by flipping a feature ask" },
     ],
   },
 ];

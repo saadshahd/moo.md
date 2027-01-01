@@ -7,8 +7,8 @@ Part of [moo](https://github.com/saadshahd/moo.md) — mind on outcome.
 ## What you get
 
 - **Clear asks**: `intent`, `clarify`, `elicit` and `interrogate` turn a rough ask into a work order.
-- **Better choices**: `shape`, `consult`, `premortem` and `judge` put trade-offs in front of you before you commit.
-- **Work you can leave running**: `target`, `freeze` and `router` set how unwatched work is judged.
+- **Better choices**: `shape`, `consult`, `premortem`, `judge` and `hammock` put trade-offs in front of you before you commit.
+- **Work you can leave running**: `target`, `freeze`, `router` and `fly` set how unwatched or parallel work runs.
 - **A readable handback**: `brief`, `explain` and `readback`.
 
 ## Before you install

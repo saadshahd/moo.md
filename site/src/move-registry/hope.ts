@@ -108,6 +108,24 @@ export const HOPE_MOVES: MoveMeta[] = [
       { id: "start/intent", why: "start by sharpening a single rough ask" },
     ],
   },
+  {
+    id: "moves/hammock",
+    slug: "hammock",
+    plugin: "hope",
+    signature: "ask -> peer-ready artifacts",
+    claudeInvoke: "/hope:hammock",
+    routedBy: [],
+    summary:
+      "Guide solo problem-led thinking from framing through stress-testing.",
+    whenShort:
+      "hammock, team autonomy, problem-first flow, human shape, machine gate",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      { id: "start/compose", why: "compose any set of moves without stages" },
+      { id: "hunch/problem", why: "start by flipping a feature ask" },
+    ],
+  },
 
   // ── hope · The ask ────────────────────────────────────────────────────────
   {
@@ -530,7 +548,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work order -> work",
     claudeInvoke: "/hope:router",
-    routedBy: [],
+    routedBy: ["fly"],
     summary:
       "Hand pieces to subagents and check every result; never do the work yourself.",
     whenShort:
@@ -547,6 +565,27 @@ export const HOPE_MOVES: MoveMeta[] = [
         id: "hunch/pin",
         why: "copy settled session facts verbatim into subagent orders",
       },
+    ],
+  },
+  {
+    id: "moves/fly",
+    slug: "fly",
+    plugin: "hope",
+    signature: "work order -> work",
+    claudeInvoke: "/hope:fly",
+    routedBy: [],
+    summary:
+      "Split one goal across agents that run at once. It ends only when you confirm each part.",
+    whenShort:
+      "parallel agents, worktrees, swarm, concurrent work, multi-agent flight",
+    hasDemo: false,
+    shown: true,
+    pairs: [
+      {
+        id: "moves/router",
+        why: "starts, checks and fixes the parts",
+      },
+      { id: "moves/brief", why: "brief the merged result for a decider" },
     ],
   },
   {
@@ -614,7 +653,7 @@ export const HOPE_MOVES: MoveMeta[] = [
     plugin: "hope",
     signature: "work -> brief",
     claudeInvoke: "/hope:brief",
-    routedBy: [],
+    routedBy: ["fly"],
     summary:
       "Give a decider a ten-second brief of finished work, read from the work itself.",
     whenShort:

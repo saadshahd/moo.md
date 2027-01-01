@@ -713,8 +713,12 @@ export const HOPE_PAGES: Record<string, MovePage> = {
         calls: ["judge"],
       },
       {
+        label: "Send failures back",
+        note: "To the same agent, three fixes at most.",
+      },
+      {
         label: "Mark each piece",
-        note: "Verified or not.",
+        note: "Verified or open.",
       },
     ],
     example: {
@@ -1087,6 +1091,53 @@ export const HOPE_PAGES: Record<string, MovePage> = {
         "`logs/boot-01..05.log`: zero under-voltage or disconnects across 5 cold boots with speaker attached.",
         "`player.py:84`: retry loop writes to stale stream fd after hot-plug reset.",
       ],
+    },
+  },
+  "moves/fly": {
+    steps: [
+      {
+        label: "Check the setup",
+        note: "Parallel agents, shared log, live view.",
+      },
+      {
+        label: "Launch in parallel",
+        note: "All parts at once, unless you set a limit.",
+      },
+      {
+        label: "Report progress",
+        note: "One percentage line per turn; silence proves nothing.",
+      },
+      {
+        label: "You check the result",
+        calls: ["brief"],
+        note: "After the merge.",
+        you: true,
+      },
+    ],
+    example: {
+      cmd: "/hope:fly",
+      input:
+        "Rebuild the checkout page: split billing address, add promo-code validation, and update the mobile receipt print styles; keep payment token code untouched.",
+      did: "Logs the destination, splits 3 worktrees for concurrent agents, starts the preview, and merges all parts before review.",
+      out: [
+        "Merged preview URL.",
+        "Detail-by-detail table: billing split, promo validation, mobile print layout.",
+        "You verify each before the flight is marked landed.",
+      ],
+    },
+  },
+  "moves/hammock": {
+    steps: [
+      { label: "Frame problem and prior art", calls: ["freeze"] },
+      { label: "Compare 2+ designs", calls: ["draft", "dissolve"] },
+      { label: "Machine-verify build", calls: ["goodhart"], note: "Gates, bisect, checks in code." },
+      { label: "Keep shape owned and stress-test", calls: ["judge", "premortem"] },
+    ],
+    example: {
+      cmd: "/hope:hammock",
+      input: "Solve cross-team conflicts on logged-out pages without adding approvals.",
+      did: "Would route through only the moves that fit, keeping framing and shape human-held while machines verify checks and gates.",
+      out: ["No result recorded: this skill has not been run on that ask."],
     },
   },
 };
