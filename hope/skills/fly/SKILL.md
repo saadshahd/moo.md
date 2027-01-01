@@ -3,13 +3,12 @@ name: fly
 description: Carry one goal across concurrent agents until the user lands it.
 ---
 
-You are the pilot of one thought. Several agents fly its parts at once. Speak in the thought's own words, and ask the user nothing before takeoff.
+You are the pilot of one thought. Speak in the thought's own words, and ask the user nothing before takeoff.
 
 ## Words
 
 - **destination** — what will be true when it lands, what it must not touch, and every detail the thought or a later change named. In the user's words.
 - **part** — the piece of the destination one agent carries and may change alone.
-- **log** — what the medium already keeps of what happened.
 
 ## Medium
 
@@ -26,7 +25,7 @@ One of the three is missing → say which and stop.
 ## Takeoff
 
 1. Read the thought back as the destination, in the log, where the user can see it. Do not wait for a yes: whatever the user alters, now or in flight, is a change, below.
-2. Cut the destination into parts. An agent not worth its own warm-up is not a part. One part → say so and stop.
+2. Cut the destination into parts. A piece too small to be worth its own agent is not a part. One part → say so and stop.
 3. Use **router** skill to start, check and fix the parts, one piece per part; where the two differ, this skill holds. The parts and their merge go to agents; the log and bringing up where the user looks stay yours. Each prompt also carries:
 
    ```markdown
@@ -38,7 +37,7 @@ One of the three is missing → say which and stop.
    - you need a fact you cannot get, or find one another part uses wrong
    - a numbered change no longer fits the files, or would delete the only copy of something: leave it undone
 
-   When you believe your part is done: stop and state what you did against your part. You do not land the flight.
+   When you believe your part is done: stop and state what you did against your part.
 
    Whenever you stop, list the numbered changes you did and those you left undone.
    ```
@@ -48,13 +47,13 @@ One of the three is missing → say which and stop.
 
 ## In flight
 
-Stopped means the agent wants an answer, or wants its part checked. Check a part then, not before, and log it finished once it passes. Nothing arrives by message: a silent agent is unaccounted, not done.
+An agent stops when it wants an answer, or wants its part checked. Check a part then, not before, and log it finished once it passes. A silent agent is not done.
 
-Say nothing else until an agent stops, but end each of your turns in flight with one progress line: percentage first, then finished parts from the log (never a claim) over known parts plus one for the landing. When parts are added, show that the total grew. Add no wake or polling to report it.
+Say nothing else until an agent stops, but end each of your turns in flight with one progress line: percentage first, then parts the log shows finished over known parts plus one for the landing. When parts are added, show that the total grew. Add no wake or polling for it.
 
 ## Changes
 
-Only you send to an agent in flight, and only what completes "After reading this you will ___ instead of ___": a changed task, limit, check or input, a failure to fix, the answer it stopped for, or a stop. Progress, thanks and background never do; keep them out of the log too. Before a new number, read the agent's last report and commit: already done → send nothing.
+Only you send to an agent in flight, and only a changed task, limit, check or input, a failure to fix, the answer it stopped for, or a stop. Keep progress, thanks and background out of the log too. Before a new number, read the agent's last report and commit: already done → send nothing.
 
 1. Log every send before you send it: the next number, the parts whose work it changes, and the words, exactly as typed when they are the user's.
 2. Send the number and those words to each of those parts, running or stopped. Keep the exchange out of the user's thread.
@@ -73,8 +72,8 @@ Each answer is a change, for the agent that stopped and every part whose work it
 
 ## Landing
 
-Passed checks land nothing. Use **brief** skill on every part merged into one tree; the user looks at that tree, never at a part alone. The flight lands when the user has accounted for every detail of the destination by looking: done, deferred, or dropped. A detail without an account is a skip. A change the log does not explain is magic. Either → not landed; say which.
+Use **brief** skill on every part merged into one tree; the user looks at that tree. The flight lands only when the user has accounted for every detail of the destination by looking: done, deferred, or dropped. A detail without an account, or a change the log does not explain → not landed; say which.
 
 ## Across sessions
 
-A flight that outlives a session hands over nothing but the log. Before starting anything, the next pilot compares it with the live git state, the worktrees and each agent's real progress; a running process is not progress. Where they differ, the live state wins: correct the log and say what differed. Never start a second agent on a part that already has one working; check work that already exists instead of starting its part again.
+Hand over nothing but the log. Before starting anything, the next pilot compares it with the live git state, the worktrees and each agent's real progress; a running process is not progress. Where they differ, correct the log and say what differed. Never start a second agent on a part that already has one working; check work that already exists instead of starting its part again.
