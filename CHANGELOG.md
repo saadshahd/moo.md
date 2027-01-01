@@ -6,6 +6,7 @@ plugin has its own version. Archives and build attestations are on the
 
 ## 2027-01
 
+- hope 17.2.0: fly steers agents while they run; every change goes in the log first, then from the pilot to the parts it alters
 - hope 17.1.0, hunch 0.56.0: fly and hammock graduate into hope, fly reports progress on every turn and runs on router, and router sends a failed piece back to its builder, for three fixes at most
 
 ## 2026-12

@@ -1108,6 +1108,10 @@ export const HOPE_PAGES: Record<string, MovePage> = {
         note: "One percentage line per turn; silence proves nothing.",
       },
       {
+        label: "Pass on your changes",
+        note: "Your exact words, logged, then sent to the parts they alter.",
+      },
+      {
         label: "You check the result",
         calls: ["brief"],
         note: "After the merge.",
