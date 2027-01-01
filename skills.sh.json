@@ -7,9 +7,10 @@
       "description": "Thinking moves for framing asks, testing plans, and deciding.",
       "skills": [
         "anchor", "brief", "clarify", "compose", "consult", "deepen", "dig",
-        "dissolve", "draft", "elicit", "explain", "freeze", "goodhart", "intent",
-        "interrogate", "inversion", "isolate", "judge", "premortem", "readback",
-        "reduce", "reframe", "regime", "router", "shape", "shift", "target", "widen"
+        "dissolve", "draft", "elicit", "explain", "fly", "freeze", "goodhart",
+        "hammock", "intent", "interrogate", "inversion", "isolate", "judge",
+        "premortem", "readback", "reduce", "reframe", "regime", "router",
+        "shape", "shift", "target", "widen"
       ]
     },
     {
@@ -25,7 +26,7 @@
       "title": "hunch",
       "description": "Workflow moves for multi-agent work, diffs, models, and friction.",
       "skills": [
-        "ablate", "concept-review", "fly", "hammock", "pin", "prior-art",
+        "ablate", "concept-review", "pin", "prior-art",
         "problem", "raise", "rival", "smooth", "statechart", "stress-test",
         "tradeoffs", "walk"
       ]

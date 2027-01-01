@@ -4,7 +4,7 @@
   {"id":"film-brief","ask":"Brief: a 40-second launch film for our note app, with music, ending on the logo. Take it from here to the finished piece.","skill":"craft:make"},
   {"id":"billing-brief","ask":"Here is the brief for a billing settings page. Nothing exists yet. Come up with the interface.","skill":"design:design"},
   {"id":"checkout-wrong","ask":"Something about our checkout page feels wrong. Work out what is off and put it right.","skill":"design:fix-design"},
-  {"id":"sync-engine","ask":"The sync engine is a gnarly engineering problem. Take me from what the problem really is all the way to trying to break the solution.","skill":"hunch:hammock"},
+  {"id":"sync-engine","ask":"The sync engine is a gnarly engineering problem. Take me from what the problem really is all the way to trying to break the solution.","skill":"hope:hammock"},
   {"id":"raft-sticks","ask":"I keep reading about Raft and it won't stick. Quiz me until I could teach it to someone else.","skill":"hold:learn"},
   {"id":"idempotent-once","ask":"We already agreed the retry plan, but I don't get the part about idempotency keys. Go over just that bit for me.","skill":"hope:explain"},
   {"id":"redis-blame","ask":"Latency doubled the week we upgraded Redis, which is also when a huge client joined. The team blames Redis. Are they right?","skill":"hope:isolate"},

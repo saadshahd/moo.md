@@ -1,37 +1,6 @@
 import type { MovePage } from "../move-pages";
 
 export const HUNCH_PAGES: Record<string, MovePage> = {
-  "hunch/fly": {
-    steps: [
-      {
-        label: "Check the setup",
-        note: "Parallel agents, shared log, live view.",
-      },
-      {
-        label: "Launch in parallel",
-      },
-      {
-        label: "Wait quietly",
-        note: "Silence proves nothing.",
-      },
-      {
-        label: "You check the result",
-        note: "After the merge.",
-        you: true,
-      },
-    ],
-    example: {
-      cmd: "/hunch:fly",
-      input:
-        "Rebuild the checkout page: split billing address, add promo-code validation, and update the mobile receipt print styles; keep payment token code untouched.",
-      did: "Logs the destination, splits 3 worktrees for concurrent agents, starts the preview, and merges all parts before review.",
-      out: [
-        "Merged preview URL.",
-        "Detail-by-detail table: billing split, promo validation, mobile print layout.",
-        "You verify each before the flight is marked landed.",
-      ],
-    },
-  },
   "hunch/pin": {
     steps: [
       {
@@ -291,20 +260,6 @@ export const HUNCH_PAGES: Record<string, MovePage> = {
     example: {
       input: "The new ownership rules pass CI — stress-test them before rollout.",
       did: "Would check whether the stated problem is solved, test worst and multi-team cases, and list newly introduced burdens.",
-      out: ["No result recorded: this skill has not been run on that ask."],
-    },
-  },
-  "hunch/hammock": {
-    steps: [
-      { label: "Frame problem and prior art", calls: ["freeze"] },
-      { label: "Compare 2+ designs", calls: ["draft", "dissolve"] },
-      { label: "Machine-verify build", calls: ["goodhart"], note: "Gates, bisect, checks in code." },
-      { label: "Keep shape owned and stress-test", calls: ["judge", "premortem"] },
-    ],
-    example: {
-      cmd: "/hunch:hammock",
-      input: "Solve cross-team conflicts on logged-out pages without adding approvals.",
-      did: "Would route through only the moves that fit, keeping framing and shape human-held while machines verify checks and gates.",
       out: ["No result recorded: this skill has not been run on that ask."],
     },
   },
